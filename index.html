@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23633974'/%3E%3C/svg%3E">
+<title>PindaAI - 운명을 들여다봐요</title>
+<meta name="description" content="PindaAI에서 사주·점성술·자미두수·타로를 바탕으로 고민을 상담해 보세요. 생년월일시만 알려주면 AI가 바로 풀이해 드립니다.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://pindaai.bizhelp.kr/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="PindaAI">
+<meta property="og:url" content="https://pindaai.bizhelp.kr/">
+<meta property="og:title" content="PindaAI - 사주·점성술 운세 풀이">
+<meta property="og:description" content="운명을 들여다보는 AI 상담. 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서.">
+<meta property="og:image" content="https://pindaai.bizhelp.kr/og.png?v=20261023b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PindaAI - 사주·점성술 운세 풀이">
+<meta name="twitter:description" content="운명을 들여다보는 AI 상담. 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서.">
+<meta name="twitter:image" content="https://pindaai.bizhelp.kr/og.png?v=20261023b">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --canvas:#FAFAFA; --surface:#fff; --elevated:#FAF8FC; --sunken:#F4F4F5; --input:#F7F7F8;
+  --text:#27272A; --text2:#52525C; --muted:#71717B; --disabled:#9F9FA9;
+  --border:#E9E4ED; --border-strong:#D9D3E2;
+  --brand:#633974; --brand-emph:#4D285D; --brand-soft:#63397414; --brand-border:#63397429;
+  --select-bg:#F5EEF8; --select-border:#AD46FF; --overlay:#0F172A59;
+}
+@media (prefers-color-scheme: dark){
+  :root{--canvas:#17141A;--surface:#211D26;--elevated:#27222D;--sunken:#2B2631;--input:#2B2631;
+    --text:#F4F1F7;--text2:#CFC8D6;--muted:#A59DAE;--disabled:#7C7586;--border:#3A3342;--border-strong:#4A4255;
+    --brand:#B58AC8;--brand-emph:#CFA9DE;--brand-soft:#B58AC826;--brand-border:#B58AC84D;--select-bg:#33283B;--overlay:#000A}
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:Pretendard,system-ui,sans-serif;background:var(--canvas);color:var(--text);
+  display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{position:relative;width:100%;height:100dvh;display:flex;flex-direction:column;background:var(--canvas);overflow:hidden}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);z-index:5}
+header .l{display:flex;align-items:center;gap:12px}
+header h1{font-size:20px;font-weight:600}
+.icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
+.icon:hover{background:var(--sunken)}
+.icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.banner{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.banner b{color:#9a1fe6}.banner .tag{width:30px;height:22px;border-radius:6px;background:linear-gradient(135deg,#6a5cff,#c040d0)}
+.banner .x{margin-left:auto;color:var(--disabled)}
+
+/* main */
+main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
+  background:radial-gradient(60% 40% at 50% 100%,#c9a2e61f,transparent)}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.orb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#7a8be0,#8b4fa5 55%,#d03d8c);box-shadow:0 6px 20px #8b4fa540}
+.hero h2{font-size:22px;font-weight:600;margin-top:18px}
+.hero p{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.msgs{display:none;flex-direction:column;gap:14px;padding:16px}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg .meta{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--disabled);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.5}}
+body.chatting .hero{display:none}body.chatting .msgs{display:flex}body.chatting .chips{display:none}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--brand)}
+.chip.sug{background:#EEEDFB;border-color:#EEEDFB;color:#4b49b8;font-weight:600}
+.chip .d{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff}
+
+/* composer */
+.composer{margin:8px 16px 4px;padding:12px 14px;background:var(--surface);border-radius:20px;box-shadow:0 4px 20px #0000001a;border:1px solid var(--border)}
+.profile{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--sunken);font-size:13px;font-weight:500;color:var(--text2)}
+textarea{width:100%;border:0;outline:0;resize:none;background:none;font:inherit;font-size:15px;color:var(--text);min-height:48px;max-height:140px;margin:8px 0}
+textarea::placeholder{color:var(--disabled)}
+.row{display:flex;align-items:center;gap:14px}
+.opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text2)}
+.opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;padding:6px 0 12px;font-size:12px}.foot a{color:var(--text2);text-decoration:underline;cursor:pointer}
+
+/* drawer + sheet */
+.scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:var(--surface);transform:translateX(-100%);transition:.25s;z-index:21;padding:20px 16px;display:flex;flex-direction:column;gap:6px}
+.drawer.on{transform:none}
+.drawer h3{font-size:18px;margin-bottom:10px}
+.drawer .it{padding:12px;border-radius:10px;font-size:15px;text-align:left}.drawer .it:hover{background:var(--sunken)}
+.drawer .hist{font-size:12px;color:var(--muted);margin:14px 0 4px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px 24px;transform:translateY(100%);transition:.25s;z-index:22;max-height:75%;overflow:auto}
+.sheet.on{transform:none}
+.sheet h3{font-size:17px;margin-bottom:4px}.sheet .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:12px;border-radius:14px;border:1.5px solid var(--border);text-align:left;background:var(--elevated)}
+.card.sel{border-color:var(--select-border);background:var(--select-bg)}
+.card b{display:flex;align-items:center;gap:6px;font-size:14px}.card b i{width:10px;height:10px;border-radius:50%}
+.card span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text2)}
+.field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;background:var(--input);color:var(--text)}
+.primary{width:100%;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;margin-top:6px}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#27272A;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+
+/* 로그인 팝업 */
+.modal{position:absolute;left:50%;top:50%;width:min(340px,calc(100% - 40px));transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.2s;z-index:23;background:var(--surface);border-radius:24px;overflow:hidden;text-align:center}
+.modal.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.promo{height:150px;background:linear-gradient(160deg,#c3f7e8,#72dcc6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#10202e}
+.promo small{background:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700;color:#0f766e}
+.promo strong{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.promo em{font-style:normal;background:#f472b6;color:#fff;font-weight:900;font-size:20px;padding:6px 22px;border-radius:10px;box-shadow:0 6px 14px #db277740}
+.modal .body{padding:20px 20px 16px}
+.modal h3{font-size:22px;font-weight:700}
+.modal .kinds{font-size:14px;color:var(--muted);margin:8px 0 12px;font-weight:600;letter-spacing:.05em}
+.perk{display:inline-block;padding:7px 14px;border-radius:16px;box-shadow:0 2px 10px #0000001f;font-size:12px;margin-bottom:16px;background:var(--surface)}.perk b{color:#9a1fe6}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;font-weight:600;font-size:15px;position:relative}
+.btn .ic{position:absolute;left:20px;display:grid;place-items:center}.btn .ic svg{width:20px;height:20px}
+.btn.kakao{background:#FEE500;color:#191600}
+.btn.google{background:#fff;color:#1f1f1f;border:1px solid var(--border-strong)}
+.btn.apple{background:#111827;color:#fff}
+.btn.line{background:var(--surface);border:1px solid var(--border-strong)}
+.link{display:block;margin:12px auto;font-size:13px;color:var(--text2);text-decoration:underline}
+.terms{font-size:11px;color:var(--disabled);margin-top:4px}.terms a{color:var(--brand);text-decoration:underline;cursor:pointer}
+/* 약관 동의 */
+#termsModal .body{text-align:left}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--brand)}
+.chk.all{font-weight:700;border-bottom:1px solid var(--border);margin-bottom:4px}
+.primary:disabled{opacity:.4}
+/* /welcome 페이지 */
+.page{position:absolute;inset:0;background:var(--canvas);z-index:25;display:none;flex-direction:column;overflow-y:auto}
+.page.on{display:flex}
+.page header{background:var(--canvas);border:0}
+.pill{height:34px;padding:0 14px;border-radius:17px;background:var(--sunken);font-size:13px;font-weight:600}
+.page .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+.page .orb{width:132px;height:132px;margin-bottom:14px}
+.page .center h2{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.page .center p{color:var(--muted);font-size:15px}
+.actions{width:100%;max-width:400px;margin:0 auto;padding:0 24px 40px;display:flex;flex-direction:column;gap:10px}
+.actions .link{margin:2px auto}
+.actions .field{margin:0}
+.actions .err{color:#B91C1C;font-size:13px;min-height:18px}
+/* 이용권 */
+.plans{display:grid;gap:10px;margin-bottom:14px}
+.plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1.5px solid var(--border);background:var(--elevated);text-align:left;position:relative}
+.plan.sel{border-color:var(--select-border);background:var(--select-bg)}
+.plan .r{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);flex:none;display:grid;place-items:center}
+.plan.sel .r{border-color:var(--brand)}.plan.sel .r::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.plan b{font-size:15px;display:block}.plan span{font-size:12px;color:var(--muted)}
+.plan .price{margin-left:auto;font-weight:700;font-size:16px;white-space:nowrap}
+.plan .badge{position:absolute;top:-9px;right:12px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
+.passState{padding:12px 14px;border-radius:12px;background:var(--brand-soft);border:1px solid var(--brand-border);font-size:13px;color:var(--text2);margin-bottom:14px}
+.passState b{color:var(--brand)}
+.payNote{font-size:11px;color:var(--disabled);margin-top:10px;line-height:1.5}
+/* 회사 정보 */
+.biz{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;margin-bottom:14px}
+.biz dt{color:var(--muted);white-space:nowrap}.biz dd{color:var(--text);word-break:break-all}
+.biz .none{color:var(--disabled)}
+/* 사이드바 계정 */
+#account{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.acct{padding:4px 12px 8px}.acct b{display:block;font-size:15px}.acct span{font-size:12px;color:var(--muted)}
+
+/* 반응형: 본문 폭을 화면에 맞춰 가운데 정렬 */
+.hero,.msgs,.chips,.composer,.foot{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.composer{width:auto}
+@media (min-width:600px){
+  .composer{margin:8px auto 4px;width:calc(100% - 48px)}
+  .chips{padding:8px 24px;flex-wrap:wrap;justify-content:center}
+  .msgs{padding:24px}
+  .msg{max-width:75%}
+  .hero h2{font-size:26px}
+  .orb{width:64px;height:64px}
+  .drawer{width:320px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  /* 시트를 가운데 팝업으로 */
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(560px,calc(100% - 48px));border-radius:22px;
+    transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.2s;max-height:85%}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .toast{bottom:140px}
+  .page .center h2{font-size:48px}
+}
+@media (min-width:1024px){
+  /* 데스크톱: 왼쪽 사이드바 고정 */
+  .app{padding-left:280px}
+  .drawer{width:280px;transform:none;border-right:1px solid var(--border);z-index:6;box-shadow:none}
+  #menuBtn{display:none}
+  header{padding:14px 24px}
+  .banner{justify-content:center}
+  .banner .x{margin-left:16px}
+  .toast{left:calc(50% + 140px)}
+  .modal{left:calc(50% + 140px)}
+  .page header{padding:14px 24px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="l">
+      <button class="icon" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <h1>PindaAI</h1>
+    </div>
+    <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+  </header>
+  <div class="banner" id="banner"><span class="tag"></span><span>앱 다운로드시 <b>30% 할인쿠폰</b> 증정</span><button class="x" id="bannerX" aria-label="닫기">✕</button></div>
+
+  <main id="main">
+    <section class="hero">
+      <div class="orb"></div>
+      <h2>PindaAI에서 운명을 들여다봐요</h2>
+      <p>사주 · 타로 · 점성술 · 자미두수 · 궁합</p>
+    </section>
+    <section class="msgs" id="msgs"></section>
+  </main>
+
+  <div class="chips" id="chips">
+    <button class="chip" data-q="A안 vs B안 비교 분석"><span class="d" style="background:#6b7cff">?</span>A안 vs B안 비교 분석</button>
+    <button class="chip" data-q="나는 어떤 RPG 캐릭터?"><span class="d" style="background:#22b8cf">i</span>나는 어떤 RPG 캐릭터?</button>
+    <button class="chip" data-q="이직 적정 시기 분석"><span class="d" style="background:#f59e0b">↗</span>이직 적정 시기 분석</button>
+    <button class="chip" data-q="가족·친구·동료 관계의 결"><span class="d" style="background:#ec4899">♥</span>가족·친구·동료 관계의 결</button>
+    <button class="chip" data-q="향후 10년 흐름과 전환점"><span class="d" style="background:#8b5cf6">✦</span>향후 10년 흐름과 전환점</button>
+    <button class="chip sug" id="shuffle">✦ 추천질문</button>
+  </div>
+
+  <div class="composer">
+    <button class="profile" id="profileBtn">👤 <span id="profileLabel">프로필</span> ＋</button>
+    <textarea id="input" rows="2" placeholder="양력 1990년 3월 15일 07시 30분 · 질문을 입력하세요"></textarea>
+    <div class="row">
+      <button class="opt" id="toolBtn" title="해석에 사용할 도구 선택"><svg viewBox="0 0 24 24"><path d="m15 4 5 5L9 20H4v-5zM13 6l5 5"/></svg><span id="toolCount">도구 4</span></button>
+      <button class="opt" id="toneBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg><span id="toneLabel">기본말투</span></button>
+      <button class="send" id="send" disabled aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="foot"><a id="company">회사 정보</a></div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer">
+    <h3>PindaAI</h3>
+    <button class="it" id="newChat">＋ 새 대화</button>
+    <button class="it" data-open="profile">👤 내 프로필</button>
+    <div class="hist">최근 대화</div>
+    <div id="hist"></div>
+    <div id="account"></div>
+  </aside>
+
+  <div class="sheet" id="toolSheet">
+    <h3>도구 선택</h3><div class="sub">답변에 사용할 해석 도구를 고르세요. 여러 개 선택할 수 있고, 눌러서 켜고 끕니다.</div>
+    <div class="grid" id="toolGrid"></div>
+    <button class="primary" data-close>완료</button>
+  </div>
+  <div class="sheet" id="toneSheet">
+    <h3>말투 선택</h3><div class="sub">답변의 분위기를 바꿀 수 있어요.</div>
+    <div class="grid" id="toneGrid"></div>
+    <button class="primary" data-close>완료</button>
+  </div>
+  <div class="sheet" id="profileSheet">
+    <h3>프로필</h3><div class="sub" id="profileSub">정보는 이 브라우저에만 저장돼요.</div>
+    <label class="field">이름<input id="pName" placeholder="홍길동"></label>
+    <label class="field">생년월일<input id="pDate" type="date" value="1990-03-15"></label>
+    <label class="field">태어난 시각<input id="pTime" type="time" value="07:30"></label>
+    <label class="field">성별<select id="pGender"><option>여성</option><option>남성</option><option>선택 안 함</option></select></label>
+    <button class="primary" id="pSave">저장</button>
+  </div>
+
+  <!-- 이용권 구매 (페이앱) -->
+  <div class="sheet" id="passSheet">
+    <h3>이용권</h3><div class="sub">이용권이 있는 동안 질문 횟수 제한 없이 대화할 수 있어요.</div>
+    <div class="passState" id="passState"></div>
+    <div class="plans" id="plans"></div>
+    <label class="field">휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></label>
+    <button class="primary" id="payBtn">결제하기</button>
+    <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
+  </div>
+
+  <!-- 로그인 팝업 (원본: 프로필을 누르면 카카오 시작 팝업) -->
+  <div class="modal" id="loginModal" role="dialog" aria-label="로그인">
+    <div class="promo"><small>사주·자미두수·점성술·타로</small><strong>지금 가입하면 무료</strong><em>FREE</em></div>
+    <div class="body">
+      <h3>PindaAI랑 무료로 대화하기</h3>
+      <div class="kinds">사주 ・ 타로 ・ 점성술 ・ 자미두수</div>
+      <div class="perk">플친혜택 <b>첫결제 10%</b> 할인</div>
+      <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
+      <button class="link" data-welcome>다른 방법으로 로그인</button>
+      <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
+    </div>
+  </div>
+
+  <!-- 회사 정보 (사업자 표시) -->
+  <div class="modal" id="bizModal" role="dialog" aria-label="회사 정보">
+    <div class="body" style="text-align:left">
+      <h3 style="text-align:center;margin-bottom:12px">회사 정보</h3>
+      <dl class="biz" id="bizList"></dl>
+      <button class="primary" data-close>닫기</button>
+    </div>
+  </div>
+
+  <!-- 첫 로그인 약관 동의 -->
+  <div class="modal" id="termsModal" role="dialog" aria-label="약관 동의">
+    <div class="body">
+      <h3 style="text-align:center;margin-bottom:14px">서비스 이용 동의</h3>
+      <label class="chk all"><input type="checkbox" id="tAll">전체 동의</label>
+      <label class="chk"><input type="checkbox" class="t" id="tTerms">[필수] 이용약관 동의</label>
+      <label class="chk"><input type="checkbox" class="t" id="tPriv">[필수] 개인정보 수집·이용 동의</label>
+      <label class="chk"><input type="checkbox" class="t" id="tMkt">[선택] 혜택·이벤트 알림 수신</label>
+      <button class="primary" id="tSubmit" disabled>동의하고 시작하기</button>
+    </div>
+  </div>
+
+  <!-- /welcome 로그인 페이지 -->
+  <section class="page" id="welcome">
+    <header>
+      <div class="l">
+        <button class="icon" id="welcomeBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <h1>PindaAI</h1>
+      </div>
+      <button class="pill" id="passBtn">이용권 보기</button>
+    </header>
+    <div class="center">
+      <div class="orb"></div>
+      <h2>PindaAI</h2>
+      <p>운명의 첫번째 검색창</p>
+    </div>
+    <div class="actions" id="welcomeBtns">
+      <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
+      <button class="link" id="moreToggle">다른 방법으로 로그인</button>
+      <div id="moreOpts" class="actions" style="padding:0;gap:10px" hidden>
+        <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
+        <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
+        <button class="btn line" id="emailOpen">이메일 또는 아이디로 로그인</button>
+      </div>
+      <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
+    </div>
+    <form class="actions" id="emailForm" hidden>
+      <label class="field">이메일 또는 아이디<input id="eId" autocomplete="username" required></label>
+      <label class="field">비밀번호<input id="ePw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <label class="field" id="eNameWrap" hidden>이름(선택)<input id="eName" autocomplete="nickname"></label>
+      <div class="err" id="eErr"></div>
+      <button class="primary" id="eSubmit">로그인</button>
+      <button type="button" class="link" id="eMode">처음이신가요? 회원가입</button>
+      <button type="button" class="link" id="eBack">다른 방법으로 로그인</button>
+    </form>
+  </section>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// 백엔드 연결 지점: 실제 LLM API를 쓰려면 askBackend()만 교체하세요.
+const TOOLS=[
+  {k:'saju',n:'사주',c:'#f59e0b',s:'운의 흐름을 잘 봐요'},
+  {k:'astrology',n:'점성술',c:'#3b82f6',s:'인생 테마를 한눈에'},
+  {k:'jami',n:'자미두수',c:'#8b5cf6',s:'디테일의 끝판왕'},
+  {k:'tarot',n:'타로',c:'#ec4899',s:'연애나 심리에 강해요'},
+  {k:'iching',n:'주역',c:'#64748b',s:'괘로 답을 찾아요'},
+  {k:'vedic',n:'베딕',c:'#f97316',s:'가장 뛰어난 적중률'},
+];
+const TONES=[['기본말투','차분하고 또렷하게'],['친근한 말투','친구처럼 편하게'],['직설 말투','핵심만 단도직입으로'],['따뜻한 말투','다정하게 위로하며']];
+const SUGGEST=['올해 연애운이 궁금해요','이직 vs 현직 유지, 어느 쪽이 나을까요?','내 재물운이 트이는 시기는?','나와 잘 맞는 사람의 유형은?','향후 10년 흐름과 전환점','나는 어떤 RPG 캐릭터?'];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),chats:store.get('chats',[]),cur:[]};
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#bizModal'];
+function closeAll(){$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
+function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
+$('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+$('#menuBtn').onclick=()=>{renderHist();open('#drawer')};
+$('#bellBtn').onclick=()=>toast('새 알림이 없어요');
+$('#bannerX').onclick=()=>$('#banner').remove();
+$('#company').onclick=()=>{
+  const b=auth.biz||{};
+  const rows=b.type==='business'
+    ?[['상호',b.name],['대표자',b.ceo],['사업자등록번호',b.regNo],['통신판매업신고',b.mailOrderNo],['주소',b.address],['전화',b.phone],['이메일',b.email],['운영시간',b.hours]]
+    :[['판매자',b.ceo],['구분','개인 판매자 (페이앱 결제)'],['전화',b.phone],['이메일',b.email],['운영시간',b.hours]];
+  $('#bizList').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="none">미입력</span>'}</dd>`).join('');
+  open('#bizModal');
+};
+$('#toolBtn').onclick=()=>{renderTools();open('#toolSheet')};
+$('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
+// 원본과 같이: 비로그인 상태에서 프로필을 누르면 로그인 팝업
+const openProfile=()=>auth.user?open('#profileSheet'):open('#loginModal');
+$('#profileBtn').onclick=openProfile;
+document.querySelector('[data-open=profile]').onclick=openProfile;
+
+/* ---------- 로그인 ---------- */
+const auth={user:null,providers:{},guestLimit:3,offline:location.protocol==='file:'};
+const api=async(method,url,body)=>{
+  const r=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||r.status),{status:r.status,code:j.error});
+  return j;
+};
+async function loadMe(){
+  if(auth.offline)return;
+  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled}catch{}
+  $('#passBtn').hidden=!auth.payEnabled;$('.perk').hidden=!auth.payEnabled;
+  applyAuth();
+}
+function applyAuth(){
+  const u=auth.user;
+  if(u){
+    if(u.profile?.date)st.profile=u.profile;
+    $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
+    const ps=u.pass||{};
+    const passLine=ps.active?`이용권 ${fmtDate(ps.until)}까지`:`무료 질문 ${ps.freeLeft??0}회 남음`;
+    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 이용권</button>':''}<button class="it" id="logout">로그아웃</button>`;
+    if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
+    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;applyAuth();closeAll();toast('로그아웃했어요')};
+    if(!u.agreed){open('#termsModal')}
+    else if(location.pathname==='/welcome')showWelcome(false);
+  }else{
+    $('#profileSub').textContent='정보는 이 브라우저에만 저장돼요.';
+    $('#account').innerHTML=`<button class="it" id="loginFromMenu">로그인 / 회원가입</button>`;
+    $('#loginFromMenu').onclick=()=>open('#loginModal');
+  }
+  syncProfile();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// 소셜 로그인은 서버의 /api/auth/{provider}/start 로 이동 (키는 서버 .env에만)
+document.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.login;
+  if(auth.offline)return toast('서버(node server.js)를 켜야 로그인할 수 있어요');
+  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인 키가 아직 설정되지 않았어요 (.env)');
+  location.href=`/api/auth/${p}/start?returnTo=${encodeURIComponent(location.pathname==='/welcome'?'/':location.pathname)}`;
+});
+document.querySelectorAll('[data-terms]').forEach(a=>a.onclick=e=>{e.stopPropagation();toast('이용약관 페이지는 준비 중이에요')});
+document.querySelectorAll('[data-welcome]').forEach(b=>b.onclick=()=>showWelcome(true));
+
+// /welcome 페이지
+function showWelcome(on,push=true){
+  closeAll();$('#welcome').classList.toggle('on',on);
+  if(push&&!auth.offline){const want=on?'/welcome?loginOptions=all':'/';if(location.pathname+location.search!==want)history.pushState(null,'',want)}
+  if(on){$('#moreOpts').hidden=false;$('#moreToggle').hidden=true;$('#emailForm').hidden=true;$('#welcomeBtns').hidden=false}
+}
+window.onpopstate=()=>showWelcome(location.pathname==='/welcome',false);
+$('#welcomeBack').onclick=()=>showWelcome(false);
+$('#passBtn').onclick=()=>{showWelcome(false);openPass()};
+
+/* ---------- 이용권 / 결제 (페이앱) ---------- */
+const pay={plans:[],sel:store.get('plan','day30')};
+const fmtDate=iso=>{const d=new Date(iso);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+async function openPass(){
+  if(auth.offline)return toast('서버(node server.js)를 켜야 결제할 수 있어요');
+  if(!auth.payEnabled)return toast('이용권 판매는 준비 중이에요');
+  if(!auth.user)return open('#loginModal');
+  try{const j=await api('GET','/api/pass');pay.plans=j.plans;auth.user.pass=j.pass;pay.payapp=j.payapp}catch(e){return toast('이용권 정보를 불러오지 못했어요')}
+  renderPass();open('#passSheet');
+}
+function renderPass(){
+  const ps=auth.user?.pass||{};
+  $('#passState').innerHTML=ps.active?`현재 이용권: <b>${fmtDate(ps.until)}</b>까지 무제한 · 추가 구매 시 기간이 이어져요`:`무료 질문 <b>${ps.freeLeft??0}회</b> 남음 · 이용권을 구매하면 바로 무제한으로 바뀌어요`;
+  if(!pay.plans.some(p=>p.id===pay.sel))pay.sel=pay.plans[0]?.id;
+  $('#plans').innerHTML=pay.plans.map(p=>`<button class="plan ${p.id===pay.sel?'sel':''}" data-id="${p.id}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="r"></span><div><b>${esc(p.name)}</b><span>${esc(p.desc||'')}</span></div><span class="price">${p.price.toLocaleString()}원</span></button>`).join('');
+  $('#plans').querySelectorAll('.plan').forEach(b=>b.onclick=()=>{pay.sel=b.dataset.id;store.set('plan',pay.sel);renderPass()});
+  const sel=pay.plans.find(p=>p.id===pay.sel);$('#payBtn').textContent=sel?`${sel.price.toLocaleString()}원 결제하기`:'결제하기';
+  $('#payPhone').value=$('#payPhone').value||store.get('phone','');
+  $('.payNote').textContent=pay.payapp?'결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.':'페이앱 키가 아직 설정되지 않아 테스트 결제창이 열려요. (.env에 PAYAPP_* 입력 시 실결제)';
+}
+$('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=v.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3').replace(/^(\d{3})(\d{1,4})$/,'$1-$2')};
+$('#payBtn').onclick=async()=>{
+  const phone=$('#payPhone').value;
+  if(!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone))return toast('휴대폰 번호를 정확히 입력해 주세요');
+  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.until||null);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
+  try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
+  catch(e){toast(e.message||'결제 요청에 실패했어요');renderPass();$('#payBtn').disabled=false}
+};
+// 결제 후 복귀: 통보가 조금 늦게 올 수 있어 몇 초간 이용권 상태를 다시 확인
+async function afterPayReturn(){
+  history.replaceState(null,'',location.pathname);
+  const before=store.get('payBefore',null);store.set('payBefore',null);
+  for(let i=0;i<8;i++){
+    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if(j.pass.active&&j.pass.until!==before){applyAuth();return toast(`이용권이 적용됐어요 · ${fmtDate(j.pass.until)}까지`)}}}catch{}
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  toast('결제 확인이 아직이에요. 잠시 뒤 사이드바에서 이용권을 확인해 주세요');
+}
+$('#moreToggle').onclick=()=>{$('#moreOpts').hidden=false;$('#moreToggle').hidden=true};
+$('#emailOpen').onclick=()=>{$('#welcomeBtns').hidden=true;$('#emailForm').hidden=false;$('#eId').focus()};
+$('#eBack').onclick=()=>{$('#emailForm').hidden=true;$('#welcomeBtns').hidden=false};
+let signupMode=false;
+$('#eMode').onclick=()=>{signupMode=!signupMode;$('#eNameWrap').hidden=!signupMode;$('#eSubmit').textContent=signupMode?'회원가입':'로그인';
+  $('#eMode').textContent=signupMode?'이미 계정이 있어요. 로그인':'처음이신가요? 회원가입';$('#ePw').autocomplete=signupMode?'new-password':'current-password';$('#eErr').textContent=''};
+$('#emailForm').onsubmit=async e=>{
+  e.preventDefault();$('#eErr').textContent='';
+  if(auth.offline)return $('#eErr').textContent='서버(node server.js)를 켜야 로그인할 수 있어요.';
+  try{
+    const j=await api('POST',signupMode?'/api/auth/signup':'/api/auth/login',{loginId:$('#eId').value,password:$('#ePw').value,name:$('#eName').value});
+    auth.user=j.user;$('#emailForm').reset();showWelcome(false);applyAuth();if(j.user.agreed)toast(`${j.user.name||'회원'}님, 반가워요`);
+  }catch(err){$('#eErr').textContent=err.message}
+};
+
+// 약관 동의
+const tboxes=[...document.querySelectorAll('#termsModal .t')];
+const tSync=()=>{$('#tSubmit').disabled=!($('#tTerms').checked&&$('#tPriv').checked);$('#tAll').checked=tboxes.every(b=>b.checked)};
+$('#tAll').onchange=()=>{tboxes.forEach(b=>b.checked=$('#tAll').checked);tSync()};tboxes.forEach(b=>b.onchange=tSync);
+$('#tSubmit').onclick=async()=>{
+  try{const j=await api('POST','/api/auth/agree',{terms:$('#tTerms').checked,privacy:$('#tPriv').checked,marketing:$('#tMkt').checked});
+    auth.user=j.user;closeAll();showWelcome(false);applyAuth();toast('가입이 완료됐어요. 무료로 대화해 보세요!')}
+  catch(err){toast(err.message)}
+};
+
+// 로그인 뒤 돌아왔을 때 에러 표시 / welcome 경로 처리
+{const q=new URLSearchParams(location.search);
+  if(q.get('error'))setTimeout(()=>toast({kakao_not_configured:'카카오 로그인 키가 설정되지 않았어요',google_not_configured:'구글 로그인 키가 설정되지 않았어요',apple_not_configured:'Apple 로그인 키가 설정되지 않았어요'}[q.get('error')]||'로그인에 실패했어요. 다시 시도해 주세요.'),300);
+  if(location.pathname==='/welcome')showWelcome(true,false);
+  if(q.get('pay')==='return')loadMe().then(afterPayReturn);}
+
+// 하단 버튼에 고른 도구 이름을 그대로 표시 (예: "사주·점성술", 3개 이상이면 "사주 외 2")
+function toolLabel(){
+  const names=TOOLS.filter(t=>st.tools.has(t.k)).map(t=>t.n);
+  return names.length<=2?names.join('·'):`${names[0]} 외 ${names.length-1}`;
+}
+function renderTools(){
+  $('#toolGrid').innerHTML=TOOLS.map(t=>`<button class="card ${st.tools.has(t.k)?'sel':''}" data-k="${t.k}" aria-pressed="${st.tools.has(t.k)}"><b><i style="background:${t.c}"></i>${t.n}${st.tools.has(t.k)?' ✓':''}</b><span>${t.s}</span></button>`).join('');
+  $('#toolGrid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+    const k=c.dataset.k;
+    if(st.tools.has(k)){ if(st.tools.size===1) return toast('도구는 최소 1개 선택해야 해요'); st.tools.delete(k) } else st.tools.add(k);
+    store.set('tools',[...st.tools]);$('#toolCount').textContent=toolLabel();renderTools()});
+}
+function renderTones(){
+  $('#toneGrid').innerHTML=TONES.map((t,i)=>`<button class="card ${st.tone===i?'sel':''}" data-i="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
+  $('#toneGrid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{st.tone=+c.dataset.i;store.set('tone',st.tone);$('#toneLabel').textContent=TONES[st.tone][0];renderTones()});
+}
+$('#pSave').onclick=async()=>{
+  const p={name:$('#pName').value.trim(),date:$('#pDate').value,time:$('#pTime').value,gender:$('#pGender').value};
+  st.profile=p;store.set('profile',p);
+  if(auth.user)await api('PUT','/api/me/profile',{profile:p}).catch(()=>toast('계정 저장에 실패해 이 기기에만 저장했어요'));
+  syncProfile();closeAll();toast('프로필을 저장했어요')};
+function syncProfile(){
+  const p=st.profile; $('#profileLabel').textContent=p?.name||'프로필';
+  if(p?.date){const [y,m,d]=p.date.split('-');$('#input').placeholder=`양력 ${y}년 ${+m}월 ${+d}일 ${p.time||''} · 질문을 입력하세요`}
+}
+function renderHist(){
+  $('#hist').innerHTML=st.chats.length?st.chats.slice(-8).reverse().map(c=>`<button class="it">${c.title}</button>`).join(''):'<div class="hist">아직 대화가 없어요</div>';
+}
+$('#newChat').onclick=()=>{st.cur=[];$('#msgs').innerHTML='';document.body.classList.remove('chatting');closeAll()};
+
+// chips
+document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{$('#input').value=c.dataset.q;sync();$('#input').focus()});
+$('#shuffle').onclick=()=>{$('#input').value=SUGGEST[Math.floor(Math.random()*SUGGEST.length)];sync();$('#input').focus()};
+
+// input
+const input=$('#input'),send=$('#send');
+function sync(){send.disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
+input.oninput=sync;
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}};
+send.onclick=submit;
+
+function add(role,text){
+  const d=document.createElement('div');d.className='msg '+(role==='u'?'u':'a');
+  if(role==='a'&&text!==null){const names=[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n).join('·');d.innerHTML=`<span class="meta">${names}</span>`}
+  d.append(text===null?Object.assign(document.createElement('span'),{className:'typing',innerHTML:'<i></i><i></i><i></i>'}):text);
+  $('#msgs').append(d);$('#main').scrollTop=$('#main').scrollHeight;return d;
+}
+// 교체 지점: 실제 서비스에서는 서버(LLM) 호출로 바꾸세요. 지금은 데모용 응답을 만듭니다.
+async function askBackend(q){
+  // server.js(/api/chat)가 떠 있으면 Claude 응답을 쓰고, 아니면 아래 데모 응답으로 대체됩니다.
+  st.cur.push({role:'user',content:q});
+  if(!auth.offline)try{
+    const j=await api('POST','/api/chat',{messages:st.cur,tools:[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n),tone:st.tone,profile:st.profile});
+    st.cur.push({role:'assistant',content:j.reply});
+    if(auth.user&&j.pass){auth.user.pass=j.pass;applyAuth()}
+    return j.reply;
+  }catch(e){
+    if(e.code==='login_required'||e.code==='pass_required'){st.cur.pop();throw e}   // 무료 질문 소진 → 로그인 / 이용권
+    console.warn('Claude 호출 실패, 데모 응답 사용:',e.message);
+  }
+  st.cur.pop();
+  await new Promise(r=>setTimeout(r,900));
+  const names=[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n);
+  const who=st.profile?.name?st.profile.name+'님':'질문자님';
+  const tone=['','친구처럼 편하게 말해볼게요! ','결론부터 말할게요. ','괜찮아요, 천천히 같이 볼게요. '][st.tone];
+  return `${tone}${who}의 질문 "${q}"을(를) ${names.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. askBackend()에 실제 AI API를 연결하면 진짜 해석이 표시돼요.`;
+}
+async function submit(){
+  const q=input.value.trim();if(!q)return;
+  document.body.classList.add('chatting');add('u',q);input.value='';sync();
+  const bubble=add('a',null);
+  try{const a=await askBackend(q);bubble.lastChild.replaceWith(a)}
+  catch(e){
+    if(e.code==='login_required'){bubble.lastChild.replaceWith(`무료 질문 ${auth.guestLimit}회를 모두 사용했어요. 로그인하면 계속 대화할 수 있어요.`);open('#loginModal')}
+    else if(e.code==='pass_required'){
+      if(auth.payEnabled){bubble.lastChild.replaceWith('회원 무료 질문을 모두 사용했어요. 이용권을 구매하면 제한 없이 이어서 대화할 수 있어요.');openPass()}
+      else bubble.lastChild.replaceWith('회원 무료 질문을 모두 사용했어요. 유료 이용권은 준비 중이에요.')
+    }
+    else bubble.lastChild.replaceWith('답변을 불러오지 못했어요. 다시 시도해 주세요.')
+  }
+  $('#main').scrollTop=$('#main').scrollHeight;
+  st.chats.push({title:q.slice(0,24)});store.set('chats',st.chats);renderHist();
+}
+$('#toolCount').textContent=toolLabel();$('#toneLabel').textContent=TONES[st.tone][0];syncProfile();renderHist();applyAuth();loadMe();
+</script>
+</body>
+</html>

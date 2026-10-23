@@ -1,0 +1,9 @@
+tunnel: ff1bd658-36dc-44b6-ba9f-b5a88baf9953
+credentials-file: C:\Users\sgk76\.cloudflared\ff1bd658-36dc-44b6-ba9f-b5a88baf9953.json
+ingress:
+  - hostname: pindaai.bizhelp.kr
+    service: http://localhost:3000
+  # 옛 주소: 서버가 새 주소로 301 리다이렉트
+  - hostname: paljjaai.bizhelp.kr
+    service: http://localhost:3000
+  - service: http_status:404

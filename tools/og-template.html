@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* OG 썸네일 1200x630. tools/make-og.mjs 가 BG_SRC 를 바꿔 넣고 캡처합니다. */
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Pretendard,system-ui,sans-serif}
+  .wrap{position:relative;width:1200px;height:630px;background:#1b1230}
+  .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,12,36,.92) 0%,rgba(20,12,36,.78) 38%,rgba(20,12,36,.25) 62%,rgba(20,12,36,0) 100%)}
+  .text{position:absolute;left:72px;top:0;height:630px;width:620px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .orb{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#7a8be0,#8b4fa5 55%,#d03d8c);box-shadow:0 0 28px #b57be880}
+  .brand b{font-size:38px;font-weight:800;letter-spacing:-.01em}
+  h1{margin:0;font-size:62px;line-height:1.18;font-weight:800;letter-spacing:-.02em;text-shadow:0 4px 24px #0008}
+  h1 span{background:linear-gradient(90deg,#e9c7ff,#ffd9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{margin:22px 0 0;font-size:26px;line-height:1.5;color:#e6dcf3;font-weight:500}
+  .tags{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+  .tags span{padding:9px 18px;border-radius:22px;border:1.5px solid #c9a2e680;background:#ffffff14;font-size:21px;font-weight:600;color:#f3eaff;backdrop-filter:blur(4px)}
+  .url{position:absolute;left:72px;bottom:34px;font-size:20px;color:#cbbbe0;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="bg" src="BG_SRC" alt="">
+  <div class="shade"></div>
+  <div class="text">
+    <div class="brand"><div class="orb"></div><b>PindaAI</b></div>
+    <h1>운명을 들여다보는<br><span>사주 · 점성술 운세 풀이</span></h1>
+    <p>생년월일시만 알려주면 AI가 바로 풀이해요</p>
+    <div class="tags"><span>사주</span><span>타로</span><span>점성술</span><span>자미두수</span><span>궁합</span></div>
+  </div>
+  <div class="url">pindaai.bizhelp.kr</div>
+</div>
+</body>
+</html>
