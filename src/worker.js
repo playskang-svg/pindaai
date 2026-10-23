@@ -1,0 +1,469 @@
+// Cloudflare Workers 버전 PindaAI 서버 (server.js와 같은 API, 저장소는 D1)
+// 비밀값은 `wrangler secret put` 으로, 공개 설정은 wrangler.toml [vars] 로 넣습니다.
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
+
+/* ---------- 설정 (요청마다 env에서 읽음) ---------- */
+function config(env) {
+  const BASE_URL = (env.BASE_URL || 'https://pindaai.bizhelp.kr').replace(/\/$/, '');
+  const PAYAPP = {
+    userId: env.PAYAPP_USER_ID, linkKey: env.PAYAPP_LINK_KEY, linkVal: env.PAYAPP_LINK_VAL, apiKey: env.PAYAPP_API_KEY,
+    endpoint: 'https://api.payapp.kr/oapi/v2',
+  };
+  PAYAPP.enabled = !!(PAYAPP.userId && PAYAPP.linkKey && PAYAPP.linkVal);
+  return {
+    env, BASE_URL, SECURE: BASE_URL.startsWith('https://'),
+    MODEL: env.CLAUDE_MODEL || 'claude-opus-5-5',
+    EFFORT: ['low', 'medium', 'high', 'xhigh', 'max'].includes(env.CLAUDE_EFFORT) ? env.CLAUDE_EFFORT : 'medium',
+    MAX_TOKENS: Number(env.CLAUDE_MAX_TOKENS || 16000),
+    KEY: env.ANTHROPIC_API_KEY,
+    GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
+    MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 10),
+    PAY_ON: env.PAYMENT_ENABLED === 'true',
+    PAYAPP,
+    SECRET: env.SESSION_SECRET,
+    BIZ: {
+      type: env.BIZ_TYPE === 'business' ? 'business' : 'individual',
+      name: env.BIZ_NAME || '', ceo: env.BIZ_CEO || '', regNo: env.BIZ_REG_NO || '', mailOrderNo: env.BIZ_MAIL_ORDER_NO || '',
+      address: env.BIZ_ADDRESS || '', phone: env.BIZ_PHONE || '', email: env.BIZ_EMAIL || '', hours: env.BIZ_HOURS || '',
+    },
+    PROVIDERS: {
+      kakao: !!env.KAKAO_REST_API_KEY,
+      google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+      apple: !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY),
+    },
+  };
+}
+
+// 이용권 상품 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
+const PLANS = [
+  { id: 'day1',  name: '1일 이용권',  days: 1,  price: 2900,  desc: '오늘 하루 무제한 질문' },
+  { id: 'day30', name: '30일 이용권', days: 30, price: 9900,  desc: '한 달 동안 무제한', badge: '인기' },
+  { id: 'day90', name: '90일 이용권', days: 90, price: 24900, desc: '석 달 동안 무제한', badge: '16% 할인' },
+];
+
+/* ---------- 저장소 (D1: 조회용 컬럼 + 전체 JSON) ---------- */
+const parse = row => row ? JSON.parse(row.data) : null;
+const db = d1 => ({
+  user: async id => parse(await d1.prepare('SELECT data FROM users WHERE id = ?').bind(id).first()),
+  userByProvider: async (provider, providerId) =>
+    parse(await d1.prepare('SELECT data FROM users WHERE provider = ? AND provider_id = ?').bind(provider, providerId).first()),
+  userByLogin: async loginId =>
+    parse(await d1.prepare("SELECT data FROM users WHERE provider = 'internal' AND login_id = ?").bind(loginId).first()),
+  saveUser: u => d1.prepare('INSERT OR REPLACE INTO users (id, provider, provider_id, login_id, data) VALUES (?, ?, ?, ?, ?)')
+    .bind(u.id, u.provider, u.providerId || null, u.loginId || null, JSON.stringify(u)).run(),
+  order: async id => parse(await d1.prepare('SELECT data FROM orders WHERE id = ?').bind(id).first()),
+  orderByMul: async mulNo => parse(await d1.prepare('SELECT data FROM orders WHERE mul_no = ?').bind(mulNo).first()),
+  ordersOf: async userId => (await d1.prepare('SELECT data FROM orders WHERE user_id = ?').bind(userId).all()).results.map(parse),
+  saveOrder: o => d1.prepare('INSERT OR REPLACE INTO orders (id, user_id, mul_no, data) VALUES (?, ?, ?, ?)')
+    .bind(o.id, o.userId, o.mulNo || null, JSON.stringify(o)).run(),
+});
+
+const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
+const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, c.MEMBER_FREE - (u.asked || 0)) } : null;
+const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u) });
+
+// 결제완료(취소 안 된) 주문들을 결제 순서대로 쌓아 이용권 만료일을 다시 계산
+async function recomputePass(store, u) {
+  let until = 0;
+  for (const o of (await store.ordersOf(u.id)).filter(o => o.state === 'paid').sort((a, b) => a.paidAt.localeCompare(b.paidAt))) {
+    const start = Math.max(until, Date.parse(o.paidAt));
+    until = start + o.days * 864e5;
+  }
+  u.passUntil = until ? new Date(until).toISOString() : null;
+  await store.saveUser(u);
+}
+
+async function upsertOAuthUser(store, provider, providerId, { email, name }) {
+  let u = await store.userByProvider(provider, String(providerId));
+  if (!u) {
+    u = { id: crypto.randomUUID(), provider, providerId: String(providerId), email: email || null, name: name || null, createdAt: new Date().toISOString() };
+  } else {
+    u.email = email || u.email; u.name = u.name || name || null;
+  }
+  u.lastLoginAt = new Date().toISOString();
+  await store.saveUser(u);
+  return u;
+}
+
+/* ---------- 서명 / 쿠키 ---------- */
+const b64u = b => Buffer.from(b).toString('base64url');
+const hmac = (c, s) => crypto.createHmac('sha256', c.SECRET).update(s).digest('base64url');
+const sign = (c, obj) => { const p = b64u(JSON.stringify(obj)); return `${p}.${hmac(c, p)}`; };
+function verify(c, token) {
+  if (!token || !token.includes('.')) return null;
+  const [p, s] = token.split('.');
+  const good = hmac(c, p);
+  if (s.length !== good.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(good))) return null;
+  try { const o = JSON.parse(Buffer.from(p, 'base64url')); return o.exp && o.exp < Date.now() ? null : o; } catch { return null; }
+}
+const cookies = req => Object.fromEntries((req.headers.get('cookie') || '').split(';').filter(Boolean).map(x => {
+  const i = x.indexOf('='); return [x.slice(0, i).trim(), decodeURIComponent(x.slice(i + 1).trim())];
+}));
+const cookie = (c, name, val, maxAgeSec) =>
+  `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${c.SECURE ? '; Secure' : ''}`;
+const SESSION_DAYS = 30;
+const sessionCookie = (c, u) => cookie(c, 'pj_sess', sign(c, { uid: u.id, exp: Date.now() + SESSION_DAYS * 864e5 }), SESSION_DAYS * 86400);
+async function currentUser(c, store, req) {
+  const s = verify(c, cookies(req).pj_sess);
+  return s ? store.user(s.uid) : null;
+}
+
+/* ---------- 이메일/아이디 계정 (Workers CPU 한도에 맞춰 PBKDF2 사용) ---------- */
+function hashPassword(pw, salt = crypto.randomBytes(16).toString('hex')) {
+  return { salt, hash: crypto.pbkdf2Sync(pw, salt, 100000, 32, 'sha256').toString('hex') };
+}
+function checkPassword(u, pw) {
+  const { hash } = hashPassword(pw, u.salt);
+  return hash.length === u.passwordHash.length && crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(u.passwordHash, 'hex'));
+}
+// 로그인 시도 제한: IP당 10분에 10회 (Worker 인스턴스 단위라 대략적인 제한)
+const attempts = new Map();
+function rateLimited(ip) {
+  const now = Date.now(), a = (attempts.get(ip) || []).filter(t => now - t < 600e3);
+  a.push(now); attempts.set(ip, a);
+  return a.length > 10;
+}
+
+/* ---------- 소셜 로그인 ---------- */
+const redirectUri = (c, p) => `${c.BASE_URL}/api/auth/${p}/callback`;
+const safeReturn = r => (typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/');
+// state는 서명해서 위조를 막고 10분 뒤 만료 (Apple은 POST로 돌아와 쿠키 대신 서명만 확인)
+const makeState = (c, returnTo) => sign(c, { r: safeReturn(returnTo), n: crypto.randomBytes(8).toString('hex'), exp: Date.now() + 600e3 });
+
+function authorizeUrl(c, provider, state) {
+  const env = c.env;
+  if (provider === 'kakao') return 'https://kauth.kakao.com/oauth/authorize?' + new URLSearchParams({
+    client_id: env.KAKAO_REST_API_KEY, redirect_uri: redirectUri(c, 'kakao'), response_type: 'code', state });
+  if (provider === 'google') return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(c, 'google'), response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' });
+  if (provider === 'apple') return 'https://appleid.apple.com/auth/authorize?' + new URLSearchParams({
+    client_id: env.APPLE_SERVICES_ID, redirect_uri: redirectUri(c, 'apple'), response_type: 'code', scope: 'name email', response_mode: 'form_post', state });
+}
+
+async function postForm(url, params) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.error || `token ${r.status}`);
+  return j;
+}
+const jwtPayload = t => JSON.parse(Buffer.from(t.split('.')[1], 'base64url'));
+
+function appleClientSecret(env) {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: 'ES256', kid: env.APPLE_KEY_ID }));
+  const body = b64u(JSON.stringify({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env.APPLE_SERVICES_ID }));
+  const sig = crypto.sign('sha256', Buffer.from(`${head}.${body}`), { key: env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'), dsaEncoding: 'ieee-p1363' });
+  return `${head}.${body}.${b64u(sig)}`;
+}
+
+async function exchange(c, store, provider, code, extra) {
+  const env = c.env;
+  if (provider === 'kakao') {
+    const t = await postForm('https://kauth.kakao.com/oauth/token', {
+      grant_type: 'authorization_code', client_id: env.KAKAO_REST_API_KEY, redirect_uri: redirectUri(c, 'kakao'), code,
+      ...(env.KAKAO_CLIENT_SECRET ? { client_secret: env.KAKAO_CLIENT_SECRET } : {}) });
+    const me = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { authorization: `Bearer ${t.access_token}` } })).json();
+    if (!me.id) throw new Error('카카오 사용자 정보를 받지 못했습니다.');
+    return upsertOAuthUser(store, 'kakao', me.id, { email: me.kakao_account?.email, name: me.kakao_account?.profile?.nickname || me.properties?.nickname });
+  }
+  if (provider === 'google') {
+    const t = await postForm('https://oauth2.googleapis.com/token', {
+      grant_type: 'authorization_code', client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(c, 'google'), code });
+    const me = await (await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${t.access_token}` } })).json();
+    if (!me.sub) throw new Error('구글 사용자 정보를 받지 못했습니다.');
+    return upsertOAuthUser(store, 'google', me.sub, { email: me.email, name: me.name });
+  }
+  if (provider === 'apple') {
+    const t = await postForm('https://appleid.apple.com/auth/token', {
+      grant_type: 'authorization_code', client_id: env.APPLE_SERVICES_ID, client_secret: appleClientSecret(env), redirect_uri: redirectUri(c, 'apple'), code });
+    // id_token은 우리 비밀키로 Apple 서버에서 직접 받은 것이므로 내용만 읽습니다.
+    const p = jwtPayload(t.id_token);
+    let name = null;
+    try { const n = JSON.parse(extra.user || '{}').name; name = n && [n.lastName, n.firstName].filter(Boolean).join('') || null; } catch {}
+    return upsertOAuthUser(store, 'apple', p.sub, { email: p.email, name });
+  }
+}
+
+/* ---------- 페이앱 결제 ---------- */
+const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
+const normalizePhone = p => String(p || '').replace(/\D/g, '');
+
+// 결제요청 → 결제창 URL. 성공은 '요청 성공'일 뿐, 결제완료는 feedback에서만 확정합니다.
+async function payappRequest(c, order, user) {
+  const r = await fetch(c.PAYAPP.endpoint, {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
+    body: new URLSearchParams({
+      cmd: 'payrequest', userid: c.PAYAPP.userId,
+      goodname: `PindaAI ${order.planName}`, price: String(order.price), recvphone: order.phone,
+      memo: `PindaAI 이용권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
+      smsuse: 'n',
+      feedbackurl: `${c.BASE_URL}/api/pay/feedback`,
+      returnurl: `${c.BASE_URL}/pay/return`,
+      var1: order.id, var2: user.id,
+      checkretry: 'y',
+    }),
+  });
+  const res = Object.fromEntries(new URLSearchParams(await r.text()));
+  if (res.state !== '1' || !res.payurl) throw new Error(res.errorMessage || '페이앱 결제요청에 실패했습니다.');
+  return res;
+}
+
+// feedbackurl 검증: userid, 연동 KEY/VALUE, (결제 KEY가 있으면) hash, 금액
+function verifyFeedback(c, f, order) {
+  const P = c.PAYAPP;
+  if (f.userid !== P.userId) return 'userid';
+  if (f.linkkey !== P.linkKey) return 'linkkey';
+  if (f.linkval !== P.linkVal) return 'linkval';
+  if (P.apiKey && f.hash && f.hash.toLowerCase() !== sha256(f.userid + f.responsedate + P.apiKey)) return 'hash';
+  if (!order) return 'order';
+  if (Number(f.price) !== order.price) return 'price';
+  return null;
+}
+
+// 테스트용(페이앱 키 없을 때): 결제창 대신 띄우는 가짜 결제 페이지
+const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>테스트 결제</title>
+<body style="font-family:sans-serif;background:#f4f4f5;display:grid;place-items:center;height:100vh;margin:0">
+<form method="post" action="/pay/mock/${o.id}/complete" style="background:#fff;padding:28px;border-radius:16px;width:min(360px,90vw);text-align:center;box-shadow:0 8px 30px #0002">
+<div style="font-size:12px;color:#71717b;margin-bottom:8px">페이앱 키가 없어 표시되는 테스트 결제창</div>
+<h2 style="margin:0 0 6px">${o.planName}</h2><div style="font-size:22px;font-weight:700;margin-bottom:20px">${o.price.toLocaleString()}원</div>
+<button style="width:100%;height:48px;border:0;border-radius:10px;background:#633974;color:#fff;font-size:15px;font-weight:600">결제 완료(테스트)</button>
+<a href="/pay/mock/${o.id}/cancel" style="display:block;margin-top:12px;font-size:13px;color:#71717b">취소하고 돌아가기</a></form>`;
+
+/* ---------- Claude ---------- */
+const TONES = ['차분하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
+
+function systemPrompt({ tools, tone, profile }) {
+  const p = profile?.date
+    ? `사용자 정보: 이름 ${profile.name || '미입력'}, 양력 ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
+    : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
+  const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
+  return [
+    '당신은 "PindaAI"입니다. 사주·타로·점성술 등으로 고민을 상담하는 한국어 AI 상담사입니다.',
+    `오늘 날짜(한국 시간): ${today}. "올해", "요즘" 같은 표현은 이 날짜를 기준으로 해석하세요.`,
+    `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
+    `말투: ${TONES[tone] ?? TONES[0]}.`,
+    p,
+    '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
+    '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
+    '모바일 화면이므로 3~5개의 짧은 문단 또는 불릿으로 답하세요. 마크다운 기호(**, #)는 쓰지 마세요.',
+  ].join('\n');
+}
+
+// 키가 없으면 데모 응답 (로그인/무료 횟수 흐름은 동일하게 동작)
+function demoReply({ tools, tone, profile, messages }) {
+  const q = messages[messages.length - 1]?.content || '';
+  const who = profile?.name ? profile.name + '님' : '질문자님';
+  const t = ['', '친구처럼 편하게 말해볼게요! ', '결론부터 말할게요. ', '괜찮아요, 천천히 같이 볼게요. '][tone] || '';
+  return `${t}${who}의 질문 "${q}"을(를) ${tools.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. ANTHROPIC_API_KEY를 넣으면 Claude가 실제로 해석해요.`;
+}
+
+async function chat(c, body) {
+  if (!c.KEY) return demoReply(body);
+  // Claude 5 계열은 기본으로 생각(thinking)을 하며 끌 수 없고, effort로 깊이만 조절합니다.
+  // 안전 분류기가 거부하면 서버가 다른 모델로 자동 대체하도록 fallbacks를 켭니다.
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': c.KEY, 'anthropic-version': '2023-06-01',
+      'anthropic-beta': 'server-side-fallback-2026-07-01' },
+    body: JSON.stringify({
+      model: c.MODEL,
+      max_tokens: c.MAX_TOKENS,
+      output_config: { effort: c.EFFORT },
+      fallbacks: 'default',
+      system: systemPrompt(body),
+      messages: body.messages,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error?.message || `Anthropic API ${res.status}`);
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  if (data.stop_reason === 'refusal') return '죄송해요, 이 질문에는 답변을 드리기 어려워요. 다른 고민을 말씀해 주시면 함께 살펴볼게요.';
+  if (!text) {
+    console.error('[claude] 빈 응답', { stop_reason: data.stop_reason, usage: data.usage });
+    return data.stop_reason === 'max_tokens'
+      ? '답변이 너무 길어져 중간에 끊겼어요. 질문을 조금 나눠서 다시 물어봐 주세요.'
+      : '답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  return text;
+}
+
+/* ---------- HTTP ---------- */
+const json = (code, obj, headers = {}) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json', ...headers } });
+const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, ...headers } });
+const text = (code, body, type = 'text/plain') => new Response(body, { status: code, headers: { 'content-type': type } });
+async function readBody(req) {
+  const raw = await req.text();
+  if (raw.length > 1e5) throw Object.assign(new Error('too large'), { code: 413 });
+  if ((req.headers.get('content-type') || '').includes('application/x-www-form-urlencoded')) return Object.fromEntries(new URLSearchParams(raw));
+  return raw ? JSON.parse(raw) : {};
+}
+
+async function handleApi(c, store, req, url) {
+  const p = url.pathname, m = req.method;
+  const me = await currentUser(c, store, req);
+
+  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, biz: c.BIZ, payEnabled: c.PAY_ON });
+
+  const start = p.match(/^\/api\/auth\/(kakao|google|apple)\/start$/);
+  if (m === 'GET' && start) {
+    const prov = start[1];
+    if (!c.PROVIDERS[prov]) return redirect(`/welcome?error=${prov}_not_configured`);
+    return redirect(authorizeUrl(c, prov, makeState(c, url.searchParams.get('returnTo'))));
+  }
+
+  const cb = p.match(/^\/api\/auth\/(kakao|google|apple)\/callback$/);
+  if (cb && (m === 'GET' || m === 'POST')) {
+    const prov = cb[1];
+    const q = m === 'POST' ? await readBody(req) : Object.fromEntries(url.searchParams);
+    const st = verify(c, q.state);
+    if (q.error || !q.code || !st) return redirect(`/welcome?error=${encodeURIComponent(q.error || 'invalid_state')}`);
+    try {
+      const u = await exchange(c, store, prov, q.code, q);
+      return redirect(st.r, { 'set-cookie': sessionCookie(c, u) });
+    } catch (e) {
+      console.error(`[${prov}] 로그인 실패:`, e.message);
+      return redirect(`/welcome?error=${prov}_failed`);
+    }
+  }
+
+  if (m === 'POST' && p === '/api/auth/signup') {
+    const { loginId, password, name } = await readBody(req);
+    const id = String(loginId || '').trim().toLowerCase();
+    if (!/^[a-z0-9._@+-]{4,64}$/.test(id)) return json(400, { error: '아이디는 영문·숫자 4자 이상(이메일 가능)으로 입력해 주세요.' });
+    if (String(password || '').length < 8) return json(400, { error: '비밀번호는 8자 이상이어야 해요.' });
+    if (await store.userByLogin(id)) return json(409, { error: '이미 사용 중인 아이디예요.' });
+    const { salt, hash } = hashPassword(password);
+    const u = { id: crypto.randomUUID(), provider: 'internal', loginId: id, email: id.includes('@') ? id : null,
+      name: String(name || '').trim().slice(0, 30) || null, salt, passwordHash: hash, createdAt: new Date().toISOString() };
+    await store.saveUser(u);
+    return json(200, { user: publicUser(c, u) }, { 'set-cookie': sessionCookie(c, u) });
+  }
+
+  if (m === 'POST' && p === '/api/auth/login') {
+    if (rateLimited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });
+    const { loginId, password } = await readBody(req);
+    const u = await store.userByLogin(String(loginId || '').trim().toLowerCase());
+    if (!u || !checkPassword(u, String(password || ''))) return json(401, { error: '아이디 또는 비밀번호가 맞지 않아요.' });
+    u.lastLoginAt = new Date().toISOString(); await store.saveUser(u);
+    return json(200, { user: publicUser(c, u) }, { 'set-cookie': sessionCookie(c, u) });
+  }
+
+  if (m === 'POST' && p === '/api/auth/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_sess', '', 0) });
+
+  if (m === 'POST' && p === '/api/auth/agree') {
+    if (!me) return json(401, { error: 'login_required' });
+    const { terms, privacy, marketing } = await readBody(req);
+    if (!terms || !privacy) return json(400, { error: '필수 약관에 동의해 주세요.' });
+    me.agreedAt = new Date().toISOString(); me.marketing = !!marketing; await store.saveUser(me);
+    return json(200, { user: publicUser(c, me) });
+  }
+
+  if (m === 'PUT' && p === '/api/me/profile') {
+    if (!me) return json(401, { error: 'login_required' });
+    const { profile } = await readBody(req);
+    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''), time: String(profile?.time || ''), gender: String(profile?.gender || '') };
+    if (!me.name && me.profile.name) me.name = me.profile.name;
+    await store.saveUser(me);
+    return json(200, { user: publicUser(c, me) });
+  }
+
+  /* ----- 이용권 / 결제 ----- */
+  if (m === 'GET' && p === '/api/pass') return json(200, { plans: PLANS, pass: passInfo(c, me), memberFree: c.MEMBER_FREE, payapp: c.PAYAPP.enabled });
+
+  if (m === 'POST' && p === '/api/pay/request') {
+    if (!c.PAY_ON) return json(403, { error: '이용권 판매는 준비 중이에요.' });
+    if (!me) return json(401, { error: 'login_required' });
+    const { planId, phone } = await readBody(req);
+    const plan = PLANS.find(x => x.id === planId);
+    if (!plan) return json(400, { error: '이용권을 선택해 주세요.' });
+    const ph = normalizePhone(phone);
+    if (!/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 정확히 입력해 주세요. (결제 안내 수신용)' });
+    const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, days: plan.days, price: plan.price,
+      phone: ph, state: 'requested', createdAt: new Date().toISOString() };
+    try {
+      if (c.PAYAPP.enabled) {
+        const r = await payappRequest(c, order, me);
+        order.mulNo = r.mul_no; order.payurl = r.payurl;
+      } else {
+        order.mock = true; order.payurl = `/pay/mock/${order.id}`;
+      }
+      await store.saveOrder(order);
+      return json(200, { orderId: order.id, payurl: order.payurl, mock: !!order.mock });
+    } catch (e) {
+      console.error('[payapp] 결제요청 실패:', e.message);
+      return json(502, { error: e.message });
+    }
+  }
+
+  // 페이앱 결제결과 통보 (서버→서버). 여러 번 올 수 있으므로 멱등하게 처리하고 반드시 'SUCCESS'로 응답
+  if (m === 'POST' && p === '/api/pay/feedback') {
+    const f = await readBody(req);
+    const order = (f.var1 && await store.order(f.var1)) || (f.mul_no && await store.orderByMul(f.mul_no));
+    const bad = verifyFeedback(c, f, order);
+    if (bad) { console.error('[payapp] feedback 검증 실패:', bad, f.mul_no); return text(400, 'FAIL'); }
+    const state = String(f.pay_state);
+    order.mulNo = order.mulNo || f.mul_no; order.payType = f.pay_type; order.lastState = state; order.lastFeedbackAt = new Date().toISOString();
+    if (state === '4' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); }
+    else if (['8', '9', '16', '31', '32', '64'].includes(state)) { order.state = 'canceled'; order.canceledAt = new Date().toISOString(); order.cancelMemo = f.cancelmemo || ''; }
+    else if (['70', '71'].includes(state)) { order.partialCancel = true; }
+    else if (state === '10') { order.state = 'pending'; }      // 가상계좌 입금 대기
+    await store.saveOrder(order);
+    const u = await store.user(order.userId);
+    if (u) await recomputePass(store, u);
+    return text(200, 'SUCCESS');
+  }
+
+  if (m === 'POST' && p === '/api/chat') {
+    const headers = {};
+    const b = await readBody(req);
+    if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: 'messages가 필요합니다.' });
+    if (!me) {
+      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈)
+      const g = verify(c, cookies(req).pj_guest) || { c: 0 };
+      if (g.c >= c.GUEST_LIMIT) return json(401, { error: 'login_required' });
+      headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
+    } else if (!passActive(me)) {
+      // 회원은 무료 질문 소진 후 이용권 필요
+      if ((me.asked || 0) >= c.MEMBER_FREE) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
+      me.asked = (me.asked || 0) + 1; await store.saveUser(me);
+    }
+    const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || b.profile, messages: b.messages.slice(-20) });
+    return json(200, { reply, pass: passInfo(c, me) }, headers);
+  }
+
+  return json(404, { error: 'not_found' });
+}
+
+export default {
+  async fetch(req, env) {
+    const c = config(env);
+    const store = db(env.DB);
+    const url = new URL(req.url);
+    // 옛 도메인으로 들어오면 공식 주소로 이동
+    if (url.hostname === 'paljjaai.bizhelp.kr' && !url.pathname.startsWith('/api/pay/feedback')) {
+      return redirect(c.BASE_URL + url.pathname + url.search, { 'cache-control': 'no-store' });
+    }
+    if (url.pathname.startsWith('/api/')) {
+      try { return await handleApi(c, store, req, url); }
+      catch (e) { console.error(e); return json(e.code === 413 ? 413 : 500, { error: e.message }); }
+    }
+    // 결제 후 돌아오는 주소 (페이앱이 GET 또는 POST로 이동시킴) → 홈에서 이용권 상태 확인
+    if (url.pathname === '/pay/return') return redirect('/?pay=return');
+
+    // 테스트 결제 페이지 (결제가 켜져 있고 페이앱 키가 없을 때만)
+    const mock = url.pathname.match(/^\/pay\/mock\/([0-9a-f-]{36})(?:\/(complete|cancel))?$/);
+    if (mock && c.PAY_ON && !c.PAYAPP.enabled) {
+      const order = await store.order(mock[1]);
+      const me = await currentUser(c, store, req);
+      if (!order?.mock || !me || order.userId !== me.id) return text(404, 'Not found');
+      if (!mock[2]) return text(200, mockPayPage(order), 'text/html; charset=utf-8');
+      if (mock[2] === 'complete' && req.method === 'POST' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); order.payType = 'mock'; await store.saveOrder(order); await recomputePass(store, me); }
+      if (mock[2] === 'cancel') { order.state = 'canceled'; order.canceledAt = new Date().toISOString(); await store.saveOrder(order); }
+      return redirect('/pay/return');
+    }
+
+    // 나머지는 정적 파일 (/welcome 같은 화면 경로는 SPA 설정으로 index.html)
+    return env.ASSETS.fetch(req);
+  },
+};

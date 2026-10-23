@@ -3,3 +3,4 @@ data/
 node_modules/
 tools/cloudflared.exe
 data/*.log
+.wrangler/

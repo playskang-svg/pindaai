@@ -1,0 +1,31 @@
+# Cloudflare Workers 배포 설정 — 배포: npx wrangler deploy
+# 비밀값(API 키 등)은 여기 넣지 말고 `npx wrangler secret put 이름` 으로 넣습니다.
+name = "pindaai"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 도메인: 기존 터널 DNS 레코드는 그대로 두고 Worker 라우트가 앞에서 받습니다.
+routes = [
+  { pattern = "pindaai.bizhelp.kr/*", zone_name = "bizhelp.kr" },
+  { pattern = "paljjaai.bizhelp.kr/*", zone_name = "bizhelp.kr" },
+]
+
+# 정적 파일(public/)보다 Worker가 먼저 받아 /api, /pay, 옛 도메인 리다이렉트를 처리
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pindaai"
+database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
+
+[vars]
+BASE_URL = "https://pindaai.bizhelp.kr"
+PAYMENT_ENABLED = "false"
+
+[observability]
+enabled = true

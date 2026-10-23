@@ -474,9 +474,9 @@ http.createServer(async (req, res) => {
 
   // /welcome 같은 화면 경로는 index.html로
   const file = url.pathname === '/' || url.pathname === '/welcome' ? '/index.html' : url.pathname;
-  const full = path.join(__dirname, path.normalize(decodeURIComponent(file)));
-  const blocked = /^[\\/](data|\.env|server\.js)/i.test(full.slice(__dirname.length));
-  if (blocked || !full.startsWith(__dirname) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return res.writeHead(404).end('Not found');
+  const PUBLIC = path.join(__dirname, 'public');
+  const full = path.join(PUBLIC, path.normalize(decodeURIComponent(file)));
+  if (!full.startsWith(PUBLIC) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return res.writeHead(404).end('Not found');
   res.writeHead(200, { 'content-type': MIME[path.extname(full)] || 'application/octet-stream' });
   fs.createReadStream(full).pipe(res);
 }).listen(PORT, () => {
