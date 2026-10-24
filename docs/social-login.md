@@ -5,6 +5,15 @@
 
 콜백 주소는 모두 `https://pindaai.bizhelp.kr/api/auth/{provider}/callback` 입니다 (로컬은 `http://localhost:3000/...`).
 
+## 0. 가장 쉬운 방법: GitHub에 키 넣기 (휴대폰 가능)
+
+https://github.com/playskang-svg/pindaai/settings/secrets/actions → **New repository secret** 로 아래 이름 그대로 넣고,
+GitHub → Actions → Deploy → **Run workflow** 를 누르면 Cloudflare에 반영되고 배포까지 됩니다. (넣은 키만 반영, 앞뒤 공백 자동 제거)
+
+`KAKAO_REST_API_KEY`, `KAKAO_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_SERVICES_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`
+
+아래 `npx wrangler secret put` 방법도 그대로 쓸 수 있습니다. 둘 다 쓰면 다음 배포 때 GitHub 값으로 덮어씁니다.
+
 ## 1. 구글
 
 1. https://console.cloud.google.com → 프로젝트 선택(없으면 새로 만들기)
@@ -47,11 +56,15 @@ npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXXXXXXXX.p8
 
 Apple은 **첫 로그인 때만** 이름을 보내고, 이메일은 "이메일 가리기"를 선택하면 `xxx@privaterelay.appleid.com` 형태로 옵니다. 이 서비스는 계정 식별을 Apple `sub`로 하므로 둘 다 없어도 로그인은 됩니다.
 
-## 3. 카카오 (참고)
+## 3. 카카오
 
-https://developers.kakao.com → 내 애플리케이션 → 앱 키의 **REST API 키** → `KAKAO_REST_API_KEY`.
-카카오 로그인 활성화, Redirect URI `https://pindaai.bizhelp.kr/api/auth/kakao/callback`, 동의항목 닉네임(필수)·이메일(선택).
-보안 → Client Secret을 켰다면 `KAKAO_CLIENT_SECRET`도 등록.
+https://developers.kakao.com → 내 애플리케이션 → 핀다AI 앱
+- **REST API 키** → `KAKAO_REST_API_KEY`
+- 카카오 로그인 활성화, Redirect URI: `https://pinda.kr/api/auth/kakao/callback`
+- 동의항목: 닉네임(필수), 이메일(선택)
+- **클라이언트 시크릿**(콘솔 버전에 따라 `앱 → 플랫폼 키 → REST API 키` 또는 `카카오 로그인 → 보안`에 있음): 활성화 상태가 **사용함**이면
+  그 코드를 반드시 `KAKAO_CLIENT_SECRET`으로 등록해야 합니다. 등록하지 않거나 값이 다르면 로그인 후 돌아올 때
+  카카오가 `KOE010 Bad client credentials`로 거절해 "카카오 로그인에 실패했어요"가 뜹니다.
 
 ## 4. 등록 확인
 
@@ -70,4 +83,5 @@ curl -s https://pindaai.bizhelp.kr/api/auth/me | grep -o '"providers":{[^}]*}'
 | 구글 "앱이 확인되지 않음" | 동의 화면이 테스트 상태. 프로덕션으로 게시 |
 | Apple `invalid_client` | Services ID / Team ID / Key ID / .p8 중 하나가 다른 것이거나, Services ID에 Sign in with Apple이 꺼져 있음 |
 | Apple `invalid_request` Return URL | Services ID 설정의 Return URLs에 콜백 주소 누락 |
+| "카카오 로그인에 실패했어요" | 카카오 클라이언트 시크릿 미등록·불일치 (KOE010). 위 3번 참고 |
 | `/welcome?error=apple_failed` | Worker 로그(`npx wrangler tail`)에 `[apple] 로그인 실패:` 메시지로 상세 원인 표시 |

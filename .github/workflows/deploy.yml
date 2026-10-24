@@ -58,6 +58,30 @@ jobs:
       - name: D1 스키마 반영
         run: npx wrangler d1 execute pindaai --remote --yes --file schema.sql
 
+      # 로그인 키를 GitHub 시크릿에 넣어 두면 Cloudflare Worker 비밀값으로 반영 (넣은 것만, 앞뒤 공백 제거)
+      # 대상은 아래 목록뿐이라 결제·Claude·세션 키 등 다른 비밀값은 건드리지 않음
+      - name: 로그인 키 반영 (GitHub 시크릿 → Cloudflare)
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          APPLE_SERVICES_ID: ${{ secrets.APPLE_SERVICES_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+        run: |
+          f="$RUNNER_TEMP/login-secrets.json"
+          node -e '
+            const keys = ["KAKAO_REST_API_KEY","KAKAO_CLIENT_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","APPLE_SERVICES_ID","APPLE_TEAM_ID","APPLE_KEY_ID","APPLE_PRIVATE_KEY"];
+            const out = {};
+            for (const k of keys) { const v = (process.env[k] || "").trim(); if (v) out[k] = v; }
+            require("fs").writeFileSync(process.argv[1], JSON.stringify(out));
+            console.log(Object.keys(out).length ? "반영할 키: " + Object.keys(out).join(", ") : "GitHub에 등록된 로그인 키 없음 → 건너뜀");
+          ' "$f"
+          if [ "$(cat "$f")" != "{}" ]; then npx wrangler secret bulk "$f"; fi
+          rm -f "$f"
+
       - name: Workers 배포
         run: npx wrangler deploy
 
