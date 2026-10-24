@@ -28,6 +28,14 @@ CREATE TABLE IF NOT EXISTS coupons (
   memo TEXT,
   created_at TEXT NOT NULL
 );
+-- 대화 공유: 링크(/s/<id>)로 로그인 없이 그 대화만 읽기 전용으로 봄
+CREATE TABLE IF NOT EXISTS shares (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  msgs TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS coupon_uses (
   code TEXT NOT NULL,
   user_id TEXT NOT NULL,

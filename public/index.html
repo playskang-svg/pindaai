@@ -149,6 +149,10 @@ textarea::placeholder{color:var(--disabled)}
 .drawer.on{transform:none}
 .drawer h3{font-size:18px;margin-bottom:10px}
 .drawer .it{padding:12px;border-radius:10px;font-size:15px;text-align:left}.drawer .it:hover{background:var(--sunken)}
+#hist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.hrow{display:flex;align-items:center;border-radius:10px}.hrow.cur{background:var(--sunken)}
+.hrow .it{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding:10px 12px}
+.hrow .del{flex:none;width:32px;height:32px;border-radius:8px;color:var(--disabled);font-size:13px}.hrow .del:hover{color:var(--text);background:var(--sunken)}
 .drawer .hist{font-size:12px;color:var(--muted);margin:14px 0 4px}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px 24px;transform:translateY(100%);transition:.25s;z-index:22;max-height:75%;overflow:auto}
 .sheet.on{transform:none}
@@ -282,11 +286,13 @@ textarea::placeholder{color:var(--disabled)}
   </main>
 
   <div class="chips" id="chips">
-    <button class="chip" data-q="A안 vs B안 비교 분석"><span class="d" style="background:#6b7cff">?</span>A안 vs B안 비교 분석</button>
-    <button class="chip" data-q="나는 어떤 RPG 캐릭터?"><span class="d" style="background:#22b8cf">i</span>나는 어떤 RPG 캐릭터?</button>
-    <button class="chip" data-q="이직 적정 시기 분석"><span class="d" style="background:#f59e0b">↗</span>이직 적정 시기 분석</button>
-    <button class="chip" data-q="가족·친구·동료 관계의 결"><span class="d" style="background:#ec4899">♥</span>가족·친구·동료 관계의 결</button>
-    <button class="chip" data-q="향후 10년 흐름과 전환점"><span class="d" style="background:#8b5cf6">✦</span>향후 10년 흐름과 전환점</button>
+    <button class="chip" data-q="그 사람, 나를 좋아하고 있을까?">💘 그 사람, 나 좋아할까?</button>
+    <button class="chip" data-q="헤어진 그 사람에게서 다시 연락이 올까?">💔 그 사람, 다시 연락 올까?</button>
+    <button class="chip" data-q="이번 시험·면접, 합격할 수 있을까?">🎓 이번 시험·면접 합격할까?</button>
+    <button class="chip" data-q="올해 나에게 돈복이 들어오는 달은 언제야?">💸 올해 돈복 터지는 달은?</button>
+    <button class="chip" data-q="요즘 인간관계가 힘든데, 내 주변에 조심해야 할 사람이 있을까?">😵 내 주변, 조심할 사람은?</button>
+    <button class="chip" data-q="꿈해몽 해줘. 어젯밤 꿈 내용은 이래: ">🌙 어젯밤 꿈, 무슨 뜻일까?</button>
+    <button class="chip" data-q="이번 주 나의 행운의 날, 행운의 색, 행운 포인트 알려줘">🍀 이번 주 나의 행운은?</button>
     <button class="chip sug" id="shuffle">✦ 추천질문</button>
   </div>
 
@@ -303,7 +309,7 @@ textarea::placeholder{color:var(--disabled)}
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer">
-    <h3>PindaAI</h3>
+    <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
     <div class="hist">최근 대화</div>
@@ -433,7 +439,7 @@ const TOOLS=[
   {k:'vedic',n:'베딕',c:'#f97316',s:'가장 뛰어난 적중률'},
 ];
 const TONES=[['기본말투','차분하고 또렷하게'],['친근한 말투','친구처럼 편하게'],['직설 말투','핵심만 단도직입으로'],['따뜻한 말투','다정하게 위로하며']];
-const SUGGEST=['올해 연애운이 궁금해요','이직 vs 현직 유지, 어느 쪽이 나을까요?','내 재물운이 트이는 시기는?','나와 잘 맞는 사람의 유형은?','향후 10년 흐름과 전환점','나는 어떤 RPG 캐릭터?'];
+const SUGGEST=['올해 안에 연애할 수 있을까?','썸 타는 그 사람, 진심일까?','지금 회사, 버틸까 옮길까?','로또·복권 운이 좋은 날은 언제야?','이번 달 조심해야 할 일은?','나랑 결혼할 사람은 언제 나타날까?','시험 운이 가장 좋은 시기는?','요즘 자꾸 꾸는 꿈, 무슨 의미일까?'];
 const $=s=>document.querySelector(s);
 
 /* ---------- 하트 뒤 꽃밭 장면 (SVG, 화면마다 id가 겹치지 않게 번호를 붙임) ---------- */
@@ -465,7 +471,9 @@ function flowerScene(n){
 }
 document.querySelectorAll('.stage').forEach((s,i)=>s.insertAdjacentHTML('afterbegin',flowerScene(i)));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),chats:store.get('chats',[]),cur:[]};
+// chats: 이 기기에 저장된 대화 [{id, title, msgs:[{role,content}], updated}] (예전 제목만 있던 항목은 버림)
+const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),
+  chats:store.get('chats',[]).filter(c=>c&&c.id&&Array.isArray(c.msgs)),cur:[],chatId:null};
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
 const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet'];
@@ -704,10 +712,34 @@ function syncProfile(){
   $('#profileTip').hidden=!!p?.date;   // 프로필을 등록하면 안내 숨김
   if(p?.date){const [y,m,d]=p.date.split('-');$('#input').placeholder=`${p.calendar||'양력'} ${y}년 ${+m}월 ${+d}일 ${p.time||''} · 질문을 입력하세요`}
 }
-function renderHist(){
-  $('#hist').innerHTML=st.chats.length?st.chats.slice(-8).reverse().map(c=>`<button class="it">${c.title}</button>`).join(''):'<div class="hist">아직 대화가 없어요</div>';
+/* ---------- 최근 대화: 대화 단위로 저장 → 누르면 불러와서 이어서 질문 ---------- */
+const MAX_CHATS=30;
+function saveChat(){
+  if(!st.cur.length)return;
+  if(!st.chatId)st.chatId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const first=st.cur.find(m=>m.role==='user')?.content||'대화';
+  const c={id:st.chatId,title:first.slice(0,30),msgs:st.cur.slice(),updated:Date.now()};
+  st.chats=st.chats.filter(x=>x.id!==c.id).concat(c).slice(-MAX_CHATS);
+  store.set('chats',st.chats);renderHist();
 }
-$('#newChat').onclick=()=>{st.cur=[];$('#msgs').innerHTML='';document.body.classList.remove('chatting');closeAll()};
+function loadChat(id){
+  const c=st.chats.find(x=>x.id===id);if(!c)return;
+  st.chatId=c.id;st.cur=c.msgs.slice();$('#msgs').innerHTML='';
+  c.msgs.forEach(m=>add(m.role==='user'?'u':'a',m.content));
+  document.body.classList.add('chatting');closeAll();renderHist();
+  $('#main').scrollTop=$('#main').scrollHeight;
+}
+function renderHist(){
+  $('#hist').innerHTML=st.chats.length?st.chats.slice().reverse().map(c=>`<div class="hrow${c.id===st.chatId?' cur':''}"><button class="it" data-chat="${c.id}">${esc(c.title)}</button><button class="del" data-del="${c.id}" aria-label="대화 삭제">✕</button></div>`).join(''):'<div class="hist">아직 대화가 없어요</div>';
+  $('#hist').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>loadChat(b.dataset.chat));
+  $('#hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    st.chats=st.chats.filter(x=>x.id!==b.dataset.del);store.set('chats',st.chats);
+    if(st.chatId===b.dataset.del)newChat(false);
+    renderHist();toast('대화를 삭제했어요');
+  });
+}
+function newChat(close=true){st.cur=[];st.chatId=null;$('#msgs').innerHTML='';document.body.classList.remove('chatting');renderHist();if(close)closeAll()}
+$('#newChat').onclick=()=>newChat();
 
 // chips
 document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{$('#input').value=c.dataset.q;sync();$('#input').focus()});
@@ -760,7 +792,7 @@ async function submit(){
     else bubble.lastChild.replaceWith('답변을 불러오지 못했어요. 다시 시도해 주세요.')
   }
   $('#main').scrollTop=$('#main').scrollHeight;
-  st.chats.push({title:q.slice(0,24)});store.set('chats',st.chats);renderHist();
+  saveChat();
 }
 $('#toolCount').textContent=toolLabel();$('#toneLabel').textContent=TONES[st.tone][0];syncProfile();renderHist();applyAuth();loadMe();
 </script>

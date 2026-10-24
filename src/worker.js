@@ -58,6 +58,9 @@ const db = d1 => ({
   ordersOf: async userId => (await d1.prepare('SELECT data FROM orders WHERE user_id = ?').bind(userId).all()).results.map(parse),
   saveOrder: o => d1.prepare('INSERT OR REPLACE INTO orders (id, user_id, mul_no, data) VALUES (?, ?, ?, ?)')
     .bind(o.id, o.userId, o.mulNo || null, JSON.stringify(o)).run(),
+  share: id => d1.prepare('SELECT title, msgs, created_at FROM shares WHERE id = ?').bind(id).first(),
+  saveShare: (id, title, msgs) => d1.prepare('INSERT INTO shares (id, title, msgs, created_at) VALUES (?, ?, ?, ?)')
+    .bind(id, title, JSON.stringify(msgs), new Date().toISOString()).run(),
   coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
   couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
   // 사용 기록·사용 횟수·회원 보너스를 한 번에 반영 (중복 등록은 PRIMARY KEY 충돌로 실패)
@@ -264,10 +267,15 @@ const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewp
 const CALENDARS = ['양력', '음력', '음력(윤달)'];
 const TONES = ['차분하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
 
-function systemPrompt({ tools, tone, profile }) {
+const cal = v => CALENDARS.includes(v) ? v : '양력';
+function systemPrompt({ tools, tone, profile, partner }) {
   const p = profile?.date
-    ? `사용자 정보: 이름 ${profile.name || '미입력'}, ${CALENDARS.includes(profile.calendar) ? profile.calendar : '양력'} ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
+    ? `사용자 정보: 이름 ${profile.name || '미입력'}, ${cal(profile.calendar)} ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
     : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
+  // 궁합 상대 정보 (화면의 궁합 입력 창에서 받음)
+  const q = partner?.date
+    ? `궁합 상대: 이름 ${partner.name || '상대'}, ${cal(partner.calendar)} ${partner.date} ${partner.time || '태어난 시간 모름'}, 성별 ${partner.gender || '미입력'}, 관계 ${partner.relation || '미입력'}. 사용자와 이 사람의 궁합을 두 사람의 정보를 함께 비교해 풀이하세요. 잘 맞는 점, 부딪히기 쉬운 점, 관계를 좋게 만드는 조언을 포함하세요.`
+    : '';
   const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
   return [
     '당신은 "PindaAI"입니다. 사주·타로·점성술 등으로 고민을 상담하는 한국어 AI 상담사입니다.',
@@ -275,11 +283,14 @@ function systemPrompt({ tools, tone, profile }) {
     `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
     `말투: ${TONES[tone] ?? TONES[0]}.`,
     p,
+    q,
     '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
     '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
     '모바일 화면이므로 3~5개의 짧은 문단 또는 불릿으로 답하세요. 마크다운 기호(**, #)는 쓰지 마세요.',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
+// 브라우저에서 온 프로필/궁합 정보는 문자열로만, 길이 제한
+const cleanPerson = x => x && typeof x === 'object' ? Object.fromEntries(['name', 'date', 'calendar', 'time', 'gender', 'relation'].map(k => [k, String(x[k] || '').slice(0, 30)])) : null;
 
 // 키가 없으면 데모 응답 (로그인/무료 횟수 흐름은 동일하게 동작)
 function demoReply({ tools, tone, profile, messages }) {
@@ -400,6 +411,26 @@ async function handleApi(c, store, req, url) {
     return json(200, { user: publicUser(c, me) });
   }
 
+  /* ----- 대화 공유 (로그인 없이 링크로 그 대화만 보기) ----- */
+  if (m === 'POST' && p === '/api/share') {
+    if (rateLimited('share:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '공유를 너무 자주 했어요. 잠시 뒤 다시 시도해 주세요.' });
+    const b = await readBody(req);
+    const msgs = Array.isArray(b.msgs) ? b.msgs.filter(x => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string')
+      .slice(-40).map(x => ({ role: x.role, content: x.content.slice(0, 8000) })) : [];
+    if (!msgs.some(x => x.role === 'assistant')) return json(400, { error: '공유할 답변이 없어요.' });
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    const id = Array.from(crypto.randomBytes(10), x => ABC[x % ABC.length]).join('');
+    const title = String(b.title || msgs.find(x => x.role === 'user')?.content || '상담 결과').slice(0, 40);
+    await store.saveShare(id, title, msgs);
+    return json(200, { id, url: `${c.BASE_URL}/s/${id}` });
+  }
+  const sh = p.match(/^\/api\/share\/([A-Za-z0-9]{10})$/);
+  if (m === 'GET' && sh) {
+    const row = await store.share(sh[1]);
+    if (!row) return json(404, { error: '공유된 대화를 찾을 수 없어요. 링크를 다시 확인해 주세요.' });
+    return json(200, { title: row.title, msgs: JSON.parse(row.msgs), created: row.created_at });
+  }
+
   /* ----- 쿠폰 ----- */
   // 앱 설치 보너스: 앱(홈 화면 설치/APK)으로 접속한 회원에게 1회 지급
   if (m === 'POST' && p === '/api/coupon/app') {
@@ -483,7 +514,7 @@ async function handleApi(c, store, req, url) {
       // 회원은 무료 질문 소진 후 이용권 필요
       if (!await consumeQuestion(c, store, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
     }
-    const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || b.profile, messages: b.messages.slice(-20) });
+    const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), messages: b.messages.slice(-20) });
     return json(200, { reply, pass: passInfo(c, me) }, headers);
   }
 
