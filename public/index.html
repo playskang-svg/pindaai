@@ -583,7 +583,8 @@ $('#profileTip').onclick=openProfile;
 document.querySelector('[data-open=profile]').onclick=openProfile;
 
 /* ---------- 로그인 ---------- */
-const auth={user:null,providers:{},guestLimit:3,offline:location.protocol==='file:'};
+// guestLeft: 비로그인 남은 무료 질문 수. 서버가 알려주며, 한 번 로그인했던 브라우저는 0 (로그아웃 뒤 재로그인 전까지 대화 불가)
+const auth={user:null,providers:{},guestLimit:3,guestLeft:3,offline:location.protocol==='file:'};
 const api=async(method,url,body)=>{
   const r=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
   const j=await r.json().catch(()=>({}));
@@ -592,7 +593,7 @@ const api=async(method,url,body)=>{
 };
 async function loadMe(){
   if(auth.offline)return;
-  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled}catch{}
+  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.guestLeft=j.user?0:(j.guestLeft??auth.guestLimit);auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled}catch{}
   $('#passBtn').hidden=!auth.payEnabled;$('.perk').hidden=!auth.payEnabled;
   applyAuth();
 }
@@ -606,7 +607,7 @@ function applyAuth(){
     $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 질문권 구매</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
     if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
     $('#couponFromMenu').onclick=openCoupon;
-    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;applyAuth();closeAll();toast('로그아웃했어요')};
+    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;auth.guestLeft=0;applyAuth();closeAll();toast('로그아웃했어요. 다시 대화하려면 로그인해 주세요')};
     if(!u.agreed){open('#termsModal')}
     else if(location.pathname==='/welcome')showWelcome(false);
   }else{
@@ -807,8 +808,10 @@ async function askBackend(q){
     const j=await api('POST','/api/chat',{messages:st.cur,tools:[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n),tone:st.tone,profile:st.profile,partner:st.curPartner});
     st.cur.push({role:'assistant',content:j.reply});
     if(auth.user&&j.pass){auth.user.pass=j.pass;applyAuth()}
+    else if(!auth.user)auth.guestLeft=Math.max(0,auth.guestLeft-1);
     return j.reply;
   }catch(e){
+    if(e.code==='login_required')auth.guestLeft=0;
     if(e.code==='login_required'||e.code==='pass_required'){st.cur.pop();throw e}   // 무료 질문 소진 → 로그인 / 이용권
     console.warn('Claude 호출 실패, 데모 응답 사용:',e.message);
   }
@@ -822,11 +825,12 @@ async function askBackend(q){
 async function submit(){
   const q=input.value.trim();if(!q)return;
   if(/궁합/.test(q)&&!st.curPartner)return openPartner(q);   // 궁합 질문이면 상대 정보부터 받기
+  if(!auth.user&&!auth.offline&&auth.guestLeft<=0){toast('로그인하면 계속 대화할 수 있어요');return open('#loginModal')}   // 로그아웃했거나 무료 질문을 다 쓴 브라우저는 서버에 보내지 않음
   document.body.classList.add('chatting');add('u',q);input.value='';sync();
   const bubble=add('a',null);
   try{const a=await askBackend(q);bubble.lastChild.replaceWith(a)}
   catch(e){
-    if(e.code==='login_required'){bubble.lastChild.replaceWith(`무료 질문 ${auth.guestLimit}회를 모두 사용했어요. 로그인하면 계속 대화할 수 있어요.`);open('#loginModal')}
+    if(e.code==='login_required'){bubble.lastChild.replaceWith('로그인하면 계속 대화할 수 있어요.');open('#loginModal')}
     else if(e.code==='pass_required'){
       if(auth.payEnabled){bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권을 구매하면 이어서 대화할 수 있어요.');openPass()}
       else bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권 판매는 준비 중이에요. 쿠폰이 있다면 오른쪽 위 "무료쿠폰 등록"에서 입력해 주세요.')

@@ -116,6 +116,16 @@ const cookie = (name, val, maxAgeSec) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${SECURE ? '; Secure' : ''}`;
 const SESSION_DAYS = 30;
 const sessionCookie = u => cookie('pj_sess', sign({ uid: u.id, exp: Date.now() + SESSION_DAYS * 864e5 }), SESSION_DAYS * 86400);
+// 이 브라우저에서 한 번이라도 로그인(가입)했으면 비로그인 무료 질문을 닫습니다 (m=1).
+// 로그아웃 뒤 게스트 몫으로 다시 질문하는 누수를 막기 위해 로그인·가입·로그아웃 때 모두 심습니다.
+const GUEST_CLOSED_DAYS = 365;
+const guestClosedCookie = () => cookie('pj_guest', sign({ c: GUEST_LIMIT, m: 1 }), GUEST_CLOSED_DAYS * 86400);
+const loginCookies = u => [sessionCookie(u), guestClosedCookie()];
+// 비로그인 남은 무료 질문 수 (회원이었던 브라우저는 0)
+function guestLeft(req) {
+  const g = verify(cookies(req).pj_guest) || { c: 0 };
+  return g.m ? 0 : Math.max(0, GUEST_LIMIT - (g.c || 0));
+}
 function currentUser(req) {
   const s = verify(cookies(req).pj_sess);
   return s && users.find(u => u.id === s.uid) || null;
@@ -312,7 +322,7 @@ async function handleApi(req, res, url) {
   const p = url.pathname, m = req.method;
   const me = currentUser(req);
 
-  if (m === 'GET' && p === '/api/auth/me') return json(res, 200, { user: publicUser(me), providers: PROVIDERS, guestLimit: GUEST_LIMIT, biz: BIZ, payEnabled: PAY_ON });
+  if (m === 'GET' && p === '/api/auth/me') return json(res, 200, { user: publicUser(me), providers: PROVIDERS, guestLimit: GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(req), biz: BIZ, payEnabled: PAY_ON });
 
   const start = p.match(/^\/api\/auth\/(kakao|google|apple)\/start$/);
   if (m === 'GET' && start) {
@@ -329,7 +339,7 @@ async function handleApi(req, res, url) {
     if (q.error || !q.code || !st) return redirect(res, `/welcome?error=${encodeURIComponent(q.error || 'invalid_state')}`);
     try {
       const u = await exchange(prov, q.code, q);
-      return redirect(res, st.r, { 'set-cookie': sessionCookie(u) });
+      return redirect(res, st.r, { 'set-cookie': loginCookies(u) });
     } catch (e) {
       console.error(`[${prov}] 로그인 실패:`, e.message);
       return redirect(res, `/welcome?error=${prov}_failed`);
@@ -346,7 +356,7 @@ async function handleApi(req, res, url) {
     const u = { id: crypto.randomUUID(), provider: 'internal', loginId: id, email: id.includes('@') ? id : null,
       name: String(name || '').trim().slice(0, 30) || null, salt, passwordHash: hash, createdAt: new Date().toISOString() };
     users.push(u); saveUsers();
-    return json(res, 200, { user: publicUser(u) }, { 'set-cookie': sessionCookie(u) });
+    return json(res, 200, { user: publicUser(u) }, { 'set-cookie': loginCookies(u) });
   }
 
   if (m === 'POST' && p === '/api/auth/login') {
@@ -355,10 +365,11 @@ async function handleApi(req, res, url) {
     const u = users.find(x => x.provider === 'internal' && x.loginId === String(loginId || '').trim().toLowerCase());
     if (!u || !checkPassword(u, String(password || ''))) return json(res, 401, { error: '아이디 또는 비밀번호가 맞지 않아요.' });
     u.lastLoginAt = new Date().toISOString(); saveUsers();
-    return json(res, 200, { user: publicUser(u) }, { 'set-cookie': sessionCookie(u) });
+    return json(res, 200, { user: publicUser(u) }, { 'set-cookie': loginCookies(u) });
   }
 
-  if (m === 'POST' && p === '/api/auth/logout') return json(res, 200, { ok: true }, { 'set-cookie': cookie('pj_sess', '', 0) });
+  // 로그아웃: 세션을 지우고, 이 브라우저의 비로그인 무료 질문도 닫습니다 (다시 로그인해야 대화 가능)
+  if (m === 'POST' && p === '/api/auth/logout') return json(res, 200, { ok: true }, { 'set-cookie': [cookie('pj_sess', '', 0), guestClosedCookie()] });
 
   if (m === 'POST' && p === '/api/auth/agree') {
     if (!me) return json(res, 401, { error: 'login_required' });
@@ -428,9 +439,9 @@ async function handleApi(req, res, url) {
     const b = await readBody(req);
     if (!Array.isArray(b.messages) || !b.messages.length) return json(res, 400, { error: 'messages가 필요합니다.' });
     if (!me) {
-      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈)
+      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
       const g = verify(cookies(req).pj_guest) || { c: 0 };
-      if (g.c >= GUEST_LIMIT) return json(res, 401, { error: 'login_required' });
+      if (g.m || g.c >= GUEST_LIMIT) return json(res, 401, { error: 'login_required' });
       headers['set-cookie'] = cookie('pj_guest', sign({ c: g.c + 1 }), 86400 * 30);
     } else if (!passActive(me)) {
       // 회원은 무료 질문 소진 후 이용권 필요
