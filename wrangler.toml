@@ -18,6 +18,8 @@ routes = [
 directory = "public"
 binding = "ASSETS"
 run_worker_first = true
+# /guide, /blog/<slug> 처럼 .html 없이 열리게 하고, 없는 경로는 앱 화면(index.html)으로
+html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
 
 [[d1_databases]]

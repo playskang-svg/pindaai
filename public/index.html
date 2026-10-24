@@ -59,20 +59,15 @@ header h1{font-size:20px;font-weight:600}
 .icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
 .icon:hover{background:var(--sunken)}
 .icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.banner{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
-.banner b{color:#9a1fe6}.banner .tag{width:30px;height:22px;border-radius:6px;background:linear-gradient(135deg,#6a5cff,#c040d0)}
-.banner .x{margin-left:auto;color:var(--disabled)}
-.banner{cursor:pointer}
-.steps{text-align:left;margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--text2)}.steps b{color:var(--text)}
 
 /* main */
 main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
   background:radial-gradient(60% 40% at 50% 100%,#c9a2e61f,transparent)}
 .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px 16px 16px}
 /* 화면 높이에 맞춰 장면 크기를 줄여 제목·설명이 가려지지 않게 (작은 폰 → 작은 장면) */
-.hero .stage{width:min(330px,100%,calc((100dvh - 585px) * 400 / 260));min-width:120px}
+.hero .stage{width:min(330px,100%,calc((100dvh - 670px) * 400 / 260));min-width:100px}
 .hero h2{font-size:clamp(18px,5.2vw,22px)}
-@media (max-height:690px){.hero .tip{display:none}.hero .stage{width:min(330px,100%,calc((100dvh - 515px) * 400 / 260))}}
+@media (max-height:780px){.hero .tip{display:none}.hero .stage{width:min(330px,100%,calc((100dvh - 585px) * 400 / 260))}}
 /* 하트: 그라데이션을 하트 모양으로 마스킹, 두 번 뛰는 심장 박동 + 위아래로 둥실 + 빛 번짐 */
 .orb{width:52px;height:52px;position:relative;filter:drop-shadow(0 6px 14px #d03d8c55);
   animation:beat 1.3s ease-in-out infinite,float 3.2s ease-in-out infinite}
@@ -128,11 +123,21 @@ header .brand{font-size:1.15em}
 @keyframes b{50%{transform:translateY(-4px);opacity:.5}}
 body.chatting .hero{display:none}body.chatting .msgs{display:flex}body.chatting .chips{display:none}
 
-/* chips */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:500}
-.chip:hover{border-color:var(--brand)}
+/* chips: 화면에 고르게 흩어져 각자 다른 리듬으로 떠다니는 말풍선 */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:9px 10px;padding:10px 14px 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 14px;border-radius:18px;background:var(--surface);
+  border:1px solid var(--border-strong);font-size:13px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;
+  box-shadow:0 2px 10px #0000000f;animation:drift var(--dur,7s) ease-in-out var(--del,0s) infinite alternate;will-change:transform}
+.chip:hover{border-color:var(--brand);animation-play-state:paused}
+/* 서로 어긋난 주기·방향으로 움직여 한 줄처럼 보이지 않게 */
+.chip:nth-child(6n+1){--dur:6.5s;--del:0s;--dx:-5px;--dy:-7px;--rot:-1.2deg}
+.chip:nth-child(6n+2){--dur:8.2s;--del:.5s;--dx:6px;--dy:-5px;--rot:1deg}
+.chip:nth-child(6n+3){--dur:7.4s;--del:1.1s;--dx:-4px;--dy:6px;--rot:1.4deg}
+.chip:nth-child(6n+4){--dur:9s;--del:.3s;--dx:5px;--dy:7px;--rot:-1deg}
+.chip:nth-child(6n+5){--dur:6.8s;--del:1.6s;--dx:-6px;--dy:-4px;--rot:.8deg}
+.chip:nth-child(6n+6){--dur:8.6s;--del:.9s;--dx:4px;--dy:-8px;--rot:-1.4deg}
+@keyframes drift{to{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--rot,0))}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}}
 .chip.sug{background:#EEEDFB;border-color:#EEEDFB;color:#4b49b8;font-weight:600}
 .chip .d{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff}
 
@@ -146,7 +151,9 @@ textarea::placeholder{color:var(--disabled)}
 .opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
 .send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--text2)}
+.foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--muted);line-height:1.8}
+.foot a{color:var(--text2)}.foot a:hover{color:var(--text);text-decoration:underline}
+.drawer a.it{display:block;text-decoration:none;color:var(--text)}
 
 /* drawer + sheet */
 .scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:.2s;z-index:20}
@@ -159,7 +166,7 @@ textarea::placeholder{color:var(--disabled)}
 /* 공유: 대화 중에만 공유 버튼(알림 대신), 공유받은 화면은 읽기 전용 + 하단 '나도 물어보기' */
 #shareBtn{display:none}body.chatting #shareBtn{display:grid}body.chatting #bellBtn{display:none}body.shared #shareBtn{display:none}
 .shareCta{display:none;padding:8px 16px 4px;width:100%;max-width:760px;margin:0 auto}body.shared .shareCta{display:block}
-body.shared .composer,body.shared .chips,body.shared #banner{display:none}
+body.shared .composer,body.shared .chips{display:none}
 .shareHead{align-self:center;text-align:center;font-size:14px;line-height:1.6;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
 .shareHead span{font-size:12px;color:var(--muted)}
 /* 궁합 입력 */
@@ -256,7 +263,7 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
 .composer{width:auto}
 @media (min-width:600px){
   .composer{margin:8px auto 4px;width:calc(100% - 48px)}
-  .chips{padding:8px 24px;flex-wrap:wrap;justify-content:center}
+  .chips{padding:10px 24px 4px}
   .msgs{padding:24px}
   .msg{max-width:75%}
   .hero h2{font-size:26px}
@@ -276,8 +283,6 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
   .drawer{width:280px;transform:none;border-right:1px solid var(--border);z-index:6;box-shadow:none}
   #menuBtn{display:none}
   header{padding:14px 24px}
-  .banner{justify-content:center}
-  .banner .x{margin-left:16px}
   .toast{left:calc(50% + 140px)}
   .modal{left:calc(50% + 140px)}
   .page header{padding:14px 24px}
@@ -297,7 +302,6 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
       <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
     </div>
   </header>
-  <div class="banner" id="banner"><span class="tag"></span><span>앱 다운로드하고 <b>무료 질문 쿠폰</b> 받기</span><button class="x" id="bannerX" aria-label="닫기">✕</button></div>
 
   <main id="main">
     <section class="hero">
@@ -310,14 +314,15 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
   </main>
 
   <div class="chips" id="chips">
-    <button class="chip" id="gunghapChip">💞 우리 궁합 보기</button>
-    <button class="chip" data-q="그 사람, 나를 좋아하고 있을까?">💘 그 사람, 나 좋아할까?</button>
-    <button class="chip" data-q="헤어진 그 사람에게서 다시 연락이 올까?">💔 그 사람, 다시 연락 올까?</button>
-    <button class="chip" data-q="이번 시험·면접, 합격할 수 있을까?">🎓 이번 시험·면접 합격할까?</button>
-    <button class="chip" data-q="올해 나에게 돈복이 들어오는 달은 언제야?">💸 올해 돈복 터지는 달은?</button>
-    <button class="chip" data-q="요즘 인간관계가 힘든데, 내 주변에 조심해야 할 사람이 있을까?">😵 내 주변, 조심할 사람은?</button>
-    <button class="chip" data-q="꿈해몽 해줘. 어젯밤 꿈 내용은 이래: ">🌙 어젯밤 꿈, 무슨 뜻일까?</button>
-    <button class="chip" data-q="이번 주 나의 행운의 날, 행운의 색, 행운 포인트 알려줘">🍀 이번 주 나의 행운은?</button>
+    <button class="chip" id="gunghapChip">💞 우리 궁합</button>
+    <button class="chip" data-q="그 사람, 나를 좋아하고 있을까?">💘 그 사람 마음</button>
+    <button class="chip" data-q="헤어진 그 사람에게서 다시 연락이 올까?">💔 재회할까?</button>
+    <button class="chip" data-q="이번 시험·면접, 합격할 수 있을까?">🎓 합격운</button>
+    <button class="chip" data-q="올해 나에게 돈복이 들어오는 달은 언제야?">💸 돈복 터지는 달</button>
+    <button class="chip" data-q="요즘 인간관계가 힘든데, 내 주변에 조심해야 할 사람이 있을까?">😵 조심할 사람</button>
+    <button class="chip" data-q="꿈해몽 해줘. 어젯밤 꿈 내용은 이래: ">🌙 꿈해몽</button>
+    <button class="chip" data-q="이번 주 나의 행운의 날, 행운의 색, 행운 포인트 알려줘">🍀 이번 주 운세</button>
+    <button class="chip" data-q="올해 내 이직운은 어때? 지금 옮기는 게 나을까?">💼 이직운</button>
     <button class="chip sug" id="shuffle">✦ 추천질문</button>
   </div>
 
@@ -332,7 +337,7 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
   </div>
   <!-- 공유받은 대화 보기에서만 보이는 버튼 -->
   <div class="shareCta"><button class="primary" id="shareCtaBtn">🔮 나도 무료로 물어보기</button></div>
-  <div class="foot">애드블스 | <a href="/privacy" style="color:inherit">개인정보처리방침</a></div>
+  <div class="foot"><a href="/blog/">블로그</a> · <a href="/guide">이용안내</a> · <a href="/about">소개</a> · <a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a><br>애드블스 · 문의 kakaoID newtr</div>
 
 
   <div class="scrim" id="scrim"></div>
@@ -340,6 +345,8 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
     <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
+    <a class="it" href="/blog/">📖 운세 블로그</a>
+    <a class="it" href="/guide">💡 이용안내</a>
     <div class="hist">최근 대화</div>
     <div id="hist"></div>
     <div id="account"></div>
@@ -415,15 +422,6 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
     <label class="field">쿠폰번호<input id="couponCode" placeholder="PINDA-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
     <button class="primary" id="couponBtn">쿠폰 적용</button>
     <div class="payNote" id="couponMsg"></div>
-  </div>
-
-  <!-- 앱 설치 안내 (앱 파일을 받을 수 없는 iOS용) -->
-  <div class="modal" id="installModal" role="dialog" aria-label="앱 설치">
-    <div class="body">
-      <h3 style="margin-bottom:12px">PindaAI 앱 설치</h3>
-      <ol class="steps" id="installSteps"></ol>
-      <button class="primary" data-close>확인</button>
-    </div>
   </div>
 
   <!-- 첫 로그인 약관 동의 -->
@@ -523,7 +521,7 @@ const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),
   chats:store.get('chats',[]).filter(c=>c&&c.id&&Array.isArray(c.msgs)),cur:[],chatId:null,curPartner:null};
 
 const toast=(m,ms=1600)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
-const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet','#partnerSheet'];
+const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#couponSheet','#partnerSheet'];
 // 앱 틀은 스크롤되면 안 됨: 휴대폰에서 입력칸을 누르면 브라우저가 틀을 밀어 올려 창이 겹치고 버튼 위치가 어긋남
 $('#app').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0});
 function closeAll(){$('#app').scrollTop=0;$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
@@ -532,51 +530,8 @@ $('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll(
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
 $('#menuBtn').onclick=()=>{renderHist();open('#drawer')};
 $('#bellBtn').onclick=()=>toast('새 알림이 없어요');
-/* ---------- 앱 설치 (PWA) ---------- */
-// 안드로이드·PC 크롬/엣지/삼성인터넷: 설치창 바로 띄움 / iOS·카카오톡 등 인앱 브라우저: 설치 방법 안내
+// PWA: 브라우저 메뉴의 '앱 설치'로 홈 화면에 추가할 수 있게 서비스 워커만 등록 (권유 배너는 두지 않음)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-let installEvt=null;
-const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone||new URLSearchParams(location.search).get('source')==='app';
-if(isApp){$('#banner').remove();store.set('fromApp',true)}
-// 앱 다운로드 보너스: 배너를 누르거나 앱으로 접속하면 무료 질문 자동 적립 (서버가 계정당 1회만 지급)
-// 로그인 전이면 표시만 해 두고, 로그인하는 순간 applyAuth → appBonus로 지급
-async function appBonus(){
-  if(!store.get('fromApp',false))return;
-  if(!auth.user){if(!store.get('appBonusHint',false)){store.set('appBonusHint',true);setTimeout(()=>toast('로그인하면 앱 설치 보너스로 무료 질문을 드려요 🎁'),900)}return}
-  if(auth.user.appBonus){if(appBonus.clicked){appBonus.clicked=false;toast('앱 다운로드 쿠폰은 이미 받으셨어요 🙂')}return}
-  if(appBonus.busy)return;
-  appBonus.busy=true;
-  try{const j=await api('POST','/api/coupon/app');auth.user=j.user;applyAuth();if(j.added)toast(`🎁 앱 다운로드 쿠폰! 무료 질문 ${j.added}회가 바로 추가됐어요`)}catch{toast('쿠폰 지급에 실패했어요. 잠시 뒤 다시 눌러 주세요')}
-  appBonus.busy=false;appBonus.clicked=false;
-}
-// 배너를 누른 순간 쿠폰 지급 (로그인 전이면 로그인 창을 띄우고, 로그인하면 바로 지급)
-function claimDownloadCoupon(){
-  store.set('fromApp',true);appBonus.clicked=true;
-  if(auth.user)return setTimeout(appBonus,1700);   // 다운로드 안내 토스트가 보인 뒤 지급 안내
-  setTimeout(()=>{toast('로그인하면 무료 질문 쿠폰이 바로 들어가요 🎁');open('#loginModal')},1800);
-}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
-addEventListener('appinstalled',()=>{installEvt=null;$('#banner')?.remove();toast('앱을 설치했어요! 홈 화면에서 열어보세요')});
-function installGuide(){
-  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
-  const steps=inapp?(ios
-      ?['오른쪽 아래 <b>···</b> 또는 공유 버튼을 눌러 <b>Safari로 열기</b>를 선택하세요','Safari에서 다시 상단 배너를 누르면 설치 방법이 나와요']
-      :['오른쪽 위 <b>⋮</b> 메뉴에서 <b>다른 브라우저로 열기</b>(크롬)를 선택하세요','크롬에서 다시 상단 배너를 누르면 바로 설치돼요'])
-    :ios?['Safari 아래쪽 <b>공유 버튼</b>(□↑)을 누르세요','<b>홈 화면에 추가</b>를 선택하세요','오른쪽 위 <b>추가</b>를 누르면 완료!']
-    :['브라우저 주소창 오른쪽의 <b>설치</b> 아이콘이나 <b>⋮ 메뉴 → 앱 설치(홈 화면에 추가)</b>를 누르세요','설치하면 홈 화면에서 앱처럼 바로 열 수 있어요'];
-  $('#installSteps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');open('#installModal');
-}
-// 배너 클릭: 안드로이드·PC는 앱 파일(APK)을 바로 내려받음 / 아이폰은 앱 파일 설치가 불가능해 홈 화면 추가 안내
-const APK='/app/pindaai.apk';
-$('#banner').onclick=e=>{
-  if(e.target.closest('#bannerX'))return;
-  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  if(ios){installGuide();return claimDownloadCoupon()}
-  const a=document.createElement('a');a.href=APK;a.download='PindaAI.apk';document.body.appendChild(a);a.click();a.remove();
-  toast('핀다AI 앱을 내려받고 있어요. 다운로드가 끝나면 파일을 열어 설치하세요');
-  claimDownloadCoupon();
-};
-$('#bannerX').onclick=()=>$('#banner').remove();
 $('#toolBtn').onclick=()=>{renderTools();open('#toolSheet')};
 $('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
 // 원본과 같이: 비로그인 상태에서 프로필을 누르면 로그인 팝업
@@ -625,7 +580,6 @@ function applyAuth(){
     $('#loginFromMenu').onclick=()=>open('#loginModal');
   }
   syncProfile();
-  appBonus();   // 앱 접속 회원이면 설치 보너스 적립 (이미 받았으면 아무 일도 안 함)
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

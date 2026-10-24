@@ -1,0 +1,595 @@
+// content/blog/*.md → public/blog/*.html 정적 생성 (+ 목록·카테고리·사이트맵·RSS)
+// 실행: node tools/build-blog.mjs
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const ROOT = path.join(import.meta.dirname, '..');
+const SRC = path.join(ROOT, 'content', 'blog');
+const OUT = path.join(ROOT, 'public', 'blog');
+const SITE = 'https://pinda.kr';
+const BRAND = '핀다AI';
+const ADSENSE = process.env.ADSENSE_CLIENT || '';   // 예: ca-pub-0000000000000000
+
+/* ---------- 읽기 ---------- */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stripTags = (s) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+async function readPosts() {
+  const files = (await fs.readdir(SRC)).filter((f) => f.endsWith('.md'));
+  const posts = [];
+  for (const f of files) {
+    const raw = await fs.readFile(path.join(SRC, f), 'utf8');
+    const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+    if (!m) { console.warn('frontmatter 없음:', f); continue; }
+    const fm = {};
+    for (const line of m[1].split(/\r?\n/)) {
+      const kv = line.match(/^([a-zA-Z]+):\s*(.*)$/);
+      if (kv) fm[kv[1]] = kv[2].trim().replace(/^["'](.*)["']$/, '$1');
+    }
+    const slug = f.replace(/\.md$/, '');
+    posts.push({
+      slug, title: fm.title || slug, description: fm.description || '', category: fm.category || '기타',
+      keywords: (fm.keywords || '').split(',').map((s) => s.trim()).filter(Boolean),
+      date: fm.date || '2026-01-01', sns: fm.sns || '', body: m[2].trim(),
+    });
+  }
+  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+/* ---------- 카테고리 ---------- */
+const CATS = {
+  '사주': { slug: 'saju', emoji: '🪧', hue: 38, desc: '일간·십신·대운까지, 명리학의 뼈대를 차근차근 짚어봅니다.' },
+  '궁합': { slug: 'gunghap', emoji: '💞', hue: 335, desc: '두 사람의 기운이 만나는 자리. 궁합을 오해 없이 읽는 법.' },
+  '타로': { slug: 'tarot', emoji: '🃏', hue: 270, desc: '카드 한 장에 담긴 상징을 제대로 읽어내는 안내서.' },
+  '꿈해몽': { slug: 'dream', emoji: '🌙', hue: 215, desc: '전통 해몽과 현대 심리학으로 함께 보는 꿈의 의미.' },
+  '별자리': { slug: 'astro', emoji: '✦', hue: 250, desc: '태양 별자리 너머, 출생 차트가 말해주는 것들.' },
+  '개운': { slug: 'lucky', emoji: '🍀', hue: 160, desc: '색과 공간, 이름까지. 일상에서 기운을 다듬는 방법.' },
+  '기타': { slug: 'etc', emoji: '✧', hue: 280, desc: '' },
+};
+const cat = (name) => CATS[name] || CATS['기타'];
+
+/* ---------- 삽화: 글마다 다른 추상 일러스트를 SVG로 생성 ---------- */
+function artwork(seedText, hue, w = 1200, h = 675) {
+  const hash = crypto.createHash('sha256').update(seedText).digest();
+  let i = 0;
+  const rnd = () => hash[i++ % hash.length] / 255;
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length) % arr.length];
+  const id = 'g' + hash.toString('hex').slice(0, 6);
+  const h2 = (hue + 40 + rnd() * 60) % 360;
+  const parts = [];
+  // 배경 그라데이션
+  parts.push(`<defs><linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(${hue} 42% 16%)"/><stop offset="1" stop-color="hsl(${h2} 38% 10%)"/></linearGradient>
+    <radialGradient id="${id}glow"><stop offset="0" stop-color="hsl(${hue} 80% 70%)" stop-opacity=".55"/><stop offset="1" stop-color="hsl(${hue} 80% 70%)" stop-opacity="0"/></radialGradient></defs>`);
+  parts.push(`<rect width="${w}" height="${h}" fill="url(#${id}bg)"/>`);
+  // 번지는 빛 3~4개
+  for (let k = 0; k < 3 + Math.floor(rnd() * 2); k++) {
+    parts.push(`<circle cx="${(0.15 + rnd() * 0.7) * w}" cy="${(0.15 + rnd() * 0.7) * h}" r="${(0.18 + rnd() * 0.22) * h}" fill="url(#${id}glow)"/>`);
+  }
+  // 별
+  for (let k = 0; k < 40; k++) {
+    parts.push(`<circle cx="${rnd() * w}" cy="${rnd() * h}" r="${0.6 + rnd() * 1.8}" fill="#fff" opacity="${(0.2 + rnd() * 0.6).toFixed(2)}"/>`);
+  }
+  // 중심 도형: 원형 궤도 / 다각 별자리 / 물결
+  const motif = pick(['orbit', 'constellation', 'wave']);
+  const cx = w / 2, cy = h / 2;
+  const line = `hsl(${hue} 70% 78%)`;
+  if (motif === 'orbit') {
+    for (let k = 0; k < 3; k++) {
+      const r = (0.14 + k * 0.08) * h + rnd() * 20;
+      parts.push(`<ellipse cx="${cx}" cy="${cy}" rx="${r * (1 + rnd() * 0.5)}" ry="${r}" fill="none" stroke="${line}" stroke-opacity=".5" stroke-width="1.5" transform="rotate(${rnd() * 60 - 30} ${cx} ${cy})"/>`);
+    }
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="${0.07 * h}" fill="hsl(${hue} 80% 72%)" opacity=".85"/>`);
+  } else if (motif === 'constellation') {
+    const pts = Array.from({ length: 6 + Math.floor(rnd() * 3) }, () => [cx + (rnd() - 0.5) * w * 0.55, cy + (rnd() - 0.5) * h * 0.55]);
+    parts.push(`<polyline points="${pts.map((p) => p.map(Math.round).join(',')).join(' ')}" fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.6"/>`);
+    parts.push(pts.map((p) => `<circle cx="${Math.round(p[0])}" cy="${Math.round(p[1])}" r="${3 + rnd() * 4}" fill="hsl(${hue} 85% 78%)"/>`).join(''));
+  } else {
+    for (let k = 0; k < 5; k++) {
+      const y = cy + (k - 2) * 26 + rnd() * 10;
+      parts.push(`<path d="M0 ${y} C ${w * 0.3} ${y - 50 - rnd() * 40}, ${w * 0.7} ${y + 50 + rnd() * 40}, ${w} ${y}" fill="none" stroke="${line}" stroke-opacity="${(0.25 + k * 0.1).toFixed(2)}" stroke-width="1.6"/>`);
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${parts.join('')}</svg>`;
+}
+// 삽화는 파일로 저장해 URL로 참조 (페이지 용량을 줄이고 브라우저가 캐시하도록)
+const ART = path.join(OUT, 'art');
+async function artFile(name, seedText, hue, w, h) {
+  await fs.writeFile(path.join(ART, `${name}.svg`), artwork(seedText, hue, w, h));
+  return `/blog/art/${name}.svg`;
+}
+
+/* ---------- 본문 가공: figure 자리에 삽화 채우고, 소제목에 id 부여 ---------- */
+async function renderBody(post) {
+  const figs = [...post.body.matchAll(/<figure data-img="([^"]*)"\s*>\s*<figcaption>([\s\S]*?)<\/figcaption>\s*<\/figure>/g)];
+  const srcs = [];
+  for (const [i, m] of figs.entries()) srcs.push(await artFile(`${post.slug}-${i + 1}`, post.slug + '#' + i + m[1], cat(post.category).hue, 1200, 675));
+  let n = 0;
+  let html = post.body.replace(/<figure data-img="([^"]*)"\s*>\s*<figcaption>([\s\S]*?)<\/figcaption>\s*<\/figure>/g, (_, prompt, caption) =>
+    `<figure class="fig"><img src="${srcs[n++]}" alt="${esc(stripTags(caption))}" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>${caption}</figcaption></figure>`);
+  // 남은 figure(프롬프트 형식이 다른 경우)도 캡션만 살림
+  html = html.replace(/<figure[^>]*>/g, '<figure class="fig">');
+  const toc = [];
+  html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
+    const id = 'h' + (toc.length + 1);
+    toc.push({ id, text: stripTags(t) });
+    return `<h2 id="${id}">${t}</h2>`;
+  });
+  return { html, toc };
+}
+
+/* ---------- FAQ 구조화 데이터 (AI 검색·구글이 인용하기 좋게) ---------- */
+function faqJsonLd(body) {
+  const sec = body.split(/<h2[^>]*>\s*자주 묻는 질문\s*<\/h2>/)[1];
+  if (!sec) return null;
+  const qa = [...sec.matchAll(/<h3>([\s\S]*?)<\/h3>\s*((?:<p>[\s\S]*?<\/p>\s*)+)/g)].slice(0, 6)
+    .map(([, q, a]) => ({ '@type': 'Question', name: stripTags(q), acceptedAnswer: { '@type': 'Answer', text: stripTags(a) } }));
+  return qa.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa } : null;
+}
+
+/* ---------- 공통 레이아웃 ---------- */
+const CSS = `
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAFA;--surface:#fff;--sunken:#F4F4F5;--text:#18181b;--text2:#3f3f46;--muted:#71717a;--border:#e4e4e7;--border2:#d4d4d8;--brand:#8b4fa5;--brand2:#d03d8c}
+@media (prefers-color-scheme:dark){:root{--bg:#141217;--surface:#1d1a22;--sunken:#242029;--text:#f4f4f5;--text2:#d4d4d8;--muted:#a1a1aa;--border:#2e2a35;--border2:#3f3a48;--brand:#c79fda;--brand2:#ff8fb8}}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.75;font-size:16px;-webkit-text-size-adjust:100%}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+  background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+nav.site{display:flex;gap:4px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.site::-webkit-scrollbar{display:none}
+nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;border-radius:9px;white-space:nowrap}
+nav.site a:hover{background:var(--sunken);text-decoration:none}
+nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
+main{padding:28px 0 56px}
+h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
+h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
+h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
+p{margin:0 0 16px;color:var(--text2);word-break:keep-all}
+ul,ol{margin:0 0 18px;padding-left:22px}li{margin-bottom:7px;color:var(--text2);word-break:keep-all}
+blockquote{margin:0 0 18px;padding:14px 18px;border-left:3px solid var(--brand);background:var(--sunken);border-radius:0 12px 12px 0;color:var(--text2)}
+table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14.5px;display:block;overflow-x:auto;white-space:nowrap}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--sunken);font-weight:700;color:var(--text)}td{color:var(--text2)}
+@media (min-width:600px){table{display:table;white-space:normal}}
+.fig{margin:0 0 22px}
+.fig img{border-radius:14px;border:1px solid var(--border);width:100%}
+.fig figcaption{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:14px;background:var(--sunken);border:1px solid var(--border);font-weight:600;color:var(--text2);font-size:13px}
+.lede{font-size:17px;color:var(--text2);background:var(--sunken);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:24px}
+.toc{border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:28px;background:var(--surface)}
+.toc b{display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:700}
+.toc ol{margin:0;padding-left:19px}.toc li{margin-bottom:4px;font-size:14.5px}
+.cta{margin:30px 0;padding:22px;border-radius:18px;background:linear-gradient(135deg,hsl(280 45% 22%),hsl(330 48% 24%));color:#fff;text-align:center}
+.cta b{display:block;font-size:18px;margin-bottom:6px}
+.cta p{color:#ffffffcc;font-size:14.5px;margin-bottom:14px}
+.cta a{display:inline-block;background:#fff;color:#4a1d57;font-weight:800;padding:12px 26px;border-radius:26px;font-size:15px}
+.cta a:hover{text-decoration:none;opacity:.92}
+.share{margin:30px 0;padding-top:22px;border-top:1px solid var(--border)}
+.share b{display:block;font-size:14px;margin-bottom:10px;color:var(--text2)}
+.share div{display:flex;flex-wrap:wrap;gap:8px}
+.share button,.share a{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--border2);
+  background:var(--surface);color:var(--text2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.share button:hover,.share a:hover{border-color:var(--brand);color:var(--text);text-decoration:none}
+.share .kakao{background:#FEE500;border-color:#FEE500;color:#191600}
+.cards{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+.card{display:block;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0000001f;text-decoration:none}
+.card img{aspect-ratio:1200/675;object-fit:cover}
+.card .b{padding:13px 15px 16px}
+.card h3{margin:0 0 6px;font-size:16px;line-height:1.45}
+.card p{margin:0;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .c{font-size:12px;color:var(--brand);font-weight:700;margin-bottom:5px;display:block}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.cats a{padding:8px 15px;border-radius:19px;border:1px solid var(--border2);font-size:14px;font-weight:600;color:var(--text2);background:var(--surface)}
+.cats a.on,.cats a:hover{background:var(--brand);border-color:var(--brand);color:#fff;text-decoration:none}
+.hero{text-align:center;padding:10px 0 30px}
+.hero p{font-size:16px;max-width:560px;margin:0 auto}
+.rel{margin-top:40px}.rel h2{margin-top:0}
+.disc{font-size:13px;color:var(--muted);background:var(--sunken);border-radius:12px;padding:13px 16px;margin-top:26px}
+footer.site{border-top:1px solid var(--border);padding:26px 0 40px;font-size:13.5px;color:var(--muted);text-align:center}
+footer.site a{color:var(--muted);margin:0 7px}
+.adslot{margin:28px 0;min-height:1px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 20px;border-radius:25px;
+  background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px #d03d8c59}
+.fab:hover{text-decoration:none;transform:translateY(-2px)}
+@media (max-width:420px){.fab{right:12px;bottom:12px;height:46px;padding:0 17px;font-size:14px}}
+`;
+
+function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
+  const ads = ADSENSE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : '';
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${keywords.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">` : ''}
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="${url.includes('/blog/') && !url.endsWith('/blog/') ? 'article' : 'website'}">
+<meta property="og:site_name" content="${BRAND}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+${image ? `<meta property="og:image" content="${image}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+${image ? `<meta name="twitter:image" content="${image}">` : ''}
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="alternate" type="application/rss+xml" title="${BRAND} 블로그" href="/blog/rss.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%95%80%EB%8B%A4AI&display=swap">
+<style>${CSS}</style>
+${jsonld.filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
+${ads}
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="/blog/" class="logo">핀다AI</a>
+  <nav class="site">
+    <a href="/blog/">블로그</a>
+    <a href="/guide">이용안내</a>
+    <a href="/about">소개</a>
+    <a href="/" class="cta">무료 운세 보기</a>
+  </nav>
+</div></header>
+<main><div class="wrap">${body}</div></main>
+<footer class="site"><div class="wrap">
+  <p style="margin-bottom:8px">${BRAND} · 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서</p>
+  <p style="margin:0"><a href="/">운세 보기</a>·<a href="/blog/">블로그</a>·<a href="/guide">이용안내</a>·<a href="/about">소개</a>·<a href="/terms">이용약관</a>·<a href="/privacy">개인정보처리방침</a></p>
+  <p style="margin:10px 0 0;font-size:12.5px">애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p>
+</div></footer>
+<a class="fab" href="/">🔮 무료로 운세 보기</a>
+</body></html>`;
+}
+
+const shareBlock = (url, title, sns) => `<div class="share"><b>이 글이 도움이 됐다면 공유해 주세요</b><div>
+  <button type="button" data-share-kakao class="kakao">💬 카카오톡</button>
+  <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent((sns || title) + '\n')}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">𝕏 트위터</a>
+  <a href="https://www.threads.net/intent/post?text=${encodeURIComponent((sns || title) + '\n' + url)}" target="_blank" rel="noopener">@ 스레드</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">f 페이스북</a>
+  <button type="button" data-share-copy>🔗 링크 복사</button>
+</div></div>
+<script>
+(function(){
+  var url=${JSON.stringify(url)}, title=${JSON.stringify(title)}, text=${JSON.stringify(sns || title)};
+  function toast(m){var d=document.createElement('div');d.textContent=m;
+    d.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#27272aee;color:#fff;padding:11px 18px;border-radius:22px;font-size:14px;z-index:50;max-width:88vw;text-align:center';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},2600);}
+  var k=document.querySelector('[data-share-kakao]');
+  if(k)k.onclick=function(){
+    if(navigator.share)return navigator.share({title:title,text:text,url:url}).catch(function(){});
+    navigator.clipboard.writeText(text+'\\n'+url).then(function(){toast('링크를 복사했어요. 카카오톡에 붙여넣어 보내세요')},function(){prompt('복사해서 공유하세요',url)});
+  };
+  var c=document.querySelector('[data-share-copy]');
+  if(c)c.onclick=function(){navigator.clipboard.writeText(url).then(function(){toast('링크를 복사했어요')},function(){prompt('복사해서 공유하세요',url)})};
+})();
+</script>`;
+
+const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 핀다AI가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.') =>
+  `<div class="cta"><b>${esc(text)}</b><p>${esc(sub)}</p><a href="/">🔮 무료로 운세 보기</a></div>`;
+
+/* ---------- 페이지 생성 ---------- */
+async function build() {
+  const posts = await readPosts();
+  await fs.mkdir(OUT, { recursive: true });
+  await fs.rm(ART, { recursive: true, force: true });
+  await fs.mkdir(ART, { recursive: true });
+  const today = new Date().toISOString().slice(0, 10);
+
+  // 목록 카드용 썸네일 (글마다 고유한 추상 일러스트)
+  for (const p of posts) p.thumb = await artFile(`${p.slug}-cover`, p.slug + '#cover' + p.title, cat(p.category).hue, 1200, 675);
+
+  const cardOf = (p) => `<a class="card" href="/blog/${p.slug}">
+    <img src="${p.thumb}" alt="" width="1200" height="675" loading="lazy" decoding="async">
+    <div class="b"><span class="c">${cat(p.category).emoji} ${esc(p.category)}</span>
+    <h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></a>`;
+
+  // 개별 글
+  for (const p of posts) {
+    const url = `${SITE}/blog/${p.slug}`;
+    const { html, toc } = await renderBody(p);
+    const rel = posts.filter((x) => x.slug !== p.slug)
+      .sort((a, b) => (b.category === p.category) - (a.category === p.category) || b.date.localeCompare(a.date)).slice(0, 4);
+    const article = {
+      '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description,
+      datePublished: p.date, dateModified: p.date, inLanguage: 'ko-KR',
+      author: { '@type': 'Organization', name: BRAND, url: SITE },
+      publisher: { '@type': 'Organization', name: '애드블스', url: SITE },
+      mainEntityOfPage: url, articleSection: p.category, keywords: p.keywords.join(', '),
+    };
+    const crumbs = {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '홈', item: SITE },
+        { '@type': 'ListItem', position: 2, name: '블로그', item: `${SITE}/blog/` },
+        { '@type': 'ListItem', position: 3, name: p.category, item: `${SITE}/blog/category/${cat(p.category).slug}` },
+        { '@type': 'ListItem', position: 4, name: p.title, item: url },
+      ],
+    };
+    const body = `
+<article>
+  <div class="meta"><a class="badge" href="/blog/category/${cat(p.category).slug}">${cat(p.category).emoji} ${esc(p.category)}</a>
+    <time datetime="${p.date}">${p.date.replace(/-/g, '.')}</time></div>
+  <h1>${esc(p.title)}</h1>
+  <p class="lede">${esc(p.description)}</p>
+  ${toc.length > 2 ? `<nav class="toc"><b>이 글의 순서</b><ol>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></nav>` : ''}
+  <div class="adslot"></div>
+  ${html}
+  ${ctaBlock()}
+  <div class="disc">이 글은 전통 이론과 일반적인 해석을 정리한 참고 자료입니다. 중요한 결정은 여러 정보를 함께 고려해 내리시기 바랍니다.</div>
+  ${shareBlock(url, p.title, p.sns)}
+</article>
+<section class="rel"><h2>함께 읽으면 좋은 글</h2><div class="cards">${rel.map(cardOf).join('')}</div></section>`;
+    await fs.writeFile(path.join(OUT, `${p.slug}.html`),
+      layout({ title: `${p.title} - ${BRAND}`, desc: p.description, url, body, keywords: p.keywords, image: SITE + p.thumb, jsonld: [article, crumbs, faqJsonLd(p.body)] }));
+  }
+
+  // 목록
+  const usedCats = [...new Set(posts.map((p) => p.category))];
+  const catNav = (active) => `<div class="cats"><a href="/blog/" class="${active ? '' : 'on'}">전체 ${posts.length}</a>${
+    usedCats.map((c) => `<a href="/blog/category/${cat(c).slug}" class="${active === c ? 'on' : ''}">${cat(c).emoji} ${esc(c)} ${posts.filter((p) => p.category === c).length}</a>`).join('')}</div>`;
+
+  const listJsonLd = {
+    '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} 운세 블로그`, url: `${SITE}/blog/`,
+    description: '사주·타로·점성술·꿈해몽·궁합을 이론과 사례로 깊이 있게 풀어내는 블로그',
+    blogPost: posts.slice(0, 20).map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })),
+  };
+  await fs.writeFile(path.join(OUT, 'index.html'), layout({
+    title: `운세 블로그 - 사주·타로·꿈해몽·궁합 | ${BRAND}`,
+    desc: '사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 사례로 깊이 있게 풀어냅니다. 어디서도 보기 힘든 운세 고급 해설을 무료로 읽어보세요.',
+    url: `${SITE}/blog/`, jsonld: [listJsonLd],
+    body: `<div class="hero"><h1>운세를 제대로 읽는 법</h1>
+      <p>사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 상담 사례로 깊이 있게 풀어냅니다.</p></div>
+      ${catNav(null)}<div class="cards">${posts.map(cardOf).join('')}</div>
+      ${ctaBlock('글을 읽었다면, 이제 내 운세를 볼 차례예요', '생년월일만 넣으면 핀다AI가 사주·타로·점성술을 종합해 바로 풀이해 드립니다.')}`,
+  }));
+
+  // 카테고리
+  await fs.mkdir(path.join(OUT, 'category'), { recursive: true });
+  for (const c of usedCats) {
+    const list = posts.filter((p) => p.category === c);
+    await fs.writeFile(path.join(OUT, 'category', `${cat(c).slug}.html`), layout({
+      title: `${c} 글 모음 (${list.length}편) | ${BRAND} 블로그`,
+      desc: `${cat(c).desc || c + ' 관련 글 모음'} ${BRAND} 블로그의 ${c} 카테고리 글 ${list.length}편을 모았습니다.`,
+      url: `${SITE}/blog/category/${cat(c).slug}`,
+      body: `<div class="hero"><h1>${cat(c).emoji} ${esc(c)}</h1><p>${esc(cat(c).desc)}</p></div>
+        ${catNav(c)}<div class="cards">${list.map(cardOf).join('')}</div>${ctaBlock()}`,
+    }));
+  }
+
+  // 사이트맵 · RSS · robots
+  const urls = [
+    { loc: `${SITE}/`, pri: '1.0', freq: 'daily' },
+    { loc: `${SITE}/blog/`, pri: '0.9', freq: 'daily' },
+    { loc: `${SITE}/guide`, pri: '0.6', freq: 'monthly' },
+    { loc: `${SITE}/about`, pri: '0.6', freq: 'monthly' },
+    { loc: `${SITE}/terms`, pri: '0.3', freq: 'yearly' },
+    { loc: `${SITE}/privacy`, pri: '0.3', freq: 'yearly' },
+    ...usedCats.map((c) => ({ loc: `${SITE}/blog/category/${cat(c).slug}`, pri: '0.7', freq: 'weekly' })),
+    ...posts.map((p) => ({ loc: `${SITE}/blog/${p.slug}`, pri: '0.8', freq: 'monthly', last: p.date })),
+  ];
+  await fs.writeFile(path.join(ROOT, 'public', 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+      urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.last || today}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}\n</urlset>\n`);
+  await fs.writeFile(path.join(ROOT, 'public', 'robots.txt'),
+    `User-agent: *\nAllow: /\n\n# AI 검색 크롤러 허용\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  const rssDate = (d) => new Date(d + 'T09:00:00+09:00').toUTCString();
+  await fs.writeFile(path.join(OUT, 'rss.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>
+<title>${BRAND} 운세 블로그</title><link>${SITE}/blog/</link>
+<description>사주·타로·점성술·꿈해몽·궁합 고급 해설</description><language>ko</language>
+${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}</link>
+<guid>${SITE}/blog/${p.slug}</guid><pubDate>${rssDate(p.date)}</pubDate>
+<category>${esc(p.category)}</category><description>${esc(p.description)}</description></item>`).join('\n')}
+</channel></rss>\n`);
+
+  // 고정 페이지 (이용안내·소개·약관)
+  const pub = (name, html) => fs.writeFile(path.join(ROOT, 'public', name), html);
+  const topPosts = (n) => `<div class="cards">${posts.slice(0, n).map(cardOf).join('')}</div>`;
+
+  await pub('guide.html', layout({
+    title: `이용안내 - 무료 운세 보는 법 | ${BRAND}`,
+    desc: '핀다AI 이용안내. 무료 질문 횟수, 프로필 등록, 궁합 보는 법, 질문권 구매와 환불까지 처음 쓰는 분을 위해 정리했습니다.',
+    url: `${SITE}/guide`,
+    jsonld: [{
+      '@context': 'https://schema.org', '@type': 'HowTo', name: '핀다AI로 무료 운세 보는 법', inLanguage: 'ko-KR',
+      step: [
+        { '@type': 'HowToStep', name: '질문 입력', text: '화면 아래 입력창에 궁금한 것을 자유롭게 적고 보내면 바로 풀이가 나옵니다. 가입하지 않아도 3회까지 무료입니다.' },
+        { '@type': 'HowToStep', name: '프로필 등록', text: '로그인한 뒤 생년월일과 양력·음력, 태어난 시간, 성별을 한 번 저장해 두면 매번 다시 적지 않아도 됩니다.' },
+        { '@type': 'HowToStep', name: '도구와 말투 선택', text: '사주·타로·점성술·자미두수 중 원하는 해석 도구를 고르고, 답변 말투도 네 가지 중에서 바꿀 수 있습니다.' },
+        { '@type': 'HowToStep', name: '궁합 보기', text: '궁합은 상대의 생년월일만 있으면 볼 수 있습니다. 태어난 시간을 몰라도 괜찮습니다.' },
+      ],
+    }],
+    body: `<h1>이용안내</h1>
+<p class="lede">핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 가입하지 않아도 바로 쓸 수 있고, 처음 3회는 무료입니다.</p>
+
+<h2>1. 질문부터 해보세요</h2>
+<p>복잡한 설정 없이 화면 아래 입력창에 궁금한 것을 그대로 적으면 됩니다. "올해 연애운 어때?", "이직해도 될까?"처럼 평소 말투로 물어보셔도 좋습니다. 무엇을 물어야 할지 모르겠다면 화면에 떠 있는 추천 질문 말풍선을 눌러보세요.</p>
+<ul><li><b>비회원</b>: 3회까지 무료</li><li><b>로그인 회원</b>: 7회까지 무료</li><li>쿠폰이 있다면 추가로 더 쓸 수 있습니다</li></ul>
+
+<h2>2. 프로필을 한 번만 등록해 두세요</h2>
+<p>사주 풀이는 생년월일과 태어난 시간이 정확할수록 깊어집니다. 로그인한 뒤 프로필에 한 번만 저장해 두면 질문할 때마다 다시 적을 필요가 없습니다.</p>
+<table><thead><tr><th>항목</th><th>설명</th></tr></thead><tbody>
+<tr><td>생년월일</td><td>필수. 달력에서 고르면 됩니다.</td></tr>
+<tr><td>양력 / 음력</td><td>양력, 음력, 음력(윤달) 중에서 선택합니다. 모르면 양력으로 두세요.</td></tr>
+<tr><td>태어난 시간</td><td>선택. 알면 자미두수 명반과 시주까지 볼 수 있어 해석이 정밀해집니다.</td></tr>
+<tr><td>성별</td><td>선택. 대운의 흐름을 보는 방향이 달라집니다.</td></tr>
+</tbody></table>
+
+<h2>3. 해석 도구와 말투를 고를 수 있어요</h2>
+<p>입력창 아래 <b>도구</b> 버튼에서 사주·점성술·자미두수·타로·주역·베딕 중 원하는 것을 켜고 끌 수 있습니다. 여러 개를 함께 켜면 여러 관점을 종합해 답합니다. <b>말투</b> 버튼으로 차분한 말투, 친근한 말투, 직설적인 말투, 따뜻한 말투 중에서 고를 수도 있습니다.</p>
+
+<h2>4. 궁합은 상대 생년월일만 있으면 됩니다</h2>
+<p>"💞 우리 궁합" 말풍선을 누르거나 질문에 '궁합'이라고 쓰면 상대 정보를 입력하는 창이 열립니다. 이름(별명도 괜찮습니다), 관계, 생년월일만 넣으면 되고 <b>태어난 시간은 몰라도 괜찮습니다</b>. 한 번 입력하면 그 대화 안에서는 계속 같은 상대 기준으로 이어서 물어볼 수 있습니다.</p>
+
+<h2>5. 결과를 친구에게 보낼 수 있어요</h2>
+<p>대화 중 상단의 공유 버튼을 누르면 링크가 만들어집니다. 링크를 받은 사람은 <b>로그인하지 않아도</b> 그 대화만 볼 수 있습니다. 다른 대화나 개인 정보는 보이지 않습니다.</p>
+
+<h2>6. 질문권 구매와 환불</h2>
+<p>무료 횟수를 다 쓰면 질문권을 구매해 이어서 쓸 수 있습니다. 구매한 질문은 <b>구매일로부터 3개월</b> 동안 유효하며, 무료 횟수를 먼저 쓰고 그다음 구매분이 차감됩니다.</p>
+<table><thead><tr><th>상품</th><th>가격</th><th>회당</th><th>유효기간</th></tr></thead><tbody>
+<tr><td>질문 30회</td><td>3,900원</td><td>130원</td><td>3개월</td></tr>
+<tr><td>질문 100회</td><td>9,900원</td><td>99원</td><td>3개월</td></tr>
+<tr><td>질문 300회</td><td>24,900원</td><td>83원</td><td>3개월</td></tr>
+</tbody></table>
+<p>결제는 페이앱(PayApp)을 통해 이루어집니다. 사용하지 않은 질문권은 구매일로부터 7일 이내에 전액 환불받을 수 있고, 일부 사용한 경우 남은 횟수만큼 환불됩니다. 환불은 카카오톡 ID <b>newtr</b>로 문의해 주세요.</p>
+
+<h2>7. 쿠폰 등록</h2>
+<p>쿠폰번호를 받으셨다면 화면 오른쪽 위 <b>🎟️ 무료쿠폰 등록</b>에서 입력하세요. 쿠폰에 정해진 횟수만큼 질문이 바로 추가됩니다. 쿠폰 등록은 로그인 후에 가능합니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>가입하지 않아도 쓸 수 있나요?</h3>
+<p>네. 가입 없이 3회까지 물어볼 수 있습니다. 로그인하면 7회로 늘어나고 대화 기록과 프로필이 저장됩니다.</p>
+<h3>태어난 시간을 모르는데 괜찮나요?</h3>
+<p>괜찮습니다. 생년월일만으로도 연주·월주·일주를 볼 수 있어 대부분의 해석이 가능합니다. 다만 시주와 자미두수 명반은 태어난 시간이 있어야 정확해집니다.</p>
+<h3>어떤 AI가 답하나요?</h3>
+<p>Anthropic의 Claude 모델을 사용합니다. 입력하신 질문과 프로필 정보는 답변 생성을 위해서만 전달되며, 자세한 내용은 <a href="/privacy">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+<h3>해석이 정확한가요?</h3>
+<p>핀다AI의 풀이는 전통 명리·점성 이론에 기반한 해석이며 미래를 확정하는 예언이 아닙니다. 생각을 정리하고 다른 관점을 얻는 참고 자료로 활용해 주세요.</p>
+
+${ctaBlock('이제 직접 물어볼 차례예요', '가입 없이 3회, 로그인하면 7회까지 무료입니다.')}`,
+  }));
+
+  await pub('about.html', layout({
+    title: `소개 - 핀다AI는 어떤 서비스인가요 | ${BRAND}`,
+    desc: '핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 만든 이유와 운영 원칙, 한계를 솔직하게 밝힙니다.',
+    url: `${SITE}/about`,
+    jsonld: [{
+      '@context': 'https://schema.org', '@type': 'AboutPage', inLanguage: 'ko-KR',
+      mainEntity: { '@type': 'Organization', name: BRAND, url: SITE, description: 'AI 운세 상담 서비스', founder: { '@type': 'Organization', name: '애드블스' } },
+    }],
+    body: `<h1>핀다AI 소개</h1>
+<p class="lede">핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 운명의 첫번째 검색창을 목표로 합니다.</p>
+
+<h2>왜 만들었나요</h2>
+<p>운세를 보고 싶을 때 선택지는 대개 둘 중 하나였습니다. 수만 원을 내고 상담소를 예약하거나, 생년월일을 넣으면 누구에게나 같은 말을 돌려주는 자동 사이트를 보는 것이었습니다. 앞은 부담스럽고 뒤는 공허합니다.</p>
+<p>핀다AI는 그 사이를 메우려고 만들었습니다. 내 생년월일과 지금의 고민을 함께 읽고, 되묻고, 이어서 대화할 수 있는 상담. 그러면서도 부담 없이 시작할 수 있는 상담을 목표로 합니다.</p>
+
+<h2>어떻게 답하나요</h2>
+<p>핀다AI는 Anthropic의 Claude 모델을 사용합니다. 사주명리, 서양 점성술, 자미두수, 타로, 주역 등 전통 이론의 체계를 바탕으로 질문자의 정보와 질문 맥락을 함께 고려해 답합니다. 같은 생년월일이라도 무엇을 묻는지에 따라 다른 답이 나오는 이유입니다.</p>
+<p>원하는 해석 도구를 직접 고를 수 있고, 여러 개를 함께 켜면 여러 관점을 종합합니다. 답변 말투도 차분한 쪽과 친근한 쪽 중에서 선택할 수 있습니다.</p>
+
+<h2>블로그를 함께 운영합니다</h2>
+<p>운세는 결과만 받아보는 것보다 원리를 알고 볼 때 훨씬 쓸모가 있습니다. <a href="/blog/">핀다AI 블로그</a>에서는 십신과 대운을 읽는 법, 타로 카드의 상징, 꿈해몽의 전통과 심리학적 해석, 궁합의 오해까지 이론과 유래, 실제 사례를 곁들여 정리하고 있습니다. 모두 무료로 읽으실 수 있습니다.</p>
+${topPosts(4)}
+
+<h2>지키려는 원칙</h2>
+<ul>
+<li><b>겁주지 않습니다.</b> 불안을 자극해 결제를 유도하지 않습니다. 흉한 해석도 대처 방법과 함께 전합니다.</li>
+<li><b>단정하지 않습니다.</b> 사주는 가능성과 경향을 읽는 도구이지 미래를 확정하는 예언이 아닙니다.</li>
+<li><b>무료로 충분히 써볼 수 있게 합니다.</b> 가입 없이 3회, 로그인하면 7회까지 무료입니다.</li>
+<li><b>개인정보를 최소한으로 다룹니다.</b> 대화 내용은 기본적으로 사용자 기기에 저장되며, 공유 버튼을 누른 대화만 서버에 저장됩니다.</li>
+</ul>
+
+<h2>분명히 해두고 싶은 것</h2>
+<p>핀다AI의 해석은 <b>참고용</b>입니다. 의료·법률·투자·진로에 관한 전문적 판단을 대신할 수 없습니다. 건강 문제는 의사와, 법적 문제는 변호사와 상의하세요. 핀다AI는 생각을 정리하고 다른 각도에서 자신을 바라보는 데 도움을 주는 도구입니다.</p>
+
+<h2>운영 정보</h2>
+<table><tbody>
+<tr><th>서비스명</th><td>핀다AI (pinda.kr)</td></tr>
+<tr><th>운영</th><td>애드블스</td></tr>
+<tr><th>문의</th><td>카카오톡 ID newtr</td></tr>
+<tr><th>이메일</th><td>playskang@gmail.com</td></tr>
+</tbody></table>
+
+${ctaBlock()}`,
+  }));
+
+  await pub('terms.html', layout({
+    title: `이용약관 | ${BRAND}`,
+    desc: '핀다AI 서비스 이용약관입니다. 서비스 이용 조건, 질문권 구매와 환불, 이용자와 회사의 권리·의무를 안내합니다.',
+    url: `${SITE}/terms`,
+    body: `<h1>이용약관</h1>
+<p class="lede">시행일: 2026년 10월 24일</p>
+
+<h2>제1조 (목적)</h2>
+<p>이 약관은 애드블스(이하 "회사")가 제공하는 핀다AI 서비스(https://pinda.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
+
+<h2>제2조 (정의)</h2>
+<ul>
+<li><b>서비스</b>: 회사가 제공하는 AI 기반 운세·사주 상담 서비스 및 관련 콘텐츠를 말합니다.</li>
+<li><b>이용자</b>: 이 약관에 따라 서비스를 이용하는 회원 및 비회원을 말합니다.</li>
+<li><b>회원</b>: 카카오·구글 계정 또는 아이디·비밀번호로 가입해 서비스를 이용하는 자를 말합니다.</li>
+<li><b>질문권</b>: 무료 질문 횟수를 모두 사용한 회원이 구매해 추가로 질문할 수 있는 유료 이용권을 말합니다.</li>
+</ul>
+
+<h2>제3조 (약관의 효력과 변경)</h2>
+<p>이 약관은 서비스 화면에 게시함으로써 효력이 발생합니다. 회사는 필요한 경우 관련 법령을 위반하지 않는 범위에서 약관을 변경할 수 있으며, 변경 시 적용일과 변경 사유를 명시해 적용일 7일 전부터 서비스 화면에 공지합니다. 이용자에게 불리한 변경은 30일 전에 공지합니다.</p>
+
+<h2>제4조 (서비스의 제공)</h2>
+<p>회사는 다음 서비스를 제공합니다.</p>
+<ul>
+<li>AI 기반 사주·타로·점성술·자미두수·궁합 상담</li>
+<li>상담 결과 공유 기능</li>
+<li>운세 관련 정보 콘텐츠(블로그)</li>
+<li>그 밖에 회사가 추가로 개발하거나 제휴를 통해 제공하는 서비스</li>
+</ul>
+<p>서비스는 연중무휴 24시간 제공함을 원칙으로 하되, 시스템 점검·교체, 설비 장애, 통신 두절, 천재지변 등 불가피한 사유가 있는 경우 일시 중단될 수 있습니다.</p>
+
+<h2>제5조 (무료 이용과 질문권)</h2>
+<p>비회원은 3회, 회원은 7회까지 무료로 질문할 수 있습니다. 무료 횟수는 회사의 정책에 따라 변경될 수 있으며, 변경 시 사전에 공지합니다.</p>
+<p>무료 횟수를 모두 사용한 회원은 질문권을 구매해 이어서 이용할 수 있습니다. 구매한 질문권은 <b>구매일로부터 3개월</b> 동안 유효하며, 유효기간이 지난 잔여 횟수는 소멸합니다. 질문 차감은 무료 횟수와 쿠폰 횟수를 먼저 사용한 뒤 구매한 질문권에서 이루어지며, 구매분 중에서는 유효기간이 먼저 끝나는 것부터 차감됩니다.</p>
+
+<h2>제6조 (결제와 환불)</h2>
+<p>질문권 결제는 페이앱(PayApp)을 통한 신용카드, 계좌이체, 휴대폰 결제 등으로 이루어집니다.</p>
+<p>환불은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 다음과 같이 처리합니다.</p>
+<ul>
+<li>질문권을 한 번도 사용하지 않은 경우: 구매일로부터 7일 이내 전액 환불</li>
+<li>일부 사용한 경우: 사용한 횟수를 정가 기준으로 차감한 뒤 잔액 환불</li>
+<li>회사의 귀책 사유로 서비스를 이용하지 못한 경우: 해당 기간에 상응하는 금액 환불</li>
+</ul>
+<p>환불 요청은 카카오톡 ID newtr 또는 playskang@gmail.com으로 접수하며, 접수일로부터 3영업일 이내에 처리합니다.</p>
+
+<h2>제7조 (이용자의 의무)</h2>
+<p>이용자는 다음 행위를 해서는 안 됩니다.</p>
+<ul>
+<li>타인의 정보를 도용하거나 허위 정보를 등록하는 행위</li>
+<li>서비스를 자동화된 수단으로 과도하게 호출하거나 시스템에 부하를 주는 행위</li>
+<li>서비스의 콘텐츠를 무단으로 복제·배포하거나 상업적으로 이용하는 행위</li>
+<li>타인의 명예를 훼손하거나 불법적인 목적으로 서비스를 이용하는 행위</li>
+<li>회사의 사전 동의 없이 서비스를 영리 목적으로 재판매하는 행위</li>
+</ul>
+
+<h2>제8조 (서비스 내용의 성격과 책임의 한계)</h2>
+<p>서비스가 제공하는 모든 해석과 조언은 <b>전통 이론에 기반한 참고 정보</b>이며, 미래를 확정적으로 예측하거나 보증하지 않습니다. 서비스는 의료·법률·세무·투자 등 전문 자격을 요하는 조언을 제공하지 않으며, 이를 대체할 수 없습니다.</p>
+<p>이용자가 서비스의 해석을 근거로 내린 결정과 그 결과에 대한 책임은 이용자 본인에게 있습니다. 회사는 천재지변, 불가항력, 이용자의 귀책 사유로 발생한 손해에 대해 책임을 지지 않습니다.</p>
+
+<h2>제9조 (저작권)</h2>
+<p>서비스에 게시된 블로그 글, 이미지, 디자인 등 회사가 제작한 콘텐츠의 저작권은 회사에 있습니다. 이용자는 개인적·비상업적 목적으로 열람하고 출처를 밝혀 공유할 수 있으나, 회사의 사전 동의 없이 복제·전송·배포·2차 저작물 작성을 할 수 없습니다.</p>
+<p>AI가 생성한 상담 답변은 이용자가 자유롭게 활용할 수 있습니다.</p>
+
+<h2>제10조 (회원 탈퇴와 이용 제한)</h2>
+<p>회원은 언제든지 탈퇴를 요청할 수 있으며, 회사는 지체 없이 처리합니다. 회사는 이용자가 제7조의 의무를 위반한 경우 사전 통지 후 서비스 이용을 제한하거나 계약을 해지할 수 있습니다. 다만 긴급한 경우 사후에 통지할 수 있습니다.</p>
+
+<h2>제11조 (개인정보 보호)</h2>
+<p>회사는 이용자의 개인정보를 관련 법령에 따라 보호하며, 자세한 내용은 <a href="/privacy">개인정보처리방침</a>에서 정합니다.</p>
+
+<h2>제12조 (분쟁 해결)</h2>
+<p>서비스 이용과 관련해 분쟁이 발생한 경우 회사와 이용자는 성실히 협의해 해결합니다. 협의가 이루어지지 않을 경우 관할 법원은 민사소송법에 따릅니다. 이 약관은 대한민국 법령에 따라 해석됩니다.</p>
+
+<h2>부칙</h2>
+<p>이 약관은 2026년 10월 24일부터 시행합니다.</p>`,
+  }));
+
+  console.log('고정 페이지: guide, about, terms');
+  console.log(`글 ${posts.length}편, 카테고리 ${usedCats.length}개 생성`);
+  console.log('카테고리:', usedCats.map((c) => `${c} ${posts.filter((p) => p.category === c).length}`).join(', '));
+  return { posts, usedCats, catNav, ctaBlock, layout };
+}
+
+await build();
