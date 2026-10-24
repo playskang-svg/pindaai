@@ -201,8 +201,8 @@ async function payappRequest(c, order, user) {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
     body: new URLSearchParams({
       cmd: 'payrequest', userid: c.PAYAPP.userId,
-      goodname: `PindaAI ${order.planName}`, price: String(order.price), recvphone: order.phone,
-      memo: `PindaAI 이용권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
+      goodname: `핀다AI ${order.planName}`, price: String(order.price), recvphone: order.phone,
+      memo: `핀다AI 질문권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
       smsuse: 'n',
       feedbackurl: `${c.BASE_URL}/api/pay/feedback`,
       returnurl: `${c.BASE_URL}/pay/return`,
@@ -408,7 +408,7 @@ async function handleApi(c, store, req, url) {
     if (!me) return json(401, { error: 'login_required' });
     const { planId, phone } = await readBody(req);
     const plan = PLANS.find(x => x.id === planId);
-    if (!plan) return json(400, { error: '이용권을 선택해 주세요.' });
+    if (!plan) return json(400, { error: '질문권을 선택해 주세요.' });
     const ph = normalizePhone(phone);
     if (!/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 정확히 입력해 주세요. (결제 안내 수신용)' });
     const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, questions: plan.questions, price: plan.price,
