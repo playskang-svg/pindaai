@@ -4,8 +4,17 @@
 //   발급된 쿠폰 목록: node tools/coupon.mjs --list
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const run = sql => execFileSync('npx', ['wrangler', 'd1', 'execute', 'pindaai', '--remote', '--json', '--command', sql], { cwd: new URL('..', import.meta.url), shell: true, encoding: 'utf8' });
+// SQL은 임시 파일로 전달 (Windows에서 --command 인자가 공백 단위로 쪼개지는 문제 회피)
+function run(sql) {
+  const f = path.join(os.tmpdir(), `pindaai-coupon-${process.pid}.sql`);
+  fs.writeFileSync(f, sql);
+  try { return execFileSync('npx', ['wrangler', 'd1', 'execute', 'pindaai', '--remote', '--json', '--yes', '--file', f], { cwd: new URL('..', import.meta.url), shell: true, encoding: 'utf8' }); }
+  finally { fs.unlinkSync(f); }
+}
 const q = s => s == null ? 'NULL' : "'" + String(s).replace(/'/g, "''") + "'";
 
 if (process.argv[2] === '--list') {
