@@ -5,8 +5,10 @@ main = "src/worker.js"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 
-# 도메인: 기존 터널 DNS 레코드는 그대로 두고 Worker 라우트가 앞에서 받습니다.
+# 도메인: 정식 주소 pinda.kr (커스텀 도메인) + 옛 주소(bizhelp.kr 하위)는 라우트로 받아 이동시킴
 routes = [
+  { pattern = "pinda.kr", custom_domain = true },
+  { pattern = "www.pinda.kr", custom_domain = true },
   { pattern = "pindaai.bizhelp.kr/*", zone_name = "bizhelp.kr" },
   { pattern = "paljjaai.bizhelp.kr/*", zone_name = "bizhelp.kr" },
 ]
@@ -24,7 +26,7 @@ database_name = "pindaai"
 database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
 
 [vars]
-BASE_URL = "https://pindaai.bizhelp.kr"
+BASE_URL = "https://pinda.kr"
 PAYMENT_ENABLED = "true"
 
 [observability]

@@ -4,8 +4,10 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
-function config(env) {
-  const BASE_URL = (env.BASE_URL || 'https://pindaai.bizhelp.kr').replace(/\/$/, '');
+// 서비스 주소: 정식 도메인 + 이전 기간 동안 함께 동작하는 옛 도메인. 로그인 콜백·쿠키는 접속한 도메인 기준
+const SERVE_HOSTS = ['pinda.kr', 'pindaai.bizhelp.kr'];
+function config(env, url) {
+  const BASE_URL = (url && SERVE_HOSTS.includes(url.hostname) ? url.origin : (env.BASE_URL || 'https://pinda.kr')).replace(/\/$/, '');
   const PAYAPP = {
     userId: env.PAYAPP_USER_ID, linkKey: env.PAYAPP_LINK_KEY, linkVal: env.PAYAPP_LINK_VAL, apiKey: env.PAYAPP_API_KEY,
     endpoint: 'https://api.payapp.kr/oapi/v2',
@@ -18,7 +20,7 @@ function config(env) {
     MAX_TOKENS: Number(env.CLAUDE_MAX_TOKENS || 16000),
     KEY: env.ANTHROPIC_API_KEY,
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
-    MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 10),
+    MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 7),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
     APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 20),   // 앱으로 접속해 로그인하면 1회 지급되는 무료 질문 수
     PAYAPP,
@@ -523,12 +525,12 @@ async function handleApi(c, store, req, url) {
 
 export default {
   async fetch(req, env) {
-    const c = config(env);
-    const store = db(env.DB);
     const url = new URL(req.url);
-    // 옛 도메인으로 들어오면 공식 주소로 이동
-    if (url.hostname === 'paljjaai.bizhelp.kr' && !url.pathname.startsWith('/api/pay/feedback')) {
-      return redirect(c.BASE_URL + url.pathname + url.search, { 'cache-control': 'no-store' });
+    const c = config(env, url);
+    const store = db(env.DB);
+    // www·옛 이름 도메인으로 들어오면 정식 주소로 이동 (결제 통보는 그대로 처리)
+    if (['www.pinda.kr', 'paljjaai.bizhelp.kr'].includes(url.hostname) && !url.pathname.startsWith('/api/pay/feedback')) {
+      return Response.redirect(`${env.BASE_URL || 'https://pinda.kr'}${url.pathname}${url.search}`, 301);
     }
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(c, store, req, url); }
