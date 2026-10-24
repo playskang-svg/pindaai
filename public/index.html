@@ -467,7 +467,7 @@ const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
 const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet'];
-function closeAll(){$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
+function closeAll(){$('#app').scrollTop=0;$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
 function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
 $('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
@@ -580,7 +580,8 @@ $('#passBtn').onclick=()=>{showWelcome(false);openPass()};
 
 /* ---------- 쿠폰 ---------- */
 // 로그인 전이면 로그인 먼저 (쿠폰은 계정에 적립)
-function openCoupon(){if(!auth.user)return open('#loginModal');$('#couponMsg').textContent='';$('#couponCode').value='';open('#couponSheet');$('#couponCode').focus()}
+// 입력칸 자동 포커스는 마우스 기기에서만 (모바일은 키보드가 창을 가리고, 창이 올라오는 중에 포커스하면 화면 전체가 밀려 올라감)
+function openCoupon(){if(!auth.user)return open('#loginModal');$('#couponMsg').textContent='';$('#couponCode').value='';open('#couponSheet');if(matchMedia('(hover:hover)').matches)setTimeout(()=>$('#couponCode').focus({preventScroll:true}),320)}
 $('#couponBtn0').onclick=openCoupon;
 $('#couponCode').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,13);e.target.value=v.replace(/^(PINDA)(\w{1,4})(\w{0,4})$/,(m,a,b,c)=>c?`${a}-${b}-${c}`:`${a}-${b}`)};
 $('#couponCode').onkeydown=e=>{if(e.key==='Enter')$('#couponBtn').click()};
