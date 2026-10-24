@@ -9,7 +9,7 @@ const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'public', 'blog');
 const SITE = 'https://pinda.kr';
 const BRAND = '핀다AI';
-const ADSENSE = process.env.ADSENSE_CLIENT || '';   // 예: ca-pub-0000000000000000
+const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
 /* ---------- 읽기 ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
