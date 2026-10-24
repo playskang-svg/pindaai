@@ -140,7 +140,7 @@ textarea::placeholder{color:var(--disabled)}
 .opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
 .send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.foot{text-align:center;padding:6px 0 12px;font-size:12px}.foot a{color:var(--text2);text-decoration:underline;cursor:pointer}
+.foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--text2)}
 
 /* drawer + sheet */
 .scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:.2s;z-index:20}
@@ -298,7 +298,7 @@ textarea::placeholder{color:var(--disabled)}
       <button class="send" id="send" disabled aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
   </div>
-  <div class="foot"><a id="company">회사 정보</a></div>
+  <div class="foot">애드블스 | kakaoID: newtr</div>
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer">
@@ -474,7 +474,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),chats:store.get('chats',[]),cur:[]};
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
-const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#bizModal','#installModal','#couponSheet'];
+const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet'];
 function closeAll(){$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
 function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
 $('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
@@ -508,14 +508,6 @@ $('#banner').onclick=e=>{
   toast('핀다AI 앱을 내려받고 있어요. 다운로드가 끝나면 파일을 열어 설치하세요');
 };
 $('#bannerX').onclick=()=>$('#banner').remove();
-$('#company').onclick=()=>{
-  const b=auth.biz||{};
-  const rows=b.type==='business'
-    ?[['상호',b.name],['대표자',b.ceo],['사업자등록번호',b.regNo],['통신판매업신고',b.mailOrderNo],['주소',b.address],['전화',b.phone],['이메일',b.email],['운영시간',b.hours]]
-    :[['판매자',b.ceo],['구분','개인 판매자 (페이앱 결제)'],['전화',b.phone],['이메일',b.email],['운영시간',b.hours]];
-  $('#bizList').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="none">미입력</span>'}</dd>`).join('');
-  open('#bizModal');
-};
 $('#toolBtn').onclick=()=>{renderTools();open('#toolSheet')};
 $('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
 // 원본과 같이: 비로그인 상태에서 프로필을 누르면 로그인 팝업
