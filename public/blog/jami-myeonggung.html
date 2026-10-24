@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -125,7 +127,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>자미두수의 별은 보조성까지 합치면 백 개가 넘지만, 뼈대는 단 열네 개의 주성입니다. 제왕의 별 자미(紫微)부터 개혁의 별 파군(破軍)까지, 14주성은 각각 뚜렷한 캐릭터를 가진 배역들이고, 이들이 어느 궁에 앉았는지가 명반 해석의 골격을 이룹니다.</p>
 <p>이 글에서는 명궁이 정해지는 원리, 북두·남두 성계로 나뉘는 14주성 전체의 성격, 내 주인공 별을 찾는 3단계 실습, 그리고 "제왕의 별이면 무조건 좋다"는 흔한 오해까지 차례로 살펴보겠습니다.</p>
 <h2 id="h1">명궁은 어떻게 정해지는가: 생월과 생시가 만나는 자리</h2>
-<p>명궁의 위치는 음력 생월(生月)과 태어난 시진(時辰)의 조합으로 정해집니다. 명반의 12궁은 자(子)부터 해(亥)까지 열두 지지(地支)의 자리에 고정되어 있는데, 인(寅)의 자리에서 생월만큼 순행한 뒤 그 지점에서 자시(子時)를 기점으로 생시만큼 역행해 멈춘 자리가 명궁이 됩니다. 계산 자체는 서비스가 해 주므로 외울 필요는 없지만, "달과 시간의 교차점이 명궁"이라는 원리는 기억해 둘 만합니다.</p>
+<p>명궁의 위치는 음력 생월(生月)과 태어난 시진(時辰)의 조합으로 정해집니다. 명반의 12궁은 자(子)부터 해(亥)까지 열두 지지(地支)의 자리에 고정되어 있는데, 인(寅)의 자리에서 생월만큼 순행한 뒤 그 지점에서 자시(子時)를 기점으로 생시만큼 역행해 멈춘 자리가 명궁이 됩니다. 계산 자체는 서비스가 해 주므로 외울 필요는 없지만, "달과 시간의 교차점이 명궁"이라는 원리는 기억해 둘 만합니다.</p><figure class="fig"><img src="/blog/art/jami-myeonggung-s1.svg" alt="명궁은 어떻게 정해지는가: 생월과 생시가 만나는 자리" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 명궁은 어떻게 정해지는가: 생월과 생시가 만나는 자리</figcaption></figure>
 <p>이 원리가 말해 주는 것이 있습니다. 같은 날 태어나도 시진(2시간 단위)이 다르면 명궁이 달라지고, 명궁이 달라지면 12궁 전체의 배치와 별들의 좌석이 연쇄적으로 바뀝니다. 자미두수에서 출생 시각이 결정적으로 중요한 이유이며, 출생 시각으로 상승궁이 정해지고 그로부터 12하우스가 배열되는 서양 점성술과 정확히 같은 구조의 고민입니다.</p>
 <p>명궁이 정해지면 생년 천간과 생일에 따라 자미성의 위치가 결정되고, 나머지 열세 개 주성이 정해진 규칙대로 각 궁에 배치됩니다. 명궁에 주성이 두 개 앉기도 하고, 하나도 없는 경우(무주성 명궁)도 있는데, 이때는 맞은편 궁(천이궁)의 별을 빌려 읽습니다.</p>
 <h2 id="h2">14주성의 계보: 북두와 남두, 두 성계의 역사</h2>
@@ -156,14 +159,16 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/jami-myeonggung-1.svg" alt="▲ 14주성은 자미성을 황제로 하는 조정의 배역처럼 각자 고유한 직분을 갖습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 14주성은 자미성을 황제로 하는 조정의 배역처럼 각자 고유한 직분을 갖습니다.</figcaption></figure>
 <h2 id="h3">실습: 내 명궁과 주인공 별을 찾는 3단계</h2>
-<p>내 주인공 별을 찾는 과정은 명반 작성, 명궁 확인, 배역 읽기의 세 단계면 충분합니다. 다음 순서로 진행해 보시기 바랍니다.</p>
+<p>내 주인공 별을 찾는 과정은 명반 작성, 명궁 확인, 배역 읽기의 세 단계면 충분합니다. 다음 순서로 진행해 보시기 바랍니다.</p><figure class="fig"><img src="/blog/art/jami-myeonggung-s2.svg" alt="실습: 내 명궁과 주인공 별을 찾는 3단계" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 실습: 내 명궁과 주인공 별을 찾는 3단계</figcaption></figure>
 <ol>
 <li><b>1단계 — 명반 작성:</b> 생년월일, 출생 시각, 성별을 명반 작성 서비스나 사주·운세 AI 상담 서비스에 입력합니다. 출생 시각이 시진 경계(예: 23시, 01시, 03시 등 홀수 시 정각) 부근이라면 앞뒤 시진의 명반을 모두 뽑아 두십시오.</li>
 <li><b>2단계 — 명궁과 주성 확인:</b> 명반에서 '명궁(命宮)'이라 표시된 칸을 찾고, 그 안의 주성을 확인합니다. 주성이 둘이면 두 배역의 복합 캐릭터로, 주성이 없으면 맞은편 천이궁의 별을 빌려(차성안궁) 읽습니다.</li>
 <li><b>3단계 — 배역과 삶 대조:</b> 내 주성의 기질 설명을 읽고, 실제 삶에서 그 기질이 드러난 장면(일 처리 방식, 관계의 태도, 반복되는 선택)을 세 가지 적어 봅니다. 맞는 부분과 어긋나는 부분을 구분해 두면, 이후 사화와 보조성을 배울 때 어긋남의 이유가 풀리는 경험을 하게 됩니다.</li>
 </ol>
 <h2 id="h4">사례로 보는 명궁: 배역을 알면 연기가 편해진다</h2>
-<p>명궁 해석이 상담에서 어떻게 쓰이는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>명궁 해석이 상담에서 어떻게 쓰이는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/jami-myeonggung-s3.svg" alt="사례로 보는 명궁: 배역을 알면 연기가 편해진다" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 명궁: 배역을 알면 연기가 편해진다</figcaption></figure>
 <p><b>사례 1 — 명궁에 칠살이 앉은 30대 R씨.</b> 조직 생활 10년 차, 상사의 지시를 그대로 따르는 일이 유독 소모적이라며 자신이 사회성 부족이 아닌지 고민했습니다. 칠살은 독립적 결단과 돌파의 선봉장 별로, 지시받는 자리보다 권한과 책임이 함께 주어지는 자리에서 힘이 나는 배역입니다. R씨는 사내에서 독립 프로젝트 리더 역할을 자원하는 방향으로 전략을 바꾸었고, "성격 결함이 아니라 배역에 안 맞는 무대였다"는 말에 오래 묵은 자책을 내려놓았습니다.</p>
 <p><b>사례 2 — 명궁에 천동이 앉은 20대 S씨.</b> 주변의 치열한 스펙 경쟁 속에서 욕심이 적고 느긋한 자신이 "야망 없는 사람"처럼 느껴진다고 했습니다. 천동은 복을 누리고 사람을 편안하게 하는 별로, 경쟁의 선봉보다 분위기와 관계의 질을 지키는 자리에서 가치가 드러납니다. S씨는 속도전 대신 지속 가능한 직무(교육·상담 계열)로 방향을 좁혔습니다. 배역을 알자 비교가 줄고 동선이 선명해진 경우입니다.</p>
 <h2 id="h5">흔한 오해 바로잡기: "자미성이 명궁이면 제왕의 팔자다?"</h2>

@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -130,7 +132,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-natal-intro-1.svg" alt="▲ 출생 차트의 전통은 기원전 410년경 바빌로니아 점토판까지 거슬러 올라갑니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 출생 차트의 전통은 기원전 410년경 바빌로니아 점토판까지 거슬러 올라갑니다.</figcaption></figure>
 <h2 id="h2">차트를 구성하는 네 가지 층: 행성, 별자리, 하우스, 어스펙트</h2>
-<p>네이탈 차트의 모든 정보는 행성, 별자리, 하우스, 어스펙트라는 네 층의 조합으로 환원됩니다. 이 문법만 익히면 어떤 차트도 같은 방식으로 읽을 수 있습니다.</p>
+<p>네이탈 차트의 모든 정보는 행성, 별자리, 하우스, 어스펙트라는 네 층의 조합으로 환원됩니다. 이 문법만 익히면 어떤 차트도 같은 방식으로 읽을 수 있습니다.</p><figure class="fig"><img src="/blog/art/astro-natal-intro-s1.svg" alt="차트를 구성하는 네 가지 층: 행성, 별자리, 하우스, 어스펙트" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 차트를 구성하는 네 가지 층: 행성, 별자리, 하우스, 어스펙트</figcaption></figure>
 <ul>
 <li><b>행성(Planet) — 무엇이:</b> 삶의 기능들입니다. 태양은 정체성, 달은 감정, 수성은 사고와 소통, 금성은 사랑과 가치, 화성은 추진력, 목성은 확장, 토성은 책임과 구조를 담당하고, 천왕성·해왕성·명왕성은 세대적 변화의 흐름을 상징합니다.</li>
 <li><b>별자리(Sign) — 어떻게:</b> 각 기능이 발휘되는 스타일입니다. 같은 화성이라도 양자리에서는 즉각 돌파하고, 천칭자리에서는 협상으로 움직입니다.</li>
@@ -166,11 +169,13 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-natal-intro-2.svg" alt="▲ 차트 읽기는 빅 쓰리에서 시작해 원소 균형, 하우스, 어스펙트 순으로 좁혀 갑니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 차트 읽기는 빅 쓰리에서 시작해 원소 균형, 하우스, 어스펙트 순으로 좁혀 갑니다.</figcaption></figure>
 <h2 id="h5">사례로 보는 차트 읽기: 표지와 목차가 다를 때</h2>
-<p>차트의 네 층이 실제로 어떻게 조합되는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>차트의 네 층이 실제로 어떻게 조합되는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/astro-natal-intro-s2.svg" alt="사례로 보는 차트 읽기: 표지와 목차가 다를 때" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 차트 읽기: 표지와 목차가 다를 때</figcaption></figure>
 <p><b>사례 1 — "별자리 설명이 하나도 안 맞아요"라던 20대 N씨.</b> 태양 쌍둥이자리인데 수다스럽기는커녕 과묵하다는 것이었습니다. 차트를 열어 보니 태양 옆에 토성이 합(컨정션)으로 붙어 있고 달은 전갈자리였습니다. 쌍둥이자리의 호기심이 토성의 신중함으로 눌리고, 전갈자리 달의 깊이가 더해진 구조입니다. N씨는 "말수가 적은 것이 아니라 말을 고르는 사람"이라는 해석에 비로소 고개를 끄덕였습니다. 태양 별자리 하나로는 결코 보이지 않던 그림입니다.</p>
 <p><b>사례 2 — 진로를 고민하던 30대 O씨.</b> 원소를 세어 보니 물 원소에 행성이 다섯 개, 공기 원소는 하나도 없었습니다. 공감과 몰입은 탁월하지만 거리 두기와 객관화가 과제인 배치입니다. 9하우스의 스텔리움은 교육과 탐구의 무대를 가리켰고, O씨는 상담 교육 분야로 방향을 좁히되 "감정과 분석을 분리하는 훈련"을 병행 과제로 삼았습니다. 차트는 답을 주지 않았지만, 질문을 정리해 주었습니다.</p>
 <h2 id="h6">흔한 오해 바로잡기: "차트는 정해진 운명의 판결문이다?"</h2>
-<p>가장 큰 오해는 네이탈 차트를 바꿀 수 없는 운명의 선고로 읽는 것입니다. 현대 점성술의 주류 관점은 차트를 "타고난 기질과 잠재력의 지도"로 보며, 같은 배치라도 어떤 수준으로 살아낼지는 당사자의 선택에 달려 있다고 봅니다. 스퀘어(90도)가 많은 차트가 고난의 예고가 아니라 추진력의 배선도인 것처럼, 지도는 지형을 보여줄 뿐 경로는 운전자가 정합니다.</p>
+<p>가장 큰 오해는 네이탈 차트를 바꿀 수 없는 운명의 선고로 읽는 것입니다. 현대 점성술의 주류 관점은 차트를 "타고난 기질과 잠재력의 지도"로 보며, 같은 배치라도 어떤 수준으로 살아낼지는 당사자의 선택에 달려 있다고 봅니다. 스퀘어(90도)가 많은 차트가 고난의 예고가 아니라 추진력의 배선도인 것처럼, 지도는 지형을 보여줄 뿐 경로는 운전자가 정합니다.</p><figure class="fig"><img src="/blog/art/astro-natal-intro-s3.svg" alt="흔한 오해 바로잡기: &quot;차트는 정해진 운명의 판결문이다?&quot;" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 흔한 오해 바로잡기: &quot;차트는 정해진 운명의 판결문이다?&quot;</figcaption></figure>
 <p>"별자리는 태양 별자리가 전부"라는 통념도 입문 단계에서 바로잡아야 합니다. 차트에는 열 개의 행성이 각기 다른 별자리에 놓이므로, 한 사람 안에 여러 별자리가 공존합니다. 잡지 운세가 안 맞는 것은 점성술 전체의 실패가 아니라 12분의 1 요약의 한계입니다. 마지막으로 "어려운 차트, 좋은 차트가 따로 있다"는 오해도 있습니다. 점성가들은 쉬운 차트(트라인 위주)는 안주가, 어려운 차트(스퀘어 위주)는 소진이 각자의 함정이라고 말합니다. 어떤 차트든 과제와 자원을 함께 담고 있습니다.</p>
 <h2 id="h7">자주 묻는 질문</h2>
 <h3>출생 차트는 어떻게 뽑나요?</h3>

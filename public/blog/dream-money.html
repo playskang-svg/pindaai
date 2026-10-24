@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -138,7 +140,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>돈을 받는 꿈은 누가, 어떤 마음으로 주었는지가 핵심입니다. 윗사람이나 귀인에게 받는 꿈은 인정과 후원, 좋은 제안으로 풀이되는 경우가 많습니다. 고인이 된 조상이 돈을 주는 꿈은 조상의 보살핌이 재물의 형태로 전해진다고 보아 전통적으로 대표적인 길몽으로 꼽혔습니다. 반면 모르는 사람이 억지로 돈을 쥐여주는 꿈은 부담스러운 부탁이나 거절하기 어려운 제안이 다가온다는 신호로 읽는 풀이도 있습니다.</p>
 
 <h2 id="h3">상황별 돈꿈·똥꿈 풀이 한눈에 보기</h2>
-<p>돈꿈과 똥꿈은 상황에 따라 길과 흉의 풀이가 엇갈리며, 전통 풀이의 분기점은 대체로 "내가 그것을 받아들였는가, 밀어냈는가"입니다. 대표 상황을 표로 정리했습니다.</p>
+<p>돈꿈과 똥꿈은 상황에 따라 길과 흉의 풀이가 엇갈리며, 전통 풀이의 분기점은 대체로 "내가 그것을 받아들였는가, 밀어냈는가"입니다. 대표 상황을 표로 정리했습니다.</p><figure class="fig"><img src="/blog/art/dream-money-s1.svg" alt="상황별 돈꿈·똥꿈 풀이 한눈에 보기" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 상황별 돈꿈·똥꿈 풀이 한눈에 보기</figcaption></figure>
 <table>
 <thead>
 <tr><th>꿈속 상황</th><th>전통 해몽의 풀이</th><th>심리학적 읽기</th></tr>
@@ -164,7 +167,8 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>심리학에서 꿈속의 돈은 재물이 아니라 내 에너지와 자존감의 상태를 비춥니다.</figcaption></figure>
 
 <h2 id="h5">사례로 보는 돈꿈 해석</h2>
-<p>아래는 상담 사례를 재구성한 가상의 익명 예시이며, 실존 인물과 무관합니다.</p>
+<p>아래는 상담 사례를 재구성한 가상의 익명 예시이며, 실존 인물과 무관합니다.</p><figure class="fig"><img src="/blog/art/dream-money-s2.svg" alt="사례로 보는 돈꿈 해석" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 돈꿈 해석</figcaption></figure>
 <p>사례 1. 30대 프리랜서 A씨는 수입이 불규칙하던 시기에 지갑을 통째로 잃어버리는 꿈을 반복해서 꾸었습니다. 역몽이니 돈이 들어올 것이라는 주변의 말과 달리, 상담에서는 수입 불안정에서 오는 통제감 상실로 읽었습니다. A씨는 고정 수입원을 하나 확보한 뒤부터 같은 꿈을 거의 꾸지 않게 되었습니다.</p>
 <p>사례 2. 50대 주부 B씨는 마당 가득 쌓인 거름 더미에 발이 푹 빠지는 꿈을 꾸고 복권을 샀지만 당첨되지 않았습니다. 대신 꿈을 꾼 주에 오래 미뤄 온 전세 계약 문제가 뜻밖에 순조롭게 풀렸습니다. B씨는 꿈이 당첨을 예고한 것이 아니라, 묵은 문제가 풀릴 즈음의 홀가분한 기대감이 꿈으로 나타난 것 같다고 돌아보았습니다.</p>
 <p>사례 3. 20대 직장인 C씨는 돌아가신 할아버지가 흰 봉투에 든 돈을 건네는 꿈을 꾸었습니다. 입사 후 첫 인사평가를 앞두고 긴장하던 시기였습니다. 전통 풀이로는 조상의 보살핌을 뜻하는 길몽, 심리적으로는 "인정받고 싶은 마음"과 어른의 응원에 대한 그리움이 겹친 꿈으로 읽혔고, C씨는 꿈 덕분에 평가를 앞둔 마음이 한결 든든해졌다고 말했습니다.</p>

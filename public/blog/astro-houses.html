@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -125,7 +127,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>태양 별자리 운세에 익숙한 독자가 출생 차트를 처음 펼치면 가장 낯선 것이 바로 이 열두 칸입니다. 같은 사자자리 태양이라도 10하우스에 있으면 커리어 무대에서, 4하우스에 있으면 가정이라는 무대에서 빛나려 합니다. 별자리 지식에 하우스를 더하는 순간, 평면적이던 해석이 입체가 됩니다.</p>
 <p>이 글에서는 하우스 체계의 2,000년 역사, 열두 하우스 각각의 의미를 담은 전체 정리표, 앵귤러·석시던트·케이던트라는 세 그룹의 구조, 그리고 내 차트에서 하우스를 읽는 3단계 실습까지 차례로 안내하겠습니다.</p>
 <h2 id="h1">하우스란 무엇인가: 별자리와 하우스의 역할 분담</h2>
-<p>하우스는 출생 순간의 지평선과 자오선을 기준으로 하늘을 열두 구역으로 나눈 것이며, 행성·별자리·하우스는 각각 "무엇이, 어떻게, 어디서"라는 세 질문에 답합니다. 행성이 배우라면 별자리는 연기 스타일이고, 하우스는 그 배우가 서는 무대입니다.</p>
+<p>하우스는 출생 순간의 지평선과 자오선을 기준으로 하늘을 열두 구역으로 나눈 것이며, 행성·별자리·하우스는 각각 "무엇이, 어떻게, 어디서"라는 세 질문에 답합니다. 행성이 배우라면 별자리는 연기 스타일이고, 하우스는 그 배우가 서는 무대입니다.</p><figure class="fig"><img src="/blog/art/astro-houses-s1.svg" alt="하우스란 무엇인가: 별자리와 하우스의 역할 분담" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 하우스란 무엇인가: 별자리와 하우스의 역할 분담</figcaption></figure>
 <p>예를 들어 수성(소통의 행성)이 전갈자리(깊이 파고드는 스타일)에 있고 그 자리가 6하우스(일과 일상)라면, 이 사람의 집요한 분석력은 직장의 실무 현장에서 가장 잘 발휘됩니다. 같은 전갈자리 수성이 11하우스(공동체)에 있다면 그 통찰은 모임과 네트워크 활동에서 드러납니다. 별자리는 그대로인데 무대가 달라지면 삶의 풍경이 달라지는 것, 이것이 하우스가 필요한 이유입니다.</p>
 <p>하우스의 배치는 상승궁(Ascendant)에서 시작됩니다. 출생 순간 동쪽 지평선 지점이 1하우스의 문이 되고, 거기서부터 반시계 방향으로 12개의 방이 이어집니다. 그래서 하우스 해석에는 정확한 출생 시각과 장소가 필수입니다.</p>
 <h2 id="h2">하우스 체계의 역사: 헬레니즘의 열두 자리에서 하우스 전쟁까지</h2>
@@ -134,7 +137,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-houses-1.svg" alt="▲ 열두 하우스 체계는 헬레니즘 시대에 성립해 2,000년 넘게 다듬어져 왔습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 열두 하우스 체계는 헬레니즘 시대에 성립해 2,000년 넘게 다듬어져 왔습니다.</figcaption></figure>
 <h2 id="h3">12하우스 전체 정리: 열두 무대의 지도</h2>
-<p>열두 하우스는 1하우스의 '나'에서 출발해 12하우스의 '나를 넘어선 것'까지, 한 사람의 삶이 확장되는 여정을 그립니다. 전반부(1~6하우스)가 개인의 형성이라면 후반부(7~12하우스)는 타인과 세계와의 만남입니다. 전체 지도를 표로 정리하면 다음과 같습니다.</p>
+<p>열두 하우스는 1하우스의 '나'에서 출발해 12하우스의 '나를 넘어선 것'까지, 한 사람의 삶이 확장되는 여정을 그립니다. 전반부(1~6하우스)가 개인의 형성이라면 후반부(7~12하우스)는 타인과 세계와의 만남입니다. 전체 지도를 표로 정리하면 다음과 같습니다.</p><figure class="fig"><img src="/blog/art/astro-houses-s2.svg" alt="12하우스 전체 정리: 열두 무대의 지도" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 12하우스 전체 정리: 열두 무대의 지도</figcaption></figure>
 <table>
 <thead>
 <tr><th>하우스</th><th>핵심 주제</th><th>구체적 영역</th><th>전통 명칭</th></tr>

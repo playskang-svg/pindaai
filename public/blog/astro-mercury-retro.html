@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -130,10 +132,12 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-mercury-retro-1.svg" alt="▲ 수성 역행은 공전 속도가 다른 두 행성이 만드는 착시로, 실제 궤도는 바뀌지 않습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 수성 역행은 공전 속도가 다른 두 행성이 만드는 착시로, 실제 궤도는 바뀌지 않습니다.</figcaption></figure>
 <h2 id="h2">역행 관측의 역사: 바빌로니아 점토판에서 코페르니쿠스까지</h2>
-<p>행성의 역행은 수천 년 전부터 기록된 가장 오래된 천문 관측 주제 중 하나입니다. 기원전 7세기 무렵부터 바빌로니아의 천문 일지(Astronomical Diaries) 점토판에는 수성을 포함한 행성들의 역행 구간이 꾸준히 기록되었고, 점술가들은 이를 국가적 징조 해석에 활용했습니다.</p>
+<p>행성의 역행은 수천 년 전부터 기록된 가장 오래된 천문 관측 주제 중 하나입니다. 기원전 7세기 무렵부터 바빌로니아의 천문 일지(Astronomical Diaries) 점토판에는 수성을 포함한 행성들의 역행 구간이 꾸준히 기록되었고, 점술가들은 이를 국가적 징조 해석에 활용했습니다.</p><figure class="fig"><img src="/blog/art/astro-mercury-retro-s1.svg" alt="역행 관측의 역사: 바빌로니아 점토판에서 코페르니쿠스까지" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 역행 관측의 역사: 바빌로니아 점토판에서 코페르니쿠스까지</figcaption></figure>
 <p>그리스 천문학은 이 "뒤로 가는 행성"을 설명하기 위해 주전원(Epicycle) 이론을 고안했고, 2세기 프톨레마이오스는 『알마게스트(Almagest)』에서 이를 수학적으로 집대성했습니다. 같은 저자의 점성술서 『테트라비블로스(Tetrabiblos)』에서 역행 행성은 그 힘이 약해지거나 안으로 향하는 상태로 해석되었습니다. 1543년 코페르니쿠스의 태양 중심설이 역행을 행성 간 속도 차이의 착시로 깔끔하게 설명하면서 천문학적 수수께끼는 풀렸지만, 점성술에서는 "에너지가 안으로 향하는 시기"라는 상징적 해석이 이어졌습니다. 흥미롭게도 "수성 역행 때문에 일이 꼬인다"는 대중적 밈은 1970년대 이후 서구 대중 점성술과 미디어를 통해 퍼진 비교적 최근의 문화 현상입니다.</p>
 <h2 id="h3">소문과 진실: 수성 역행에 대한 오해 바로잡기</h2>
-<p>가장 큰 오해는 "수성 역행 중에는 모든 일이 꼬인다"는 통념으로, 점성술 전통의 해석은 그보다 훨씬 좁고 구체적입니다. 역행의 상징은 수성이 관장하는 영역(소통, 문서, 이동, 정보, 기계)에 한정되며, 성격도 "재앙"이 아니라 "속도를 늦추고 되돌아보라"는 브레이크에 가깝습니다. 대중적 소문과 전통 해석을 비교하면 다음과 같습니다.</p>
+<p>가장 큰 오해는 "수성 역행 중에는 모든 일이 꼬인다"는 통념으로, 점성술 전통의 해석은 그보다 훨씬 좁고 구체적입니다. 역행의 상징은 수성이 관장하는 영역(소통, 문서, 이동, 정보, 기계)에 한정되며, 성격도 "재앙"이 아니라 "속도를 늦추고 되돌아보라"는 브레이크에 가깝습니다. 대중적 소문과 전통 해석을 비교하면 다음과 같습니다.</p><figure class="fig"><img src="/blog/art/astro-mercury-retro-s2.svg" alt="소문과 진실: 수성 역행에 대한 오해 바로잡기" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 소문과 진실: 수성 역행에 대한 오해 바로잡기</figcaption></figure>
 <table>
 <thead>
 <tr><th>흔한 소문</th><th>점성술적 해석의 실제</th></tr>
@@ -158,7 +162,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-mercury-retro-2.svg" alt="▲ 역행 전후의 섀도우 기간까지 포함하면 한 사이클의 영향권은 약 7~8주로 해석됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 역행 전후의 섀도우 기간까지 포함하면 한 사이클의 영향권은 약 7~8주로 해석됩니다.</figcaption></figure>
 <h2 id="h5">실습: 역행 기간을 점검의 기회로 바꾸는 3단계</h2>
-<p>수성 역행 기간의 전통적 조언은 금지가 아니라 재확인이며, 키워드는 "re-"가 붙는 동사들입니다. 재검토(review), 재협상(renegotiate), 수리(repair), 재회(reunite), 휴식(rest). 다음 3단계로 실천해 보시기 바랍니다.</p>
+<p>수성 역행 기간의 전통적 조언은 금지가 아니라 재확인이며, 키워드는 "re-"가 붙는 동사들입니다. 재검토(review), 재협상(renegotiate), 수리(repair), 재회(reunite), 휴식(rest). 다음 3단계로 실천해 보시기 바랍니다.</p><figure class="fig"><img src="/blog/art/astro-mercury-retro-s3.svg" alt="실습: 역행 기간을 점검의 기회로 바꾸는 3단계" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 실습: 역행 기간을 점검의 기회로 바꾸는 3단계</figcaption></figure>
 <ol>
 <li><b>1단계 — 날짜 파악:</b> 점성술 달력이나 천문력(Ephemeris)에서 올해의 수성 역행 기간과, 역행이 일어나는 별자리를 확인해 달력에 표시합니다. 섀도우 기간까지 넉넉히 잡아 두면 좋습니다.</li>
 <li><b>2단계 — 영역별 점검 루틴:</b> 계약과 문서는 서명 전에 조항을 한 번 더 읽고 구두 합의는 서면으로 남깁니다. 메일은 수신인과 첨부파일을 발송 전에 확인하고, 교통편은 여유 있게 예약하며, 중요한 파일은 백업합니다.</li>
@@ -166,7 +171,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 </ol>
 <p>흥미로운 점은 이 조언들이 점성술을 믿지 않는 사람에게도 유익하다는 사실입니다. 백업, 재확인, 신중한 서명은 언제나 좋은 습관이며, 수성 역행은 그 습관을 1년에 서너 번 상기시키는 달력 역할을 하는 셈입니다.</p>
 <h2 id="h6">사례로 보는 수성 역행: 꼬임과 점검 사이</h2>
-<p>역행 기간의 상징이 실제 상담에서 어떻게 다뤄지는지, 상담 사례를 재구성한 예시 두 가지로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>역행 기간의 상징이 실제 상담에서 어떻게 다뤄지는지, 상담 사례를 재구성한 예시 두 가지로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/astro-mercury-retro-s4.svg" alt="사례로 보는 수성 역행: 꼬임과 점검 사이" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 수성 역행: 꼬임과 점검 사이</figcaption></figure>
 <p><b>사례 1 — 이직 계약을 앞둔 30대 E씨.</b> 역행 기간에 연봉 협상이 두 번 연기되고 계약서 조항이 갑자기 바뀌어 "역행 때문에 일이 틀어지는 것 아니냐"며 불안해했습니다. 상담에서는 역행을 "중단 신호"가 아니라 "정독 신호"로 읽자고 제안했고, E씨는 조항을 꼼꼼히 재검토하는 과정에서 모호했던 성과급 조건을 발견해 수정 요청을 했습니다. 서명은 역행 이후로 미뤄졌지만, 결과적으로 더 명확한 계약이 되었습니다.</p>
 <p><b>사례 2 — 옛 친구에게 연락을 받은 20대 F씨.</b> 수년 전 오해로 멀어진 친구가 역행 기간에 먼저 연락해 왔습니다. "역행 때 돌아온 인연은 다시 떠난다"는 속설 때문에 망설였지만, 상담에서는 역행의 전통적 의미가 "재회 금지"가 아니라 "미완의 대화를 마무리할 기회"임을 설명했습니다. F씨는 쌓여 있던 오해를 풀었고, 관계를 이어갈지는 역행과 무관하게 두 사람의 몫으로 남겨 두었습니다.</p>
 <h2 id="h7">자주 묻는 질문</h2>

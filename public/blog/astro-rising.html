@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -131,11 +133,13 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-rising-1.svg" alt="▲ 상승궁은 출생 순간 동쪽 지평선에 걸려 있던 별자리로, 차트 전체의 기준점이 됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 상승궁은 출생 순간 동쪽 지평선에 걸려 있던 별자리로, 차트 전체의 기준점이 됩니다.</figcaption></figure>
 <h2 id="h2">상승궁의 유래와 역사: '호로스코프'라는 말의 기원</h2>
-<p>상승궁은 서양 점성술에서 가장 오래된 핵심 개념 중 하나로, '호로스코프(Horoscope)'라는 단어 자체가 상승궁에서 나왔습니다. 그리스어 호로스코포스(horoskopos)는 "시간을 지켜보는 것"이라는 뜻으로, 본래 출생 순간 동쪽 지평선에 떠오르는 지점, 즉 상승궁을 가리키는 말이었습니다.</p>
+<p>상승궁은 서양 점성술에서 가장 오래된 핵심 개념 중 하나로, '호로스코프(Horoscope)'라는 단어 자체가 상승궁에서 나왔습니다. 그리스어 호로스코포스(horoskopos)는 "시간을 지켜보는 것"이라는 뜻으로, 본래 출생 순간 동쪽 지평선에 떠오르는 지점, 즉 상승궁을 가리키는 말이었습니다.</p><figure class="fig"><img src="/blog/art/astro-rising-s1.svg" alt="상승궁의 유래와 역사: &#39;호로스코프&#39;라는 말의 기원" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 상승궁의 유래와 역사: &#39;호로스코프&#39;라는 말의 기원</figcaption></figure>
 <p>역사를 거슬러 올라가면, 기원전 5세기경 바빌로니아에서 황도를 12등분한 황도대(Zodiac) 체계가 정립되었고, 기원전 2~1세기 헬레니즘 시대의 이집트 알렉산드리아에서 개인의 출생 순간을 기준으로 차트를 세우는 탄생 점성술(Natal Astrology)이 꽃피었습니다. 이때 상승궁이 차트 해석의 출발점으로 자리 잡았습니다. 2세기에 클라우디오스 프톨레마이오스(Claudios Ptolemaios)가 저술한 『테트라비블로스(Tetrabiblos)』는 상승궁을 포함한 점성술 체계를 집대성해 이후 1,500년 넘게 유럽과 이슬람 세계의 표준 교과서가 되었습니다.</p>
 <p>20세기 들어 심리학과 결합한 현대 점성술이 성립하면서 상승궁의 해석도 달라졌습니다. 운명의 표지판이라는 고전적 의미에서, 분석심리학의 '페르소나(Persona)' 개념과 연결된 "세상을 향해 쓰는 사회적 가면"이라는 심리적 의미로 무게중심이 옮겨 온 것입니다.</p>
 <h2 id="h3">태양·달·상승궁 세 기둥, 그리고 원소별 첫인상</h2>
-<p>현대 점성술은 한 사람을 이해할 때 태양, 달, 상승궁의 세 지점을 가장 먼저 봅니다. 태양(Sun)은 핵심 정체성과 삶의 방향을, 달(Moon)은 감정의 습관과 안정의 조건을, 상승궁은 첫인상과 낯선 상황에 대응하는 태도를 담당합니다. 이른바 "빅 쓰리(Big Three)"입니다.</p>
+<p>현대 점성술은 한 사람을 이해할 때 태양, 달, 상승궁의 세 지점을 가장 먼저 봅니다. 태양(Sun)은 핵심 정체성과 삶의 방향을, 달(Moon)은 감정의 습관과 안정의 조건을, 상승궁은 첫인상과 낯선 상황에 대응하는 태도를 담당합니다. 이른바 "빅 쓰리(Big Three)"입니다.</p><figure class="fig"><img src="/blog/art/astro-rising-s2.svg" alt="태양·달·상승궁 세 기둥, 그리고 원소별 첫인상" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 태양·달·상승궁 세 기둥, 그리고 원소별 첫인상</figcaption></figure>
 <p>비유하자면 태양이 연극의 주제라면 달은 배우의 내면 감정이고, 상승궁은 무대 의상과 등장하는 방식입니다. 처음 만난 사람이 보는 것은 주제도 내면도 아닌 의상과 걸음걸이이기에, 첫인상 평가는 태양 별자리보다 상승궁과 일치하는 경우가 많습니다. 12개의 상승궁을 네 원소로 묶으면 큰 그림이 잡힙니다.</p>
 <table>
 <thead>
@@ -159,7 +163,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-rising-2.svg" alt="▲ 출생 차트에서 상승궁(ASC)은 차트 왼쪽 동쪽 지평선 지점에 표시됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 출생 차트에서 상승궁(ASC)은 차트 왼쪽 동쪽 지평선 지점에 표시됩니다.</figcaption></figure>
 <h2 id="h5">사례로 보는 상승궁: 내면과 외면의 간극</h2>
-<p>상승궁 개념이 실제로 어떻게 작동하는지, 상담 사례를 재구성한 예시 두 가지로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>상승궁 개념이 실제로 어떻게 작동하는지, 상담 사례를 재구성한 예시 두 가지로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/astro-rising-s3.svg" alt="사례로 보는 상승궁: 내면과 외면의 간극" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 상승궁: 내면과 외면의 간극</figcaption></figure>
 <p><b>사례 1 — 태양 물고기자리, 상승궁 사자자리인 30대 직장인 A씨.</b> 스스로는 혼자 있는 시간이 꼭 필요한 내향적인 사람이라고 느끼지만, 회사에서는 "늘 당당하고 발표를 잘하는 사람"으로 통합니다. 모임에서 가만히 있어도 주목받는 일이 잦아 피곤하다고 했습니다. 사자자리 상승궁의 존재감이 먼저 보이고, 물고기자리 태양의 섬세함은 가까워진 뒤에야 드러나는 전형적인 구조입니다. A씨에게는 "가면이 거짓이 아니라 통로"라는 관점이 도움이 되었습니다.</p>
 <p><b>사례 2 — 태양 양자리, 상승궁 처녀자리인 20대 대학원생 B씨.</b> 내면은 결단이 빠르고 경쟁심이 강한데, 주변에서는 "신중하고 깐깐한 사람"이라는 평을 듣습니다. 첫 만남에서 지나치게 조심스러워 보여 추진력을 저평가받는 것이 고민이었습니다. 상승궁의 필터를 이해한 뒤, 중요한 자리에서는 의식적으로 결론을 먼저 말하는 연습을 하면서 간극이 줄었다고 합니다.</p>
 <p>두 사례의 공통점은, 상승궁을 알고 나서 "남들의 평가가 틀린 것도, 내 느낌이 틀린 것도 아니었다"는 안도감을 얻었다는 점입니다. 상승궁은 내면과 외면의 간극에 이름을 붙여 주는 도구입니다.</p>

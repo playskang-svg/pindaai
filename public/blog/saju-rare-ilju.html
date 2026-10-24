@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -135,7 +137,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>경오일주는 무쇠(경금)가 한여름의 불(오화) 위에 앉은 구조로, 일지가 일간을 극하는 관성(官星) 자리입니다. 핵심 성격은 원칙과 명예를 중시하면서도 속정이 뜨거운 외강내유형이며, 긴장 속에서 단련될수록 빛나는 기질입니다.</p>
 <p>오화의 지장간(병화·기토·정화)에는 경금을 극하는 불과 함께 경금을 생하는 기토가 숨어 있습니다. 압박(관)과 지원(인)이 한자리에 공존하는 구조라, 책임이 무거운 환경에서 오히려 성장하는 역설이 경오의 서사입니다. 십이운성으로 경금은 오화에서 목욕(沐浴)에 해당하여, 감성적 매력과 변화 욕구가 단단한 외형 아래 흐릅니다. 전통 물상으로는 '화련진금(火煉眞金)', 불로 단련해 진짜 금을 만든다는 말이 경오의 별칭처럼 쓰입니다. 다만 불이 과하면 쇠가 상하듯, 과로와 번아웃 관리가 평생 과제입니다.</p>
 <h2 id="h4">계해(癸亥) — 바다 위에 내리는 비, 60갑자의 끝</h2>
-<p>계해일주는 이슬비(계수)가 큰 바다(해수) 위에 내리는 구조로, 60갑자의 마지막인 60번째 간지입니다. 핵심 성격은 깊이를 가늠하기 어려운 사유와 상상력, 그리고 한곳에 매이지 않으려는 자유의 기질입니다. 일지 해수는 계수의 겁재(劫財)이자 왕지로, 물이 물을 만나 세력이 극대화된 형국입니다.</p>
+<p>계해일주는 이슬비(계수)가 큰 바다(해수) 위에 내리는 구조로, 60갑자의 마지막인 60번째 간지입니다. 핵심 성격은 깊이를 가늠하기 어려운 사유와 상상력, 그리고 한곳에 매이지 않으려는 자유의 기질입니다. 일지 해수는 계수의 겁재(劫財)이자 왕지로, 물이 물을 만나 세력이 극대화된 형국입니다.</p><figure class="fig"><img src="/blog/art/saju-rare-ilju-s1.svg" alt="계해(癸亥) — 바다 위에 내리는 비, 60갑자의 끝" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 계해(癸亥) — 바다 위에 내리는 비, 60갑자의 끝</figcaption></figure>
 <p>해수의 지장간(무토·갑목·임수)에는 물길을 여는 갑목이 숨어 있어, 안으로 고이지 않고 생각을 작품·기획·연구로 흘려보낼 통로를 갖췄습니다. 십이운성으로 계수는 해수에서 제왕(帝旺)에 놓여, 겉은 유순해도 내면의 자의식과 정신력은 60갑자 중에서도 손꼽히게 강합니다. '모든 간지의 끝'이라는 자리 때문에 예로부터 총명과 통찰, 그리고 세속과 거리를 두는 초연함의 상징으로 이야기되어 왔습니다. 과제는 방향입니다. 바다는 넓은 만큼, 목표라는 제방(토)이나 햇볕(화)을 만나지 못하면 재능이 표류하기 쉽습니다.</p>
 <table>
 <thead>
@@ -158,7 +161,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-rare-ilju-2.svg" alt="60갑자 표에서 내 일주 한 칸을 찾는 것이 일주론의 첫걸음입니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>60갑자 표에서 내 일주 한 칸을 찾는 것이 일주론의 첫걸음입니다.</figcaption></figure>
 <h2 id="h6">재구성 사례 — 세 일주의 현실 버전</h2>
-<p>아래는 상담 사례를 재구성한 예시로, 실존 인물이 아닙니다.</p>
+<p>아래는 상담 사례를 재구성한 예시로, 실존 인물이 아닙니다.</p><figure class="fig"><img src="/blog/art/saju-rare-ilju-s2.svg" alt="재구성 사례 — 세 일주의 현실 버전" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 재구성 사례 — 세 일주의 현실 버전</figcaption></figure>
 <p><b>사례 1 — 30대 갑진일주 창업가 P씨:</b> 빠른 성과가 없다고 초조해하던 분이었으나, 구조상 갑진은 뿌리를 넓히는 축적기가 긴 유형입니다. 매출보다 자산(콘텐츠·특허·네트워크)이 쌓이는 속도를 지표로 삼자 조급함이 줄었고, 편재 기반의 확장은 화 식상운이 열리는 시기로 미루는 전략을 세웠습니다.</p>
 <p><b>사례 2 — 40대 경오일주 공무원 Q씨:</b> 승진 경쟁의 압박으로 소진을 호소했습니다. 경오의 관성 긴장은 제거 대상이 아니라 동력이므로, 압박의 총량을 줄이기보다 회복 루틴(수 기운의 휴식)을 제도화하는 쪽을 권했습니다. "버티는 게 아니라 단련 중"이라는 관점 전환만으로 태도가 달라진 경우입니다.</p>
 <p><b>사례 3 — 20대 계해일주 대학원생 R씨:</b> 관심사가 넓어 전공을 세 번 바꾸고 자책하던 분입니다. 계해의 넓은 물은 결함이 아니라 자원이며, 필요한 것은 제방(마감·지도교수·논문 주제라는 틀)이었습니다. 연구 질문을 하나로 좁혀 계약하듯 고정하자, 표류하던 독서량이 그대로 논문의 깊이가 되었습니다.</p>

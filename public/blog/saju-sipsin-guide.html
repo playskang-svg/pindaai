@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -129,7 +131,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-sipsin-guide-1.svg" alt="십신 체계는 송대 자평학에서 정립되어 약 천 년간 다듬어져 왔습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>십신 체계는 송대 자평학에서 정립되어 약 천 년간 다듬어져 왔습니다.</figcaption></figure>
 <h2 id="h2">다섯 범주, 열 가지 십신의 의미</h2>
-<p>십신은 '나와 같다, 내가 낳는다, 내가 다스린다, 나를 다스린다, 나를 낳는다'의 다섯 관계를 음양에 따라 둘씩 나눈 열 가지입니다. 일간과 음양이 다르면 정(正) 계열, 같으면 편(偏) 계열로 분류하며, 정 계열은 안정적·규범적, 편 계열은 역동적·확장적인 성향을 띱니다.</p>
+<p>십신은 '나와 같다, 내가 낳는다, 내가 다스린다, 나를 다스린다, 나를 낳는다'의 다섯 관계를 음양에 따라 둘씩 나눈 열 가지입니다. 일간과 음양이 다르면 정(正) 계열, 같으면 편(偏) 계열로 분류하며, 정 계열은 안정적·규범적, 편 계열은 역동적·확장적인 성향을 띱니다.</p><figure class="fig"><img src="/blog/art/saju-sipsin-guide-s1.svg" alt="다섯 범주, 열 가지 십신의 의미" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 다섯 범주, 열 가지 십신의 의미</figcaption></figure>
 <p>비견(比肩)이란 일간과 오행도 음양도 같은 글자로, 주체성·동료·경쟁을 뜻합니다. 겁재(劫財)는 오행은 같고 음양이 다른 글자로, 승부욕과 재물 경쟁의 의미가 강합니다. 식신(食神)은 내가 생하는 기운 중 음양이 같은 것으로 꾸준한 표현과 의식주의 복을, 상관(傷官)은 음양이 다른 것으로 기발한 재능과 기존 질서에 대한 도전을 상징합니다.</p>
 <p>정재(正財)는 성실하게 관리하는 재물과 계획성을, 편재(偏財)는 유통되는 큰돈과 공간 감각, 사교성을 뜻합니다. 정관(正官)은 합법적 질서·명예·책임감을, 편관(偏官, 칠살)은 강한 통제력·위기 돌파·권력을 상징합니다. 정인(正印)은 안정적인 학문·자격·어머니의 보살핌을, 편인(偏印)은 비주류적 지식·직관·재해석 능력을 가리킵니다.</p>
 <table>
@@ -155,7 +158,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-sipsin-guide-2.svg" alt="만세력에서 일간을 찾고 나머지 글자와 대조하면 십신 지도가 완성됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>만세력에서 일간을 찾고 나머지 글자와 대조하면 십신 지도가 완성됩니다.</figcaption></figure>
 <h2 id="h4">재구성 사례로 보는 십신 해석</h2>
-<p>십신 해석의 실제 감각은 사례로 익히는 것이 가장 빠릅니다. 아래 사례들은 상담 사례를 재구성한 예시이며, 실존 인물이 아닙니다.</p>
+<p>십신 해석의 실제 감각은 사례로 익히는 것이 가장 빠릅니다. 아래 사례들은 상담 사례를 재구성한 예시이며, 실존 인물이 아닙니다.</p><figure class="fig"><img src="/blog/art/saju-sipsin-guide-s2.svg" alt="재구성 사례로 보는 십신 해석" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 재구성 사례로 보는 십신 해석</figcaption></figure>
 <p><b>사례 1 — 30대 중반 개발자 A씨:</b> 식신과 편인이 발달하고 관성이 약한 구조였습니다. 꾸준히 만들고 파고드는 힘은 강하지만 조직의 위계에 답답함을 느끼는 전형입니다. 승진 누락을 고민했으나, 구조상 직급 경쟁보다 기술 전문성과 사이드 프로젝트로 성취를 쌓는 경로가 맞다는 방향으로 해석했고, 본인도 수긍했습니다.</p>
 <p><b>사례 2 — 40대 자영업자 B씨:</b> 편재가 3개로 과다하고 비겁이 약했습니다. 기회를 포착하는 눈은 탁월하나 몸이 하나인데 벌인 일이 많아 재성이 오히려 일간을 소모시키는 '재다신약(財多身弱)'형이었습니다. 확장보다 정리와 위임, 그리고 비겁운이 들어오는 시기에 동업 구조를 재편하는 쪽을 논의했습니다.</p>
 <p><b>사례 3 — 20대 후반 취업준비생 C씨:</b> 정관과 정인이 또렷하고 식상이 미약했습니다. 규범과 안정을 따르는 힘은 강하나 자기 PR이 약한 구조라, 창의성을 요구하는 직군보다 행정·공공·자격 기반 직무로 전형을 좁히자 서류 통과율이 눈에 띄게 달라졌다고 전해왔습니다.</p>

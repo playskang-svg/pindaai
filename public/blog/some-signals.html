@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -136,7 +138,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>두 번째 신호는 상대의 일간이 내 사주에서 어떤 십성에 해당하는가입니다. 상대가 여성에게 관성(官星), 남성에게 재성(財星)으로 들어오면 전통적으로 배우자 인연의 결로 보고, 식상(食傷)이나 비겁(比劫)으로 들어오면 즐겁지만 결혼의 결은 약한 인연으로 보는 경향이 있습니다.</p>
 <p>예를 들어 일간이 을목(乙木)인 여성에게 일간이 경금(庚金)인 남성은 정관(正官)이자 을경합의 상대이니, 전통 간법으로는 '남편의 결'을 가진 인연입니다. 같은 여성에게 일간이 병화(丙火)인 남성은 상관(傷官)으로, 대화가 즐겁고 자극이 되는 상대이지만 관계를 제도로 묶는 힘은 상대적으로 약하다고 읽습니다. 물론 이는 결의 차이일 뿐 우열이 아니며, 식상 인연으로 시작해 결혼에 이르는 커플도 많습니다.</p>
 <h2 id="h4">신호 3: 만난 시기의 운이 말해 주는 것</h2>
-<p>세 번째 신호는 두 사람이 만난 해와 달의 운입니다. 도화·홍염이 들어온 시기의 만남은 매력이 증폭된 만남이라 설렘이 크지만 폭넓은 인연 속의 하나일 수 있고, 배우자성이 들어오며 일지(日支)와 합이 걸린 시기의 만남은 깊은 인연으로 이어질 토대가 있다고 봅니다.</p>
+<p>세 번째 신호는 두 사람이 만난 해와 달의 운입니다. 도화·홍염이 들어온 시기의 만남은 매력이 증폭된 만남이라 설렘이 크지만 폭넓은 인연 속의 하나일 수 있고, 배우자성이 들어오며 일지(日支)와 합이 걸린 시기의 만남은 깊은 인연으로 이어질 토대가 있다고 봅니다.</p><figure class="fig"><img src="/blog/art/some-signals-s1.svg" alt="신호 3: 만난 시기의 운이 말해 주는 것" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 신호 3: 만난 시기의 운이 말해 주는 것</figcaption></figure>
 <p>같은 설렘이라도 '도화의 설렘'과 '배우자궁이 움직이는 설렘'을 구분하는 것입니다. 전자는 꽃이 핀 계절에 눈에 띈 만남이고, 후자는 집의 문이 열린 때의 만남이라는 비유가 가깝습니다. 둘 다 소중하지만, 관계의 속도와 기대를 조절하는 데에는 이 구분이 유용합니다.</p>
 <table>
 <thead>

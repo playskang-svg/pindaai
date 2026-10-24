@@ -71,8 +71,8 @@ function artwork(seedText, hue, w = 1200, h = 675) {
   for (let k = 0; k < 40; k++) {
     parts.push(`<circle cx="${rnd() * w}" cy="${rnd() * h}" r="${0.6 + rnd() * 1.8}" fill="#fff" opacity="${(0.2 + rnd() * 0.6).toFixed(2)}"/>`);
   }
-  // 중심 도형: 원형 궤도 / 다각 별자리 / 물결
-  const motif = pick(['orbit', 'constellation', 'wave']);
+  // 중심 도형: 그림마다 다른 모티프
+  const motif = pick(['orbit', 'constellation', 'wave', 'moons', 'cards', 'petals', 'mountains']);
   const cx = w / 2, cy = h / 2;
   const line = `hsl(${hue} 70% 78%)`;
   if (motif === 'orbit') {
@@ -85,10 +85,40 @@ function artwork(seedText, hue, w = 1200, h = 675) {
     const pts = Array.from({ length: 6 + Math.floor(rnd() * 3) }, () => [cx + (rnd() - 0.5) * w * 0.55, cy + (rnd() - 0.5) * h * 0.55]);
     parts.push(`<polyline points="${pts.map((p) => p.map(Math.round).join(',')).join(' ')}" fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.6"/>`);
     parts.push(pts.map((p) => `<circle cx="${Math.round(p[0])}" cy="${Math.round(p[1])}" r="${3 + rnd() * 4}" fill="hsl(${hue} 85% 78%)"/>`).join(''));
-  } else {
+  } else if (motif === 'wave') {
     for (let k = 0; k < 5; k++) {
       const y = cy + (k - 2) * 26 + rnd() * 10;
       parts.push(`<path d="M0 ${y} C ${w * 0.3} ${y - 50 - rnd() * 40}, ${w * 0.7} ${y + 50 + rnd() * 40}, ${w} ${y}" fill="none" stroke="${line}" stroke-opacity="${(0.25 + k * 0.1).toFixed(2)}" stroke-width="1.6"/>`);
+    }
+  } else if (motif === 'moons') {
+    // 달의 위상
+    const n = 5, r = 0.075 * h, gap = w / (n + 1);
+    for (let k = 0; k < n; k++) {
+      const x = gap * (k + 1), p = k / (n - 1);
+      parts.push(`<circle cx="${x}" cy="${cy}" r="${r}" fill="hsl(${hue} 70% 80%)" opacity=".2"/>`);
+      parts.push(`<path d="M${x} ${cy - r} A ${r} ${r} 0 0 1 ${x} ${cy + r} A ${r * Math.abs(1 - 2 * p)} ${r} 0 0 ${p < 0.5 ? 1 : 0} ${x} ${cy - r} Z" fill="hsl(${hue} 85% 82%)" opacity=".9"/>`);
+    }
+  } else if (motif === 'cards') {
+    // 펼쳐진 카드
+    const n = 3 + Math.floor(rnd() * 2), cw = 0.13 * w, ch = 0.42 * h;
+    for (let k = 0; k < n; k++) {
+      const a = (k - (n - 1) / 2) * 13;
+      parts.push(`<rect x="${cx - cw / 2}" y="${cy - ch / 2}" width="${cw}" height="${ch}" rx="${cw * 0.1}" fill="hsl(${hue} 40% 20%)" stroke="${line}" stroke-opacity=".65" stroke-width="1.6" transform="rotate(${a} ${cx} ${cy + ch / 2})"/>`);
+    }
+  } else if (motif === 'petals') {
+    // 꽃잎
+    const n = 6 + Math.floor(rnd() * 3), r = 0.2 * h;
+    for (let k = 0; k < n; k++) {
+      const a = (k * 360) / n;
+      parts.push(`<ellipse cx="${cx}" cy="${cy - r * 0.6}" rx="${r * 0.22}" ry="${r * 0.6}" fill="hsl(${hue} 70% 72%)" opacity=".45" transform="rotate(${a} ${cx} ${cy})"/>`);
+    }
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="${r * 0.14}" fill="hsl(${(hue + 40) % 360} 85% 75%)"/>`);
+  } else {
+    // 능선
+    for (let k = 0; k < 3; k++) {
+      const base = h * (0.68 + k * 0.1), amp = h * (0.22 - k * 0.05);
+      const pts = Array.from({ length: 9 }, (_, j) => `${(j * w) / 8} ${base - (j % 2 ? amp * (0.5 + rnd() * 0.6) : amp * rnd() * 0.3)}`);
+      parts.push(`<path d="M0 ${h} L ${pts.join(' L ')} L ${w} ${h} Z" fill="hsl(${hue} ${35 - k * 8}% ${18 + k * 6}%)" opacity=".85"/>`);
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${parts.join('')}</svg>`;
@@ -117,7 +147,28 @@ async function renderBody(post) {
     toc.push({ id, text: stripTags(t) });
     return `<h2 id="${id}">${t}</h2>`;
   });
-  return { html, toc };
+
+  // 글이 길면 삽화 없는 섹션에도 자동으로 한 장씩 넣어 읽기 편하게 (FAQ 섹션은 제외)
+  const MAX_FIGS = 6;
+  let count = (html.match(/<figure/g) || []).length;
+  const parts = html.split(/(?=<h2 id=)/);
+  let auto = 0;
+  for (let i = 0; i < parts.length && count < MAX_FIGS; i++) {
+    const sec = parts[i];
+    if (!/^<h2 id=/.test(sec) || /<figure/.test(sec)) continue;
+    const heading = stripTags(sec.match(/<h2 id="[^"]*">([\s\S]*?)<\/h2>/)?.[1] || '');
+    if (/자주 묻는 질문|FAQ/.test(heading)) continue;
+    const text = stripTags(sec);
+    if (text.length < 500) continue;
+    const src = await artFile(`${post.slug}-s${++auto}`, `${post.slug}#sec${i}${heading}`, cat(post.category).hue, 1200, 675);
+    const fig = `<figure class="fig"><img src="${src}" alt="${esc(heading)}" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ ${esc(heading)}</figcaption></figure>`;
+    // 섹션 첫 문단 뒤에 넣어 글 흐름을 끊지 않게
+    const at = sec.indexOf('</p>');
+    parts[i] = at < 0 ? sec + fig : sec.slice(0, at + 4) + fig + sec.slice(at + 4);
+    count++;
+  }
+  return { html: parts.join(''), toc };
 }
 
 /* ---------- FAQ 구조화 데이터 (AI 검색·구글이 인용하기 좋게) ---------- */
@@ -140,8 +191,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -151,6 +203,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -345,12 +398,12 @@ async function build() {
     usedCats.map((c) => `<a href="/blog/category/${cat(c).slug}" class="${active === c ? 'on' : ''}">${cat(c).emoji} ${esc(c)} ${posts.filter((p) => p.category === c).length}</a>`).join('')}</div>`;
 
   const listJsonLd = {
-    '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} 운세 블로그`, url: `${SITE}/blog/`,
+    '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} 블로그`, url: `${SITE}/blog/`,
     description: '사주·타로·점성술·꿈해몽·궁합을 이론과 사례로 깊이 있게 풀어내는 블로그',
     blogPost: posts.slice(0, 20).map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })),
   };
   await fs.writeFile(path.join(OUT, 'index.html'), layout({
-    title: `운세 블로그 - 사주·타로·꿈해몽·궁합 | ${BRAND}`,
+    title: `블로그 - 사주·타로·꿈해몽·궁합 | ${BRAND}`,
     desc: '사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 사례로 깊이 있게 풀어냅니다. 어디서도 보기 힘든 운세 고급 해설을 무료로 읽어보세요.',
     url: `${SITE}/blog/`, jsonld: [listJsonLd],
     body: `<div class="hero"><h1>운세를 제대로 읽는 법</h1>
@@ -391,7 +444,7 @@ async function build() {
   const rssDate = (d) => new Date(d + 'T09:00:00+09:00').toUTCString();
   await fs.writeFile(path.join(OUT, 'rss.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>
-<title>${BRAND} 운세 블로그</title><link>${SITE}/blog/</link>
+<title>${BRAND} 블로그</title><link>${SITE}/blog/</link>
 <description>사주·타로·점성술·꿈해몽·궁합 고급 해설</description><language>ko</language>
 ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}</link>
 <guid>${SITE}/blog/${p.slug}</guid><pubDate>${rssDate(p.date)}</pubDate>

@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -154,7 +156,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/tarot-question-2.svg" alt="▲ 질문을 고쳐 쓰는 몇 분이 셔플보다 먼저입니다. 리딩의 절반은 여기서 끝납니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 질문을 고쳐 쓰는 몇 분이 셔플보다 먼저입니다. 리딩의 절반은 여기서 끝납니다.</figcaption></figure>
 <h2 id="h4">리딩 사례로 보는 질문의 힘</h2>
-<p>아래는 실제 상담 흐름을 바탕으로 개인 정보를 제거하고 리딩 사례를 재구성한 예시입니다.</p>
+<p>아래는 실제 상담 흐름을 바탕으로 개인 정보를 제거하고 리딩 사례를 재구성한 예시입니다.</p><figure class="fig"><img src="/blog/art/tarot-question-s1.svg" alt="리딩 사례로 보는 질문의 힘" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 리딩 사례로 보는 질문의 힘</figcaption></figure>
 <p>사례 1. 20대 A씨는 "썸남이 저를 좋아하나요?"라고 물었고, 리더는 질문을 "이 관계에서 내가 확인해야 할 것"으로 다듬자고 제안했습니다. 다듬은 질문으로 뽑은 카드는 소드 2(눈을 가린 선택 보류)였고, 상대의 마음이 아니라 A씨 자신이 확신을 미루고 있다는 구조가 드러났습니다. 원래 질문이었다면 "반반이네요"로 끝났을 리딩입니다.</p>
 <p>사례 2. 40대 B씨는 "가게를 접어야 할까요?"라는 양자택일 질문을 들고 왔습니다. "유지와 정리, 각 길에서 내가 마주할 과제"로 질문을 둘로 나눠 각각 카드를 뽑자, 유지 쪽에는 지팡이 10(과로), 정리 쪽에는 바보(새 출발)가 나왔고, B씨는 답을 통보받는 대신 두 길의 비용을 비교하는 판단 자료를 얻었습니다.</p>
 <p>사례 3. 30대 C씨는 "올해 운세 전부 봐 주세요"라고 요청했는데, 범위가 넓어 어떤 카드도 초점을 갖지 못했습니다. "올해 상반기, 커리어에서 집중할 한 가지"로 좁히자 같은 덱에서 선명한 서사가 나왔습니다.</p>

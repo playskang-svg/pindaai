@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -132,7 +134,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>경금 일간의 핵심은 쳐내고 세우는 결단력입니다. 가을의 숙살지기(肅殺之氣)를 품어 의리와 원칙을 중시하고, 옳다고 믿는 일에는 손해를 감수하며, 조직 장악력이 있습니다. 시련과 훈련을 거칠수록 크게 성장하는 단련형이라, 군·경·법조·외과·엔지니어링·스포츠처럼 규율과 실행이 핵심인 분야가 맞습니다. 섬세한 감정 조율이 상시 요구되는 환경에서는 피로를 느끼기 쉽습니다.</p>
 <p>신금 일간의 핵심은 이미 완성된 가치에 대한 자부심과 정밀함입니다. 흠집과 오염에 민감하고, 깔끔한 일처리와 날카로운 분석, 세련된 심미안이 강점입니다. 재능을 표현해 줄 통로(식상)가 중요하며, 금융·회계·보석·디자인·정밀 의료·품질관리·평론처럼 안목이 자산이 되는 직업군과 인연이 깊습니다. 과제는 비판의 날카로움으로, 말의 온도를 조절하는 연습이 관계의 질을 좌우합니다.</p>
 <h2 id="h3">임수(壬水)와 계수(癸水) — 바다와 이슬비</h2>
-<p>임수 일간의 핵심은 넓게 연결하고 크게 순환시키는 전략입니다. 스케일이 크고 호기심이 왕성하며, 막히면 돌아가는 유연함이 있습니다. 물은 그릇이 없으면 범람하므로 무토(戊土)의 제방, 곧 목표와 규율의 틀이 중요합니다. 무역·해외 비즈니스·유통·연구·언론·IT 플랫폼처럼 활동 반경이 넓은 분야에서 살고, 한곳에 오래 고이면 답답해합니다.</p>
+<p>임수 일간의 핵심은 넓게 연결하고 크게 순환시키는 전략입니다. 스케일이 크고 호기심이 왕성하며, 막히면 돌아가는 유연함이 있습니다. 물은 그릇이 없으면 범람하므로 무토(戊土)의 제방, 곧 목표와 규율의 틀이 중요합니다. 무역·해외 비즈니스·유통·연구·언론·IT 플랫폼처럼 활동 반경이 넓은 분야에서 살고, 한곳에 오래 고이면 답답해합니다.</p><figure class="fig"><img src="/blog/art/saju-ilgan-metal-water-s1.svg" alt="임수(壬水)와 계수(癸水) — 바다와 이슬비" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 임수(壬水)와 계수(癸水) — 바다와 이슬비</figcaption></figure>
 <p>계수 일간의 핵심은 소리 없이 스며드는 직관입니다. 십천간의 마지막 글자답게 감수성이 깊고, 환경에 따라 모습을 바꾸는 적응력은 열 글자 중 으뜸입니다. 심리상담·교육·작가·기획·약학·명상 분야처럼 보이지 않는 흐름과 내면을 다루는 직업에서 빛납니다. 과제는 생각이 많아 불안에 잠기기 쉽고, 결정적 순간에 자기주장을 삼키는 경향입니다.</p>
 <table>
 <thead>
@@ -154,7 +157,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-ilgan-metal-water-2.svg" alt="네 일간의 직업 코드는 &#39;어떤 방식으로 일할 때 에너지가 사는가&#39;의 문제입니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>네 일간의 직업 코드는 '어떤 방식으로 일할 때 에너지가 사는가'의 문제입니다.</figcaption></figure>
 <h2 id="h5">재구성 사례 — 금수 일간의 현실 버전</h2>
-<p>아래는 상담 사례를 재구성한 예시로, 실존 인물이 아닙니다.</p>
+<p>아래는 상담 사례를 재구성한 예시로, 실존 인물이 아닙니다.</p><figure class="fig"><img src="/blog/art/saju-ilgan-metal-water-s2.svg" alt="재구성 사례 — 금수 일간의 현실 버전" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 재구성 사례 — 금수 일간의 현실 버전</figcaption></figure>
 <p><b>사례 1 — 30대 경금 간호사 G씨:</b> 병동의 감정 노동으로 소진되어 이직을 고민했습니다. 경금의 결단력이 살아나는 자리는 응급·수술 파트였고, 부서를 옮긴 뒤 "같은 병원인데 일이 체질에 맞는다"는 피드백을 전해왔습니다. 직종이 아니라 직무의 밀도가 문제였던 경우입니다.</p>
 <p><b>사례 2 — 40대 신금 회계사 H씨:</b> 실력은 인정받는데 팀원들과의 마찰이 반복되었습니다. 신금의 정밀함이 비판의 언어로만 출력되던 구조라, 보고서는 날카롭게 쓰되 피드백은 서면으로 한 템포 늦춰 전하는 방식을 함께 설계했고 갈등 빈도가 눈에 띄게 줄었습니다.</p>
 <p><b>사례 3 — 20대 계수 취업준비생 I씨:</b> 대기업 공채에 연거푸 떨어지며 자신감을 잃었습니다. 사주를 보면 넓은 조직(임수형 무대)보다 깊은 관계(계수형 무대)가 맞는 구조였고, 심리상담 대학원으로 진로를 틀어 실습 현장에서 "처음으로 일이 쉽다고 느꼈다"고 했습니다.</p>

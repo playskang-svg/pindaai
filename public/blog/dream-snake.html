@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -134,7 +136,8 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>전통 해몽에서 흰 뱀은 집안의 재물을 지키는 업의 상징으로 여겨졌습니다.</figcaption></figure>
 
 <h2 id="h2">색깔별 뱀꿈 풀이: 흰 뱀, 금색 뱀, 초록 뱀, 검은 뱀</h2>
-<p>뱀꿈은 전통적으로 색깔이 그 기운의 성격을 보여준다고 풀이됩니다. 흰 뱀과 금색 뱀은 재물운과 귀한 인연, 초록 뱀은 성장과 새로운 시작, 검은 뱀은 깊고 묵직한 힘으로 읽히며, 어느 색이든 꿈속 감정이 긍정적이었는지가 풀이의 방향을 결정합니다.</p>
+<p>뱀꿈은 전통적으로 색깔이 그 기운의 성격을 보여준다고 풀이됩니다. 흰 뱀과 금색 뱀은 재물운과 귀한 인연, 초록 뱀은 성장과 새로운 시작, 검은 뱀은 깊고 묵직한 힘으로 읽히며, 어느 색이든 꿈속 감정이 긍정적이었는지가 풀이의 방향을 결정합니다.</p><figure class="fig"><img src="/blog/art/dream-snake-s1.svg" alt="색깔별 뱀꿈 풀이: 흰 뱀, 금색 뱀, 초록 뱀, 검은 뱀" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 색깔별 뱀꿈 풀이: 흰 뱀, 금색 뱀, 초록 뱀, 검은 뱀</figcaption></figure>
 <h3>흰 뱀 꿈</h3>
 <p>흰 뱀은 예로부터 영물 중의 영물로 꼽혔습니다. 흰 뱀이 집으로 들어오거나 몸을 감는 꿈은 재물운의 상승, 귀한 인연, 또는 태몽으로 풀이되는 경우가 많습니다. 특히 흰 구렁이가 수년이 지나도 기억날 만큼 생생했다면 전통적으로 매우 상서로운 꿈으로 분류됩니다.</p>
 <h3>금색·황색 뱀 꿈</h3>
@@ -168,12 +171,14 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>태몽은 꿈속 대상이 나에게 다가와 하나가 되는 전개를 특징으로 합니다.</figcaption></figure>
 
 <h2 id="h5">프로이트와 융이 본 뱀꿈: 욕구의 상징과 변환의 원형</h2>
-<p>현대 심리학은 뱀꿈을 미래의 예언이 아니라 내면 상태를 비추는 거울로 봅니다. 프로이트는 억눌린 본능적 욕구의 상징으로, 융은 무의식과 변환·치유의 원형으로 뱀을 해석했습니다.</p>
+<p>현대 심리학은 뱀꿈을 미래의 예언이 아니라 내면 상태를 비추는 거울로 봅니다. 프로이트는 억눌린 본능적 욕구의 상징으로, 융은 무의식과 변환·치유의 원형으로 뱀을 해석했습니다.</p><figure class="fig"><img src="/blog/art/dream-snake-s2.svg" alt="프로이트와 융이 본 뱀꿈: 욕구의 상징과 변환의 원형" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 프로이트와 융이 본 뱀꿈: 욕구의 상징과 변환의 원형</figcaption></figure>
 <p>프로이트는 1899년 출간한 저서 꿈의 해석에서 꿈을 "소원 성취의 위장된 표현"으로 규정했고, 뱀을 억압된 본능적 에너지, 특히 성적 욕구의 대표 상징으로 보았습니다. 반복되는 뱀꿈은 의식이 외면해 온 욕구가 꿈을 통해 모습을 드러내는 것이라는 관점입니다.</p>
 <p>반면 융은 뱀을 훨씬 폭넓은 원형(archetype)으로 보았습니다. 융에게 뱀은 무의식 그 자체이자 변환과 치유의 에너지입니다. 허물을 벗는 뱀의 생태는 낡은 자아를 벗고 새로운 단계로 나아가는 개성화 과정의 은유가 됩니다. 융은 1930년대 세미나에서 뱀을 쿤달리니 등 동양 전통의 생명 에너지 상징과도 연결해 다루었습니다. 요약하면 프로이트의 뱀이 "눌러둔 욕구"라면, 융의 뱀은 "변화를 요구하는 깊은 에너지"입니다.</p>
 
 <h2 id="h6">사례로 보는 뱀꿈 해석</h2>
-<p>아래는 꿈해몽 상담에서 흔히 접하는 유형을 재구성한 가상의 익명 사례이며, 실존 인물과 무관한 상담 사례 재구성 예시입니다.</p>
+<p>아래는 꿈해몽 상담에서 흔히 접하는 유형을 재구성한 가상의 익명 사례이며, 실존 인물과 무관한 상담 사례 재구성 예시입니다.</p><figure class="fig"><img src="/blog/art/dream-snake-s3.svg" alt="사례로 보는 뱀꿈 해석" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 뱀꿈 해석</figcaption></figure>
 <p>사례 1. 30대 직장인 A씨는 이직 제안을 받고 고민하던 주에 금색 구렁이가 책상 서랍으로 들어오는 꿈을 꾸었습니다. 꿈속 감정은 놀라움보다 설렘에 가까웠습니다. 전통 풀이로는 재물과 기회가 들어오는 꿈, 심리적으로는 제안을 받아들이고 싶은 마음이 이미 기울어 있음을 보여주는 꿈으로 읽혔습니다. A씨는 조건을 재검토한 뒤 이직을 결정했고, 꿈이 결정을 대신해 준 것이 아니라 자기 마음을 확인하는 계기가 되었다고 말했습니다.</p>
 <p>사례 2. 결혼 3년 차 B씨는 흰 뱀이 치마폭으로 파고드는 꿈을 꾸고 어머니에게 이야기했다가 태몽 아니냐는 말을 들었고, 2주 뒤 실제로 임신을 확인했습니다. 꿈이 임신을 예지했다기보다, 몸의 미세한 변화와 기대감이 전통적 태몽 이미지로 표현되었을 가능성이 높은 사례입니다.</p>
 <p>사례 3. 50대 자영업자 C씨는 검은 뱀에게 쫓기는 꿈을 반복해서 꾸었습니다. 당시 대출 상환 압박이 컸던 시기로, 상담에서는 꿈을 흉조가 아니라 누적된 재정 스트레스의 신호로 읽고 상환 계획을 재조정했습니다. 압박이 줄자 같은 꿈의 빈도도 눈에 띄게 줄었습니다.</p>

@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -131,7 +133,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-saturn-return-1.svg" alt="▲ 토성은 약 29.5년에 걸쳐 황도 12궁을 한 바퀴 돌아 출생 당시의 자리로 돌아옵니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 토성은 약 29.5년에 걸쳐 황도 12궁을 한 바퀴 돌아 출생 당시의 자리로 돌아옵니다.</figcaption></figure>
 <h2 id="h2">왜 하필 29살인가: 토성 주기의 수학</h2>
-<p>토성 회귀가 27~30세에 오는 이유는 단순합니다. 토성의 공전 주기가 약 29.5년이기 때문입니다. 점성술은 토성이 출생 위치와 90도, 180도 같은 특정 각도를 이룰 때마다 성장의 관문이 찾아온다고 보며, 그 시간표는 다음과 같습니다.</p>
+<p>토성 회귀가 27~30세에 오는 이유는 단순합니다. 토성의 공전 주기가 약 29.5년이기 때문입니다. 점성술은 토성이 출생 위치와 90도, 180도 같은 특정 각도를 이룰 때마다 성장의 관문이 찾아온다고 보며, 그 시간표는 다음과 같습니다.</p><figure class="fig"><img src="/blog/art/astro-saturn-return-s1.svg" alt="왜 하필 29살인가: 토성 주기의 수학" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 왜 하필 29살인가: 토성 주기의 수학</figcaption></figure>
 <table>
 <thead>
 <tr><th>시기(대략)</th><th>토성 각도</th><th>전통적 해석</th></tr>
@@ -147,7 +150,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 </table>
 <p>1차 회귀가 유독 강렬한 이유는, 이때 검증대에 오르는 구조물 대부분이 "내가 선택한 것"이 아니라 "부모, 학교, 사회가 건네준 것"이기 때문입니다. 전공, 직장, 관계, 가치관 가운데 물려받은 기성품들이 처음으로 전수 검사를 받는 시기. 그래서 토성 회귀의 흔들림은 붕괴가 아니라 소유권 이전의 진통에 가깝습니다.</p>
 <h2 id="h3">토성 회귀 시기에 실제로 일어나는 일들</h2>
-<p>토성 회귀 시기의 공통 주제는 진로의 재검토, 관계의 매듭, 권위와의 재협상, 한계의 자각, 책임의 증가로 요약됩니다. 점성 상담 현장에서 이 시기의 내담자들이 들고 오는 고민은 놀랍도록 비슷합니다.</p>
+<p>토성 회귀 시기의 공통 주제는 진로의 재검토, 관계의 매듭, 권위와의 재협상, 한계의 자각, 책임의 증가로 요약됩니다. 점성 상담 현장에서 이 시기의 내담자들이 들고 오는 고민은 놀랍도록 비슷합니다.</p><figure class="fig"><img src="/blog/art/astro-saturn-return-s2.svg" alt="토성 회귀 시기에 실제로 일어나는 일들" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 토성 회귀 시기에 실제로 일어나는 일들</figcaption></figure>
 <ul>
 <li><b>진로의 재검토:</b> 안정적이지만 영혼 없는 일을 계속할 것인가. 좋아하는 일의 현실적 무게를 감당할 수 있는가.</li>
 <li><b>관계의 매듭:</b> 오래된 연애가 결혼으로 구조화되거나, 구조화될 수 없음이 드러나 끝납니다. 어느 쪽이든 관계가 "정의"됩니다.</li>
@@ -166,7 +170,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-saturn-return-2.svg" alt="▲ 토성 회귀는 물려받은 구조를 검증하고 삶의 소유권을 자신에게 옮기는 관문으로 해석됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 토성 회귀는 물려받은 구조를 검증하고 삶의 소유권을 자신에게 옮기는 관문으로 해석됩니다.</figcaption></figure>
 <h2 id="h5">사례로 보는 토성 회귀: 흔들림이 재건축이 될 때</h2>
-<p>토성 회귀의 상징이 실제 상담에서 어떻게 다뤄지는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>토성 회귀의 상징이 실제 상담에서 어떻게 다뤄지는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/astro-saturn-return-s3.svg" alt="사례로 보는 토성 회귀: 흔들림이 재건축이 될 때" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 토성 회귀: 흔들림이 재건축이 될 때</figcaption></figure>
 <p><b>사례 1 — 안정된 공기업을 그만둘지 고민하던 29세 G씨.</b> 부모의 권유로 선택한 직장에서 7년 차, 이유 없는 공허가 깊어졌습니다. 차트에서 토성은 10하우스(직업). 상담에서는 "그만둘 것인가"보다 "이 커리어 중 어디까지가 내 선택이었나"를 먼저 묻자고 했습니다. G씨는 직무 자체가 아니라 부서가 문제였음을 깨닫고 사내 이동을 신청했으며, 회귀가 끝날 무렵 "회사가 아니라 내 기준이 바뀌었다"고 말했습니다.</p>
 <p><b>사례 2 — 7년 연애를 정리한 28세 H씨.</b> 결혼 이야기가 나오자 관계의 균열이 드러났고, 회귀 기간에 이별을 맞았습니다. 처음에는 "토성이 관계를 빼앗아 갔다"고 느꼈지만, 시간이 지나며 그 관계가 "익숙함"이라는 기초 위에만 서 있었음을 인정하게 되었습니다. 2년 뒤 H씨는 자신의 기준으로 선택한 새 관계를 시작하며, 이별이 상실이 아니라 검증이었다고 돌아봤습니다.</p>
 <p><b>사례 3 — 프리랜서 전향 후 불안에 시달리던 30세 I씨.</b> 자유를 찾아 조직을 떠났지만 수입의 불규칙함이 불안을 키웠습니다. 상담에서는 토성의 방식, 즉 작고 지속 가능한 약속부터 쌓자고 제안했고, I씨는 고정 거래처 두 곳 확보와 월 저축 루틴이라는 "자기만의 구조"를 만든 뒤에야 자유가 비로소 자유답게 느껴졌다고 했습니다.</p>

@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -129,7 +131,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-singang-weak-1.svg" alt="억부용신은 일간이라는 저울의 기울기를 바로잡는 균형추입니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>억부용신은 일간이라는 저울의 기울기를 바로잡는 균형추입니다.</figcaption></figure>
 <h2 id="h2">판별의 뼈대 — 득령·득지·득세 3단계</h2>
-<p>신강·신약 판별은 세 질문으로 압축됩니다. 첫째 득령(得令), 월지가 일간을 생하거나 같은 오행인가. 월지는 전체 세력의 약 40~50%를 차지한다고 볼 만큼 비중이 커서, 득령 여부가 판정의 절반을 좌우합니다. 둘째 득지(得地), 일지를 비롯한 지지에 일간의 뿌리(통근)가 있는가. 지장간에 같은 오행이 숨어 있어도 뿌리로 인정합니다. 셋째 득세(得勢), 천간과 지지 전반에서 인성과 비겁의 세력이 식·재·관의 세력보다 우세한가.</p>
+<p>신강·신약 판별은 세 질문으로 압축됩니다. 첫째 득령(得令), 월지가 일간을 생하거나 같은 오행인가. 월지는 전체 세력의 약 40~50%를 차지한다고 볼 만큼 비중이 커서, 득령 여부가 판정의 절반을 좌우합니다. 둘째 득지(得地), 일지를 비롯한 지지에 일간의 뿌리(통근)가 있는가. 지장간에 같은 오행이 숨어 있어도 뿌리로 인정합니다. 셋째 득세(得勢), 천간과 지지 전반에서 인성과 비겁의 세력이 식·재·관의 세력보다 우세한가.</p><figure class="fig"><img src="/blog/art/saju-singang-weak-s1.svg" alt="판별의 뼈대 — 득령·득지·득세 3단계" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 판별의 뼈대 — 득령·득지·득세 3단계</figcaption></figure>
 <p>실무적으로는 세 가지를 모두 얻으면 신강, 모두 잃으면 신약으로 확정하고, 엇갈릴 때는 월지의 무게를 가장 크게 쳐서 종합합니다. 숫자로 단순화하면 여덟 글자 중 일간을 돕는 글자(인성+비겁)가 지지의 뿌리를 포함해 절반을 넘는지 보는 방법도 입문용으로 유효합니다. 중요한 것은 개수가 아니라 자리의 무게로, 월지 1개는 천간 2~3개의 세력에 맞먹는다는 감각을 기르는 일입니다.</p>
 <table>
 <thead>

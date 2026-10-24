@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -134,7 +136,8 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>전통 해몽에서 맑은 물은 재물과 지혜가 흘러드는 상징으로 읽혔습니다.</figcaption></figure>
 
 <h2 id="h2">물꿈 풀이: 맑은 물, 흐린 물, 홍수의 차이</h2>
-<p>물꿈은 전통적으로 물의 맑기와 흐름이 풀이를 결정합니다. 맑고 잔잔한 물은 재물과 마음의 안정을, 흐리고 탁한 물은 구설과 심리적 혼란을, 넘치는 홍수는 감당을 넘어서는 큰 변화를 상징합니다.</p>
+<p>물꿈은 전통적으로 물의 맑기와 흐름이 풀이를 결정합니다. 맑고 잔잔한 물은 재물과 마음의 안정을, 흐리고 탁한 물은 구설과 심리적 혼란을, 넘치는 홍수는 감당을 넘어서는 큰 변화를 상징합니다.</p><figure class="fig"><img src="/blog/art/dream-water-fire-s1.svg" alt="물꿈 풀이: 맑은 물, 흐린 물, 홍수의 차이" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 물꿈 풀이: 맑은 물, 흐린 물, 홍수의 차이</figcaption></figure>
 <h3>맑은 물이 나오는 꿈</h3>
 <p>맑은 물을 마시거나 맑은 물에 들어가는 꿈은 전통 해몽에서 대표적인 길몽입니다. 재물이 들어오고 막힌 일이 풀린다고 보았으며, 심리학적으로는 감정이 정돈되고 마음의 여유가 회복되는 시기를 비춥니다.</p>
 <h3>흐리거나 더러운 물 꿈</h3>
@@ -143,7 +146,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>홍수 꿈은 양면성이 가장 극적인 꿈입니다. 전통 해몽에서는 물이 재물인 만큼, 홍수가 집이나 논밭을 가득 채우는 꿈을 큰 재물과 세력의 확장으로 풀이하기도 했습니다. 반면 흙탕물에 휩쓸려 허우적대며 공포가 꿈의 중심이었다면, 통제를 벗어난 상황과 감정의 범람을 반영한 것으로 읽는 편이 자연스럽습니다. 같은 홍수라도 "내가 물 위에 떠서 안전했는가, 삼켜졌는가"가 풀이의 분기점입니다.</p>
 
 <h2 id="h3">불꿈 풀이: 집에 난 불이 길몽으로 여겨진 이유</h2>
-<p>불꿈, 특히 집이 활활 타오르는 꿈은 전통 해몽에서 가세가 일어나고 사업이 번창하는 대표적 길몽으로 꼽혔습니다. 불길이 번지는 모습이 기운과 재물이 확산되는 모습과 겹쳐 읽혔기 때문이며, 반대로 불이 꺼지거나 연기만 자욱한 꿈은 일의 지연과 쇠퇴의 신호로 풀이되었습니다.</p>
+<p>불꿈, 특히 집이 활활 타오르는 꿈은 전통 해몽에서 가세가 일어나고 사업이 번창하는 대표적 길몽으로 꼽혔습니다. 불길이 번지는 모습이 기운과 재물이 확산되는 모습과 겹쳐 읽혔기 때문이며, 반대로 불이 꺼지거나 연기만 자욱한 꿈은 일의 지연과 쇠퇴의 신호로 풀이되었습니다.</p><figure class="fig"><img src="/blog/art/dream-water-fire-s2.svg" alt="불꿈 풀이: 집에 난 불이 길몽으로 여겨진 이유" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 불꿈 풀이: 집에 난 불이 길몽으로 여겨진 이유</figcaption></figure>
 <p>옛사람들에게 불은 화로의 불씨로 상징되는 집안의 생명력이었습니다. 불씨를 꺼뜨리지 않고 대를 이어 지키는 것이 주부의 중요한 소임이었을 만큼, 타오르는 불은 곧 집안의 융성이었습니다. 그래서 "집이 불타는데 기분이 나쁘지 않았다"는 꿈은 지금도 사업 확장이나 성취의 꿈으로 풀이되곤 합니다.</p>
 <p>다만 모든 불꿈이 길몽은 아닙니다. 불에 데어 고통스러운 꿈, 불을 끄려고 발버둥치는 꿈, 소중한 물건이 타서 상실감이 큰 꿈은 분노나 소진, 번아웃의 신호로 읽는 것이 적절합니다. 여기서도 핵심은 불길 자체가 아니라 꿈속의 감정입니다.</p>
 <table>
@@ -169,7 +173,8 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>전통 해몽은 타오르는 불을 파괴가 아니라 번성의 기운으로 읽었습니다.</figcaption></figure>
 
 <h2 id="h5">사례로 보는 물꿈·불꿈</h2>
-<p>아래는 상담 사례를 재구성한 가상의 익명 예시이며, 실존 인물과 무관합니다.</p>
+<p>아래는 상담 사례를 재구성한 가상의 익명 예시이며, 실존 인물과 무관합니다.</p><figure class="fig"><img src="/blog/art/dream-water-fire-s3.svg" alt="사례로 보는 물꿈·불꿈" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 물꿈·불꿈</figcaption></figure>
 <p>사례 1. 카페 창업을 준비하던 30대 A씨는 오픈 한 달 전, 가게 자리가 불길에 휩싸이는 꿈을 꾸고 불안해했습니다. 그런데 꿈속에서 그는 무섭기보다 멍하니 바라보며 묘한 설렘을 느꼈다고 했습니다. 전통 풀이로는 번창의 길몽, 심리적으로는 새 출발을 앞둔 기대와 긴장이 타오르는 불로 형상화된 것으로 읽혔습니다. A씨는 "꿈 때문에 겁먹고 개업을 미루지 않길 잘했다"고 돌아보았습니다.</p>
 <p>사례 2. 40대 직장인 B씨는 흙탕물 홍수에 차가 떠내려가는 꿈을 반복해서 꾸었습니다. 당시 그는 부서 통폐합으로 업무가 두 배로 늘어난 상태였습니다. 꿈은 재물운이 아니라 감당 범위를 넘은 업무와 감정의 범람으로 해석되었고, B씨는 업무 조정을 요청하고 수면 시간을 확보한 뒤 꿈의 빈도가 줄었습니다.</p>
 <p>사례 3. 20대 취업준비생 C씨는 맑은 계곡물에 발을 담그는 꿈을 꾼 뒤 "길몽인데 왜 합격 소식이 없느냐"고 물었습니다. 상담에서는 꿈을 예지가 아니라, 장기간의 긴장 끝에 마음이 회복되기 시작한 신호로 읽었습니다. 실제로 그 무렵 C씨는 스터디를 정리하고 생활 리듬을 되찾는 중이었고, 두 달 뒤 면접에서 한결 안정된 모습을 보일 수 있었다고 전했습니다.</p>

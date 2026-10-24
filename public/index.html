@@ -352,7 +352,7 @@ body.shared .composer,body.shared .chips{display:none}
     <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
-    <a class="it" href="/blog/">📖 운세 블로그</a>
+    <a class="it" href="/blog/">📖 블로그</a>
     <a class="it" href="/guide">💡 이용안내</a>
     <div class="hist">최근 대화</div>
     <div id="hist"></div>
@@ -793,11 +793,10 @@ function add(role,text){
   d.append(text===null?Object.assign(document.createElement('span'),{className:'typing',innerHTML:'<i></i><i></i><i></i>'}):text);
   $('#msgs').append(d);$('#main').scrollTop=$('#main').scrollHeight;return d;
 }
-// 교체 지점: 실제 서비스에서는 서버(LLM) 호출로 바꾸세요. 지금은 데모용 응답을 만듭니다.
+// 서버(/api/chat)의 Claude 응답만 사용합니다. 실패하면 가짜 답변을 만들지 않고 오류를 그대로 올립니다.
 async function askBackend(q){
-  // server.js(/api/chat)가 떠 있으면 Claude 응답을 쓰고, 아니면 아래 데모 응답으로 대체됩니다.
   st.cur.push({role:'user',content:q});
-  if(!auth.offline)try{
+  try{
     const j=await api('POST','/api/chat',{messages:st.cur,tools:[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n),tone:st.tone,profile:st.profile,partner:st.curPartner});
     st.cur.push({role:'assistant',content:j.reply});
     st.followups=j.followups||[];
@@ -805,16 +804,10 @@ async function askBackend(q){
     else if(!auth.user)auth.guestLeft=Math.max(0,auth.guestLeft-1);
     return j.reply;
   }catch(e){
+    st.cur.pop();                                   // 실패한 질문은 대화 기록에 남기지 않음
     if(e.code==='login_required')auth.guestLeft=0;
-    if(e.code==='login_required'||e.code==='pass_required'){st.cur.pop();throw e}   // 무료 질문 소진 → 로그인 / 이용권
-    console.warn('Claude 호출 실패, 데모 응답 사용:',e.message);
+    throw e;
   }
-  st.cur.pop();
-  await new Promise(r=>setTimeout(r,900));
-  const names=[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n);
-  const who=st.profile?.name?st.profile.name+'님':'질문자님';
-  const tone=['','친구처럼 편하게 말해볼게요! ','결론부터 말할게요. ','괜찮아요, 천천히 같이 볼게요. '][st.tone];
-  return `${tone}${who}의 질문 "${q}"을(를) ${names.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. askBackend()에 실제 AI API를 연결하면 진짜 해석이 표시돼요.`;
 }
 async function submit(){
   const q=input.value.trim();if(!q)return;

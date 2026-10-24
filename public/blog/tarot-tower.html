@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -134,7 +136,8 @@ footer.site a{color:var(--muted);margin:0 7px}
       <figcaption>▲ 번개가 치는 것은 탑이 아니라 탑 위의 왕관, 즉 거짓된 확신입니다.</figcaption></figure>
 <p>또 하나 주목할 점은 탑의 구조입니다. 탑은 좁고 폐쇄적이며 출구가 거의 보이지 않습니다. 스스로 걸어 나올 수 없는 구조였기에 번개가 대신 문을 내 주었다는 해석도 있습니다. 갇혀 있던 사람에게 붕괴는 재난인 동시에 탈출구인 셈입니다.</p>
 <h2 id="h3">정방향과 역방향: 터진 붕괴와 미뤄진 붕괴</h2>
-<p>정방향 타워는 이미 균열이 있던 구조가 외부 충격으로 무너지는 국면을, 역방향은 그 붕괴가 지연되거나 내면에서 조용히 진행되는 상태를 의미합니다. 요약하면 정방향은 "드러난 지진", 역방향은 "감춰진 지진"입니다.</p>
+<p>정방향 타워는 이미 균열이 있던 구조가 외부 충격으로 무너지는 국면을, 역방향은 그 붕괴가 지연되거나 내면에서 조용히 진행되는 상태를 의미합니다. 요약하면 정방향은 "드러난 지진", 역방향은 "감춰진 지진"입니다.</p><figure class="fig"><img src="/blog/art/tarot-tower-s1.svg" alt="정방향과 역방향: 터진 붕괴와 미뤄진 붕괴" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 정방향과 역방향: 터진 붕괴와 미뤄진 붕괴</figcaption></figure>
 <h3>정방향: 강제된 진실</h3>
 <p>갑작스러운 통보, 관계의 진실 폭로, 계획의 전면 백지화처럼 예상 밖의 사건이 기존 질서를 흔듭니다. 중요한 것은 타워가 건강한 구조를 파괴하지 않는다는 점입니다. 이미 거짓 위에 서 있던 것을 앞당겨 무너뜨릴 뿐입니다. 그래서 숙련된 리더는 "무엇이 무너지는가"보다 "무엇이 거짓이었는가"를 먼저 묻습니다. 충격이 지나간 뒤 따라오는 이상할 만큼의 홀가분함, 그것이 이 카드의 뒷면에 적힌 해방입니다.</p>
 <h3>역방향: 내면의 지진, 혹은 임시 테이프</h3>
@@ -162,7 +165,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/tarot-tower-2.svg" alt="▲ 타워 다음 카드는 별(17번)입니다. 무너진 뒤에야 보이는 하늘이 있습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 타워 다음 카드는 별(17번)입니다. 무너진 뒤에야 보이는 하늘이 있습니다.</figcaption></figure>
 <h2 id="h6">리딩 사례로 보는 타워 카드</h2>
-<p>아래는 실제 상담 흐름을 바탕으로 개인 정보를 제거하고 리딩 사례를 재구성한 예시입니다.</p>
+<p>아래는 실제 상담 흐름을 바탕으로 개인 정보를 제거하고 리딩 사례를 재구성한 예시입니다.</p><figure class="fig"><img src="/blog/art/tarot-tower-s2.svg" alt="리딩 사례로 보는 타워 카드" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 리딩 사례로 보는 타워 카드</figcaption></figure>
 <p>사례 1. 30대 회사원 A씨는 "지금 팀에서 버티는 게 맞을까요"라고 물었고, 가까운 미래 자리에 정방향 타워가 나왔습니다. 해석은 조직 개편 같은 외부 변수가 임박했다는 것. 조언은 변화를 막으려 하기보다 포트폴리오와 이력서를 미리 정비해 충격을 기회로 바꾸라는 것이었고, 두 달 뒤 실제 개편에서 A씨는 준비된 쪽에 속했습니다.</p>
 <p>사례 2. 20대 B씨는 연인의 거짓말을 알게 된 직후 관계의 앞날을 물었고, 현재 자리에 정방향 타워, 조언 자리에 별 카드가 나왔습니다. 환상 위에 세워진 관계의 구조가 무너진 것은 사실이나, 폭로 이후의 솔직한 대화가 치유의 입구가 될 수 있다는 조합으로 읽혔습니다.</p>
 <p>사례 3. 자영업자 C씨의 재정 질문에 역방향 타워가 나왔습니다. 적자를 돌려막기로 가리고 있는 구조가 한계에 가깝다는 해석이었고, 조언은 파국 전에 스스로 구조조정을 단행하라는 것이었습니다.</p>

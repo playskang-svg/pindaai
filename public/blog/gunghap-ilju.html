@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -133,7 +135,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/gunghap-ilju-1.svg" alt="서로 다른 두 기운이 맞물리는 모습은 일간과 일지가 합을 이루는 관계에 비유됩니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>서로 다른 두 기운이 맞물리는 모습은 일간과 일지가 합을 이루는 관계에 비유됩니다.</figcaption></figure>
 <h2 id="h3">일주 궁합을 읽는 두 축: 일간의 합과 일지의 합충</h2>
-<p>일주 궁합의 뼈대는 두 가지입니다. 첫째 두 사람의 일간이 천간합(天干合)이나 상생(相生) 관계인지, 둘째 두 사람의 일지가 합하는지 충하는지를 보는 것입니다. 일간 관계는 정신적 교감과 대화의 결을, 일지 관계는 생활 습관과 친밀한 영역의 조화를 보여줍니다.</p>
+<p>일주 궁합의 뼈대는 두 가지입니다. 첫째 두 사람의 일간이 천간합(天干合)이나 상생(相生) 관계인지, 둘째 두 사람의 일지가 합하는지 충하는지를 보는 것입니다. 일간 관계는 정신적 교감과 대화의 결을, 일지 관계는 생활 습관과 친밀한 영역의 조화를 보여줍니다.</p><figure class="fig"><img src="/blog/art/gunghap-ilju-s1.svg" alt="일주 궁합을 읽는 두 축: 일간의 합과 일지의 합충" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 일주 궁합을 읽는 두 축: 일간의 합과 일지의 합충</figcaption></figure>
 <p>천간합이란 갑기합(甲己合)·을경합(乙庚合)·병신합(丙辛合)·정임합(丁壬合)·무계합(戊癸合)의 다섯 가지로, 서로 다른 성질의 두 천간이 자연스럽게 끌리는 관계를 말합니다. 합이 없다면 오행(五行)의 상생과 상극(相剋)을 봅니다. 상극이라고 무조건 나쁜 것이 아니라, 적절한 극은 서로를 성장시키는 긴장이 되기도 합니다.</p>
 <p>일지끼리는 육합(六合)·삼합(三合)·충·형(刑)·해(害)·파(破)를 살핍니다. 육합과 삼합은 사적인 편안함과 협력의 기운으로, 충은 생활 리듬의 차이로, 형·해·파는 미세한 조정 과제로 읽습니다.</p>
 <table>
@@ -158,7 +161,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/gunghap-ilju-2.svg" alt="만세력에서 두 사람의 일주를 찾아 대조하는 것이 일주 궁합의 첫걸음입니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>만세력에서 두 사람의 일주를 찾아 대조하는 것이 일주 궁합의 첫걸음입니다.</figcaption></figure>
 <h2 id="h5">사례로 보는 일주 궁합</h2>
-<p>아래는 상담 사례를 재구성한 예시입니다. 실존 인물과 무관하며, 해석의 흐름을 보여드리기 위한 가상의 커플입니다.</p>
+<p>아래는 상담 사례를 재구성한 예시입니다. 실존 인물과 무관하며, 해석의 흐름을 보여드리기 위한 가상의 커플입니다.</p><figure class="fig"><img src="/blog/art/gunghap-ilju-s2.svg" alt="사례로 보는 일주 궁합" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 일주 궁합</figcaption></figure>
 <p><b>사례 1, 갑자(甲子)일주 여성과 기축(己丑)일주 남성.</b> 일간은 갑기합, 일지는 자축합으로 두 축이 모두 합인 조합입니다. 두 사람은 만난 지 6개월 만에 결혼을 결정할 만큼 처음부터 편안함을 느꼈지만, 합이 많은 관계 특유의 '서로에게 묶이는 답답함'이 3년 차에 찾아왔습니다. 해석상 합은 결속이지 구속이 아니므로, 각자의 취미 시간을 명시적으로 확보하라는 조언이 주효했던 경우입니다.</p>
 <p><b>사례 2, 병오(丙午)일주 남성과 임자(壬子)일주 여성.</b> 일간은 병임 상극, 일지는 자오충으로 자극이 큰 조합입니다. 연애 2년 동안 다툼이 잦았지만 서로에게 느끼는 끌림도 강했습니다. 수화(水火)의 충은 파국이 아니라 역동이므로, 생활 규칙을 문서처럼 구체적으로 합의하고 다툼 후 회복 절차를 정해 두는 방향을 권한 사례입니다.</p>
 <p><b>사례 3, 정묘(丁卯)일주 여성과 신미(辛未)일주 남성.</b> 일간은 정화가 신금을 극하고, 일지는 묘미 반합(半合)인 조합입니다. 여성 쪽이 주도하는 관계 역학이 뚜렷했는데, 남성이 이를 편안해해 오히려 균형이 맞았습니다. 상극이 있어도 당사자들이 그 역학에 만족하면 좋은 궁합으로 작동한다는 것을 보여주는 예시입니다.</p>

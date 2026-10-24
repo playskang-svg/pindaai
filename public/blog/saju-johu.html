@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -129,7 +131,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/saju-johu-1.svg" alt="조후론은 사주를 계절 속에 놓인 생명으로 바라보는 관점에서 출발했습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>조후론은 사주를 계절 속에 놓인 생명으로 바라보는 관점에서 출발했습니다.</figcaption></figure>
 <h2 id="h2">핵심 원리 — 한난조습의 네 가지 저울</h2>
-<p>조후 판단의 축은 한(寒)·난(暖)·조(燥)·습(濕) 네 가지입니다. 온도를 좌우하는 것은 화(火)와 금수(金水)의 세력이고, 습도를 좌우하는 것은 수(水)·습토(辰丑)와 화(火)·조토(戌未)의 세력입니다. 월지가 기본값을 정하고, 나머지 글자들이 가감합니다.</p>
+<p>조후 판단의 축은 한(寒)·난(暖)·조(燥)·습(濕) 네 가지입니다. 온도를 좌우하는 것은 화(火)와 금수(金水)의 세력이고, 습도를 좌우하는 것은 수(水)·습토(辰丑)와 화(火)·조토(戌未)의 세력입니다. 월지가 기본값을 정하고, 나머지 글자들이 가감합니다.</p><figure class="fig"><img src="/blog/art/saju-johu-s1.svg" alt="핵심 원리 — 한난조습의 네 가지 저울" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 핵심 원리 — 한난조습의 네 가지 저울</figcaption></figure>
 <p>계절별 대원칙은 명확합니다. 해자축월(11월~1월경) 출생은 한기가 기본값이라 병화·정화의 온기가 귀하고, 사오미월(5~7월경) 출생은 열기가 기본값이라 임수·계수의 윤기가 귀합니다. 봄은 아직 찬 기운이 남아 초봄엔 화가 반갑고, 가을은 건조해지는 계절이라 금왕절의 메마름을 적셔줄 수가 유용합니다. 같은 오행이라도 조후 관점의 가치가 달라지는 점도 중요합니다. 진토(辰)와 축토(丑)는 물기를 머금은 습토라 열기를 식히고, 술토(戌)와 미토(未)는 마른 조토라 한기를 덜어줍니다.</p>
 <table>
 <thead>

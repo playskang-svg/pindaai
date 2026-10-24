@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -125,7 +127,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>자미두수를 처음 배우면 명궁의 주성 풀이에서 멈추기 쉽습니다. 그러나 같은 주성이라도 삼방사정으로 들어오는 별들이 다르면 전혀 다른 인생 구조가 되며, 고수와 초심자의 차이는 바로 이 입체 독해에서 갈립니다. 명반이 "별들의 좌석표"라면, 삼방사정은 좌석들 사이의 시선과 영향력을 읽는 법입니다.</p>
 <p>이 글에서는 삼방사정의 구조와 원리, 그 바탕에 깔린 지지(地支) 삼합의 역사, 네 궁의 역할 정리표, 주성이 없을 때 쓰는 차성안궁(借星安宮)과 사화(四化) 결합 독해, 그리고 실습 3단계까지 차례로 안내하겠습니다. 자미두수 입문과 명궁·14주성 글을 먼저 읽고 오시면 이해가 한결 쉽습니다.</p>
 <h2 id="h1">삼방사정의 구조: 네 개의 궁이 한 팀이 되는 원리</h2>
-<p>삼방사정은 "삼방(三方)"과 "사정(四正)"의 합성어로, 기준 궁에서 네 칸씩 떨어진 삼합 두 궁과 기준 궁을 합쳐 삼방이라 하고, 여기에 여섯 칸 떨어진 맞은편 대궁을 더해 사정이라 부릅니다. 명반의 12궁은 자(子)부터 해(亥)까지 지지의 자리에 놓이는데, 네 칸 간격의 세 지지는 삼합(예: 신자진 申子辰), 여섯 칸 맞은편은 충(沖)의 관계로, 서로 기운이 통하는 자리들입니다.</p>
+<p>삼방사정은 "삼방(三方)"과 "사정(四正)"의 합성어로, 기준 궁에서 네 칸씩 떨어진 삼합 두 궁과 기준 궁을 합쳐 삼방이라 하고, 여기에 여섯 칸 떨어진 맞은편 대궁을 더해 사정이라 부릅니다. 명반의 12궁은 자(子)부터 해(亥)까지 지지의 자리에 놓이는데, 네 칸 간격의 세 지지는 삼합(예: 신자진 申子辰), 여섯 칸 맞은편은 충(沖)의 관계로, 서로 기운이 통하는 자리들입니다.</p><figure class="fig"><img src="/blog/art/jami-samhap-s1.svg" alt="삼방사정의 구조: 네 개의 궁이 한 팀이 되는 원리" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 삼방사정의 구조: 네 개의 궁이 한 팀이 되는 원리</figcaption></figure>
 <p>중요한 것은 이 구조가 명궁만의 것이 아니라는 점입니다. 12궁 어느 궁이든 자기만의 삼방사정을 갖습니다. 부처궁(배우자)을 볼 때도 부처궁의 삼방사정 네 궁을, 재백궁(재물)을 볼 때도 그 삼방사정을 함께 읽습니다. 즉 삼방사정은 특정 궁의 공식이 아니라, 자미두수 전체에 적용되는 보편 독해 문법입니다.</p>
 <p>명궁 기준의 네 궁이 각각 무엇을 비추는지 표로 정리하면 다음과 같습니다.</p>
 <table>
@@ -146,18 +149,21 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/jami-samhap-1.svg" alt="▲ 삼방사정은 기준 궁과 삼합 두 궁, 대궁까지 네 궁을 빛의 선처럼 연결해 읽는 문법입니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 삼방사정은 기준 궁과 삼합 두 궁, 대궁까지 네 궁을 빛의 선처럼 연결해 읽는 문법입니다.</figcaption></figure>
 <h2 id="h3">한 단계 깊은 규칙: 차성안궁과 사화의 결합</h2>
-<p>삼방사정 독해를 완성하는 두 가지 보조 규칙이 차성안궁(借星安宮)과 사화(四化)입니다. 차성안궁은 기준 궁에 주성이 없을 때 대궁의 주성을 빌려 와 그 궁의 임시 주인으로 삼는 규칙이고, 사화는 생년 천간에 따라 특정 별에 화록(化祿)·화권(化權)·화과(化科)·화기(化忌)의 기운이 입혀지는 체계입니다.</p>
+<p>삼방사정 독해를 완성하는 두 가지 보조 규칙이 차성안궁(借星安宮)과 사화(四化)입니다. 차성안궁은 기준 궁에 주성이 없을 때 대궁의 주성을 빌려 와 그 궁의 임시 주인으로 삼는 규칙이고, 사화는 생년 천간에 따라 특정 별에 화록(化祿)·화권(化權)·화과(化科)·화기(化忌)의 기운이 입혀지는 체계입니다.</p><figure class="fig"><img src="/blog/art/jami-samhap-s2.svg" alt="한 단계 깊은 규칙: 차성안궁과 사화의 결합" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 한 단계 깊은 규칙: 차성안궁과 사화의 결합</figcaption></figure>
 <p>차성안궁이 필요한 이유는 명반의 구조상 주성이 비는 궁이 반드시 생기기 때문입니다. 빌려 온 별은 본래 자기 별보다 힘이 다소 약하다고 보지만, 이 규칙 덕분에 어떤 궁이든 해석이 가능해집니다. 무주성 궁을 "비어 있는 운명"으로 오해하지 않게 해 주는 안전장치이기도 합니다.</p>
 <p>사화는 삼방사정에 색을 입힙니다. 네 궁 안의 별에 화록이 붙으면 그 영역으로 순풍이, 화기가 붙으면 그 영역에 매듭지어야 할 과제가 들어온다고 읽습니다. 특히 화기가 어느 궁에 들어와 어느 궁을 충(沖)하는지는 많은 유파가 중시하는 핵심 포인트입니다. 요컨대 삼방사정이 무대의 골격이라면, 사화는 그 무대에 비추는 조명의 색입니다.</p>
 <h2 id="h4">실습: 내 명반을 삼방사정으로 읽는 3단계</h2>
-<p>삼방사정 독해는 네 궁의 별을 모아 적고, 공통 기류를 찾고, 사화로 색을 입히는 세 단계로 연습할 수 있습니다. 명반을 준비하고 다음 순서로 따라 해 보시기 바랍니다.</p>
+<p>삼방사정 독해는 네 궁의 별을 모아 적고, 공통 기류를 찾고, 사화로 색을 입히는 세 단계로 연습할 수 있습니다. 명반을 준비하고 다음 순서로 따라 해 보시기 바랍니다.</p><figure class="fig"><img src="/blog/art/jami-samhap-s3.svg" alt="실습: 내 명반을 삼방사정으로 읽는 3단계" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 실습: 내 명반을 삼방사정으로 읽는 3단계</figcaption></figure>
 <ol>
 <li><b>1단계 — 네 궁의 별 목록 만들기:</b> 명반 작성 서비스나 사주·운세 AI 상담 서비스에서 내 명반을 뽑고, 명궁·천이궁·재백궁·관록궁 네 칸의 주성을 모두 적습니다. 주성이 없는 궁은 그 대궁의 주성을 괄호로 빌려 적습니다(차성안궁).</li>
 <li><b>2단계 — 공통 기류 찾기:</b> 모은 별들의 기질을 발산형(칠살·파군·탐랑 등)과 수렴형(천부·천상·천량 등)으로 분류해, 네 궁 전체가 변화 지향인지 안정 지향인지, 혹은 혼합인지 가늠합니다. 이 기류가 명궁 주성 하나보다 정확한 "인생의 기본 리듬"입니다.</li>
 <li><b>3단계 — 사화 표시하기:</b> 네 궁의 별에 화록·화권·화과·화기가 붙어 있는지 확인해 순풍의 영역과 과제의 영역을 표시합니다. 같은 요령을 부처궁이나 재백궁 기준의 삼방사정에도 적용하면, 연애·재물 같은 관심 영역의 입체 독해로 확장됩니다.</li>
 </ol>
 <h2 id="h5">사례로 보는 삼방사정: 평면이 입체가 되는 순간</h2>
-<p>삼방사정이 해석을 어떻게 바꾸는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>삼방사정이 해석을 어떻게 바꾸는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/jami-samhap-s4.svg" alt="사례로 보는 삼방사정: 평면이 입체가 되는 순간" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 삼방사정: 평면이 입체가 되는 순간</figcaption></figure>
 <p><b>사례 1 — 명궁 천상(재상의 별)인 30대 T씨.</b> 명궁만 보면 신중한 조정자형인데, 실제의 T씨는 수년마다 업을 바꾸는 변화의 연속이었습니다. 삼방사정을 펼치자 관록궁에 파군, 재백궁에 탐랑, 천이궁에서 칠살이 들어와 이른바 살파랑 기류가 명궁을 둘러싸고 있었습니다. "신중한 본체가 변화의 파도 위에 서 있는 구조"로 읽자, 안정 직장에 머물지 못했던 이력이 결함이 아니라 구조였음이 드러났습니다. T씨는 변화가 내장된 직군(프로젝트형 업무)으로 방향을 정리했습니다.</p>
 <p><b>사례 2 — 명궁에 주성이 없던 20대 U씨.</b> "명궁이 비었으니 운명도 비었다"는 말을 어디선가 듣고 불안해하며 찾아온 경우입니다. 차성안궁으로 천이궁의 태양을 빌려 읽자, 바깥 무대에서 빛을 나누는 기질이 본체로 들어오는 구조였고, 실제로 U씨는 집보다 대외 활동에서 생기가 도는 사람이었습니다. 빈 명궁은 결핍이 아니라 "무게중심이 바깥에 있는 설계"였던 셈입니다.</p>
 <h2 id="h6">흔한 오해 바로잡기: "명궁의 별 하나로 팔자가 정해진다?"</h2>

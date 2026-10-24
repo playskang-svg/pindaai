@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -132,7 +134,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <p>병화 일간의 핵심은 만물을 차별 없이 비추는 발산력입니다. 밝고 솔직하며 뒤끝이 없고, 좌중의 분위기를 끌어올리며, 음지의 사람을 지나치지 못하는 공정 감각이 있습니다. 다만 열기가 과하면 조급함과 과시로 흐르고 마무리가 약해지므로, 방향 제시와 사람 모으기에 강점을 집중하는 편이 좋습니다.</p>
 <p>정화 일간의 핵심은 어둠 속 한 자리를 오래 지키는 집중력입니다. 겉은 조용해도 내면의 열정은 병화보다 오래가며, 한 분야를 깊이 파는 숙련과 섬세한 공감이 강점입니다. 전통적으로 정화는 쇠(경금)를 녹여 기물을 만드는 장인의 불이라 하여 기술·연구·교육과 인연이 깊다고 봅니다. 과제는 불씨를 속으로만 태우다 소진되는 것으로, 땔감인 목(木)의 지원, 즉 배움과 휴식의 공급선이 늘 필요합니다.</p>
 <h2 id="h3">무토(戊土)와 기토(己土) — 두 개의 흙</h2>
-<p>무토 일간의 핵심은 흔들리지 않는 중심입니다. 신중하고 과묵하며, 쉽게 약속하지 않되 한 약속은 무겁게 지키고, 서로 다른 사람들을 품는 그릇이 됩니다. 산은 스스로 움직이지 않으므로 변화 둔감과 고집이 약점이며, 산을 개간할 목(木)이나 생기를 더할 화·수의 조합이 있어야 답답함을 면합니다.</p>
+<p>무토 일간의 핵심은 흔들리지 않는 중심입니다. 신중하고 과묵하며, 쉽게 약속하지 않되 한 약속은 무겁게 지키고, 서로 다른 사람들을 품는 그릇이 됩니다. 산은 스스로 움직이지 않으므로 변화 둔감과 고집이 약점이며, 산을 개간할 목(木)이나 생기를 더할 화·수의 조합이 있어야 답답함을 면합니다.</p><figure class="fig"><img src="/blog/art/saju-ilgan-fire-earth-s1.svg" alt="무토(戊土)와 기토(己土) — 두 개의 흙" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 무토(戊土)와 기토(己土) — 두 개의 흙</figcaption></figure>
 <p>기토 일간의 핵심은 기르고 거두는 실속입니다. 씨앗을 받아 곡식을 키우는 밭답게 겸손하고 꼼꼼하며, 자기를 내세우기보다 상대를 성장시키는 데서 보람을 느낍니다. 교육·의료·행정·재무처럼 지속적 관리가 핵심인 분야에서 강합니다. 과제는 속을 드러내지 않아 생기는 오해와 혼자 끌어안는 걱정으로, 계속 내어주는 흙이기에 자기 돌봄의 시간이 특히 필요합니다.</p>
 <table>
 <thead>

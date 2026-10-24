@@ -32,8 +32,9 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-header.site .wrap{display:flex;align-items:center;gap:14px;height:58px;max-width:1040px}
-.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;
+header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
+@media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
@@ -43,6 +44,7 @@ nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;bo
 nav.site a:hover{background:var(--sunken);text-decoration:none}
 nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
+footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
 h2{font-size:clamp(19px,3.4vw,23px);line-height:1.4;margin:40px 0 12px;letter-spacing:-.01em;word-break:keep-all;scroll-margin-top:72px}
 h3{font-size:17px;margin:26px 0 8px;color:var(--text);word-break:keep-all}
@@ -138,7 +140,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-moon-1.svg" alt="▲ 달은 약 27.3일 주기로 12별자리를 모두 지나며, 한 별자리에 2.5일가량 머뭅니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 달은 약 27.3일 주기로 12별자리를 모두 지나며, 한 별자리에 2.5일가량 머뭅니다.</figcaption></figure>
 <h2 id="h3">원소별 감정 처리 방식: 네 가지 모국어</h2>
-<p>12개의 달 별자리는 불, 흙, 공기, 물의 네 원소로 나뉘고, 원소가 감정을 처리하는 기본 문법을 결정합니다. 불은 표출, 흙은 실용적 전환, 공기는 언어화, 물은 깊은 흡수가 기본값입니다.</p>
+<p>12개의 달 별자리는 불, 흙, 공기, 물의 네 원소로 나뉘고, 원소가 감정을 처리하는 기본 문법을 결정합니다. 불은 표출, 흙은 실용적 전환, 공기는 언어화, 물은 깊은 흡수가 기본값입니다.</p><figure class="fig"><img src="/blog/art/astro-moon-s1.svg" alt="원소별 감정 처리 방식: 네 가지 모국어" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 원소별 감정 처리 방식: 네 가지 모국어</figcaption></figure>
 <table>
 <thead>
 <tr><th>원소</th><th>해당 달 별자리</th><th>감정 처리 문법</th><th>안정감을 주는 것</th><th>스트레스 시 주의점</th></tr>
@@ -161,7 +164,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 <figure class="fig"><img src="/blog/art/astro-moon-2.svg" alt="▲ 달 별자리의 원소를 알면 나에게 맞는 충전과 자기 돌봄 방식을 설계할 수 있습니다." width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 달 별자리의 원소를 알면 나에게 맞는 충전과 자기 돌봄 방식을 설계할 수 있습니다.</figcaption></figure>
 <h2 id="h5">사례로 보는 달 별자리: 위로의 언어가 어긋날 때</h2>
-<p>달 별자리가 관계에서 어떻게 작동하는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p>
+<p>달 별자리가 관계에서 어떻게 작동하는지, 상담 사례를 재구성한 예시로 살펴보겠습니다. 모두 가상의 익명 사례입니다.</p><figure class="fig"><img src="/blog/art/astro-moon-s2.svg" alt="사례로 보는 달 별자리: 위로의 언어가 어긋날 때" width="1200" height="675" loading="lazy" decoding="async">
+      <figcaption>▲ 사례로 보는 달 별자리: 위로의 언어가 어긋날 때</figcaption></figure>
 <p><b>사례 1 — 달 게자리인 20대 C씨와 달 물병자리인 연인.</b> C씨는 힘든 일이 있으면 곁에 있어 주고 공감해 주기를 바라는데, 연인은 "그 문제는 이렇게 해결하면 돼"라며 분석부터 내놓아 늘 서운했다고 합니다. 반대로 연인은 자신의 힘든 일에 C씨가 지나치게 감정적으로 개입하는 것이 부담이었습니다. 물 원소 달과 공기 원소 달의 전형적인 어긋남으로, 서로의 "위로받는 방식"이 다르다는 것을 언어화한 뒤 갈등의 온도가 크게 내려갔습니다.</p>
 <p><b>사례 2 — 태양 물병자리, 달 황소자리인 30대 프리랜서 D씨.</b> 머리로는 자유롭고 변화무쌍한 삶을 지향하지만, 실제로는 일정이 불규칙해질 때마다 극심한 불안을 느껴 스스로 모순이라 여겼습니다. 황소자리 달의 "예측 가능한 일상"이라는 안전 조건을 확인한 뒤, 자유로운 일과 고정된 아침 루틴을 병행하는 방식으로 두 욕구를 모두 존중하게 되었습니다.</p>
 <h2 id="h6">흔한 오해 바로잡기: "달 별자리는 여성의 영역이다?"</h2>
