@@ -36,11 +36,11 @@ function config(env) {
   };
 }
 
-// 이용권 상품 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
+// 질문권 상품: 구매하면 질문 횟수가 그만큼 추가됨 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
 const PLANS = [
-  { id: 'day1',  name: '1일 이용권',  days: 1,  price: 2900,  desc: '오늘 하루 무제한 질문' },
-  { id: 'day30', name: '30일 이용권', days: 30, price: 9900,  desc: '한 달 동안 무제한', badge: '인기' },
-  { id: 'day90', name: '90일 이용권', days: 90, price: 24900, desc: '석 달 동안 무제한', badge: '16% 할인' },
+  { id: 'q30',  name: '질문 30회',  questions: 30,  price: 3900,  desc: '회당 130원' },
+  { id: 'q100', name: '질문 100회', questions: 100, price: 9900,  desc: '회당 99원', badge: '인기' },
+  { id: 'q300', name: '질문 300회', questions: 300, price: 24900, desc: '회당 83원', badge: '최저가' },
 ];
 
 /* ---------- 저장소 (D1: 조회용 컬럼 + 전체 JSON) ---------- */
@@ -69,19 +69,14 @@ const db = d1 => ({
 });
 
 const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
-// 회원 무료 질문 = 기본 횟수 + 쿠폰 보너스
-const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0);
-const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)), bonus: u.bonus || 0 } : null;
+// 회원 질문 가능 횟수 = 기본 무료 + 쿠폰·앱 보너스 + 구매한 질문권
+const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0) + (u.bought || 0);
+const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)), bonus: u.bonus || 0, bought: u.bought || 0 } : null;
 const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u), appBonus: !!u.appBonusAt });
 
-// 결제완료(취소 안 된) 주문들을 결제 순서대로 쌓아 이용권 만료일을 다시 계산
+// 결제완료(취소 안 된) 주문의 질문 수를 합산해 구매 횟수를 다시 계산 (여러 번 통보가 와도, 취소가 와도 정확)
 async function recomputePass(store, u) {
-  let until = 0;
-  for (const o of (await store.ordersOf(u.id)).filter(o => o.state === 'paid').sort((a, b) => a.paidAt.localeCompare(b.paidAt))) {
-    const start = Math.max(until, Date.parse(o.paidAt));
-    until = start + o.days * 864e5;
-  }
-  u.passUntil = until ? new Date(until).toISOString() : null;
+  u.bought = (await store.ordersOf(u.id)).filter(o => o.state === 'paid').reduce((n, o) => n + (o.questions || 0), 0);
   await store.saveUser(u);
 }
 
@@ -409,14 +404,14 @@ async function handleApi(c, store, req, url) {
   if (m === 'GET' && p === '/api/pass') return json(200, { plans: PLANS, pass: passInfo(c, me), memberFree: c.MEMBER_FREE, payapp: c.PAYAPP.enabled });
 
   if (m === 'POST' && p === '/api/pay/request') {
-    if (!c.PAY_ON) return json(403, { error: '이용권 판매는 준비 중이에요.' });
+    if (!c.PAY_ON) return json(403, { error: '질문권 판매는 준비 중이에요.' });
     if (!me) return json(401, { error: 'login_required' });
     const { planId, phone } = await readBody(req);
     const plan = PLANS.find(x => x.id === planId);
     if (!plan) return json(400, { error: '이용권을 선택해 주세요.' });
     const ph = normalizePhone(phone);
     if (!/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 정확히 입력해 주세요. (결제 안내 수신용)' });
-    const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, days: plan.days, price: plan.price,
+    const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, questions: plan.questions, price: plan.price,
       phone: ph, state: 'requested', createdAt: new Date().toISOString() };
     try {
       if (c.PAYAPP.enabled) {

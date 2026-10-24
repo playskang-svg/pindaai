@@ -332,7 +332,7 @@ textarea::placeholder{color:var(--disabled)}
 
   <!-- 이용권 구매 (페이앱) -->
   <div class="sheet" id="passSheet">
-    <h3>이용권</h3><div class="sub">이용권이 있는 동안 질문 횟수 제한 없이 대화할 수 있어요.</div>
+    <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서, 기간 제한 없이 다 쓸 때까지 쓰세요.</div>
     <div class="passState" id="passState"></div>
     <div class="plans" id="plans"></div>
     <label class="field">휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></label>
@@ -389,7 +389,7 @@ textarea::placeholder{color:var(--disabled)}
         <button class="icon" id="welcomeBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <h1><span class="brand">핀다AI</span></h1>
       </div>
-      <button class="pill" id="passBtn">이용권 보기</button>
+      <button class="pill" id="passBtn">질문권 구매</button>
     </header>
     <div class="center">
       <div class="stage"><div class="orb"></div></div>
@@ -540,8 +540,8 @@ function applyAuth(){
     if(u.profile?.date)st.profile=u.profile;
     $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
     const ps=u.pass||{};
-    const passLine=ps.active?`이용권 ${fmtDate(ps.until)}까지`:`무료 질문 ${ps.freeLeft??0}회 남음`;
-    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 이용권</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
+    const passLine=`남은 질문 ${ps.freeLeft??0}회`;
+    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 질문권 구매</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
     if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
     $('#couponFromMenu').onclick=openCoupon;
     $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;applyAuth();closeAll();toast('로그아웃했어요')};
@@ -592,18 +592,18 @@ $('#couponBtn').onclick=async()=>{
 };
 
 /* ---------- 이용권 / 결제 (페이앱) ---------- */
-const pay={plans:[],sel:store.get('plan','day30')};
+const pay={plans:[],sel:store.get('plan','q100')};
 const fmtDate=iso=>{const d=new Date(iso);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
 async function openPass(){
   if(auth.offline)return toast('서버(node server.js)를 켜야 결제할 수 있어요');
-  if(!auth.payEnabled)return toast('이용권 판매는 준비 중이에요');
+  if(!auth.payEnabled)return toast('질문권 판매는 준비 중이에요');
   if(!auth.user)return open('#loginModal');
-  try{const j=await api('GET','/api/pass');pay.plans=j.plans;auth.user.pass=j.pass;pay.payapp=j.payapp}catch(e){return toast('이용권 정보를 불러오지 못했어요')}
+  try{const j=await api('GET','/api/pass');pay.plans=j.plans;auth.user.pass=j.pass;pay.payapp=j.payapp}catch(e){return toast('질문권 정보를 불러오지 못했어요')}
   renderPass();open('#passSheet');
 }
 function renderPass(){
   const ps=auth.user?.pass||{};
-  $('#passState').innerHTML=ps.active?`현재 이용권: <b>${fmtDate(ps.until)}</b>까지 무제한 · 추가 구매 시 기간이 이어져요`:`무료 질문 <b>${ps.freeLeft??0}회</b> 남음 · 이용권을 구매하면 바로 무제한으로 바뀌어요`;
+  $('#passState').innerHTML=`남은 질문 <b>${ps.freeLeft??0}회</b> · 구매한 횟수만큼 바로 추가되고, 기간 제한 없이 다 쓸 때까지 쓸 수 있어요`;
   if(!pay.plans.some(p=>p.id===pay.sel))pay.sel=pay.plans[0]?.id;
   $('#plans').innerHTML=pay.plans.map(p=>`<button class="plan ${p.id===pay.sel?'sel':''}" data-id="${p.id}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="r"></span><div><b>${esc(p.name)}</b><span>${esc(p.desc||'')}</span></div><span class="price">${p.price.toLocaleString()}원</span></button>`).join('');
   $('#plans').querySelectorAll('.plan').forEach(b=>b.onclick=()=>{pay.sel=b.dataset.id;store.set('plan',pay.sel);renderPass()});
@@ -615,7 +615,7 @@ $('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);
 $('#payBtn').onclick=async()=>{
   const phone=$('#payPhone').value;
   if(!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone))return toast('휴대폰 번호를 정확히 입력해 주세요');
-  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.until||null);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
+  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.bought||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
   try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
   catch(e){toast(e.message||'결제 요청에 실패했어요');renderPass();$('#payBtn').disabled=false}
 };
@@ -624,10 +624,10 @@ async function afterPayReturn(){
   history.replaceState(null,'',location.pathname);
   const before=store.get('payBefore',null);store.set('payBefore',null);
   for(let i=0;i<8;i++){
-    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if(j.pass.active&&j.pass.until!==before){applyAuth();return toast(`이용권이 적용됐어요 · ${fmtDate(j.pass.until)}까지`)}}}catch{}
+    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if((j.pass.bought||0)>(before||0)){applyAuth();return toast(`질문 ${j.pass.bought-(before||0)}회가 추가됐어요 · 남은 질문 ${j.pass.freeLeft}회`)}}}catch{}
     await new Promise(r=>setTimeout(r,1500));
   }
-  toast('결제 확인이 아직이에요. 잠시 뒤 사이드바에서 이용권을 확인해 주세요');
+  toast('결제 확인이 아직이에요. 잠시 뒤 사이드바에서 남은 질문 수를 확인해 주세요');
 }
 $('#moreToggle').onclick=()=>{$('#moreOpts').hidden=false;$('#moreToggle').hidden=true};
 $('#emailOpen').onclick=()=>{$('#welcomeBtns').hidden=true;$('#emailForm').hidden=false;$('#eId').focus()};
@@ -736,8 +736,8 @@ async function submit(){
   catch(e){
     if(e.code==='login_required'){bubble.lastChild.replaceWith(`무료 질문 ${auth.guestLimit}회를 모두 사용했어요. 로그인하면 계속 대화할 수 있어요.`);open('#loginModal')}
     else if(e.code==='pass_required'){
-      if(auth.payEnabled){bubble.lastChild.replaceWith('회원 무료 질문을 모두 사용했어요. 이용권을 구매하면 제한 없이 이어서 대화할 수 있어요.');openPass()}
-      else bubble.lastChild.replaceWith('회원 무료 질문을 모두 사용했어요. 유료 이용권은 준비 중이에요.')
+      if(auth.payEnabled){bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권을 구매하면 이어서 대화할 수 있어요.');openPass()}
+      else bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권 판매는 준비 중이에요. 쿠폰이 있다면 오른쪽 위 "무료쿠폰 등록"에서 입력해 주세요.')
     }
     else bubble.lastChild.replaceWith('답변을 불러오지 못했어요. 다시 시도해 주세요.')
   }
