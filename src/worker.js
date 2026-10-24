@@ -22,7 +22,7 @@ function config(env, url) {
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
     MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 7),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
-    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 20),   // 앱으로 접속해 로그인하면 1회 지급되는 무료 질문 수
+    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 0),    // 앱 설치 보너스 무료 질문 수. 지금은 중단(0). 배너는 main에서 제거됨 — 다시 켜려면 변수에 지급 수를 넣고 화면 쪽 배너를 복원
     PAYAPP,
     SECRET: env.SESSION_SECRET,
     BIZ: {
@@ -139,6 +139,16 @@ const cookie = (c, name, val, maxAgeSec) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${c.SECURE ? '; Secure' : ''}`;
 const SESSION_DAYS = 30;
 const sessionCookie = (c, u) => cookie(c, 'pj_sess', sign(c, { uid: u.id, exp: Date.now() + SESSION_DAYS * 864e5 }), SESSION_DAYS * 86400);
+// 이 브라우저에서 한 번이라도 로그인(가입)했으면 비로그인 무료 질문을 닫습니다 (m=1).
+// 로그아웃 뒤 게스트 몫으로 다시 질문하는 누수를 막기 위해 로그인·가입·로그아웃 때 모두 심습니다.
+const GUEST_CLOSED_DAYS = 365;
+const guestClosedCookie = c => cookie(c, 'pj_guest', sign(c, { c: c.GUEST_LIMIT, m: 1 }), GUEST_CLOSED_DAYS * 86400);
+const loginCookies = (c, u) => [sessionCookie(c, u), guestClosedCookie(c)];
+// 비로그인 남은 무료 질문 수 (회원이었던 브라우저는 0)
+function guestLeft(c, req) {
+  const g = verify(c, cookies(req).pj_guest) || { c: 0 };
+  return g.m ? 0 : Math.max(0, c.GUEST_LIMIT - (g.c || 0));
+}
 async function currentUser(c, store, req) {
   const s = verify(c, cookies(req).pj_sess);
   return s ? store.user(s.uid) : null;
@@ -184,12 +194,17 @@ async function postForm(url, params) {
 }
 const jwtPayload = t => JSON.parse(Buffer.from(t.split('.')[1], 'base64url'));
 
-function appleClientSecret(env) {
+// Apple client_secret: .p8 키로 서명한 ES256 JWT (유효 5분). Workers에서 확실히 동작하는 WebCrypto로 서명합니다.
+// APPLE_PRIVATE_KEY는 .p8 파일 내용 그대로(여러 줄) 또는 줄바꿈을 \n 으로 적은 한 줄 모두 허용.
+async function appleClientSecret(env) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'ES256', kid: env.APPLE_KEY_ID }));
   const body = b64u(JSON.stringify({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env.APPLE_SERVICES_ID }));
-  const sig = crypto.sign('sha256', Buffer.from(`${head}.${body}`), { key: env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'), dsaEncoding: 'ieee-p1363' });
-  return `${head}.${body}.${b64u(sig)}`;
+  const pem = env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n');
+  const der = Buffer.from(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''), 'base64');
+  const key = await globalThis.crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await globalThis.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(`${head}.${body}`));   // r||s (JWS 형식)
+  return `${head}.${body}.${b64u(Buffer.from(sig))}`;
 }
 
 async function exchange(c, store, provider, code, extra) {
@@ -211,7 +226,7 @@ async function exchange(c, store, provider, code, extra) {
   }
   if (provider === 'apple') {
     const t = await postForm('https://appleid.apple.com/auth/token', {
-      grant_type: 'authorization_code', client_id: env.APPLE_SERVICES_ID, client_secret: appleClientSecret(env), redirect_uri: redirectUri(c, 'apple'), code });
+      grant_type: 'authorization_code', client_id: env.APPLE_SERVICES_ID, client_secret: await appleClientSecret(env), redirect_uri: redirectUri(c, 'apple'), code });
     // id_token은 우리 비밀키로 Apple 서버에서 직접 받은 것이므로 내용만 읽습니다.
     const p = jwtPayload(t.id_token);
     let name = null;
@@ -364,8 +379,14 @@ async function suggestFollowups(c, body, reply) {
 }
 
 /* ---------- HTTP ---------- */
-const json = (code, obj, headers = {}) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json', ...headers } });
-const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, ...headers } });
+// set-cookie는 여러 개가 필요할 수 있어 배열을 허용합니다 (Headers.append)
+function mkHeaders(base, extra) {
+  const h = new Headers(base);
+  for (const [k, v] of Object.entries(extra || {})) for (const x of [].concat(v)) h.append(k, x);
+  return h;
+}
+const json = (code, obj, headers = {}) => new Response(JSON.stringify(obj), { status: code, headers: mkHeaders({ 'content-type': 'application/json' }, headers) });
+const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: mkHeaders({ location: to }, headers) });
 const text = (code, body, type = 'text/plain') => new Response(body, { status: code, headers: { 'content-type': type } });
 async function readBody(req) {
   const raw = await req.text();
@@ -378,7 +399,7 @@ async function handleApi(c, store, req, url) {
   const p = url.pathname, m = req.method;
   const me = await currentUser(c, store, req);
 
-  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, biz: c.BIZ, payEnabled: c.PAY_ON });
+  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON });
 
   const start = p.match(/^\/api\/auth\/(kakao|google|apple)\/start$/);
   if (m === 'GET' && start) {
@@ -395,7 +416,7 @@ async function handleApi(c, store, req, url) {
     if (q.error || !q.code || !st) return redirect(`/welcome?error=${encodeURIComponent(q.error || 'invalid_state')}`);
     try {
       const u = await exchange(c, store, prov, q.code, q);
-      return redirect(st.r, { 'set-cookie': sessionCookie(c, u) });
+      return redirect(st.r, { 'set-cookie': loginCookies(c, u) });
     } catch (e) {
       console.error(`[${prov}] 로그인 실패:`, e.message);
       return redirect(`/welcome?error=${prov}_failed`);
@@ -412,7 +433,7 @@ async function handleApi(c, store, req, url) {
     const u = { id: crypto.randomUUID(), provider: 'internal', loginId: id, email: id.includes('@') ? id : null,
       name: String(name || '').trim().slice(0, 30) || null, salt, passwordHash: hash, createdAt: new Date().toISOString() };
     await store.saveUser(u);
-    return json(200, { user: publicUser(c, u) }, { 'set-cookie': sessionCookie(c, u) });
+    return json(200, { user: publicUser(c, u) }, { 'set-cookie': loginCookies(c, u) });
   }
 
   if (m === 'POST' && p === '/api/auth/login') {
@@ -421,10 +442,11 @@ async function handleApi(c, store, req, url) {
     const u = await store.userByLogin(String(loginId || '').trim().toLowerCase());
     if (!u || !checkPassword(u, String(password || ''))) return json(401, { error: '아이디 또는 비밀번호가 맞지 않아요.' });
     u.lastLoginAt = new Date().toISOString(); await store.saveUser(u);
-    return json(200, { user: publicUser(c, u) }, { 'set-cookie': sessionCookie(c, u) });
+    return json(200, { user: publicUser(c, u) }, { 'set-cookie': loginCookies(c, u) });
   }
 
-  if (m === 'POST' && p === '/api/auth/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_sess', '', 0) });
+  // 로그아웃: 세션을 지우고, 이 브라우저의 비로그인 무료 질문도 닫습니다 (다시 로그인해야 대화 가능)
+  if (m === 'POST' && p === '/api/auth/logout') return json(200, { ok: true }, { 'set-cookie': [cookie(c, 'pj_sess', '', 0), guestClosedCookie(c)] });
 
   if (m === 'POST' && p === '/api/auth/agree') {
     if (!me) return json(401, { error: 'login_required' });
@@ -468,7 +490,7 @@ async function handleApi(c, store, req, url) {
   // 앱 설치 보너스: 앱(홈 화면 설치/APK)으로 접속한 회원에게 1회 지급
   if (m === 'POST' && p === '/api/coupon/app') {
     if (!me) return json(401, { error: 'login_required' });
-    if (me.appBonusAt) return json(200, { user: publicUser(c, me), added: 0 });
+    if (!(c.APP_BONUS > 0) || me.appBonusAt) return json(200, { user: publicUser(c, me), added: 0 });   // 보너스 중단 중이면 지급하지 않음
     me.appBonusAt = new Date().toISOString(); me.bonus = (me.bonus || 0) + c.APP_BONUS;
     await store.saveUser(me);
     return json(200, { user: publicUser(c, me), added: c.APP_BONUS });
@@ -539,9 +561,9 @@ async function handleApi(c, store, req, url) {
     const b = await readBody(req);
     if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: 'messages가 필요합니다.' });
     if (!me) {
-      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈)
+      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
       const g = verify(c, cookies(req).pj_guest) || { c: 0 };
-      if (g.c >= c.GUEST_LIMIT) return json(401, { error: 'login_required' });
+      if (g.m || g.c >= c.GUEST_LIMIT) return json(401, { error: 'login_required' });
       headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
     } else if (!passActive(me)) {
       // 회원은 무료 질문 소진 후 이용권 필요

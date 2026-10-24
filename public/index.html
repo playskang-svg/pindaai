@@ -198,6 +198,8 @@ body.shared .composer,body.shared .chips{display:none}
 .card span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text2)}
 .field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;background:var(--input);color:var(--text)}
+.field input.birth-text{letter-spacing:.5px}.field input.birth-text.bad{border-color:#e0245e}
+.birth-err{font-size:12px;color:#e0245e;line-height:1.3}.birth-err:empty{display:none}
 .primary{width:100%;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;margin-top:6px}
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#27272A;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
@@ -370,7 +372,7 @@ body.shared .composer,body.shared .chips{display:none}
   <div class="sheet" id="profileSheet">
     <h3>프로필</h3><div class="sub" id="profileSub">정보는 이 브라우저에만 저장돼요.</div>
     <label class="field">이름<input id="pName" placeholder="홍길동"></label>
-    <label class="field">생년월일<input id="pDate" type="date" value="1990-03-15"></label>
+    <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="pDate" type="hidden"><small class="birth-err"></small></label>
     <label class="field">양력/음력<select id="pCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
     <label class="field">태어난 시각<input id="pTime" type="time" value="07:30"></label>
     <label class="field">성별<select id="pGender"><option>여성</option><option>남성</option><option>선택 안 함</option></select></label>
@@ -397,7 +399,9 @@ body.shared .composer,body.shared .chips{display:none}
       <div class="kinds">사주 ・ 타로 ・ 점성술 ・ 자미두수</div>
       <div class="perk">플친혜택 <b>첫결제 10%</b> 할인</div>
       <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="link" data-welcome>다른 방법으로 로그인</button>
+      <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
+      <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
+      <button class="link" data-welcome>이메일 또는 아이디로 로그인</button>
       <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
     </div>
   </div>
@@ -409,7 +413,7 @@ body.shared .composer,body.shared .chips{display:none}
     <label class="field">상대 이름 (별명도 괜찮아요)<input id="qName" placeholder="예: 민준" maxlength="20"></label>
     <div class="field">관계<div class="seg" id="qRel"></div></div>
     <div class="two">
-      <label class="field">생년월일<input id="qDate" type="date" max="2030-12-31"></label>
+      <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="qDate" type="hidden"><small class="birth-err"></small></label>
       <label class="field">양력/음력<select id="qCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
     </div>
     <div class="two">
@@ -457,8 +461,8 @@ body.shared .composer,body.shared .chips{display:none}
     </div>
     <div class="actions" id="welcomeBtns">
       <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="link" id="moreToggle">다른 방법으로 로그인</button>
-      <div id="moreOpts" class="actions" style="padding:0;gap:10px" hidden>
+      <button class="link" id="moreToggle" hidden>다른 방법으로 로그인</button>
+      <div id="moreOpts" class="actions" style="padding:0;gap:10px">
         <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
         <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
         <button class="btn line" id="emailOpen">이메일 또는 아이디로 로그인</button>
@@ -542,7 +546,8 @@ $('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
 const openProfile=()=>{
   if(!auth.user)return open('#loginModal');
   const p=st.profile;   // 저장된 값으로 채움 (예전 프로필은 양력으로 간주)
-  if(p){$('#pName').value=p.name||'';if(p.date)$('#pDate').value=p.date;if(p.time)$('#pTime').value=p.time;if(p.gender)$('#pGender').value=p.gender;$('#pCal').value=p.calendar||'양력'}
+  if(p){$('#pName').value=p.name||'';if(p.time)$('#pTime').value=p.time;if(p.gender)$('#pGender').value=p.gender;$('#pCal').value=p.calendar||'양력'}
+  birthSet($('#pDate'),p?.date||'');   // 양력/음력을 먼저 채운 뒤 검증해야 음력 30일이 오류로 표시되지 않음
   open('#profileSheet');
 };
 $('#profileBtn').onclick=openProfile;
@@ -550,7 +555,8 @@ $('#profileTip').onclick=openProfile;
 document.querySelector('[data-open=profile]').onclick=openProfile;
 
 /* ---------- 로그인 ---------- */
-const auth={user:null,providers:{},guestLimit:3,offline:location.protocol==='file:'};
+// guestLeft: 비로그인 남은 무료 질문 수. 서버가 알려주며, 한 번 로그인했던 브라우저는 0 (로그아웃 뒤 재로그인 전까지 대화 불가)
+const auth={user:null,providers:{},guestLimit:3,guestLeft:3,offline:location.protocol==='file:'};
 const api=async(method,url,body)=>{
   const r=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
   const j=await r.json().catch(()=>({}));
@@ -559,7 +565,7 @@ const api=async(method,url,body)=>{
 };
 async function loadMe(){
   if(auth.offline)return;
-  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled;
+  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.guestLeft=j.user?0:(j.guestLeft??auth.guestLimit);auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled;
     // 키가 설정되지 않은 소셜 로그인 버튼은 숨김 (눌러도 안 되는 버튼을 보여주지 않음)
     document.querySelectorAll('[data-login]').forEach(b=>b.hidden=!auth.providers[b.dataset.login])}catch{}
   $('#passBtn').hidden=!auth.payEnabled;$('.perk').hidden=!auth.payEnabled;
@@ -575,7 +581,7 @@ function applyAuth(){
     $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 질문권 구매</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
     if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
     $('#couponFromMenu').onclick=openCoupon;
-    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;applyAuth();closeAll();toast('로그아웃했어요')};
+    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;auth.guestLeft=0;applyAuth();closeAll();toast('로그아웃했어요. 다시 대화하려면 로그인해 주세요')};
     if(!u.agreed){open('#termsModal')}
     else if(location.pathname==='/welcome')showWelcome(false);
   }else{
@@ -591,7 +597,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 document.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{
   const p=b.dataset.login;
   if(auth.offline)return toast('서버(node server.js)를 켜야 로그인할 수 있어요');
-  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인 키가 아직 설정되지 않았어요 (.env)');
+  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인은 준비 중이에요. 다른 방법으로 로그인해 주세요');
   location.href=`/api/auth/${p}/start?returnTo=${encodeURIComponent(location.pathname==='/welcome'?'/':location.pathname)}`;
 });
 document.querySelectorAll('[data-terms]').forEach(a=>a.onclick=e=>{e.stopPropagation();toast('이용약관 페이지는 준비 중이에요')});
@@ -716,6 +722,8 @@ function renderTones(){
   $('#toneGrid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{st.tone=+c.dataset.i;store.set('tone',st.tone);$('#toneLabel').textContent=TONES[st.tone][0];renderTones()});
 }
 $('#pSave').onclick=async()=>{
+  const pTxt=$('#pDate').previousElementSibling;
+  if(!birthValid(pTxt)){if(!pTxt.value)pTxt.parentElement.querySelector('.birth-err').textContent='생년월일을 입력해 주세요. 예: 19900215';pTxt.classList.add('bad');pTxt.focus();return}
   const p={name:$('#pName').value.trim(),date:$('#pDate').value,calendar:$('#pCal').value,time:$('#pTime').value,gender:$('#pGender').value};
   st.profile=p;store.set('profile',p);
   if(auth.user)await api('PUT','/api/me/profile',{profile:p}).catch(()=>toast('계정 저장에 실패해 이 기기에만 저장했어요'));
@@ -794,8 +802,10 @@ async function askBackend(q){
     st.cur.push({role:'assistant',content:j.reply});
     st.followups=j.followups||[];
     if(auth.user&&j.pass){auth.user.pass=j.pass;applyAuth()}
+    else if(!auth.user)auth.guestLeft=Math.max(0,auth.guestLeft-1);
     return j.reply;
   }catch(e){
+    if(e.code==='login_required')auth.guestLeft=0;
     if(e.code==='login_required'||e.code==='pass_required'){st.cur.pop();throw e}   // 무료 질문 소진 → 로그인 / 이용권
     console.warn('Claude 호출 실패, 데모 응답 사용:',e.message);
   }
@@ -809,11 +819,12 @@ async function askBackend(q){
 async function submit(){
   const q=input.value.trim();if(!q)return;
   if(/궁합/.test(q)&&!st.curPartner)return openPartner(q);   // 궁합 질문이면 상대 정보부터 받기
+  if(!auth.user&&!auth.offline&&auth.guestLeft<=0){toast('로그인하면 계속 대화할 수 있어요');return open('#loginModal')}   // 로그아웃했거나 무료 질문을 다 쓴 브라우저는 서버에 보내지 않음
   document.body.classList.add('chatting');add('u',q);input.value='';sync();
   const bubble=add('a',null);
   try{const a=await askBackend(q);bubble.lastChild.replaceWith(a);renderFollowups()}
   catch(e){
-    if(e.code==='login_required'){bubble.lastChild.replaceWith(`무료 질문 ${auth.guestLimit}회를 모두 사용했어요. 로그인하면 계속 대화할 수 있어요.`);open('#loginModal')}
+    if(e.code==='login_required'){bubble.lastChild.replaceWith('로그인하면 계속 대화할 수 있어요.');open('#loginModal')}
     else if(e.code==='pass_required'){
       if(auth.payEnabled){bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권을 구매하면 이어서 대화할 수 있어요.');openPass()}
       else bubble.lastChild.replaceWith('질문을 모두 사용했어요. 질문권 판매는 준비 중이에요. 쿠폰이 있다면 오른쪽 위 "무료쿠폰 등록"에서 입력해 주세요.')
@@ -856,9 +867,41 @@ function segs(el,list,val){
   $(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(el).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
 }
 const segVal=el=>$(el).querySelector('.sel')?.textContent||'';
+/* ---------- 생년월일 숫자 직접 입력 (.birth-text 바로 다음 hidden input에 YYYY-MM-DD로 저장) ----------
+   입력: 19900215 / 1990-02-15 / 1990.02.15 / 1990/02/15 모두 허용(붙여넣기 포함). 숫자만 남겨 자동으로 YYYY-MM-DD 표시.
+   검증: 8자리, 1900년~올해, 월 1~12, 일은 양력이면 실제 달력, 음력이면 1~30. 유효할 때만 hidden에 값을 넣고 아니면 비움. */
+const BIRTH_MIN_YEAR=1900;
+function birthParts(txt){const hid=txt.nextElementSibling;const err=txt.parentElement.querySelector('.birth-err');return{hid,err}}
+function birthCal(txt){const sel=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');return sel?sel.value:'양력'}   // 양력/음력 select: 궁합은 #qCal, 프로필은 #pCal
+function birthFormat(raw){const d=String(raw||'').replace(/\D/g,'').slice(0,8);let o=d.slice(0,4);if(d.length>4)o+='-'+d.slice(4,6);if(d.length>6)o+='-'+d.slice(6,8);return o}
+function birthCheck(txt){   // → {ok, value:'YYYY-MM-DD'|'' , msg}
+  const d=txt.value.replace(/\D/g,'');
+  if(!d)return{ok:false,value:'',msg:''};
+  if(d.length<8)return{ok:false,value:'',msg:'생년월일 8자리를 입력해 주세요. 예: 19900215'};
+  const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6,8),thisYear=new Date().getFullYear();
+  if(y<BIRTH_MIN_YEAR||y>thisYear)return{ok:false,value:'',msg:`연도는 ${BIRTH_MIN_YEAR}~${thisYear} 사이여야 해요.`};
+  if(m<1||m>12)return{ok:false,value:'',msg:'월은 01~12 사이여야 해요.'};
+  const lunar=/음력/.test(birthCal(txt));
+  const maxDay=lunar?30:new Date(y,m,0).getDate();
+  if(dd<1||dd>maxDay)return{ok:false,value:'',msg:lunar?'음력 일은 01~30 사이여야 해요.':`${y}년 ${m}월은 ${maxDay}일까지 있어요.`};
+  return{ok:true,value:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,msg:''};
+}
+function birthSync(txt,showErr=true){
+  const{hid,err}=birthParts(txt),r=birthCheck(txt);
+  hid.value=r.value;txt.classList.toggle('bad',showErr&&!r.ok&&!!txt.value);if(err)err.textContent=showErr?r.msg:'';
+  return r.ok;
+}
+function birthValid(txt){return birthSync(txt,true)}
+function birthSet(hid,value){const txt=hid.previousElementSibling;txt.value=birthFormat(value);birthSync(txt,false)}   // 저장된 값(YYYY-MM-DD)을 입력칸에 표시
+document.querySelectorAll('.birth-text').forEach(txt=>{
+  txt.addEventListener('input',()=>{txt.value=birthFormat(txt.value);birthSync(txt,txt.value.replace(/\D/g,'').length>=8)});   // 입력 중엔 8자리 채워졌을 때만 오류 표시
+  txt.addEventListener('blur',()=>birthSync(txt,true));
+  txt.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t==null)return;e.preventDefault();txt.value=birthFormat(t);birthSync(txt,true)});
+  const cal=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');if(cal)cal.addEventListener('change',()=>birthSync(txt,!!txt.value));
+});
 function openPartner(q=''){
   pendingQ=q;const p=store.get('partner',{})||{};
-  $('#qName').value=p.name||'';$('#qDate').value=p.date||'';$('#qCal').value=p.calendar||'양력';
+  $('#qName').value=p.name||'';$('#qCal').value=p.calendar||'양력';birthSet($('#qDate'),p.date||'');
   $('#qTime').value=p.time||'';$('#qNoTime').checked=!!p.date&&!p.time;$('#qTime').disabled=$('#qNoTime').checked;
   segs('#qRel',REL,p.relation||'연인');segs('#qGender',GEN,p.gender||(st.profile?.gender==='여성'?'남성':st.profile?.gender==='남성'?'여성':''));
   const me=st.profile;
@@ -870,7 +913,8 @@ function openPartner(q=''){
 $('#qNoTime').onchange=e=>{$('#qTime').disabled=e.target.checked;if(e.target.checked)$('#qTime').value=''};
 $('#gunghapChip').onclick=()=>openPartner();
 $('#qSave').onclick=()=>{
-  if(!$('#qDate').value){$('#qMsg').textContent='상대의 생년월일을 입력해 주세요.';return}
+  const qTxt=$('#qDate').previousElementSibling;
+  if(!birthValid(qTxt)){if(!qTxt.value)qTxt.parentElement.querySelector('.birth-err').textContent='상대의 생년월일을 입력해 주세요. 예: 19900215';qTxt.classList.add('bad');qTxt.focus();return}
   const p={name:$('#qName').value.trim(),date:$('#qDate').value,calendar:$('#qCal').value,time:$('#qNoTime').checked?'':$('#qTime').value,gender:segVal('#qGender'),relation:segVal('#qRel')};
   store.set('partner',p);
   if(st.cur.length&&!st.curPartner)newChat(false);   // 다른 주제 대화 중이면 궁합은 새 대화로
