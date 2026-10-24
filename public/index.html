@@ -76,6 +76,8 @@ main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column
 @media (prefers-reduced-motion:reduce){.orb{animation:none}}
 .hero h2{font-size:22px;font-weight:600;margin-top:18px}
 .hero p{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.hero .tip{margin-top:6px;padding:10px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text2);font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.hero .tip b{color:var(--text)}
 .msgs{display:none;flex-direction:column;gap:14px;padding:16px}
 .msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .msg.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
@@ -233,8 +235,9 @@ textarea::placeholder{color:var(--disabled)}
   <main id="main">
     <section class="hero">
       <div class="orb"></div>
-      <h2>PindaAI에서 운명을 들여다봐요</h2>
+      <h2>핀다AI에서 운명을 들여다봐요</h2>
       <p>사주 · 타로 · 점성술 · 자미두수 · 궁합</p>
+      <button class="tip" id="profileTip">💡 처음이라면 <b>프로필을 한 번만 등록</b>해 두세요<br>매번 생년월일 입력 없이 편하게 물어볼 수 있어요</button>
     </section>
     <section class="msgs" id="msgs"></section>
   </main>
@@ -445,6 +448,7 @@ const openProfile=()=>{
   open('#profileSheet');
 };
 $('#profileBtn').onclick=openProfile;
+$('#profileTip').onclick=openProfile;
 document.querySelector('[data-open=profile]').onclick=openProfile;
 
 /* ---------- 로그인 ---------- */
@@ -594,6 +598,7 @@ $('#pSave').onclick=async()=>{
   syncProfile();closeAll();toast('프로필을 저장했어요')};
 function syncProfile(){
   const p=st.profile; $('#profileLabel').textContent=p?.name||'프로필';
+  $('#profileTip').hidden=!!p?.date;   // 프로필을 등록하면 안내 숨김
   if(p?.date){const [y,m,d]=p.date.split('-');$('#input').placeholder=`${p.calendar||'양력'} ${y}년 ${+m}월 ${+d}일 ${p.time||''} · 질문을 입력하세요`}
 }
 function renderHist(){
