@@ -180,6 +180,8 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
 .card span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text2)}
 .field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;background:var(--input);color:var(--text)}
+.field input.birth-text{letter-spacing:.5px}.field input.birth-text.bad{border-color:#e0245e}
+.birth-err{font-size:12px;color:#e0245e;line-height:1.3}.birth-err:empty{display:none}
 .primary{width:100%;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;margin-top:6px}
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#27272A;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
@@ -391,7 +393,7 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
     <label class="field">상대 이름 (별명도 괜찮아요)<input id="qName" placeholder="예: 민준" maxlength="20"></label>
     <div class="field">관계<div class="seg" id="qRel"></div></div>
     <div class="two">
-      <label class="field">생년월일<input id="qDate" type="date" max="2030-12-31"></label>
+      <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="qDate" type="hidden"><small class="birth-err"></small></label>
       <label class="field">양력/음력<select id="qCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
     </div>
     <div class="two">
@@ -880,9 +882,41 @@ function segs(el,list,val){
   $(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(el).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
 }
 const segVal=el=>$(el).querySelector('.sel')?.textContent||'';
+/* ---------- 생년월일 숫자 직접 입력 (.birth-text 바로 다음 hidden input에 YYYY-MM-DD로 저장) ----------
+   입력: 19900215 / 1990-02-15 / 1990.02.15 / 1990/02/15 모두 허용(붙여넣기 포함). 숫자만 남겨 자동으로 YYYY-MM-DD 표시.
+   검증: 8자리, 1900년~올해, 월 1~12, 일은 양력이면 실제 달력, 음력이면 1~30. 유효할 때만 hidden에 값을 넣고 아니면 비움. */
+const BIRTH_MIN_YEAR=1900;
+function birthParts(txt){const hid=txt.nextElementSibling;const err=txt.parentElement.querySelector('.birth-err');return{hid,err}}
+function birthCal(txt){const sel=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');return sel?sel.value:'양력'}   // 양력/음력 select: 궁합은 #qCal, 프로필은 #pCal
+function birthFormat(raw){const d=String(raw||'').replace(/\D/g,'').slice(0,8);let o=d.slice(0,4);if(d.length>4)o+='-'+d.slice(4,6);if(d.length>6)o+='-'+d.slice(6,8);return o}
+function birthCheck(txt){   // → {ok, value:'YYYY-MM-DD'|'' , msg}
+  const d=txt.value.replace(/\D/g,'');
+  if(!d)return{ok:false,value:'',msg:''};
+  if(d.length<8)return{ok:false,value:'',msg:'생년월일 8자리를 입력해 주세요. 예: 19900215'};
+  const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6,8),thisYear=new Date().getFullYear();
+  if(y<BIRTH_MIN_YEAR||y>thisYear)return{ok:false,value:'',msg:`연도는 ${BIRTH_MIN_YEAR}~${thisYear} 사이여야 해요.`};
+  if(m<1||m>12)return{ok:false,value:'',msg:'월은 01~12 사이여야 해요.'};
+  const lunar=/음력/.test(birthCal(txt));
+  const maxDay=lunar?30:new Date(y,m,0).getDate();
+  if(dd<1||dd>maxDay)return{ok:false,value:'',msg:lunar?'음력 일은 01~30 사이여야 해요.':`${y}년 ${m}월은 ${maxDay}일까지 있어요.`};
+  return{ok:true,value:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,msg:''};
+}
+function birthSync(txt,showErr=true){
+  const{hid,err}=birthParts(txt),r=birthCheck(txt);
+  hid.value=r.value;txt.classList.toggle('bad',showErr&&!r.ok&&!!txt.value);if(err)err.textContent=showErr?r.msg:'';
+  return r.ok;
+}
+function birthValid(txt){return birthSync(txt,true)}
+function birthSet(hid,value){const txt=hid.previousElementSibling;txt.value=birthFormat(value);birthSync(txt,false)}   // 저장된 값(YYYY-MM-DD)을 입력칸에 표시
+document.querySelectorAll('.birth-text').forEach(txt=>{
+  txt.addEventListener('input',()=>{txt.value=birthFormat(txt.value);birthSync(txt,txt.value.replace(/\D/g,'').length>=8)});   // 입력 중엔 8자리 채워졌을 때만 오류 표시
+  txt.addEventListener('blur',()=>birthSync(txt,true));
+  txt.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t==null)return;e.preventDefault();txt.value=birthFormat(t);birthSync(txt,true)});
+  const cal=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');if(cal)cal.addEventListener('change',()=>birthSync(txt,!!txt.value));
+});
 function openPartner(q=''){
   pendingQ=q;const p=store.get('partner',{})||{};
-  $('#qName').value=p.name||'';$('#qDate').value=p.date||'';$('#qCal').value=p.calendar||'양력';
+  $('#qName').value=p.name||'';$('#qCal').value=p.calendar||'양력';birthSet($('#qDate'),p.date||'');
   $('#qTime').value=p.time||'';$('#qNoTime').checked=!!p.date&&!p.time;$('#qTime').disabled=$('#qNoTime').checked;
   segs('#qRel',REL,p.relation||'연인');segs('#qGender',GEN,p.gender||(st.profile?.gender==='여성'?'남성':st.profile?.gender==='남성'?'여성':''));
   const me=st.profile;
@@ -894,7 +928,8 @@ function openPartner(q=''){
 $('#qNoTime').onchange=e=>{$('#qTime').disabled=e.target.checked;if(e.target.checked)$('#qTime').value=''};
 $('#gunghapChip').onclick=()=>openPartner();
 $('#qSave').onclick=()=>{
-  if(!$('#qDate').value){$('#qMsg').textContent='상대의 생년월일을 입력해 주세요.';return}
+  const qTxt=$('#qDate').previousElementSibling;
+  if(!birthValid(qTxt)){if(!qTxt.value)qTxt.parentElement.querySelector('.birth-err').textContent='상대의 생년월일을 입력해 주세요. 예: 19900215';qTxt.classList.add('bad');qTxt.focus();return}
   const p={name:$('#qName').value.trim(),date:$('#qDate').value,calendar:$('#qCal').value,time:$('#qNoTime').checked?'':$('#qTime').value,gender:segVal('#qGender'),relation:segVal('#qRel')};
   store.set('partner',p);
   if(st.cur.length&&!st.curPartner)newChat(false);   // 다른 주제 대화 중이면 궁합은 새 대화로
