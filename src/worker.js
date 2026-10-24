@@ -18,9 +18,9 @@ function config(env) {
     MAX_TOKENS: Number(env.CLAUDE_MAX_TOKENS || 16000),
     KEY: env.ANTHROPIC_API_KEY,
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
-    MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 10),
+    MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 7),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
-    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 20),   // 앱으로 접속해 로그인하면 1회 지급되는 무료 질문 수
+    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 0),    // 앱 설치 보너스 무료 질문 수. 지금은 중단(0) — 다시 켜려면 APP_INSTALL_BONUS 변수에 지급 수를 넣고 index.html의 APP_BONUS_ON을 true로
     PAYAPP,
     SECRET: env.SESSION_SECRET,
     BIZ: {
@@ -457,7 +457,7 @@ async function handleApi(c, store, req, url) {
   // 앱 설치 보너스: 앱(홈 화면 설치/APK)으로 접속한 회원에게 1회 지급
   if (m === 'POST' && p === '/api/coupon/app') {
     if (!me) return json(401, { error: 'login_required' });
-    if (me.appBonusAt) return json(200, { user: publicUser(c, me), added: 0 });
+    if (!(c.APP_BONUS > 0) || me.appBonusAt) return json(200, { user: publicUser(c, me), added: 0 });   // 보너스 중단 중이면 지급하지 않음
     me.appBonusAt = new Date().toISOString(); me.bonus = (me.bonus || 0) + c.APP_BONUS;
     await store.saveUser(me);
     return json(200, { user: publicUser(c, me), added: c.APP_BONUS });

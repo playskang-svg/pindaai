@@ -531,11 +531,14 @@ $('#bellBtn').onclick=()=>toast('새 알림이 없어요');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 let installEvt=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone||new URLSearchParams(location.search).get('source')==='app';
-if(isApp){$('#banner').remove();store.set('fromApp',true)}
+// 앱 설치 배너·설치 보너스: 지금은 중단. 다시 켜려면 true로 (서버 APP_INSTALL_BONUS도 함께)
+const APP_BONUS_ON=false;
+if(!APP_BONUS_ON)$('#banner').remove();
+if(isApp){$('#banner')?.remove();store.set('fromApp',true)}
 // 앱 다운로드 보너스: 배너를 누르거나 앱으로 접속하면 무료 질문 자동 적립 (서버가 계정당 1회만 지급)
 // 로그인 전이면 표시만 해 두고, 로그인하는 순간 applyAuth → appBonus로 지급
 async function appBonus(){
-  if(!store.get('fromApp',false))return;
+  if(!APP_BONUS_ON||!store.get('fromApp',false))return;
   if(!auth.user){if(!store.get('appBonusHint',false)){store.set('appBonusHint',true);setTimeout(()=>toast('로그인하면 앱 설치 보너스로 무료 질문을 드려요 🎁'),900)}return}
   if(auth.user.appBonus){if(appBonus.clicked){appBonus.clicked=false;toast('앱 다운로드 쿠폰은 이미 받으셨어요 🙂')}return}
   if(appBonus.busy)return;
@@ -551,6 +554,8 @@ function claimDownloadCoupon(){
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 addEventListener('appinstalled',()=>{installEvt=null;$('#banner')?.remove();toast('앱을 설치했어요! 홈 화면에서 열어보세요')});
+// 배너가 없을 때(중단 중) 아래 핸들러 등록이 터지지 않도록 빈 요소로 대체
+if(!$('#banner')){const d=document.createElement('div');d.id='banner';d.hidden=true;d.innerHTML='<button id="bannerX" hidden></button>';document.body.append(d)}
 function installGuide(){
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
   const steps=inapp?(ios
