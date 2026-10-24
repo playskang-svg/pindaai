@@ -59,7 +59,15 @@ header h1{font-size:20px;font-weight:600}
 main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
   background:radial-gradient(60% 40% at 50% 100%,#c9a2e61f,transparent)}
 .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
-.orb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#7a8be0,#8b4fa5 55%,#d03d8c);box-shadow:0 6px 20px #8b4fa540}
+/* 하트: 그라데이션을 하트 모양으로 마스킹, 두 번 뛰는 심장 박동 + 위아래로 둥실 + 빛 번짐 */
+.orb{width:52px;height:52px;position:relative;filter:drop-shadow(0 6px 14px #d03d8c55);
+  animation:beat 1.3s ease-in-out infinite,float 3.2s ease-in-out infinite}
+.orb::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,#7a8be0,#8b4fa5 55%,#d03d8c);
+  -webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat}
+:root{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E")}
+@keyframes beat{0%,100%{scale:1;filter:drop-shadow(0 6px 14px #d03d8c55)}14%{scale:1.16;filter:drop-shadow(0 8px 22px #d03d8caa)}28%{scale:.97}42%{scale:1.1;filter:drop-shadow(0 8px 20px #d03d8c99)}70%{scale:1}}
+@keyframes float{0%,100%{translate:0 0;rotate:0deg}25%{rotate:-4deg}50%{translate:0 -6px}75%{rotate:4deg}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none}}
 .hero h2{font-size:22px;font-weight:600;margin-top:18px}
 .hero p{font-size:14px;color:var(--muted);letter-spacing:.04em}
 .msgs{display:none;flex-direction:column;gap:14px;padding:16px}
