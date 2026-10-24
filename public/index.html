@@ -269,6 +269,7 @@ textarea::placeholder{color:var(--disabled)}
     <h3>프로필</h3><div class="sub" id="profileSub">정보는 이 브라우저에만 저장돼요.</div>
     <label class="field">이름<input id="pName" placeholder="홍길동"></label>
     <label class="field">생년월일<input id="pDate" type="date" value="1990-03-15"></label>
+    <label class="field">양력/음력<select id="pCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
     <label class="field">태어난 시각<input id="pTime" type="time" value="07:30"></label>
     <label class="field">성별<select id="pGender"><option>여성</option><option>남성</option><option>선택 안 함</option></select></label>
     <button class="primary" id="pSave">저장</button>
@@ -391,7 +392,12 @@ $('#company').onclick=()=>{
 $('#toolBtn').onclick=()=>{renderTools();open('#toolSheet')};
 $('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
 // 원본과 같이: 비로그인 상태에서 프로필을 누르면 로그인 팝업
-const openProfile=()=>auth.user?open('#profileSheet'):open('#loginModal');
+const openProfile=()=>{
+  if(!auth.user)return open('#loginModal');
+  const p=st.profile;   // 저장된 값으로 채움 (예전 프로필은 양력으로 간주)
+  if(p){$('#pName').value=p.name||'';if(p.date)$('#pDate').value=p.date;if(p.time)$('#pTime').value=p.time;if(p.gender)$('#pGender').value=p.gender;$('#pCal').value=p.calendar||'양력'}
+  open('#profileSheet');
+};
 $('#profileBtn').onclick=openProfile;
 document.querySelector('[data-open=profile]').onclick=openProfile;
 
@@ -536,13 +542,13 @@ function renderTones(){
   $('#toneGrid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{st.tone=+c.dataset.i;store.set('tone',st.tone);$('#toneLabel').textContent=TONES[st.tone][0];renderTones()});
 }
 $('#pSave').onclick=async()=>{
-  const p={name:$('#pName').value.trim(),date:$('#pDate').value,time:$('#pTime').value,gender:$('#pGender').value};
+  const p={name:$('#pName').value.trim(),date:$('#pDate').value,calendar:$('#pCal').value,time:$('#pTime').value,gender:$('#pGender').value};
   st.profile=p;store.set('profile',p);
   if(auth.user)await api('PUT','/api/me/profile',{profile:p}).catch(()=>toast('계정 저장에 실패해 이 기기에만 저장했어요'));
   syncProfile();closeAll();toast('프로필을 저장했어요')};
 function syncProfile(){
   const p=st.profile; $('#profileLabel').textContent=p?.name||'프로필';
-  if(p?.date){const [y,m,d]=p.date.split('-');$('#input').placeholder=`양력 ${y}년 ${+m}월 ${+d}일 ${p.time||''} · 질문을 입력하세요`}
+  if(p?.date){const [y,m,d]=p.date.split('-');$('#input').placeholder=`${p.calendar||'양력'} ${y}년 ${+m}월 ${+d}일 ${p.time||''} · 질문을 입력하세요`}
 }
 function renderHist(){
   $('#hist').innerHTML=st.chats.length?st.chats.slice(-8).reverse().map(c=>`<button class="it">${c.title}</button>`).join(''):'<div class="hist">아직 대화가 없어요</div>';

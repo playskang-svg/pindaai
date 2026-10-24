@@ -231,11 +231,12 @@ const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewp
 <a href="/pay/mock/${o.id}/cancel" style="display:block;margin-top:12px;font-size:13px;color:#71717b">취소하고 돌아가기</a></form>`;
 
 /* ---------- Claude ---------- */
+const CALENDARS = ['양력', '음력', '음력(윤달)'];
 const TONES = ['차분하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
 
 function systemPrompt({ tools, tone, profile }) {
   const p = profile?.date
-    ? `사용자 정보: 이름 ${profile.name || '미입력'}, 양력 ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
+    ? `사용자 정보: 이름 ${profile.name || '미입력'}, ${CALENDARS.includes(profile.calendar) ? profile.calendar : '양력'} ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
     : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
   const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
   return [
@@ -362,7 +363,8 @@ async function handleApi(c, store, req, url) {
   if (m === 'PUT' && p === '/api/me/profile') {
     if (!me) return json(401, { error: 'login_required' });
     const { profile } = await readBody(req);
-    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''), time: String(profile?.time || ''), gender: String(profile?.gender || '') };
+    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''),
+      calendar: CALENDARS.includes(profile?.calendar) ? profile.calendar : '양력', time: String(profile?.time || ''), gender: String(profile?.gender || '') };
     if (!me.name && me.profile.name) me.name = me.profile.name;
     await store.saveUser(me);
     return json(200, { user: publicUser(c, me) });
