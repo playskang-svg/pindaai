@@ -27,6 +27,7 @@
 <meta name="twitter:description" content="운명을 들여다보는 AI 상담. 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서.">
 <meta name="twitter:image" content="https://pindaai.bizhelp.kr/og.png?v=20261023b">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%95%80%EB%8B%A4AI&display=swap">
 <style>
 :root{
   --canvas:#FAFAFA; --surface:#fff; --elevated:#FAF8FC; --sunken:#F4F4F5; --input:#F7F7F8;
@@ -78,6 +79,12 @@ main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column
 .hero p{font-size:14px;color:var(--muted);letter-spacing:.04em}
 .hero .tip{margin-top:6px;padding:10px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text2);font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
 .hero .tip b{color:var(--text)}
+/* 브랜드 글자: 하트와 같은 그라데이션 + 굵은 디자인 글꼴, 빛이 천천히 흐름 */
+.brand{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:1.25em;letter-spacing:.01em;margin-right:2px;
+  background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px #d03d8c40);animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+@media (prefers-reduced-motion:reduce){.brand{animation:none}}
 .msgs{display:none;flex-direction:column;gap:14px;padding:16px}
 .msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .msg.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
@@ -235,7 +242,7 @@ textarea::placeholder{color:var(--disabled)}
   <main id="main">
     <section class="hero">
       <div class="orb"></div>
-      <h2>핀다AI에서 운명을 들여다봐요</h2>
+      <h2><span class="brand">핀다AI</span>에서 운명을 들여다봐요</h2>
       <p>사주 · 타로 · 점성술 · 자미두수 · 궁합</p>
       <button class="tip" id="profileTip">💡 처음이라면 <b>프로필을 한 번만 등록</b>해 두세요<br>매번 생년월일 입력 없이 편하게 물어볼 수 있어요</button>
     </section>
