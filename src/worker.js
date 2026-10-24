@@ -20,6 +20,7 @@ function config(env) {
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
     MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 10),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
+    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 20),   // 앱으로 접속해 로그인하면 1회 지급되는 무료 질문 수
     PAYAPP,
     SECRET: env.SESSION_SECRET,
     BIZ: {
@@ -71,7 +72,7 @@ const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
 // 회원 무료 질문 = 기본 횟수 + 쿠폰 보너스
 const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0);
 const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)), bonus: u.bonus || 0 } : null;
-const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u) });
+const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u), appBonus: !!u.appBonusAt });
 
 // 결제완료(취소 안 된) 주문들을 결제 순서대로 쌓아 이용권 만료일을 다시 계산
 async function recomputePass(store, u) {
@@ -381,6 +382,15 @@ async function handleApi(c, store, req, url) {
   }
 
   /* ----- 쿠폰 ----- */
+  // 앱 설치 보너스: 앱(홈 화면 설치/APK)으로 접속한 회원에게 1회 지급
+  if (m === 'POST' && p === '/api/coupon/app') {
+    if (!me) return json(401, { error: 'login_required' });
+    if (me.appBonusAt) return json(200, { user: publicUser(c, me), added: 0 });
+    me.appBonusAt = new Date().toISOString(); me.bonus = (me.bonus || 0) + c.APP_BONUS;
+    await store.saveUser(me);
+    return json(200, { user: publicUser(c, me), added: c.APP_BONUS });
+  }
+
   if (m === 'POST' && p === '/api/coupon/redeem') {
     if (!me) return json(401, { error: 'login_required' });
     if (rateLimited('coupon:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });

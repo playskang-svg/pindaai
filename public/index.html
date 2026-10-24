@@ -268,7 +268,7 @@ textarea::placeholder{color:var(--disabled)}
       <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
     </div>
   </header>
-  <div class="banner" id="banner"><span class="tag"></span><span>앱 다운로드시 <b>30% 할인쿠폰</b> 증정</span><button class="x" id="bannerX" aria-label="닫기">✕</button></div>
+  <div class="banner" id="banner"><span class="tag"></span><span>앱 다운로드하고 <b>무료 질문 쿠폰</b> 받기</span><button class="x" id="bannerX" aria-label="닫기">✕</button></div>
 
   <main id="main">
     <section class="hero">
@@ -476,8 +476,16 @@ $('#bellBtn').onclick=()=>toast('새 알림이 없어요');
 // 안드로이드·PC 크롬/엣지/삼성인터넷: 설치창 바로 띄움 / iOS·카카오톡 등 인앱 브라우저: 설치 방법 안내
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 let installEvt=null;
-const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(isApp)$('#banner').remove();
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone||new URLSearchParams(location.search).get('source')==='app';
+if(isApp){$('#banner').remove();store.set('fromApp',true)}
+// 앱 설치 보너스: 앱으로 접속한 회원에게 무료 질문 자동 적립 (서버가 계정당 1회만 지급)
+async function appBonus(){
+  if(!store.get('fromApp',false))return;
+  if(!auth.user){if(!store.get('appBonusHint',false)){store.set('appBonusHint',true);setTimeout(()=>toast('로그인하면 앱 설치 보너스로 무료 질문을 드려요 🎁'),900)}return}
+  if(auth.user.appBonus||appBonus.busy)return;
+  appBonus.busy=true;
+  try{const j=await api('POST','/api/coupon/app');auth.user=j.user;applyAuth();if(j.added)toast(`🎁 앱 설치 보너스! 무료 질문 ${j.added}회가 추가됐어요`)}catch{}
+}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 addEventListener('appinstalled',()=>{installEvt=null;$('#banner')?.remove();toast('앱을 설치했어요! 홈 화면에서 열어보세요')});
 function installGuide(){
@@ -545,6 +553,7 @@ function applyAuth(){
     $('#loginFromMenu').onclick=()=>open('#loginModal');
   }
   syncProfile();
+  appBonus();   // 앱 접속 회원이면 설치 보너스 적립 (이미 받았으면 아무 일도 안 함)
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
