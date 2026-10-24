@@ -4,8 +4,8 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
-// 서비스 주소: 정식 도메인 + 이전 기간 동안 함께 동작하는 옛 도메인. 로그인 콜백·쿠키는 접속한 도메인 기준
-const SERVE_HOSTS = ['pinda.kr', 'pindaai.bizhelp.kr'];
+// 서비스 주소는 pinda.kr 하나. 옛 도메인은 모두 301로 넘김
+const SERVE_HOSTS = ['pinda.kr'];
 function config(env, url) {
   const BASE_URL = (url && SERVE_HOSTS.includes(url.hostname) ? url.origin : (env.BASE_URL || 'https://pinda.kr')).replace(/\/$/, '');
   const PAYAPP = {
@@ -332,6 +332,37 @@ async function chat(c, body) {
   return text;
 }
 
+// 방금 답변에 이어 물어볼 만한 질문 2~3개. 빠르고 싸게(작은 모델·짧은 출력) 뽑고, 실패하면 빈 배열
+async function suggestFollowups(c, body, reply) {
+  if (!c.KEY || !reply) return [];
+  const lastQ = [...body.messages].reverse().find(m => m.role === 'user')?.content || '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': c.KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-haiku-5-5',
+        max_tokens: 300,
+        output_config: { effort: 'low' },
+        system: [
+          '당신은 사주·타로·운세 상담 서비스의 "다음 질문 추천" 도우미입니다.',
+          '방금 오간 상담을 보고, 사용자가 자연스럽게 이어서 궁금해할 질문 3개를 만드세요.',
+          '규칙: 각 질문은 25자 이내의 한국어 반말 또는 평어 질문 한 문장. 사용자가 그대로 눌러서 보낼 수 있는 형태.',
+          '방금 받은 답변과 내용이 겹치지 않고, 서로도 겹치지 않게 서로 다른 방향으로.',
+          '출력은 JSON 배열만. 예: ["올해 이직운은 어때?","나랑 맞는 사람 유형은?","조심할 시기는 언제야?"]',
+          '설명·머리말·코드블록 없이 JSON 배열만 출력하세요.',
+        ].join('\n'),
+        messages: [{ role: 'user', content: `[사용자 질문]\n${lastQ.slice(0, 500)}\n\n[상담 답변]\n${reply.slice(0, 1500)}` }],
+      }),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const arr = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
+    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 3) : [];
+  } catch { return []; }
+}
+
 /* ---------- HTTP ---------- */
 const json = (code, obj, headers = {}) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json', ...headers } });
 const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, ...headers } });
@@ -516,8 +547,11 @@ async function handleApi(c, store, req, url) {
       // 회원은 무료 질문 소진 후 이용권 필요
       if (!await consumeQuestion(c, store, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
     }
-    const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), messages: b.messages.slice(-20) });
-    return json(200, { reply, pass: passInfo(c, me) }, headers);
+    const body = { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), messages: b.messages.slice(-20) };
+    const reply = await chat(c, body);
+    // 이어서 물어볼 만한 질문 2~3개 제안 (실패해도 답변에는 영향 없음)
+    const followups = await suggestFollowups(c, body, reply);
+    return json(200, { reply, followups, pass: passInfo(c, me) }, headers);
   }
 
   return json(404, { error: 'not_found' });
@@ -528,8 +562,8 @@ export default {
     const url = new URL(req.url);
     const c = config(env, url);
     const store = db(env.DB);
-    // www·옛 이름 도메인으로 들어오면 정식 주소로 이동 (결제 통보는 그대로 처리)
-    if (['www.pinda.kr', 'paljjaai.bizhelp.kr'].includes(url.hostname) && !url.pathname.startsWith('/api/pay/feedback')) {
+    // 옛 도메인·www로 들어오면 pinda.kr의 같은 경로로 이동 (결제 통보만 예외로 그대로 처리)
+    if (url.hostname !== 'pinda.kr' && !url.pathname.startsWith('/api/pay/feedback')) {
       return Response.redirect(`${env.BASE_URL || 'https://pinda.kr'}${url.pathname}${url.search}`, 301);
     }
     if (url.pathname.startsWith('/api/')) {
