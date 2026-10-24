@@ -372,7 +372,7 @@ body.shared .composer,body.shared .chips{display:none}
   <div class="sheet" id="profileSheet">
     <h3>프로필</h3><div class="sub" id="profileSub">정보는 이 브라우저에만 저장돼요.</div>
     <label class="field">이름<input id="pName" placeholder="홍길동"></label>
-    <label class="field">생년월일<input id="pDate" type="date" value="1990-03-15"></label>
+    <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="pDate" type="hidden"><small class="birth-err"></small></label>
     <label class="field">양력/음력<select id="pCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
     <label class="field">태어난 시각<input id="pTime" type="time" value="07:30"></label>
     <label class="field">성별<select id="pGender"><option>여성</option><option>남성</option><option>선택 안 함</option></select></label>
@@ -546,7 +546,8 @@ $('#toneBtn').onclick=()=>{renderTones();open('#toneSheet')};
 const openProfile=()=>{
   if(!auth.user)return open('#loginModal');
   const p=st.profile;   // 저장된 값으로 채움 (예전 프로필은 양력으로 간주)
-  if(p){$('#pName').value=p.name||'';if(p.date)$('#pDate').value=p.date;if(p.time)$('#pTime').value=p.time;if(p.gender)$('#pGender').value=p.gender;$('#pCal').value=p.calendar||'양력'}
+  if(p){$('#pName').value=p.name||'';if(p.time)$('#pTime').value=p.time;if(p.gender)$('#pGender').value=p.gender;$('#pCal').value=p.calendar||'양력'}
+  birthSet($('#pDate'),p?.date||'');   // 양력/음력을 먼저 채운 뒤 검증해야 음력 30일이 오류로 표시되지 않음
   open('#profileSheet');
 };
 $('#profileBtn').onclick=openProfile;
@@ -721,6 +722,8 @@ function renderTones(){
   $('#toneGrid').querySelectorAll('.card').forEach(c=>c.onclick=()=>{st.tone=+c.dataset.i;store.set('tone',st.tone);$('#toneLabel').textContent=TONES[st.tone][0];renderTones()});
 }
 $('#pSave').onclick=async()=>{
+  const pTxt=$('#pDate').previousElementSibling;
+  if(!birthValid(pTxt)){if(!pTxt.value)pTxt.parentElement.querySelector('.birth-err').textContent='생년월일을 입력해 주세요. 예: 19900215';pTxt.classList.add('bad');pTxt.focus();return}
   const p={name:$('#pName').value.trim(),date:$('#pDate').value,calendar:$('#pCal').value,time:$('#pTime').value,gender:$('#pGender').value};
   st.profile=p;store.set('profile',p);
   if(auth.user)await api('PUT','/api/me/profile',{profile:p}).catch(()=>toast('계정 저장에 실패해 이 기기에만 저장했어요'));

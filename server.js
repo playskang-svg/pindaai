@@ -382,7 +382,8 @@ async function handleApi(req, res, url) {
   if (m === 'PUT' && p === '/api/me/profile') {
     if (!me) return json(res, 401, { error: 'login_required' });
     const { profile } = await readBody(req);
-    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''), time: String(profile?.time || ''), gender: String(profile?.gender || '') };
+    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''),
+      calendar: ['양력', '음력', '음력(윤달)'].includes(profile?.calendar) ? profile.calendar : '양력', time: String(profile?.time || ''), gender: String(profile?.gender || '') };   // worker.js와 동일하게 양력/음력 보관
     if (!me.name && me.profile.name) me.name = me.profile.name;
     saveUsers();
     return json(res, 200, { user: publicUser(me) });
