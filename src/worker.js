@@ -192,12 +192,17 @@ async function postForm(url, params) {
 }
 const jwtPayload = t => JSON.parse(Buffer.from(t.split('.')[1], 'base64url'));
 
-function appleClientSecret(env) {
+// Apple client_secret: .p8 키로 서명한 ES256 JWT (유효 5분). Workers에서 확실히 동작하는 WebCrypto로 서명합니다.
+// APPLE_PRIVATE_KEY는 .p8 파일 내용 그대로(여러 줄) 또는 줄바꿈을 \n 으로 적은 한 줄 모두 허용.
+async function appleClientSecret(env) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'ES256', kid: env.APPLE_KEY_ID }));
   const body = b64u(JSON.stringify({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env.APPLE_SERVICES_ID }));
-  const sig = crypto.sign('sha256', Buffer.from(`${head}.${body}`), { key: env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'), dsaEncoding: 'ieee-p1363' });
-  return `${head}.${body}.${b64u(sig)}`;
+  const pem = env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n');
+  const der = Buffer.from(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''), 'base64');
+  const key = await globalThis.crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await globalThis.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(`${head}.${body}`));   // r||s (JWS 형식)
+  return `${head}.${body}.${b64u(Buffer.from(sig))}`;
 }
 
 async function exchange(c, store, provider, code, extra) {
@@ -219,7 +224,7 @@ async function exchange(c, store, provider, code, extra) {
   }
   if (provider === 'apple') {
     const t = await postForm('https://appleid.apple.com/auth/token', {
-      grant_type: 'authorization_code', client_id: env.APPLE_SERVICES_ID, client_secret: appleClientSecret(env), redirect_uri: redirectUri(c, 'apple'), code });
+      grant_type: 'authorization_code', client_id: env.APPLE_SERVICES_ID, client_secret: await appleClientSecret(env), redirect_uri: redirectUri(c, 'apple'), code });
     // id_token은 우리 비밀키로 Apple 서버에서 직접 받은 것이므로 내용만 읽습니다.
     const p = jwtPayload(t.id_token);
     let name = null;

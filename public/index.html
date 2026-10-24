@@ -377,7 +377,9 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
       <div class="kinds">사주 ・ 타로 ・ 점성술 ・ 자미두수</div>
       <div class="perk">플친혜택 <b>첫결제 10%</b> 할인</div>
       <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="link" data-welcome>다른 방법으로 로그인</button>
+      <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
+      <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
+      <button class="link" data-welcome>이메일 또는 아이디로 로그인</button>
       <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
     </div>
   </div>
@@ -446,8 +448,8 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
     </div>
     <div class="actions" id="welcomeBtns">
       <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="link" id="moreToggle">다른 방법으로 로그인</button>
-      <div id="moreOpts" class="actions" style="padding:0;gap:10px" hidden>
+      <button class="link" id="moreToggle" hidden>다른 방법으로 로그인</button>
+      <div id="moreOpts" class="actions" style="padding:0;gap:10px">
         <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
         <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
         <button class="btn line" id="emailOpen">이메일 또는 아이디로 로그인</button>
@@ -624,7 +626,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 document.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{
   const p=b.dataset.login;
   if(auth.offline)return toast('서버(node server.js)를 켜야 로그인할 수 있어요');
-  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인 키가 아직 설정되지 않았어요 (.env)');
+  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인은 준비 중이에요. 다른 방법으로 로그인해 주세요');
   location.href=`/api/auth/${p}/start?returnTo=${encodeURIComponent(location.pathname==='/welcome'?'/':location.pathname)}`;
 });
 document.querySelectorAll('[data-terms]').forEach(a=>a.onclick=e=>{e.stopPropagation();toast('이용약관 페이지는 준비 중이에요')});
