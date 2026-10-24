@@ -141,6 +141,7 @@ textarea::placeholder{color:var(--disabled)}
 .send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
 .send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--text2)}
+.foot .kakaoAsk,.payNote .kakaoAsk{font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 
 /* drawer + sheet */
 .scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:.2s;z-index:20}
@@ -326,13 +327,14 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
   </div>
   <!-- 공유받은 대화 보기에서만 보이는 버튼 -->
   <div class="shareCta"><button class="primary" id="shareCtaBtn">🔮 나도 무료로 물어보기</button></div>
-  <div class="foot">애드블스 | kakaoID: newtr | <a href="/privacy" style="color:inherit">개인정보처리방침</a></div>
+  <div class="foot">애드블스 | <button type="button" class="kakaoAsk">💬 카톡 문의 (ID: newtr)</button> | <a href="/privacy" style="color:inherit">개인정보처리방침</a></div>
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer">
     <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
+    <button class="it kakaoAsk">💬 카톡 문의하기</button>
     <div class="hist">최근 대화</div>
     <div id="hist"></div>
     <div id="account"></div>
@@ -367,7 +369,7 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
     <button class="primary" id="payBtn">결제하기</button>
     <div class="payMsg" id="payMsg" role="alert"></div>
     <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
-    <div class="payNote" style="margin-top:6px">판매자 애드블스 · 결제·환불 문의 kakaoID: newtr</div>
+    <div class="payNote" style="margin-top:6px">판매자 애드블스 · 결제·환불 문의 <button type="button" class="kakaoAsk">카톡 ID: newtr</button></div>
   </div>
 
   <!-- 로그인 팝업 (원본: 프로필을 누르면 카카오 시작 팝업) -->
@@ -515,7 +517,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),
   chats:store.get('chats',[]).filter(c=>c&&c.id&&Array.isArray(c.msgs)),cur:[],chatId:null,curPartner:null};
 
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+const toast=(m,ms=1600)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
 const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet','#partnerSheet'];
 // 앱 틀은 스크롤되면 안 됨: 휴대폰에서 입력칸을 누르면 브라우저가 틀을 밀어 올려 창이 겹치고 버튼 위치가 어긋남
 $('#app').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0});
@@ -839,6 +841,17 @@ async function submit(){
   $('#main').scrollTop=$('#main').scrollHeight;
   saveChat();
 }
+/* ---------- 카톡 문의: 개인 ID는 바로 대화 링크가 없어서, ID를 복사하고 카카오톡 앱을 열어 줌 ---------- */
+const KAKAO_ID='newtr';
+async function kakaoAsk(){
+  let copied=false;
+  try{await navigator.clipboard.writeText(KAKAO_ID);copied=true}catch{}
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  toast(copied?`카톡 ID '${KAKAO_ID}'를 복사했어요. 카카오톡 → 친구 추가 → ID로 추가에 붙여넣어 주세요`:`카카오톡 → 친구 추가 → ID로 추가에서 '${KAKAO_ID}'를 검색해 주세요`,4500);
+  if(mobile)setTimeout(()=>{location.href='kakaotalk://main'},1200);   // 카카오톡 앱 열기 (설치돼 있을 때)
+}
+document.querySelectorAll('.kakaoAsk').forEach(b=>b.onclick=()=>{closeAll();kakaoAsk()});
+
 /* ---------- 대화 공유: 링크를 받은 사람은 로그인 없이 그 대화만 읽기 전용으로 봄 ---------- */
 $('#shareBtn').onclick=async()=>{
   if(!st.cur.some(m=>m.role==='assistant'))return toast('공유할 답변이 아직 없어요');
