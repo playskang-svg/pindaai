@@ -197,6 +197,7 @@ body.shared .composer,body.shared .chips,body.shared #banner{display:none}
 .perk{display:inline-block;padding:7px 14px;border-radius:16px;box-shadow:0 2px 10px #0000001f;font-size:12px;margin-bottom:16px;background:var(--surface)}.perk b{color:#9a1fe6}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;font-weight:600;font-size:15px;position:relative}
 .btn .ic{position:absolute;left:20px;display:grid;place-items:center}.btn .ic svg{width:20px;height:20px}
+.btn[hidden]{display:none}
 .btn.kakao{background:#FEE500;color:#191600}
 .btn.google{background:#fff;color:#1f1f1f;border:1px solid var(--border-strong)}
 .btn.apple{background:#111827;color:#fff}
@@ -592,7 +593,9 @@ const api=async(method,url,body)=>{
 };
 async function loadMe(){
   if(auth.offline)return;
-  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled}catch{}
+  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.guestLimit=j.guestLimit??3;auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled;
+    // 키가 설정되지 않은 소셜 로그인 버튼은 숨김 (눌러도 안 되는 버튼을 보여주지 않음)
+    document.querySelectorAll('[data-login]').forEach(b=>b.hidden=!auth.providers[b.dataset.login])}catch{}
   $('#passBtn').hidden=!auth.payEnabled;$('.perk').hidden=!auth.payEnabled;
   applyAuth();
 }
