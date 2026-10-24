@@ -292,7 +292,7 @@ ${ads}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a href="/blog/" class="logo">핀다AI</a>
+  <a href="/" class="logo" aria-label="핀다AI 메인으로">핀다AI</a>
   <nav class="site">
     <a href="/blog/">블로그</a>
     <a href="/guide">이용안내</a>
