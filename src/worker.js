@@ -6,7 +6,12 @@ import { Buffer } from 'node:buffer';
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
 // 서비스 주소는 pinda.kr 하나. 옛 도메인은 모두 301로 넘김
 const SERVE_HOSTS = ['pinda.kr'];
-function config(env, url) {
+// 소셜 로그인 키: 붙여넣을 때 섞인 앞뒤 공백·줄바꿈 때문에 카카오 등이 "Bad client credentials"로 거절하지 않도록 정리
+const LOGIN_KEYS = ['KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
+  'APPLE_SERVICES_ID', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'];
+const cleanEnv = env => ({ ...env, ...Object.fromEntries(LOGIN_KEYS.filter(k => typeof env[k] === 'string').map(k => [k, env[k].trim()])) });
+function config(rawEnv, url) {
+  const env = cleanEnv(rawEnv);
   const BASE_URL = (url && SERVE_HOSTS.includes(url.hostname) ? url.origin : (env.BASE_URL || 'https://pinda.kr')).replace(/\/$/, '');
   const PAYAPP = {
     userId: env.PAYAPP_USER_ID, linkKey: env.PAYAPP_LINK_KEY, linkVal: env.PAYAPP_LINK_VAL, apiKey: env.PAYAPP_API_KEY,
