@@ -215,6 +215,7 @@ textarea::placeholder{color:var(--disabled)}
 .passState{padding:12px 14px;border-radius:12px;background:var(--brand-soft);border:1px solid var(--brand-border);font-size:13px;color:var(--text2);margin-bottom:14px}
 .passState b{color:var(--brand)}
 .payNote{font-size:11px;color:var(--disabled);margin-top:10px;line-height:1.5}
+.payMsg{font-size:13px;color:#ff7a9c;margin-top:8px;min-height:0;line-height:1.5}.payMsg:empty{display:none}
 /* 회사 정보 */
 .biz{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;margin-bottom:14px}
 .biz dt{color:var(--muted);white-space:nowrap}.biz dd{color:var(--text);word-break:break-all}
@@ -332,11 +333,12 @@ textarea::placeholder{color:var(--disabled)}
 
   <!-- 이용권 구매 (페이앱) -->
   <div class="sheet" id="passSheet">
-    <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서, 기간 제한 없이 다 쓸 때까지 쓰세요.</div>
+    <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서 구매일로부터 3개월 동안 쓰세요.</div>
     <div class="passState" id="passState"></div>
     <div class="plans" id="plans"></div>
     <label class="field">휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></label>
     <button class="primary" id="payBtn">결제하기</button>
+    <div class="payMsg" id="payMsg" role="alert"></div>
     <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
     <div class="payNote" style="margin-top:6px">판매자 애드블스 · 결제·환불 문의 kakaoID: newtr</div>
   </div>
@@ -467,6 +469,8 @@ const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
 const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#installModal','#couponSheet'];
+// 앱 틀은 스크롤되면 안 됨: 휴대폰에서 입력칸을 누르면 브라우저가 틀을 밀어 올려 창이 겹치고 버튼 위치가 어긋남
+$('#app').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0});
 function closeAll(){$('#app').scrollTop=0;$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
 function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
 $('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
@@ -479,13 +483,22 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
 let installEvt=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone||new URLSearchParams(location.search).get('source')==='app';
 if(isApp){$('#banner').remove();store.set('fromApp',true)}
-// 앱 설치 보너스: 앱으로 접속한 회원에게 무료 질문 자동 적립 (서버가 계정당 1회만 지급)
+// 앱 다운로드 보너스: 배너를 누르거나 앱으로 접속하면 무료 질문 자동 적립 (서버가 계정당 1회만 지급)
+// 로그인 전이면 표시만 해 두고, 로그인하는 순간 applyAuth → appBonus로 지급
 async function appBonus(){
   if(!store.get('fromApp',false))return;
   if(!auth.user){if(!store.get('appBonusHint',false)){store.set('appBonusHint',true);setTimeout(()=>toast('로그인하면 앱 설치 보너스로 무료 질문을 드려요 🎁'),900)}return}
-  if(auth.user.appBonus||appBonus.busy)return;
+  if(auth.user.appBonus){if(appBonus.clicked){appBonus.clicked=false;toast('앱 다운로드 쿠폰은 이미 받으셨어요 🙂')}return}
+  if(appBonus.busy)return;
   appBonus.busy=true;
-  try{const j=await api('POST','/api/coupon/app');auth.user=j.user;applyAuth();if(j.added)toast(`🎁 앱 설치 보너스! 무료 질문 ${j.added}회가 추가됐어요`)}catch{}
+  try{const j=await api('POST','/api/coupon/app');auth.user=j.user;applyAuth();if(j.added)toast(`🎁 앱 다운로드 쿠폰! 무료 질문 ${j.added}회가 바로 추가됐어요`)}catch{toast('쿠폰 지급에 실패했어요. 잠시 뒤 다시 눌러 주세요')}
+  appBonus.busy=false;appBonus.clicked=false;
+}
+// 배너를 누른 순간 쿠폰 지급 (로그인 전이면 로그인 창을 띄우고, 로그인하면 바로 지급)
+function claimDownloadCoupon(){
+  store.set('fromApp',true);appBonus.clicked=true;
+  if(auth.user)return setTimeout(appBonus,1700);   // 다운로드 안내 토스트가 보인 뒤 지급 안내
+  setTimeout(()=>{toast('로그인하면 무료 질문 쿠폰이 바로 들어가요 🎁');open('#loginModal')},1800);
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 addEventListener('appinstalled',()=>{installEvt=null;$('#banner')?.remove();toast('앱을 설치했어요! 홈 화면에서 열어보세요')});
@@ -503,9 +516,10 @@ const APK='/app/pindaai.apk';
 $('#banner').onclick=e=>{
   if(e.target.closest('#bannerX'))return;
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  if(ios)return installGuide();
+  if(ios){installGuide();return claimDownloadCoupon()}
   const a=document.createElement('a');a.href=APK;a.download='PindaAI.apk';document.body.appendChild(a);a.click();a.remove();
   toast('핀다AI 앱을 내려받고 있어요. 다운로드가 끝나면 파일을 열어 설치하세요');
+  claimDownloadCoupon();
 };
 $('#bannerX').onclick=()=>$('#banner').remove();
 $('#toolBtn').onclick=()=>{renderTools();open('#toolSheet')};
@@ -605,7 +619,8 @@ async function openPass(){
 }
 function renderPass(){
   const ps=auth.user?.pass||{};
-  $('#passState').innerHTML=`남은 질문 <b>${ps.freeLeft??0}회</b> · 구매한 횟수만큼 바로 추가되고, 기간 제한 없이 다 쓸 때까지 쓸 수 있어요`;
+  $('#passState').innerHTML=`남은 질문 <b>${ps.freeLeft??0}회</b>`+(ps.paidLeft?` (구매분 ${ps.paidLeft}회 · 가장 빠른 만료 ${fmtDate(ps.paidExpires)})`:'')+`<br>구매한 질문은 <b>구매일로부터 3개월</b> 동안 쓸 수 있어요`;
+  $('#payMsg').textContent='';
   if(!pay.plans.some(p=>p.id===pay.sel))pay.sel=pay.plans[0]?.id;
   $('#plans').innerHTML=pay.plans.map(p=>`<button class="plan ${p.id===pay.sel?'sel':''}" data-id="${p.id}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="r"></span><div><b>${esc(p.name)}</b><span>${esc(p.desc||'')}</span></div><span class="price">${p.price.toLocaleString()}원</span></button>`).join('');
   $('#plans').querySelectorAll('.plan').forEach(b=>b.onclick=()=>{pay.sel=b.dataset.id;store.set('plan',pay.sel);renderPass()});
@@ -614,19 +629,20 @@ function renderPass(){
   $('.payNote').textContent=pay.payapp?'결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.':'페이앱 키가 아직 설정되지 않아 테스트 결제창이 열려요. (.env에 PAYAPP_* 입력 시 실결제)';
 }
 $('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=v.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3').replace(/^(\d{3})(\d{1,4})$/,'$1-$2')};
+// 오류는 토스트(1.6초)로 사라지지 않게 버튼 아래에 남겨 둠
 $('#payBtn').onclick=async()=>{
-  const phone=$('#payPhone').value;
-  if(!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone))return toast('휴대폰 번호를 정확히 입력해 주세요');
-  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.bought||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
+  const phone=$('#payPhone').value;$('#payMsg').textContent='';
+  if(!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)){$('#payMsg').textContent='휴대폰 번호를 입력해 주세요 (예: 010-1234-5678). 결제 안내 문자를 받는 번호예요.';return}
+  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
   try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
-  catch(e){toast(e.message||'결제 요청에 실패했어요');renderPass();$('#payBtn').disabled=false}
+  catch(e){$('#payMsg').textContent=e.code==='login_required'?'로그인이 풀렸어요. 다시 로그인한 뒤 결제해 주세요.':(e.message||'결제 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.');renderPass();$('#payBtn').disabled=false}
 };
 // 결제 후 복귀: 통보가 조금 늦게 올 수 있어 몇 초간 이용권 상태를 다시 확인
 async function afterPayReturn(){
   history.replaceState(null,'',location.pathname);
   const before=store.get('payBefore',null);store.set('payBefore',null);
   for(let i=0;i<8;i++){
-    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if((j.pass.bought||0)>(before||0)){applyAuth();return toast(`질문 ${j.pass.bought-(before||0)}회가 추가됐어요 · 남은 질문 ${j.pass.freeLeft}회`)}}}catch{}
+    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if((j.pass.paidLeft||0)>(before||0)){applyAuth();return toast(`질문 ${j.pass.paidLeft-(before||0)}회 추가 · ${fmtDate(j.pass.paidExpires)}까지 사용 가능`)}}}catch{}
     await new Promise(r=>setTimeout(r,1500));
   }
   toast('결제 확인이 아직이에요. 잠시 뒤 사이드바에서 남은 질문 수를 확인해 주세요');

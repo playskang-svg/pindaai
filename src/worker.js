@@ -38,9 +38,9 @@ function config(env) {
 
 // 질문권 상품: 구매하면 질문 횟수가 그만큼 추가됨 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
 const PLANS = [
-  { id: 'q30',  name: '질문 30회',  questions: 30,  price: 3900,  desc: '회당 130원' },
-  { id: 'q100', name: '질문 100회', questions: 100, price: 9900,  desc: '회당 99원', badge: '인기' },
-  { id: 'q300', name: '질문 300회', questions: 300, price: 24900, desc: '회당 83원', badge: '최저가' },
+  { id: 'q30',  name: '질문 30회',  questions: 30,  price: 3900,  desc: '회당 130원 · 3개월' },
+  { id: 'q100', name: '질문 100회', questions: 100, price: 9900,  desc: '회당 99원 · 3개월', badge: '인기' },
+  { id: 'q300', name: '질문 300회', questions: 300, price: 24900, desc: '회당 83원 · 3개월', badge: '최저가' },
 ];
 
 /* ---------- 저장소 (D1: 조회용 컬럼 + 전체 JSON) ---------- */
@@ -69,15 +69,39 @@ const db = d1 => ({
 });
 
 const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
-// 회원 질문 가능 횟수 = 기본 무료 + 쿠폰·앱 보너스 + 구매한 질문권
-const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0) + (u.bought || 0);
-const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)), bonus: u.bonus || 0, bought: u.bought || 0 } : null;
+// 회원 질문 가능 횟수 = (기본 무료 + 쿠폰·앱 보너스 - 사용) + 만료 전 구매 질문권 잔여
+// 구매분은 주문마다 구매일로부터 3개월 유효. u.credits는 [{id, left, exp}] 캐시로, 결제 통보·질문 때 갱신
+const PAID_VALID_MONTHS = 3;
+const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0);
+const activeCredits = u => (u.credits || []).filter(x => x.left > 0 && new Date(x.exp) > new Date()).sort((a, b) => a.exp.localeCompare(b.exp));
+function passInfo(c, u) {
+  if (!u) return null;
+  const cr = activeCredits(u), paidLeft = cr.reduce((n, x) => n + x.left, 0);
+  return { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)) + paidLeft,
+    bonus: u.bonus || 0, paidLeft, paidExpires: cr[0]?.exp || null };
+}
+const addMonths = (iso, m) => { const d = new Date(iso); d.setMonth(d.getMonth() + m); return d.toISOString(); };
 const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u), appBonus: !!u.appBonusAt });
 
-// 결제완료(취소 안 된) 주문의 질문 수를 합산해 구매 횟수를 다시 계산 (여러 번 통보가 와도, 취소가 와도 정확)
+// 결제완료(취소 안 된) 주문으로 질문권 잔여를 다시 계산 (여러 번 통보가 와도, 취소가 와도 정확)
 async function recomputePass(store, u) {
-  u.bought = (await store.ordersOf(u.id)).filter(o => o.state === 'paid').reduce((n, o) => n + (o.questions || 0), 0);
+  u.credits = (await store.ordersOf(u.id)).filter(o => o.state === 'paid')
+    .map(o => ({ id: o.id, left: (o.questions || 0) - (o.used || 0), exp: o.expiresAt || addMonths(o.paidAt, PAID_VALID_MONTHS) }))
+    .filter(x => x.left > 0);
   await store.saveUser(u);
+}
+
+// 질문 1회 차감: 무료·보너스 먼저, 그다음 만료가 가장 빠른 구매분. 차감할 게 없으면 false
+async function consumeQuestion(c, store, u) {
+  if ((u.asked || 0) < freeTotal(c, u)) { u.asked = (u.asked || 0) + 1; await store.saveUser(u); return true; }
+  for (const cr of activeCredits(u)) {
+    const o = await store.order(cr.id);
+    if (!o || o.state !== 'paid' || (o.used || 0) >= o.questions || new Date(o.expiresAt) <= new Date()) continue;
+    o.used = (o.used || 0) + 1; await store.saveOrder(o);
+    await recomputePass(store, u);
+    return true;
+  }
+  return false;
 }
 
 async function upsertOAuthUser(store, provider, providerId, { email, name }) {
@@ -436,7 +460,7 @@ async function handleApi(c, store, req, url) {
     if (bad) { console.error('[payapp] feedback 검증 실패:', bad, f.mul_no); return text(400, 'FAIL'); }
     const state = String(f.pay_state);
     order.mulNo = order.mulNo || f.mul_no; order.payType = f.pay_type; order.lastState = state; order.lastFeedbackAt = new Date().toISOString();
-    if (state === '4' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); }
+    if (state === '4' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); order.expiresAt = addMonths(order.paidAt, PAID_VALID_MONTHS); }
     else if (['8', '9', '16', '31', '32', '64'].includes(state)) { order.state = 'canceled'; order.canceledAt = new Date().toISOString(); order.cancelMemo = f.cancelmemo || ''; }
     else if (['70', '71'].includes(state)) { order.partialCancel = true; }
     else if (state === '10') { order.state = 'pending'; }      // 가상계좌 입금 대기
@@ -457,8 +481,7 @@ async function handleApi(c, store, req, url) {
       headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
     } else if (!passActive(me)) {
       // 회원은 무료 질문 소진 후 이용권 필요
-      if ((me.asked || 0) >= freeTotal(c, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
-      me.asked = (me.asked || 0) + 1; await store.saveUser(me);
+      if (!await consumeQuestion(c, store, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
     }
     const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || b.profile, messages: b.messages.slice(-20) });
     return json(200, { reply, pass: passInfo(c, me) }, headers);
@@ -490,7 +513,7 @@ export default {
       const me = await currentUser(c, store, req);
       if (!order?.mock || !me || order.userId !== me.id) return text(404, 'Not found');
       if (!mock[2]) return text(200, mockPayPage(order), 'text/html; charset=utf-8');
-      if (mock[2] === 'complete' && req.method === 'POST' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); order.payType = 'mock'; await store.saveOrder(order); await recomputePass(store, me); }
+      if (mock[2] === 'complete' && req.method === 'POST' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); order.expiresAt = addMonths(order.paidAt, PAID_VALID_MONTHS); order.payType = 'mock'; await store.saveOrder(order); await recomputePass(store, me); }
       if (mock[2] === 'cancel') { order.state = 'canceled'; order.canceledAt = new Date().toISOString(); await store.saveOrder(order); }
       return redirect('/pay/return');
     }
