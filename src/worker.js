@@ -562,6 +562,13 @@ export default {
     const url = new URL(req.url);
     const c = config(env, url);
     const store = db(env.DB);
+    // 옛 도메인에 남아 있는 서비스 워커는 스스로 해제시킴 (리다이렉트하면 교차 출처라 영영 갱신되지 않아 옛 화면이 계속 보임)
+    if (url.hostname !== 'pinda.kr' && url.pathname === '/sw.js') {
+      return new Response('self.addEventListener("install",()=>self.skipWaiting());\n'
+        + 'self.addEventListener("activate",async()=>{for(const k of await caches.keys())await caches.delete(k);'
+        + 'await self.registration.unregister();for(const c of await self.clients.matchAll())c.navigate(c.url)});\n',
+        { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     // 옛 도메인·www로 들어오면 pinda.kr의 같은 경로로 이동 (결제 통보만 예외로 그대로 처리)
     if (url.hostname !== 'pinda.kr' && !url.pathname.startsWith('/api/pay/feedback')) {
       return Response.redirect(`${env.BASE_URL || 'https://pinda.kr'}${url.pathname}${url.search}`, 301);
