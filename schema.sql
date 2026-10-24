@@ -17,3 +17,20 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_user ON orders (user_id);
 CREATE INDEX IF NOT EXISTS orders_mul ON orders (mul_no);
+
+-- 무료 질문 쿠폰: 발급은 tools/coupon.mjs, 등록은 /api/coupon/redeem (회원당 같은 쿠폰 1회)
+CREATE TABLE IF NOT EXISTS coupons (
+  code TEXT PRIMARY KEY,
+  free_questions INTEGER NOT NULL,
+  max_uses INTEGER NOT NULL DEFAULT 1,
+  used INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT,
+  memo TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS coupon_uses (
+  code TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  used_at TEXT NOT NULL,
+  PRIMARY KEY (code, user_id)
+);

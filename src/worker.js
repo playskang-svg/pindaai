@@ -57,10 +57,20 @@ const db = d1 => ({
   ordersOf: async userId => (await d1.prepare('SELECT data FROM orders WHERE user_id = ?').bind(userId).all()).results.map(parse),
   saveOrder: o => d1.prepare('INSERT OR REPLACE INTO orders (id, user_id, mul_no, data) VALUES (?, ?, ?, ?)')
     .bind(o.id, o.userId, o.mulNo || null, JSON.stringify(o)).run(),
+  coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
+  couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
+  // 사용 기록·사용 횟수·회원 보너스를 한 번에 반영 (중복 등록은 PRIMARY KEY 충돌로 실패)
+  redeemCoupon: (code, u) => d1.batch([
+    d1.prepare('INSERT INTO coupon_uses (code, user_id, used_at) VALUES (?, ?, ?)').bind(code, u.id, new Date().toISOString()),
+    d1.prepare('UPDATE coupons SET used = used + 1 WHERE code = ?').bind(code),
+    d1.prepare('UPDATE users SET data = ? WHERE id = ?').bind(JSON.stringify(u), u.id),
+  ]),
 });
 
 const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
-const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, c.MEMBER_FREE - (u.asked || 0)) } : null;
+// 회원 무료 질문 = 기본 횟수 + 쿠폰 보너스
+const freeTotal = (c, u) => c.MEMBER_FREE + (u.bonus || 0);
+const passInfo = (c, u) => u ? { until: u.passUntil || null, active: passActive(u), freeLeft: Math.max(0, freeTotal(c, u) - (u.asked || 0)), bonus: u.bonus || 0 } : null;
 const publicUser = (c, u) => u && ({ id: u.id, provider: u.provider, name: u.name, email: u.email, loginId: u.loginId, agreed: !!u.agreedAt, profile: u.profile || null, pass: passInfo(c, u) });
 
 // 결제완료(취소 안 된) 주문들을 결제 순서대로 쌓아 이용권 만료일을 다시 계산
@@ -370,6 +380,21 @@ async function handleApi(c, store, req, url) {
     return json(200, { user: publicUser(c, me) });
   }
 
+  /* ----- 쿠폰 ----- */
+  if (m === 'POST' && p === '/api/coupon/redeem') {
+    if (!me) return json(401, { error: 'login_required' });
+    if (rateLimited('coupon:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });
+    const code = String((await readBody(req)).code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(PINDA)(\w{4})(\w{4})$/, '$1-$2-$3');
+    const cp = code && await store.coupon(code);
+    if (!cp) return json(404, { error: '없는 쿠폰번호예요. 다시 확인해 주세요.' });
+    if (cp.expires_at && new Date(cp.expires_at) < new Date()) return json(410, { error: '기간이 지난 쿠폰이에요.' });
+    if (cp.used >= cp.max_uses) return json(410, { error: '이미 모두 사용된 쿠폰이에요.' });
+    if (await store.couponUsed(code, me.id)) return json(409, { error: '이미 등록한 쿠폰이에요.' });
+    me.bonus = (me.bonus || 0) + cp.free_questions;
+    try { await store.redeemCoupon(code, me); } catch { return json(409, { error: '이미 등록한 쿠폰이에요.' }); }
+    return json(200, { user: publicUser(c, me), added: cp.free_questions });
+  }
+
   /* ----- 이용권 / 결제 ----- */
   if (m === 'GET' && p === '/api/pass') return json(200, { plans: PLANS, pass: passInfo(c, me), memberFree: c.MEMBER_FREE, payapp: c.PAYAPP.enabled });
 
@@ -427,7 +452,7 @@ async function handleApi(c, store, req, url) {
       headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
     } else if (!passActive(me)) {
       // 회원은 무료 질문 소진 후 이용권 필요
-      if ((me.asked || 0) >= c.MEMBER_FREE) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
+      if ((me.asked || 0) >= freeTotal(c, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
       me.asked = (me.asked || 0) + 1; await store.saveUser(me);
     }
     const reply = await chat(c, { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || b.profile, messages: b.messages.slice(-20) });

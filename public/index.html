@@ -52,6 +52,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);z-index:5}
 header .l{display:flex;align-items:center;gap:12px}
+header .r{display:flex;align-items:center;gap:6px}
+.pill.coupon{height:32px;padding:0 12px;background:linear-gradient(135deg,#6a5cff22,#d03d8c22);border:1px solid #b76dd055;color:var(--text);white-space:nowrap;font-size:12.5px}
+@media (max-width:359px){.pill.coupon{padding:0 9px;font-size:12px}}
 header h1{font-size:20px;font-weight:600}
 .icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
 .icon:hover{background:var(--sunken)}
@@ -65,7 +68,11 @@ header h1{font-size:20px;font-weight:600}
 /* main */
 main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
   background:radial-gradient(60% 40% at 50% 100%,#c9a2e61f,transparent)}
-.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px 16px 16px}
+/* 화면 높이에 맞춰 장면 크기를 줄여 제목·설명이 가려지지 않게 (작은 폰 → 작은 장면) */
+.hero .stage{width:min(330px,100%,calc((100dvh - 430px) * 400 / 260));min-width:150px}
+.hero h2{font-size:clamp(18px,5.2vw,22px)}
+@media (max-height:640px){.hero .tip{display:none}}
 /* 하트: 그라데이션을 하트 모양으로 마스킹, 두 번 뛰는 심장 박동 + 위아래로 둥실 + 빛 번짐 */
 .orb{width:52px;height:52px;position:relative;filter:drop-shadow(0 6px 14px #d03d8c55);
   animation:beat 1.3s ease-in-out infinite,float 3.2s ease-in-out infinite}
@@ -76,7 +83,7 @@ main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column
 @keyframes float{0%,100%{translate:0 0;rotate:0deg}25%{rotate:-4deg}50%{translate:0 -6px}75%{rotate:4deg}}
 @media (prefers-reduced-motion:reduce){.orb{animation:none}}
 /* 하트 뒤 장면: 수채화 번짐 → 연필 스케치 → 꽃이 활짝 → 꿀벌이 날아듦 (모든 시작 상태는 keyframes from에 두어 애니메이션이 꺼져도 완성 그림이 보임) */
-.stage{position:relative;width:min(400px,100%);aspect-ratio:400/260;display:grid;place-items:center}
+.stage{position:relative;width:min(330px,100%);aspect-ratio:400/260;display:grid;place-items:center}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .stage .orb{z-index:1}
 .stage .wash{animation:wash 2.4s ease-out both}
@@ -256,7 +263,10 @@ textarea::placeholder{color:var(--disabled)}
       <button class="icon" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <h1><span class="brand">핀다AI</span></h1>
     </div>
-    <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+    <div class="r">
+      <button class="pill coupon" id="couponBtn0">🎟️ 무료쿠폰 등록</button>
+      <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+    </div>
   </header>
   <div class="banner" id="banner"><span class="tag"></span><span>앱 다운로드시 <b>30% 할인쿠폰</b> 증정</span><button class="x" id="bannerX" aria-label="닫기">✕</button></div>
 
@@ -344,7 +354,15 @@ textarea::placeholder{color:var(--disabled)}
   </div>
 
   <!-- 회사 정보 (사업자 표시) -->
-  <!-- 앱 설치 안내 (자동 설치창이 없는 iOS·인앱 브라우저용) -->
+  <!-- 쿠폰 등록 -->
+  <div class="sheet" id="couponSheet">
+    <h3>쿠폰 등록</h3><div class="sub">발급받은 쿠폰번호를 입력하면 무료 질문 횟수가 바로 추가돼요.</div>
+    <label class="field">쿠폰번호<input id="couponCode" placeholder="PINDA-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+    <button class="primary" id="couponBtn">쿠폰 적용</button>
+    <div class="payNote" id="couponMsg"></div>
+  </div>
+
+  <!-- 앱 설치 안내 (앱 파일을 받을 수 없는 iOS용) -->
   <div class="modal" id="installModal" role="dialog" aria-label="앱 설치">
     <div class="body">
       <h3 style="margin-bottom:12px">PindaAI 앱 설치</h3>
@@ -456,7 +474,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),chats:store.get('chats',[]),cur:[]};
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
-const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#bizModal','#installModal'];
+const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#bizModal','#installModal','#couponSheet'];
 function closeAll(){$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
 function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
 $('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
@@ -480,11 +498,14 @@ function installGuide(){
     :['브라우저 주소창 오른쪽의 <b>설치</b> 아이콘이나 <b>⋮ 메뉴 → 앱 설치(홈 화면에 추가)</b>를 누르세요','설치하면 홈 화면에서 앱처럼 바로 열 수 있어요'];
   $('#installSteps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');open('#installModal');
 }
-$('#banner').onclick=async e=>{
+// 배너 클릭: 안드로이드·PC는 앱 파일(APK)을 바로 내려받음 / 아이폰은 앱 파일 설치가 불가능해 홈 화면 추가 안내
+const APK='/app/pindaai.apk';
+$('#banner').onclick=e=>{
   if(e.target.closest('#bannerX'))return;
-  if(!installEvt)return installGuide();
-  installEvt.prompt();const {outcome}=await installEvt.userChoice;installEvt=null;
-  if(outcome!=='accepted')toast('언제든 상단 배너를 눌러 설치할 수 있어요');
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(ios)return installGuide();
+  const a=document.createElement('a');a.href=APK;a.download='PindaAI.apk';document.body.appendChild(a);a.click();a.remove();
+  toast('핀다AI 앱을 내려받고 있어요. 다운로드가 끝나면 파일을 열어 설치하세요');
 };
 $('#bannerX').onclick=()=>$('#banner').remove();
 $('#company').onclick=()=>{
@@ -529,8 +550,9 @@ function applyAuth(){
     $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
     const ps=u.pass||{};
     const passLine=ps.active?`이용권 ${fmtDate(ps.until)}까지`:`무료 질문 ${ps.freeLeft??0}회 남음`;
-    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 이용권</button>':''}<button class="it" id="logout">로그아웃</button>`;
+    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 이용권</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
     if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
+    $('#couponFromMenu').onclick=openCoupon;
     $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;applyAuth();closeAll();toast('로그아웃했어요')};
     if(!u.agreed){open('#termsModal')}
     else if(location.pathname==='/welcome')showWelcome(false);
@@ -562,6 +584,20 @@ function showWelcome(on,push=true){
 window.onpopstate=()=>showWelcome(location.pathname==='/welcome',false);
 $('#welcomeBack').onclick=()=>showWelcome(false);
 $('#passBtn').onclick=()=>{showWelcome(false);openPass()};
+
+/* ---------- 쿠폰 ---------- */
+// 로그인 전이면 로그인 먼저 (쿠폰은 계정에 적립)
+function openCoupon(){if(!auth.user)return open('#loginModal');$('#couponMsg').textContent='';$('#couponCode').value='';open('#couponSheet');$('#couponCode').focus()}
+$('#couponBtn0').onclick=openCoupon;
+$('#couponCode').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,13);e.target.value=v.replace(/^(PINDA)(\w{1,4})(\w{0,4})$/,(m,a,b,c)=>c?`${a}-${b}-${c}`:`${a}-${b}`)};
+$('#couponCode').onkeydown=e=>{if(e.key==='Enter')$('#couponBtn').click()};
+$('#couponBtn').onclick=async()=>{
+  const code=$('#couponCode').value.trim();if(!code)return toast('쿠폰번호를 입력해 주세요');
+  $('#couponBtn').disabled=true;
+  try{const j=await api('POST','/api/coupon/redeem',{code});auth.user=j.user;applyAuth();$('#couponMsg').textContent=`✅ 무료 질문 ${j.added}회가 추가됐어요 (남은 무료 질문 ${j.user.pass.freeLeft}회)`;toast(`쿠폰 적용! 무료 질문 ${j.added}회 추가`)}
+  catch(e){$('#couponMsg').textContent='❌ '+(e.message||'쿠폰을 적용하지 못했어요')}
+  $('#couponBtn').disabled=false;
+};
 
 /* ---------- 이용권 / 결제 (페이앱) ---------- */
 const pay={plans:[],sel:store.get('plan','day30')};
