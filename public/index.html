@@ -83,6 +83,7 @@ main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column
 .brand{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:1.25em;letter-spacing:.01em;margin-right:2px;
   background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px #d03d8c40);animation:shine 4s linear infinite}
+header .brand{font-size:1.15em}
 @keyframes shine{to{background-position:200% center}}
 @media (prefers-reduced-motion:reduce){.brand{animation:none}}
 .msgs{display:none;flex-direction:column;gap:14px;padding:16px}
@@ -233,7 +234,7 @@ textarea::placeholder{color:var(--disabled)}
   <header>
     <div class="l">
       <button class="icon" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-      <h1>PindaAI</h1>
+      <h1><span class="brand">핀다AI</span></h1>
     </div>
     <button class="icon" id="bellBtn" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
   </header>
@@ -357,13 +358,13 @@ textarea::placeholder{color:var(--disabled)}
     <header>
       <div class="l">
         <button class="icon" id="welcomeBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-        <h1>PindaAI</h1>
+        <h1><span class="brand">핀다AI</span></h1>
       </div>
       <button class="pill" id="passBtn">이용권 보기</button>
     </header>
     <div class="center">
       <div class="orb"></div>
-      <h2>PindaAI</h2>
+      <h2><span class="brand">핀다AI</span></h2>
       <p>운명의 첫번째 검색창</p>
     </div>
     <div class="actions" id="welcomeBtns">
