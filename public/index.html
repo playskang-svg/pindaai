@@ -126,6 +126,11 @@ header .brand{font-size:1.15em}
 .typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--disabled);animation:b 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes b{50%{transform:translateY(-4px);opacity:.5}}
+.wait{display:flex;flex-direction:column;gap:8px;min-width:min(250px,64vw);white-space:normal}
+.wait .wt{font-size:14px;font-weight:600;line-height:1.5}.wait .wt .typing{margin-left:4px;vertical-align:middle}
+.wait .ws{font-size:13px;color:var(--text2)}
+.wbar{height:4px;border-radius:2px;background:var(--sunken);overflow:hidden}.wbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#a066e0,#d03d8c);transition:width .9s ease}
+.wtip{font-size:12px;line-height:1.55;color:var(--muted);padding-top:8px;border-top:1px dashed var(--border);animation:fuIn .3s ease both}
 body.chatting .hero{display:none}body.chatting .msgs{display:flex}body.chatting .chips{display:none}
 
 /* chips: 화면에 고르게 흩어져 각자 다른 리듬으로 떠다니는 말풍선 */
@@ -796,13 +801,38 @@ function renderFollowups(){
   box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{clearFollowups();input.value=qs[i];sync();submit()});
   $('#msgs').append(box);$('#main').scrollTop=$('#main').scrollHeight;
 }
+/* ---------- 답변 대기 화면: 안내 문구 + 도구별 진행 단계 + 경과 시간·진행 막대 + 역학 상식 ---------- */
+const WAIT_STEP={saju:'만세력에서 여덟 글자를 찾는 중',jami:'자미두수 명반에 별을 배치하는 중',astrology:'태어난 순간의 하늘을 계산하는 중',
+  tarot:'타로 카드를 섞고 펼치는 중',iching:'동전을 던져 주역 괘를 뽑는 중',vedic:'베딕 차트를 펼치는 중'};
+// 사실 확인된 내용만 (틀린 상식이 나가면 안 됨)
+const WAIT_TIPS=['사주(四柱)는 태어난 연·월·일·시, 네 개의 기둥이라는 뜻이에요.','사주에서 새해는 1월 1일이 아니라 입춘(2월 4일 무렵)부터 시작돼요.',
+  '천간 10개와 지지 12개를 짝지으면 60가지, 그래서 60갑자예요.','환갑은 태어난 해의 간지가 60년 만에 다시 돌아오는 해예요.',
+  '2026년은 병오년, 붉은 말의 해예요.','주역의 64괘는 음양 여섯 줄(효)의 조합이에요. 2를 여섯 번 곱하면 64!',
+  '타로 카드는 메이저 아르카나 22장, 마이너 아르카나 56장, 모두 78장이에요.','점성술의 상승궁은 태어난 순간 동쪽 지평선에 떠오르던 별자리예요.',
+  '자미두수의 \'자미\'는 북극성 근처의 자미성에서 따온 이름이에요.','자미두수 명반은 12개의 궁으로 인생의 영역을 나눠서 봐요.'];
+function waitBox(){
+  const steps=[...[...st.tools].map(k=>WAIT_STEP[k]).filter(Boolean),'질문에 맞춰 풀이를 정리하는 중','핵심을 골라 쉽게 다듬는 중','마지막으로 꼼꼼히 검토하는 중'];
+  const el=document.createElement('span');el.className='wait';
+  el.innerHTML='<span class="wt">자세한 답변을 준비 중이에요. 잠시만 기다려 주세요 <span class="typing"><i></i><i></i><i></i></span></span><span class="ws"></span><span class="wbar"><i></i></span><span class="wtip"></span>';
+  const t0=Date.now();let tip=Math.floor(Math.random()*WAIT_TIPS.length);
+  const showTip=()=>{const o=el.querySelector('.wtip'),n=o.cloneNode();n.textContent='💡 알고 계셨나요? '+WAIT_TIPS[tip++%WAIT_TIPS.length];o.replaceWith(n)};   // 새로 끼워 넣어 등장 애니메이션 재생
+  const tick=()=>{
+    if(!el.isConnected&&Date.now()-t0>500)return clearInterval(iv);   // 답변으로 바뀌면 스스로 멈춤
+    const s=(Date.now()-t0)/1000;
+    el.querySelector('.ws').textContent=`🔮 ${steps[Math.min(steps.length-1,Math.floor(s/4))]}… ${Math.floor(s)}초`;
+    el.querySelector('.wbar i').style.width=Math.min(95,100*(1-Math.exp(-s/25)))+'%';   // 끝을 모르니 천천히 95%까지만
+    if(s>0.5&&Math.floor(s)%7===0&&Math.floor(s)!==el._lastTip){el._lastTip=Math.floor(s);showTip()}
+  };
+  showTip();tick();const iv=setInterval(tick,1000);
+  return el;
+}
 // 답변의 **굵게**, __밑줄__ 만 꾸밈으로 바꿈 (먼저 이스케이프하므로 다른 HTML은 그대로 글자로 보임)
 function rich(t){const s=document.createElement('span');s.innerHTML=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>');return s}
 function add(role,text){
   clearFollowups();
   const d=document.createElement('div');d.className='msg '+(role==='u'?'u':'a');
   if(role==='a'&&text!==null&&!document.body.classList.contains('shared')){const names=[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n).join('·');d.innerHTML=`<span class="meta">${names}</span>`}
-  d.append(text===null?Object.assign(document.createElement('span'),{className:'typing',innerHTML:'<i></i><i></i><i></i>'}):role==='a'?rich(text):text);
+  d.append(text===null?waitBox():role==='a'?rich(text):text);
   $('#msgs').append(d);$('#main').scrollTop=$('#main').scrollHeight;return d;
 }
 // 서버(/api/chat)의 Claude 응답만 사용합니다. 실패하면 가짜 답변을 만들지 않고 오류를 그대로 올립니다.
