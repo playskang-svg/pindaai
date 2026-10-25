@@ -337,7 +337,16 @@ const CALENDARS = ['양력', '음력', '음력(윤달)'];
 const TONES = ['전문가답게 차분하고 확신 있는 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
 
 const cal = v => CALENDARS.includes(v) ? v : '양력';
-function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
+// 답변 첫 단어로 부를 호칭: 프로필 이름 → 계정 이름(카카오 닉네임 등) → "질문자님". 이메일·아이디처럼 보이는 값은 쓰지 않음
+function addressOf({ profile, userName }) {
+  for (const raw of [profile?.name, userName]) {
+    const n = String(raw || '').replace(/[\s"'`<>{}\[\]\\]+/g, ' ').trim().replace(/\s*님$/, '').slice(0, 12).trim();
+    if (n && !/[@\d]{3,}|@/.test(n)) return n + '님';
+  }
+  return '질문자님';
+}
+function systemPrompt({ tools, tone, profile, partner, userName, messages = [] }) {
+  const addr = addressOf({ profile, userName });
   // 만세력·명반·출생차트·주역 괘는 코드로 계산 (AI가 직접 계산하면 틀릴 수 있음)
   let charts = '';
   try { charts = buildCharts({ tools, profile, partner, question: [...messages].reverse().find(m => m.role === 'user')?.content || '' }); }
@@ -360,6 +369,7 @@ function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
     `오늘 날짜(한국 시간): ${today}. "올해", "요즘" 같은 표현은 이 날짜를 기준으로 해석하세요.`,
     `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
     `말투: ${TONES[tone] ?? TONES[0]}.`,
+    `호칭(필수): 모든 답변은 첫 단어를 "${addr},"로 시작하세요. 사용자를 부르며 바로 본론으로 들어갑니다(예: "${addr}, 결론부터 말씀드리면 올해 이직은 하반기가 맞습니다."). 본문 중간에도 필요할 때 "${addr}"으로 부르고, "당신"이나 "너"라고 부르지 마세요.`,
     '구성(가장 중요): 첫 두 문장에 질문에 대한 결론을 바로 말하세요(예: "결론부터 말씀드리면, 올해 이직은 하반기가 맞습니다."). 그다음 그 결론의 근거를 핵심만 2~4개 짚고, 마지막에 지금 할 일 한두 가지로 마무리하세요. 질문과 직접 관계없는 항목은 과감히 빼세요.',
     '분량: 짧고 임팩트 있게. 전체 600~900자 안팎, 소제목은 3~5개까지. 같은 말을 반복하지 말고, 한 문장에 한 가지 뜻만 담으세요.',
     '화법: 오래 상담해 온 전문가가 마주 앉아 명식을 짚어 주듯, 차분하고 확신 있게 말하세요. "여기 보시면 ~이 있죠. 그래서 ~입니다"처럼 근거를 가리키며 말하고, "~할 수 있습니다", "~일 수도 있어요" 같은 흐릿한 표현은 피하세요. 단정할 수 없는 부분만 그 이유와 함께 분명히 구분하세요.',
@@ -381,11 +391,11 @@ function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
 const cleanPerson = x => x && typeof x === 'object' ? Object.fromEntries(['name', 'date', 'calendar', 'time', 'gender', 'relation'].map(k => [k, String(x[k] || '').slice(0, 30)])) : null;
 
 // 키가 없으면 데모 응답 (로그인/무료 횟수 흐름은 동일하게 동작)
-function demoReply({ tools, tone, profile, messages }) {
+function demoReply({ tools, tone, profile, userName, messages }) {
   const q = messages[messages.length - 1]?.content || '';
-  const who = profile?.name ? profile.name + '님' : '질문자님';
+  const who = addressOf({ profile, userName });
   const t = ['', '친구처럼 편하게 말해볼게요! ', '결론부터 말할게요. ', '괜찮아요, 천천히 같이 볼게요. '][tone] || '';
-  return `${t}${who}의 질문 "${q}"을(를) ${tools.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. ANTHROPIC_API_KEY를 넣으면 Claude가 실제로 해석해요.`;
+  return `${who}, ${t}${who}의 질문 "${q}"을(를) ${tools.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. ANTHROPIC_API_KEY를 넣으면 Claude가 실제로 해석해요.`;
 }
 
 async function chat(c, body) {
@@ -408,14 +418,15 @@ async function chat(c, body) {
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error?.message || `Anthropic API ${res.status}`);
   const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
-  if (data.stop_reason === 'refusal') return '죄송해요, 이 질문에는 답변을 드리기 어려워요. 다른 고민을 말씀해 주시면 함께 살펴볼게요.';
+  const addr = addressOf(body);
+  if (data.stop_reason === 'refusal') return `${addr}, 죄송해요. 이 질문에는 답변을 드리기 어려워요. 다른 고민을 말씀해 주시면 함께 살펴볼게요.`;
   if (!text) {
     console.error('[claude] 빈 응답', { stop_reason: data.stop_reason, usage: data.usage });
     return data.stop_reason === 'max_tokens'
       ? '답변이 너무 길어져 중간에 끊겼어요. 질문을 조금 나눠서 다시 물어봐 주세요.'
       : '답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   }
-  return text;
+  return text.startsWith(addr.replace(/님$/, '')) ? text : `${addr}, ${text}`;   // 호칭으로 시작하지 않으면 붙여서 보장
 }
 
 // 방금 답변에 이어 물어볼 만한 질문 2~3개. 빠르고 싸게(작은 모델·짧은 출력) 뽑고, 실패하면 빈 배열
@@ -702,7 +713,7 @@ async function handleApi(c, store, req, url) {
       used = await consumeQuestion(c, store, me);
       if (!used) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
     }
-    const body = { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), messages: b.messages.slice(-20) };
+    const body = { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), userName: me?.name || null, messages: b.messages.slice(-20) };
     let reply;
     try { reply = await chat(c, body); }
     catch (e) { if (used) await refundQuestion(store, me, used); throw e; }
