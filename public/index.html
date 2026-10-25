@@ -948,13 +948,47 @@ async function submit(){
   input.addEventListener('focus',()=>setDock(false));
 }
 /* ---------- 대화 공유: 링크를 받은 사람은 로그인 없이 그 대화만 읽기 전용으로 봄 ---------- */
+/* 공유 썸네일 카드: 공유하는 순간 이 브라우저가 대화 내용으로 1200×630 카드를 그려 함께 올림
+   (서버에서 그리면 무료 플랜 CPU 한도를 넘음). 배경 그림·문장 고르기·버튼 문구는 서버와 같은 /js/og-card.mjs */
+async function renderShareCard(){
+  const m=await import('/js/og-card.mjs');
+  const ai=st.cur.map(x=>x.role).lastIndexOf('assistant');if(ai<0)return null;
+  const a=st.cur[ai].content,q=st.cur.slice(0,ai).reverse().find(x=>x.role==='user')?.content||'';
+  const used=['사주','자미두수','점성술','타로','주역','베딕'].filter(w=>a.includes(w)).slice(0,2);
+  const badge=(used.length?used.join('·'):'AI 운세')+' 상담 결과',cta=m.pickCta({layout:'chat',answer:a});
+  const FONT='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');
+  const bg=new Image();bg.src=m.skyArt(q);await bg.decode();g.drawImage(bg,0,0,1200,630);
+  const ov=g.createLinearGradient(0,0,1200,210);ov.addColorStop(0,'rgba(10,4,24,.82)');ov.addColorStop(.55,'rgba(10,4,24,.55)');ov.addColorStop(1,'rgba(10,4,24,.25)');
+  g.fillStyle=ov;g.fillRect(0,0,1200,630);
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  // 배지 (오른쪽 위)
+  g.font=`700 26px ${FONT}`;g.textBaseline='middle';let w=g.measureText(badge).width+44;
+  rr(1140-w,40,w,48,24);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.strokeStyle='#e9a8ff';g.lineWidth=2;g.stroke();
+  g.fillStyle='#fff';g.fillText(badge,1140-w+22,64);
+  // 큰 문장: 띄어쓰기에서만 줄바꿈, 최대 3줄, 뒤로 갈수록 흐려짐
+  const size=84,lh=109,text=m.teaser(a,40);g.font=`700 ${size}px ${FONT}`;g.textBaseline='top';
+  const lines=[[]];let lw=0;const sp=g.measureText(' ').width;
+  for(const word of text.split(' ').filter(Boolean)){const ww=g.measureText(word).width;if(lw&&lw+sp+ww>1080){if(lines.length===3){lines[2].push('…');break}lines.push([]);lw=0}lines[lines.length-1].push(word);lw+=(lw?sp:0)+ww}
+  const total=text.length;let pos=0;
+  lines.forEach((ln,i)=>{let x=60;for(const word of ln){pos+=word.length+1;const at=pos/total,op=at<.62?1:Math.max(.18,1-(at-.62)/.38*.82);
+    g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=op>.5?18:0;g.fillStyle=`rgba(255,255,255,${op.toFixed(2)})`;g.fillText(word,x,140+i*lh);x+=g.measureText(word).width+sp}});
+  g.shadowBlur=0;
+  // 후킹 버튼 (오른쪽 아래)
+  g.font=`700 36px ${FONT}`;g.textBaseline='middle';w=g.measureText(cta).width+72;
+  const bx=1140-w,by=514,grd=g.createLinearGradient(bx,by,bx+w,by+76);grd.addColorStop(0,'#a855f7');grd.addColorStop(1,'#db2777');
+  g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=28;rr(bx,by,w,76,38);g.fillStyle=grd;g.fill();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.35)';g.stroke();
+  g.fillStyle='#fff';g.fillText(cta,bx+36,by+39);
+  return c.toDataURL('image/jpeg',.86);
+}
 $('#shareBtn').onclick=()=>shareChat();
 async function shareChat(){
   if(!st.cur.some(m=>m.role==='assistant'))return toast('공유할 답변이 아직 없어요');
   const c=st.chats.find(x=>x.id===st.chatId);
   let url=c?.shareUrl&&c.shareLen===st.cur.length?c.shareUrl:null;   // 대화가 그대로면 같은 링크 재사용
   try{
-    if(!url){const j=await api('POST','/api/share',{title:c?.title,msgs:st.cur});url=j.url;if(c){c.shareUrl=url;c.shareLen=st.cur.length;store.set('chats',st.chats)}}
+    if(!url){let image=null;try{image=await renderShareCard()}catch(e){console.warn('share card',e)}   // 실패해도 공유는 그대로(기본 썸네일)
+      const j=await api('POST','/api/share',{title:c?.title,msgs:st.cur,image});url=j.url;if(c){c.shareUrl=url;c.shareLen=st.cur.length;store.set('chats',st.chats)}}
     if(navigator.share){try{await navigator.share({title:'핀다AI 상담 결과',text:'핀다AI에서 본 상담 결과를 공유해요 🔮',url});return}catch(e){if(e.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(url);toast('공유 링크를 복사했어요. 카톡에 붙여넣어 보내세요')}
     catch{prompt('아래 링크를 복사해서 보내세요',url)}

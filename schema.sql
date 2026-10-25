@@ -54,3 +54,11 @@ CREATE TABLE IF NOT EXISTS chats (
   PRIMARY KEY (user_id, id)
 );
 CREATE INDEX IF NOT EXISTS chats_user_updated ON chats (user_id, updated);
+
+-- 대화 공유 썸네일: 공유할 때 브라우저가 그린 카드 이미지(JPEG, base64). 서버는 저장·전달만 (무료 플랜 CPU 한도 때문)
+CREATE TABLE IF NOT EXISTS share_images (
+  id TEXT PRIMARY KEY,
+  mime TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);

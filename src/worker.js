@@ -71,6 +71,10 @@ const db = d1 => ({
   saveOrder: o => d1.prepare('INSERT OR REPLACE INTO orders (id, user_id, mul_no, data) VALUES (?, ?, ?, ?)')
     .bind(o.id, o.userId, o.mulNo || null, JSON.stringify(o)).run(),
   share: id => d1.prepare('SELECT title, msgs, created_at FROM shares WHERE id = ?').bind(id).first(),
+  shareImage: id => d1.prepare('SELECT mime, data FROM share_images WHERE id = ?').bind(id).first(),
+  hasShareImage: async id => !!(await d1.prepare('SELECT 1 FROM share_images WHERE id = ?').bind(id).first()),
+  saveShareImage: (id, mime, b64) => d1.prepare('INSERT OR REPLACE INTO share_images (id, mime, data, created_at) VALUES (?, ?, ?, ?)')
+    .bind(id, mime, b64, new Date().toISOString()).run(),
   saveShare: (id, title, msgs) => d1.prepare('INSERT INTO shares (id, title, msgs, created_at) VALUES (?, ?, ?, ?)')
     .bind(id, title, JSON.stringify(msgs), new Date().toISOString()).run(),
   // 회원 대화 기록 (기기 간 동기화). 목록은 가볍게, 내용은 열 때 따로
@@ -518,7 +522,7 @@ async function handleApi(c, store, req, url) {
   /* ----- 대화 공유 (로그인 없이 링크로 그 대화만 보기) ----- */
   if (m === 'POST' && p === '/api/share') {
     if (rateLimited('share:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '공유를 너무 자주 했어요. 잠시 뒤 다시 시도해 주세요.' });
-    const b = await readBody(req);
+    const b = await readBody(req, 9e5);   // 썸네일 이미지(base64) 포함
     const msgs = Array.isArray(b.msgs) ? b.msgs.filter(x => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string')
       .slice(-40).map(x => ({ role: x.role, content: x.content.slice(0, 8000) })) : [];
     if (!msgs.some(x => x.role === 'assistant')) return json(400, { error: '공유할 답변이 없어요.' });
@@ -526,6 +530,12 @@ async function handleApi(c, store, req, url) {
     const id = Array.from(crypto.randomBytes(10), x => ABC[x % ABC.length]).join('');
     const title = String(b.title || msgs.find(x => x.role === 'user')?.content || '상담 결과').slice(0, 40);
     await store.saveShare(id, title, msgs);
+    // 브라우저가 그려 보낸 공유 카드 썸네일 (JPEG만, 600KB 이하, 파일 머리 확인)
+    const im = typeof b.image === 'string' && b.image.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (im && im[1].length < 8e5) {
+      const head = Buffer.from(im[1].slice(0, 8), 'base64');
+      if (head[0] === 0xff && head[1] === 0xd8) await store.saveShareImage(id, 'image/jpeg', im[1]).catch(e => console.error('[share image]', e));
+    }
     return json(200, { id, url: `${c.BASE_URL}/s/${id}` });
   }
   const sh = p.match(/^\/api\/share\/([A-Za-z0-9]{10})$/);
@@ -685,7 +695,10 @@ async function sharePage(req, env, url, id) {
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);
-  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v1.png`;   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  // 썸네일: 공유할 때 브라우저가 그려 올린 카드 → (유료 플랜이면) 서버 즉석 생성 → 기본 카드
+  const img = await db(env.DB).hasShareImage(id).catch(() => false) ? `${url.origin}/og/s/${id}.jpg`
+    : env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v1.png`;
+  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90);   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })
@@ -716,6 +729,16 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(c, store, req, url); }
       catch (e) { console.error(e); return json(e.code === 413 ? 413 : 500, { error: e.message }); }
+    }
+    const ogj = url.pathname.match(/^\/og\/s\/([A-Za-z0-9]{10})\.jpg$/);
+    if (ogj && req.method === 'GET') {   // 저장된 공유 카드 이미지 (CPU 거의 안 씀, 엣지 캐시)
+      const hit = await caches.default.match(req);
+      if (hit) return hit;
+      const row = await store.shareImage(ogj[1]);
+      if (!row) return Response.redirect(`${url.origin}/og/share-default-v1.png`, 302);
+      const res = new Response(Buffer.from(row.data, 'base64'), { headers: { 'content-type': row.mime, 'cache-control': 'public, max-age=31536000, immutable' } });
+      ctx.waitUntil(caches.default.put(req, res.clone()));
+      return res;
     }
     const og = url.pathname.match(/^\/og\/s\/([A-Za-z0-9]{10})\.png$/);
     if (og && req.method === 'GET') {
