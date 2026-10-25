@@ -3,6 +3,8 @@
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { buildCharts } from './charts.js';
+import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
+import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
 // 서비스 주소는 pinda.kr 하나. 옛 도메인은 모두 301로 넘김
@@ -613,8 +615,49 @@ async function handleApi(c, store, req, url) {
   return json(404, { error: 'not_found' });
 }
 
+/* ---------- 대화 공유 링크의 SNS 미리보기 (카드형 썸네일 + 제목·설명) ---------- */
+const TOOL_WORDS = ['사주', '자미두수', '점성술', '타로', '주역', '베딕'];
+function shareSummary(row) {
+  const msgs = JSON.parse(row.msgs);
+  const q = cleanText(msgs.find(m => m.role === 'user')?.content || row.title || '운세 상담');
+  const a = msgs.find(m => m.role === 'assistant')?.content || '';
+  const used = TOOL_WORDS.filter(w => a.includes(w)).slice(0, 2);
+  return { q, a, badge: `${used.length ? used.join('·') : 'AI 운세'} 상담 결과` };
+}
+async function shareOgImage(req, env, ctx, id) {
+  const hit = await caches.default.match(req);
+  if (hit) return hit;
+  const row = await db(env.DB).share(id);
+  if (!row) return text(404, 'Not found');
+  const s = shareSummary(row);
+  const tree = cardTree({ layout: 'chat', badge: s.badge, question: s.q, answer: s.a });
+  const t = cardText(tree);
+  ogCache.setExecutionContext(ctx);
+  const img = await ImageResponse.async(tree, { width: 1200, height: 630, emoji: 'twemoji',
+    fonts: [new GoogleFont('Noto Sans KR', { weight: 400, text: t }), new GoogleFont('Noto Sans KR', { weight: 700, text: t })] });
+  const res = new Response(await img.arrayBuffer(), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
+  ctx.waitUntil(caches.default.put(req, res.clone()));   // 공유 내용은 바뀌지 않으므로 한 번 만들면 계속 재사용
+  return res;
+}
+async function sharePage(req, env, url, id) {
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url), req));
+  const row = await db(env.DB).share(id).catch(() => null);
+  if (!row) return page;
+  const s = shareSummary(row);
+  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = `${url.origin}/og/s/${id}.png?v=2`;   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  const set = v => ({ element: e => e.setAttribute('content', v) });
+  return new HTMLRewriter()
+    .on('title', { element: e => e.setInnerContent(title) })
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:title"]', set(title)).on('meta[name="twitter:title"]', set(title))
+    .on('meta[property="og:description"]', set(desc)).on('meta[name="twitter:description"]', set(desc))
+    .on('meta[property="og:url"]', set(url.href))
+    .on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img))
+    .transform(page);
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const c = config(env, url);
     const store = db(env.DB);
@@ -633,6 +676,13 @@ export default {
       try { return await handleApi(c, store, req, url); }
       catch (e) { console.error(e); return json(e.code === 413 ? 413 : 500, { error: e.message }); }
     }
+    const og = url.pathname.match(/^\/og\/s\/([A-Za-z0-9]{10})\.png$/);
+    if (og && req.method === 'GET') {
+      try { return await shareOgImage(req, env, ctx, og[1]); }
+      catch (e) { console.error('[og]', e); return Response.redirect(`${url.origin}/og.png`, 302); }   // 실패하면 기본 썸네일
+    }
+    const sp = url.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/);
+    if (sp && req.method === 'GET') return sharePage(req, env, url, sp[1]);
     // 결제 후 돌아오는 주소 (페이앱이 GET 또는 POST로 이동시킴) → 홈에서 이용권 상태 확인
     if (url.pathname === '/pay/return') return redirect('/?pay=return');
 

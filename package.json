@@ -23,6 +23,7 @@
     "wrangler": "^4.152.0"
   },
   "dependencies": {
+    "@cf-wasm/og": "^0.5.0",
     "astronomy-engine": "^2.1.19",
     "iztro": "^2.6.3",
     "lunar-javascript": "^1.7.7"

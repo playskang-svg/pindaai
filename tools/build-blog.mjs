@@ -3,6 +3,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { ImageResponse, GoogleFont } from '@cf-wasm/og/node';
+import { cardTree, cardText } from '../src/og-card.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'content', 'blog');
@@ -124,6 +126,31 @@ function artwork(seedText, hue, w = 1200, h = 675) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${parts.join('')}</svg>`;
 }
 // 삽화는 파일로 저장해 URL로 참조 (페이지 용량을 줄이고 브라우저가 캐시하도록)
+/* ---------- SNS 공유 썸네일: 카드형 PNG (snsogg 스킬과 같은 디자인, src/og-card.mjs) ---------- */
+// 파일 이름에 내용 해시를 넣어, 글이 바뀌면 새 주소가 되어 카톡·페북 캐시도 새로 받음
+const OG_DIR = path.join(ROOT, 'public', 'og');
+const ogQueue = new Map();
+function ogImage({ title, excerpt, badge }) {
+  const name = crypto.createHash('sha256').update(JSON.stringify([title, excerpt, badge, 'v1'])).digest('hex').slice(0, 12);
+  ogQueue.set(name, { layout: 'article', title, excerpt, badge });
+  return `${SITE}/og/${name}.png`;
+}
+async function renderOgQueue() {
+  await fs.mkdir(OG_DIR, { recursive: true });
+  const have = new Set(await fs.readdir(OG_DIR));
+  let made = 0;
+  for (const [name, o] of ogQueue) {
+    if (have.has(`${name}.png`)) continue;   // 같은 내용이면 다시 안 그림
+    const tree = cardTree(o), text = cardText(tree);
+    const res = await ImageResponse.async(tree, { width: 1200, height: 630, emoji: 'twemoji',
+      fonts: [new GoogleFont('Noto Sans KR', { weight: 400, text }), new GoogleFont('Noto Sans KR', { weight: 700, text })] });
+    await fs.writeFile(path.join(OG_DIR, `${name}.png`), Buffer.from(await res.arrayBuffer()));
+    made++;
+  }
+  for (const f of have) if (f.endsWith('.png') && !ogQueue.has(f.slice(0, -4))) await fs.rm(path.join(OG_DIR, f));   // 안 쓰는 옛 썸네일 정리
+  console.log(`공유 썸네일: ${ogQueue.size}장 (새로 ${made}장)`);
+}
+
 const ART = path.join(OUT, 'art');
 async function artFile(name, seedText, hue, w, h) {
   await fs.writeFile(path.join(ART, `${name}.svg`), artwork(seedText, hue, w, h));
@@ -261,6 +288,8 @@ footer.site a{color:var(--muted);margin:0 7px}
 `;
 
 function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
+  // 따로 지정한 썸네일이 없으면 페이지 제목·설명으로 카드형 썸네일을 만듦
+  image = image || ogImage({ title: title.replace(/\s*[-|]\s*핀다AI.*$/, ''), excerpt: desc, badge: url.includes('/blog/') ? '블로그' : '핀다AI' });
   const ads = ADSENSE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : '';
   return `<!doctype html>
 <html lang="ko">
@@ -276,7 +305,7 @@ ${keywords.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}"
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-${image ? `<meta property="og:image" content="${image}">` : ''}
+${image ? `<meta property="og:image" content="${image}">${image.endsWith('.png') ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
@@ -389,7 +418,7 @@ async function build() {
 </article>
 <section class="rel"><h2>함께 읽으면 좋은 글</h2><div class="cards">${rel.map(cardOf).join('')}</div></section>`;
     await fs.writeFile(path.join(OUT, `${p.slug}.html`),
-      layout({ title: `${p.title} - ${BRAND}`, desc: p.description, url, body, keywords: p.keywords, image: SITE + p.thumb, jsonld: [article, crumbs, faqJsonLd(p.body)] }));
+      layout({ title: `${p.title} - ${BRAND}`, desc: p.description, url, body, keywords: p.keywords, image: ogImage({ title: p.title, excerpt: p.description, badge: `${p.category}` }), jsonld: [article, crumbs, faqJsonLd(p.body)] }));
   }
 
   // 목록
@@ -639,6 +668,7 @@ ${ctaBlock()}`,
 <p>이 약관은 2026년 10월 24일부터 시행합니다.</p>`,
   }));
 
+  await renderOgQueue();
   console.log('고정 페이지: guide, about, terms');
   console.log(`글 ${posts.length}편, 카테고리 ${usedCats.length}개 생성`);
   console.log('카테고리:', usedCats.map((c) => `${c} ${posts.filter((p) => p.category === c).length}`).join(', '));
