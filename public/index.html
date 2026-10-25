@@ -409,7 +409,7 @@ body.shared .composer,body.shared .chips{display:none}
     <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서 구매일로부터 3개월 동안 쓰세요.</div>
     <div class="passState" id="passState"></div>
     <div class="plans" id="plans"></div>
-    <label class="field">휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></label>
+    <label class="field">휴대폰 번호 <small style="color:var(--muted);font-weight:400">(선택 · 결제 문자를 받을 번호, 비워도 결제돼요)</small><input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000 (선택)" autocomplete="tel"></label>
     <button class="primary" id="payBtn">결제하기</button>
     <div class="payMsg" id="payMsg" role="alert"></div>
     <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
@@ -687,8 +687,8 @@ $('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);
 // 오류는 토스트(1.6초)로 사라지지 않게 버튼 아래에 남겨 둠
 $('#payBtn').onclick=async()=>{
   const phone=$('#payPhone').value;$('#payMsg').textContent='';
-  if(!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)){$('#payMsg').textContent='휴대폰 번호를 입력해 주세요 (예: 010-1234-5678). 결제 안내 문자를 받는 번호예요.';return}
-  store.set('phone',phone);store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
+  if(phone.trim()&&!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone.trim())){$('#payMsg').textContent='휴대폰 번호를 확인해 주세요 (예: 010-1234-5678). 비워 두셔도 결제할 수 있어요.';return}
+  if(phone.trim())store.set('phone',phone.trim());store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
   try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
   catch(e){$('#payMsg').textContent=e.code==='login_required'?'로그인이 풀렸어요. 다시 로그인한 뒤 결제해 주세요.':(e.message||'결제 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.');renderPass();$('#payBtn').disabled=false}
 };
@@ -913,6 +913,12 @@ async function submit(){
   $('#main').scrollTop=$('#main').scrollHeight;
   saveChat();
 }
+/* ---------- 접속 신호: 화면을 보고 있는 동안 3분마다 (관리자 화면의 현재 접속자용, 익명 기기 ID) ---------- */
+{
+  let vid=store.get('vid','');if(!/^[a-z0-9]{8,32}$/.test(vid)){vid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));store.set('vid',vid)}
+  const ping=()=>{if(document.visibilityState==='visible'&&!auth.offline)api('POST','/api/ping',{vid,page:location.pathname,app:IN_APP}).catch(()=>{})};
+  setTimeout(ping,3000);setInterval(ping,180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});
+}
 /* ---------- 안드로이드 앱(APK) 바로 설치: 누르면 바로 다운로드 → 파일 열면 설치 ---------- */
 {
   const ua=navigator.userAgent;
@@ -966,14 +972,15 @@ async function renderShareCard(){
   g.font=`700 26px ${FONT}`;g.textBaseline='middle';let w=g.measureText(badge).width+44;
   rr(1140-w,40,w,48,24);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.strokeStyle='#e9a8ff';g.lineWidth=2;g.stroke();
   g.fillStyle='#fff';g.fillText(badge,1140-w+22,64);
-  // 큰 문장: 띄어쓰기에서만 줄바꿈, 최대 3줄, 뒤로 갈수록 흐려짐
-  const size=84,lh=109,text=m.teaser(a,40);g.font=`700 ${size}px ${FONT}`;g.textBaseline='top';
+  // 흰 말풍선 + 답변 도입부를 진하고 크게 (띄어쓰기에서만 줄바꿈, 최대 3줄, 넘치면 "…")
+  const size=74,lh=98,text=m.teaser(a,40),inner=1080-92;g.font=`700 ${size}px ${FONT}`;g.textBaseline='top';
   const lines=[[]];let lw=0;const sp=g.measureText(' ').width;
-  for(const word of text.split(' ').filter(Boolean)){const ww=g.measureText(word).width;if(lw&&lw+sp+ww>1080){if(lines.length===3){lines[2].push('…');break}lines.push([]);lw=0}lines[lines.length-1].push(word);lw+=(lw?sp:0)+ww}
-  const total=text.length;let pos=0;
-  lines.forEach((ln,i)=>{let x=60;for(const word of ln){pos+=word.length+1;const at=pos/total,op=at<.62?1:Math.max(.18,1-(at-.62)/.38*.82);
-    g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=op>.5?18:0;g.fillStyle=`rgba(255,255,255,${op.toFixed(2)})`;g.fillText(word,x,140+i*lh);x+=g.measureText(word).width+sp}});
-  g.shadowBlur=0;
+  for(const word of text.split(' ').filter(Boolean)){const ww=g.measureText(word).width;if(lw&&lw+sp+ww>inner){if(lines.length===3){lines[2][lines[2].length-1]+='…';break}lines.push([]);lw=0}lines[lines.length-1].push(word);lw+=(lw?sp:0)+ww}
+  const bh=lines.length*lh+68,bt=96+(418-bh)/2;   // 배지 아래~버튼 위 사이 가운데
+  g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=40;g.shadowOffsetY=12;
+  g.beginPath();g.moveTo(104,bt);g.arcTo(1140,bt,1140,bt+bh,44);g.arcTo(1140,bt+bh,60,bt+bh,44);g.arcTo(60,bt+bh,60,bt,10);g.arcTo(60,bt,1140,bt,44);g.closePath();
+  g.fillStyle='#fff';g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+  g.fillStyle='#1d1030';lines.forEach((ln,i)=>g.fillText(ln.join(' '),106,bt+34+i*lh+4));
   // 후킹 버튼 (오른쪽 아래)
   g.font=`700 36px ${FONT}`;g.textBaseline='middle';w=g.measureText(cta).width+72;
   const bx=1140-w,by=514,grd=g.createLinearGradient(bx,by,bx+w,by+76);grd.addColorStop(0,'#a855f7');grd.addColorStop(1,'#db2777');

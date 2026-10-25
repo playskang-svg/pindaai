@@ -52,7 +52,8 @@ const BASE = { brand: '#f5b8ff', accent: '#e9a8ff', cta: 'linear-gradient(135deg
  *  question, title  썸네일엔 안 나옴(미리보기 아래 제목으로 나오므로) — 배경 색 시드로만 씀
  *  footerText 왼쪽 아래 문구          cta  버튼 문구(없으면 "결론 바로 보기 →" 등에서 글마다 골라 씀)
  *  bgImage  배경 사진 URL 또는 data URI (없으면 skyArt 밤하늘 그림 자동)
- *  textSize 큰 문장 글자 크기(px, 기본 84 — 세 줄에 약 36자). 브랜드를 빼려면 brand·footerText 를 안 주면 됨
+ *  textSize 말풍선 글자 크기(px, 기본 74 — 세 줄에 약 37자). 브랜드를 빼려면 brand·footerText 를 안 주면 됨
+ *  theme.bubble / theme.bubbleText  말풍선 배경색·글자색 (기본 흰색·진보라)
  *  theme    { brand, accent, cta, text, sub } 일부만 줘도 됨
  *  privacy  chat 답변은 기본으로 개인정보 문장을 거름(false 로 끔), article 발췌는 true 일 때만 거름
  */
@@ -78,20 +79,13 @@ export function cardTree(o) {
       h('div', { display: 'flex', fontSize: 84, fontWeight: 700, lineHeight: 1.25, letterSpacing: -2, textShadow: shadow }, `“${cut(cleanText(o.quote), 34)}”`),
       footer);
   }
-  // 미리보기에서 제목(og:title)은 이미지 아래에 따로 나오므로, 썸네일엔 제목 대신 "본문 핵심 문장"을 큼직하게.
-  // 세 줄쯤 보이다가 마지막 줄이 흐려지며 끊기고, 버튼이 클릭을 부름
-  // 단어마다 따로 놓아 띄어쓰기에서만 줄이 바뀌고(문장부호가 줄 앞으로 안 떨어짐), 뒤쪽 단어일수록 투명해져 흐려지며 끊김
-  const hook = text => {
-    const words = text.split(' ').filter(Boolean), total = text.length;
-    let pos = 0;
-    return h('div', { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', overflow: 'hidden', height: Math.round(size * 1.3 * 3) + 4, width: '100%', fontSize: size, fontWeight: 700, lineHeight: 1.3, letterSpacing: -3 },
-      words.map(w => {
-        const at = (pos += w.length + 1) / total;   // 0~1: 문장 안에서의 위치
-        const op = at < 0.62 ? 1 : Math.max(0.18, 1 - (at - 0.62) / 0.38 * 0.82);
-        return h('div', { display: 'flex', marginRight: 20, color: `rgba(255,255,255,${op.toFixed(2)})`, textShadow: op > 0.5 ? shadow : 'none' }, w);
-      }));
-  };
-  const size = o.textSize || 84, n = Math.round(3 * 1060 / size) - 2;   // 세 줄에 들어갈 만큼만 (84px ≈ 36자)
+  // 미리보기에서 제목(og:title)은 이미지 아래에 따로 나오므로, 썸네일엔 제목·질문 대신 본문 도입부 + 클릭 부르는 버튼.
+  // 흰 말풍선 안에 본문 도입부를 진하고 크게 (또렷하게, 끝만 "…"으로 끊김).
+  // 단어마다 따로 놓아 띄어쓰기에서만 줄이 바뀜(문장부호가 줄 앞으로 안 떨어짐)
+  const hook = text => h('div', { display: 'flex', width: '100%', padding: '34px 46px', borderRadius: 44, borderBottomLeftRadius: 10, background: t.bubble || '#ffffff', boxShadow: '0 12px 40px rgba(0,0,0,0.45)' },
+    h('div', { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', overflow: 'hidden', maxHeight: Math.round(size * 1.32 * 3), width: '100%', fontSize: size, fontWeight: 700, lineHeight: 1.32, letterSpacing: -2.5, color: t.bubbleText || '#1d1030' },
+      text.split(' ').filter(Boolean).map(w => h('div', { display: 'flex', marginRight: Math.round(size * 0.26) }, w))));
+  const size = o.textSize || 74, n = Math.floor(3 * 1000 / size);   // 말풍선 안 세 줄에 들어갈 만큼만 (74px ≈ 40자), 넘치면 잘림
   const text = o.layout === 'article'
     ? (o.privacy === true ? teaser(o.hook || o.excerpt, n) : cut(cleanText(o.hook || o.excerpt), n))   // 글 발췌는 연도 등이 본문이라 기본은 거르지 않음
     : pick(o.hook || o.answer, n);

@@ -90,6 +90,23 @@ const db = d1 => ({
     d1.prepare('DELETE FROM chats WHERE user_id = ? AND id NOT IN (SELECT id FROM chats WHERE user_id = ? ORDER BY updated DESC LIMIT ?)').bind(uid, uid, MAX_CHATS),
   ]),
   deleteChat: (uid, id) => d1.prepare('DELETE FROM chats WHERE user_id = ? AND id = ?').bind(uid, id).run(),
+  // 접속 기록: 화면이 몇 분마다 보내는 신호(/api/ping)로 현재 접속자, 로그인할 때마다 로그인 기록
+  ping: (vid, uid, name, page, ua, now) => d1.prepare(`INSERT INTO presence (vid, user_id, name, page, ua, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(vid) DO UPDATE SET user_id = excluded.user_id, name = excluded.name, page = excluded.page, ua = excluded.ua, last_seen = excluded.last_seen`)
+    .bind(vid, uid, name, page, ua, now, now).run(),
+  logLogin: (u, req, kind) => d1.prepare('INSERT INTO login_log (user_id, provider, name, kind, at, country) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(u.id, u.provider, u.name || u.loginId || u.email || null, kind, new Date().toISOString(), req.headers.get('cf-ipcountry') || null).run().catch(e => console.error('[login_log]', e)),
+  adminStats: async now => {
+    const [online, logins, users, today] = await d1.batch([
+      d1.prepare('SELECT vid, user_id, name, page, ua, first_seen, last_seen FROM presence WHERE last_seen > ? ORDER BY last_seen DESC LIMIT 200').bind(now - 5 * 60e3),
+      d1.prepare('SELECT user_id, provider, name, kind, at, country FROM login_log ORDER BY id DESC LIMIT 200'),
+      d1.prepare(`SELECT u.id, u.provider, json_extract(u.data, '$.name') AS name, json_extract(u.data, '$.createdAt') AS created, json_extract(u.data, '$.lastLoginAt') AS last_login,
+          json_extract(u.data, '$.asked') AS asked, (SELECT MAX(last_seen) FROM presence p WHERE p.user_id = u.id) AS last_seen
+        FROM users u ORDER BY COALESCE(last_seen, 0) DESC LIMIT 300`),
+      d1.prepare('SELECT COUNT(*) AS n, COUNT(DISTINCT user_id) AS members FROM presence WHERE last_seen > ?').bind(now - 864e5),
+    ]);
+    return { online: online.results, logins: logins.results, users: users.results, today: today.results[0] };
+  },
   coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
   couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
   // 사용 기록·사용 횟수·회원 보너스를 한 번에 반영 (중복 등록은 PRIMARY KEY 충돌로 실패)
@@ -272,6 +289,7 @@ async function exchange(c, store, provider, code, extra) {
 /* ---------- 페이앱 결제 ---------- */
 const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
 const normalizePhone = p => String(p || '').replace(/\D/g, '');
+const NO_PHONE = '01000000000';   // 구매자가 번호를 안 넣었을 때 페이앱에 보내는 대체 번호
 
 // 결제요청 → 결제창 URL. 성공은 '요청 성공'일 뿐, 결제완료는 feedback에서만 확정합니다.
 async function payappRequest(c, order, user) {
@@ -469,6 +487,7 @@ async function handleApi(c, store, req, url) {
     if (q.error || !q.code || !st) return redirect(`/welcome?error=${encodeURIComponent(q.error || 'invalid_state')}`);
     try {
       const u = await exchange(c, store, prov, q.code, q);
+      await store.logLogin(u, req, 'login');
       return redirect(st.r, { 'set-cookie': loginCookies(c, u) });
     } catch (e) {
       console.error(`[${prov}] 로그인 실패:`, e.message);
@@ -486,6 +505,7 @@ async function handleApi(c, store, req, url) {
     const u = { id: crypto.randomUUID(), provider: 'internal', loginId: id, email: id.includes('@') ? id : null,
       name: String(name || '').trim().slice(0, 30) || null, salt, passwordHash: hash, createdAt: new Date().toISOString() };
     await store.saveUser(u);
+    await store.logLogin(u, req, 'signup');
     return json(200, { user: publicUser(c, u) }, { 'set-cookie': loginCookies(c, u) });
   }
 
@@ -495,6 +515,7 @@ async function handleApi(c, store, req, url) {
     const u = await store.userByLogin(String(loginId || '').trim().toLowerCase());
     if (!u || !checkPassword(u, String(password || ''))) return json(401, { error: '아이디 또는 비밀번호가 맞지 않아요.' });
     u.lastLoginAt = new Date().toISOString(); await store.saveUser(u);
+    await store.logLogin(u, req, 'login');
     return json(200, { user: publicUser(c, u) }, { 'set-cookie': loginCookies(c, u) });
   }
 
@@ -543,6 +564,34 @@ async function handleApi(c, store, req, url) {
     const row = await store.share(sh[1]);
     if (!row) return json(404, { error: '공유된 대화를 찾을 수 없어요. 링크를 다시 확인해 주세요.' });
     return json(200, { title: row.title, msgs: JSON.parse(row.msgs), created: row.created_at });
+  }
+
+  /* ----- 접속 신호: 화면이 열려 있는 동안 몇 분마다 (관리자 화면의 현재 접속자용) ----- */
+  if (m === 'POST' && p === '/api/ping') {
+    const b = await readBody(req);
+    const vid = String(b.vid || '');
+    if (!/^[a-z0-9]{8,32}$/.test(vid)) return json(400, { error: 'bad vid' });
+    const ua = req.headers.get('user-agent') || '';
+    const dev = `${/iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : 'PC'}${/KAKAOTALK/i.test(ua) ? '·카톡' : ''}${b.app ? '·앱' : ''}`;
+    await store.ping(vid, me?.id || null, me ? (me.name || me.loginId || me.email || '회원') : null, String(b.page || '/').slice(0, 80), dev, Date.now());
+    return json(200, { ok: true });
+  }
+
+  /* ----- 관리자 (/admin): 비밀번호는 Cloudflare secret ADMIN_PASSWORD ----- */
+  if (p.startsWith('/api/admin/')) {
+    const ADMIN = c.env.ADMIN_PASSWORD;
+    if (!ADMIN) return json(404, { error: 'not_found' });
+    if (m === 'POST' && p === '/api/admin/login') {
+      if (rateLimited('admin:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });
+      const pw = String((await readBody(req)).password || '');
+      const ok = pw.length === ADMIN.length && crypto.timingSafeEqual(Buffer.from(pw), Buffer.from(ADMIN));
+      if (!ok) return json(401, { error: '비밀번호가 맞지 않아요.' });
+      return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', sign(c, { admin: 1, exp: Date.now() + 12 * 3600e3 }), 12 * 3600) });
+    }
+    if (m === 'POST' && p === '/api/admin/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', '', 0) });
+    if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
+    if (m === 'GET' && p === '/api/admin/stats') return json(200, await store.adminStats(Date.now()));
+    return json(404, { error: 'not_found' });
   }
 
   /* ----- 회원 대화 기록 (휴대폰·PC·앱 어디서 로그인해도 같은 목록) ----- */
@@ -599,8 +648,10 @@ async function handleApi(c, store, req, url) {
     const { planId, phone } = await readBody(req);
     const plan = PLANS.find(x => x.id === planId);
     if (!plan) return json(400, { error: '질문권을 선택해 주세요.' });
-    const ph = normalizePhone(phone);
-    if (!/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 정확히 입력해 주세요. (결제 안내 수신용)' });
+    // 휴대폰 번호는 선택. 페이앱 결제요청은 번호 칸(recvphone)이 필수라, 비우면 형식만 맞춘 대체 번호를 보냄 (smsuse=n이라 요청 문자는 안 감)
+    let ph = normalizePhone(phone);
+    if (ph && !/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 확인해 주세요. 비워 두셔도 결제할 수 있어요.' });
+    if (!ph) ph = NO_PHONE;
     const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, questions: plan.questions, price: plan.price,
       phone: ph, state: 'requested', createdAt: new Date().toISOString() };
     try {
@@ -663,6 +714,52 @@ async function handleApi(c, store, req, url) {
   return json(404, { error: 'not_found' });
 }
 
+/* ---------- 관리자 화면 (/admin): 비밀번호 로그인 → 현재 접속자·로그인 기록·회원 목록 ---------- */
+const ADMIN_PAGE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>핀다AI 관리자</title><style>
+:root{--bg:#f6f5fa;--card:#fff;--text:#27272a;--muted:#71717b;--line:#e4e4e7;--brand:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#141019;--card:#1e1826;--text:#ece8f3;--muted:#a19aae;--line:#332b3e}}
+*{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}h1{font-size:20px;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:auto}h2{font-size:15px;margin:26px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card b{display:block;font-size:26px;margin-top:4px}.card span{color:var(--muted);font-size:12px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+tr:last-child td{border-bottom:0}.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px}.guest{color:var(--muted)}
+form{max-width:320px;margin:18vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:12px}
+input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:transparent;color:inherit}
+button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;padding:0 14px;cursor:pointer}
+#err{color:#dc2626;font-size:13px;min-height:18px}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);height:32px;font-size:13px}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="login" hidden><b>핀다AI 관리자</b><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" autofocus><button>로그인</button><div id="err"></div></form>
+<main id="app" hidden><h1>핀다AI 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
+<div class="cards" id="sum"></div>
+<h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
+<h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
+<h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kst=t=>t?new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'};
+const PROV={kakao:'카카오',google:'구글',apple:'Apple',internal:'아이디'};
+const table=(el,head,rows)=>{el.innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.join(''):'<tr><td colspan="'+head.length+'" class="guest">없음</td></tr>')};
+async function load(){
+  const r=await fetch('/api/admin/stats');if(r.status===401){$('#app').hidden=true;$('#login').hidden=false;return}
+  const d=await r.json();$('#login').hidden=true;$('#app').hidden=false;$('#upd').textContent='갱신 '+kst(Date.now())+' · 30초마다 자동';
+  const mem=d.online.filter(x=>x.user_id).length;
+  $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  table($('#online'),['사용자','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+(x.user_id?esc(x.name):'<span class="guest">비회원</span>')+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
+  table($('#logins'),['시각','이름','방법','구분','국가'],d.logins.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+(x.kind==='signup'?'가입':'로그인')+'</td><td>'+esc(x.country||'-')+'</td></tr>'));
+  table($('#users'),['이름','방법','가입','마지막 로그인','마지막 접속','쓴 질문'],d.users.map(x=>'<tr><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+kst(x.created)+'</td><td>'+kst(x.last_login)+'</td><td>'+(x.last_seen?ago(x.last_seen):'-')+'</td><td>'+(x.asked||0)+'</td></tr>'));
+}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
+  if(r.ok){$('#pw').value='';load()}else $('#err').textContent=(await r.json().catch(()=>({}))).error||'로그인 실패'};
+$('#out').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});location.reload()};
+load();setInterval(()=>{if(!$('#app').hidden)load()},30000);
+</script></body></html>`;
+
 /* ---------- 대화 공유 링크의 SNS 미리보기 (카드형 썸네일 + 제목·설명) ---------- */
 const TOOL_WORDS = ['사주', '자미두수', '점성술', '타로', '주역', '베딕'];
 function shareSummary(row) {
@@ -697,7 +794,7 @@ async function sharePage(req, env, url, id) {
   const s = shareSummary(row);
   // 썸네일: 공유할 때 브라우저가 그려 올린 카드 → (유료 플랜이면) 서버 즉석 생성 → 기본 카드
   const img = await db(env.DB).hasShareImage(id).catch(() => false) ? `${url.origin}/og/s/${id}.jpg`
-    : env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v1.png`;
+    : env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v2.png`;
   const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90);   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
@@ -730,12 +827,16 @@ export default {
       try { return await handleApi(c, store, req, url); }
       catch (e) { console.error(e); return json(e.code === 413 ? 413 : 500, { error: e.message }); }
     }
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      if (!env.ADMIN_PASSWORD) return text(404, 'Not found');
+      return new Response(ADMIN_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
     const ogj = url.pathname.match(/^\/og\/s\/([A-Za-z0-9]{10})\.jpg$/);
     if (ogj && req.method === 'GET') {   // 저장된 공유 카드 이미지 (CPU 거의 안 씀, 엣지 캐시)
       const hit = await caches.default.match(req);
       if (hit) return hit;
       const row = await store.shareImage(ogj[1]);
-      if (!row) return Response.redirect(`${url.origin}/og/share-default-v1.png`, 302);
+      if (!row) return Response.redirect(`${url.origin}/og/share-default-v2.png`, 302);
       const res = new Response(Buffer.from(row.data, 'base64'), { headers: { 'content-type': row.mime, 'cache-control': 'public, max-age=31536000, immutable' } });
       ctx.waitUntil(caches.default.put(req, res.clone()));
       return res;

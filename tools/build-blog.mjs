@@ -131,13 +131,13 @@ function artwork(seedText, hue, w = 1200, h = 675) {
 const OG_DIR = path.join(ROOT, 'public', 'og');
 const ogQueue = new Map();
 function ogImage({ title, excerpt, badge }) {
-  const name = crypto.createHash('sha256').update(JSON.stringify([title, excerpt, badge, 'v3'])).digest('hex').slice(0, 12);   // 디자인 바꾸면 v 올림
+  const name = crypto.createHash('sha256').update(JSON.stringify([title, excerpt, badge, 'v4'])).digest('hex').slice(0, 12);   // 디자인 바꾸면 v 올림
   ogQueue.set(name, { layout: 'article', title, excerpt, badge });   // 썸네일엔 브랜드 표기 없음 (사용자 요청)
   return `${SITE}/og/${name}.png`;
 }
 async function renderOgQueue() {
-  // 대화 공유 링크의 기본 썸네일 (서버 동적 생성이 꺼져 있을 때 worker.js가 /og/share-default-v1.png 로 씀). 디자인 바꾸면 v 올리고 worker.js도 같이
-  ogQueue.set('share-default-v1', { layout: 'chat', badge: 'AI 운세 상담 결과', hook: '내 사주와 운의 흐름, 결론부터 시원하게 알려드릴게요', cta: '결과 보러 가기 →' });
+  // 대화 공유 링크의 기본 썸네일 (서버 동적 생성이 꺼져 있을 때 worker.js가 /og/share-default-v2.png 로 씀). 디자인 바꾸면 v 올리고 worker.js도 같이
+  ogQueue.set('share-default-v2', { layout: 'chat', badge: 'AI 운세 상담 결과', hook: '내 사주와 운의 흐름, 결론부터 시원하게 알려드릴게요', cta: '결과 보러 가기 →' });
   await fs.mkdir(OG_DIR, { recursive: true });
   const have = new Set(await fs.readdir(OG_DIR));
   let made = 0;

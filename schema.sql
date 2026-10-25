@@ -55,6 +55,27 @@ CREATE TABLE IF NOT EXISTS chats (
 );
 CREATE INDEX IF NOT EXISTS chats_user_updated ON chats (user_id, updated);
 
+-- 관리자(/admin)용 접속 기록: 현재 접속자(화면이 몇 분마다 신호), 로그인 기록
+CREATE TABLE IF NOT EXISTS presence (
+  vid TEXT PRIMARY KEY,
+  user_id TEXT,
+  name TEXT,
+  page TEXT,
+  ua TEXT,
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS presence_seen ON presence (last_seen);
+CREATE TABLE IF NOT EXISTS login_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  provider TEXT,
+  name TEXT,
+  kind TEXT,
+  at TEXT NOT NULL,
+  country TEXT
+);
+
 -- 대화 공유 썸네일: 공유할 때 브라우저가 그린 카드 이미지(JPEG, base64). 서버는 저장·전달만 (무료 플랜 CPU 한도 때문)
 CREATE TABLE IF NOT EXISTS share_images (
   id TEXT PRIMARY KEY,
