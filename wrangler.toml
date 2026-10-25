@@ -22,6 +22,11 @@ run_worker_first = true
 html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
 
+# 접속자가 홍콩 등 Anthropic 미지원 지역 데이터센터로 붙으면 Claude 호출이 "Request not allowed"(403)로 막힘
+# → Worker 실행 위치를 서울(GCP asia-northeast3) 근처로 고정
+[placement]
+region = "gcp:asia-northeast3"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "pindaai"
