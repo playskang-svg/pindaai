@@ -579,7 +579,7 @@ async function handleApi(c, store, req, url) {
 
   /* ----- 관리자 (/admin): 비밀번호는 Cloudflare secret ADMIN_PASSWORD ----- */
   if (p.startsWith('/api/admin/')) {
-    const ADMIN = c.env.ADMIN_PASSWORD;
+    const ADMIN = (c.env.ADMIN_PASSWORD || '').trim();   // 비밀값을 넣을 때 섞인 줄바꿈 제거
     if (!ADMIN) return json(404, { error: 'not_found' });
     if (m === 'POST' && p === '/api/admin/login') {
       if (rateLimited('admin:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });
