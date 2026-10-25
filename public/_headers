@@ -1,0 +1,5 @@
+# 안드로이드 앱 파일은 열지 말고 바로 다운로드 (카톡→크롬 전환 등으로 직접 열려도 저장되게)
+/app/*.apk
+  Content-Disposition: attachment; filename="pindaai.apk"
+  Content-Type: application/vnd.android.package-archive
+  Cache-Control: no-cache
