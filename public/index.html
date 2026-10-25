@@ -115,6 +115,7 @@ header .brand{font-size:1.15em}
 .msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .msg.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
 .msg.a{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg.a b{font-weight:700;color:var(--text)}.msg.a u{text-decoration-color:#a855f7;text-decoration-thickness:2px;text-underline-offset:3px}
 .msg .meta{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
 .followups{align-self:flex-start;max-width:92%;display:flex;flex-wrap:wrap;gap:7px;margin-top:-4px;animation:fuIn .25s ease both}
 .followups .fl{width:100%;font-size:11px;color:var(--muted);margin-bottom:1px}
@@ -788,11 +789,13 @@ function renderFollowups(){
   box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{clearFollowups();input.value=qs[i];sync();submit()});
   $('#msgs').append(box);$('#main').scrollTop=$('#main').scrollHeight;
 }
+// 답변의 **굵게**, __밑줄__ 만 꾸밈으로 바꿈 (먼저 이스케이프하므로 다른 HTML은 그대로 글자로 보임)
+function rich(t){const s=document.createElement('span');s.innerHTML=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>');return s}
 function add(role,text){
   clearFollowups();
   const d=document.createElement('div');d.className='msg '+(role==='u'?'u':'a');
   if(role==='a'&&text!==null&&!document.body.classList.contains('shared')){const names=[...st.tools].map(k=>TOOLS.find(t=>t.k===k).n).join('·');d.innerHTML=`<span class="meta">${names}</span>`}
-  d.append(text===null?Object.assign(document.createElement('span'),{className:'typing',innerHTML:'<i></i><i></i><i></i>'}):text);
+  d.append(text===null?Object.assign(document.createElement('span'),{className:'typing',innerHTML:'<i></i><i></i><i></i>'}):role==='a'?rich(text):text);
   $('#msgs').append(d);$('#main').scrollTop=$('#main').scrollHeight;return d;
 }
 // 서버(/api/chat)의 Claude 응답만 사용합니다. 실패하면 가짜 답변을 만들지 않고 오류를 그대로 올립니다.
@@ -817,7 +820,7 @@ async function submit(){
   if(!auth.user&&!auth.offline&&auth.guestLeft<=0){toast('로그인하면 계속 대화할 수 있어요');return open('#loginModal')}   // 로그아웃했거나 무료 질문을 다 쓴 브라우저는 서버에 보내지 않음
   document.body.classList.add('chatting');add('u',q);input.value='';sync();
   const bubble=add('a',null);
-  try{const a=await askBackend(q);bubble.lastChild.replaceWith(a);renderFollowups()}
+  try{const a=await askBackend(q);bubble.lastChild.replaceWith(rich(a));renderFollowups()}
   catch(e){
     if(e.code==='login_required'){bubble.lastChild.replaceWith('로그인하면 계속 대화할 수 있어요.');open('#loginModal')}
     else if(e.code==='pass_required'){

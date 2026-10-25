@@ -2,6 +2,7 @@
 // 비밀값은 `wrangler secret put` 으로, 공개 설정은 wrangler.toml [vars] 로 넣습니다.
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { buildCharts } from './charts.js';
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
 // 서비스 주소는 pinda.kr 하나. 옛 도메인은 모두 301로 넘김
@@ -297,7 +298,11 @@ const CALENDARS = ['양력', '음력', '음력(윤달)'];
 const TONES = ['시원시원하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
 
 const cal = v => CALENDARS.includes(v) ? v : '양력';
-function systemPrompt({ tools, tone, profile, partner }) {
+function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
+  // 만세력·명반·출생차트·주역 괘는 코드로 계산 (AI가 직접 계산하면 틀릴 수 있음)
+  let charts = '';
+  try { charts = buildCharts({ tools, profile, partner, question: [...messages].reverse().find(m => m.role === 'user')?.content || '' }); }
+  catch (e) { console.error('[charts]', e); }
   const p = profile?.date
     ? `사용자 정보: 이름 ${profile.name || '미입력'}, ${cal(profile.calendar)} ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
     : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
@@ -323,10 +328,12 @@ function systemPrompt({ tools, tone, profile, partner }) {
     ...detail,
     p,
     q,
+    charts && `아래는 서버가 만세력·자미두수 명반·천문 계산·동전 던지기로 정확히 계산한 결과입니다. 원국 글자, 십성, 오행 개수, 합·충·형·파·해, 대운·세운, 명반의 별 배치·사화·대한·유년, 행성 위치·상승궁·각, 주역 괘는 반드시 이 값만 그대로 쓰세요. 직접 다시 계산하거나 여기에 없는 글자·별·관계·각을 지어내지 마세요(예: 목록에 없는 충이나 합을 말하지 않기). 용신·기신, 격국, 성향 같은 해석은 이 값을 근거로 판단하세요. 주역 괘사·효사는 원문이 확실할 때만 인용하고, 아니면 뜻만 설명하세요. 계산 결과 안의 "참고·주의" 문구가 있으면 그 불확실성을 사용자에게도 밝히세요.\n<계산 결과>\n${charts}\n</계산 결과>`,
     '태어난 시간을 모르면 시주·명궁처럼 시간에 따라 달라지는 부분은 확실하지 않다고 밝히고 그 부분은 가볍게 다루세요.',
     '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
     '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
-    '모바일 화면이므로 항목마다 짧은 소제목 한 줄(예: "📌 일간 - 갑목")을 두고, 한 문단은 2~3문장을 넘기지 마세요. 마지막에 질문에 대한 결론을 한두 문장으로 정리하세요. 마크다운 기호(**, #)는 쓰지 마세요.',
+    '모바일 화면이므로 항목마다 짧은 소제목 한 줄(예: "📌 일간 - 갑목")을 두고, 한 문단은 2~3문장을 넘기지 마세요. 마지막에 질문에 대한 결론을 한두 문장으로 정리하세요.',
+    '강조: 핵심 단어나 짧은 구절은 **굵게**(별표 두 개로 감싸기), 꼭 기억해야 할 조언·경고 문장은 __밑줄__(밑줄 두 개로 감싸기)로 표시하세요. 굵게는 한 답변에 5~10곳, 밑줄은 1~3곳 정도로 아껴 쓰세요. 이 두 가지 외의 마크다운(#, 표, 링크, 목록 기호 -)은 쓰지 마세요.',
   ].filter(Boolean).join('\n');
 }
 // 브라우저에서 온 프로필/궁합 정보는 문자열로만, 길이 제한
