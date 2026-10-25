@@ -24,19 +24,20 @@ function rng(seed) { let x = hashStr(seed) || 1; return () => ((x = (x * 1664525
 const SKIES = [['#140a2e', '#3b1460', '#7a2160'], ['#0b1233', '#24206a', '#5b2a7a'], ['#1a0b26', '#4a1550', '#8a2a4a'], ['#081a30', '#1d3266', '#4b2a78']];
 export function skyArt(seed) {
   const r = rng(seed), [a, b, c] = SKIES[hashStr(seed) % SKIES.length];
-  const glow = (cx, cy, rad, col, op) => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${col}" opacity="${op}" filter="url(#bl)"/>`;
+  // 빛무리: 흐림 필터 대신 방사형 그라데이션 (Cloudflare Workers 무료 플랜 CPU 한도 안에서 그려지게)
+  let gi = 0;
+  const glow = (cx, cy, rad, col, op) => { const id = 'r' + gi++; return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><circle cx="${cx}" cy="${cy}" r="${rad * 1.6}" fill="url(#${id})"/>`; };
   const stars = Array.from({ length: 70 }, () => `<circle cx="${(r() * 1200).toFixed(0)}" cy="${(r() * 630).toFixed(0)}" r="${(r() * 1.8 + 0.4).toFixed(1)}" fill="#fff" opacity="${(r() * 0.6 + 0.25).toFixed(2)}"/>`).join('');
   const pts = Array.from({ length: 6 }, () => [700 + r() * 460, 40 + r() * 300]);
   const mx = 900 + r() * 200, my = 90 + r() * 120;
   const cons = pts.map(([x, y], i) => (i ? `<line x1="${pts[i - 1][0].toFixed(0)}" y1="${pts[i - 1][1].toFixed(0)}" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>` : '') + `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="3.2" fill="#fff" opacity=".85"/>`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
-<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
 <mask id="moon"><rect width="1200" height="630" fill="#000"/><circle cx="${mx.toFixed(0)}" cy="${my.toFixed(0)}" r="46" fill="#fff"/><circle cx="${(mx + 22).toFixed(0)}" cy="${(my - 12).toFixed(0)}" r="42" fill="#000"/></mask></defs>
 <rect width="1200" height="630" fill="url(#g)"/>
 ${glow(200 + r() * 300, 450 + r() * 150, 220, '#c026d3', 0.35)}${glow(800 + r() * 300, 100 + r() * 200, 200, '#6366f1', 0.4)}${glow(500 + r() * 300, 300, 160, '#f472b6', 0.18)}
 ${stars}${cons}
-<circle cx="${mx.toFixed(0)}" cy="${my.toFixed(0)}" r="70" fill="#fde7ff" opacity=".18" filter="url(#bl)"/><rect width="1200" height="630" fill="#fde7ff" opacity=".92" mask="url(#moon)"/>
+${glow(mx.toFixed(0), my.toFixed(0), 60, '#fde7ff', 0.25)}<rect width="1200" height="630" fill="#fde7ff" opacity=".92" mask="url(#moon)"/>
 </svg>`;
   return 'data:image/svg+xml;base64,' + (typeof Buffer !== 'undefined' ? Buffer.from(svg).toString('base64') : btoa(unescape(encodeURIComponent(svg))));
 }

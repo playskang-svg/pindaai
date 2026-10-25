@@ -683,7 +683,7 @@ async function sharePage(req, env, url, id) {
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);
-  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = `${url.origin}/og/s/${id}.png?v=3`;   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og.png?v=20261023b`;   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })
