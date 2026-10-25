@@ -131,8 +131,8 @@ function artwork(seedText, hue, w = 1200, h = 675) {
 const OG_DIR = path.join(ROOT, 'public', 'og');
 const ogQueue = new Map();
 function ogImage({ title, excerpt, badge }) {
-  const name = crypto.createHash('sha256').update(JSON.stringify([title, excerpt, badge, 'v1'])).digest('hex').slice(0, 12);
-  ogQueue.set(name, { layout: 'article', title, excerpt, badge });
+  const name = crypto.createHash('sha256').update(JSON.stringify([title, excerpt, badge, 'v2'])).digest('hex').slice(0, 12);   // 디자인 바꾸면 v 올림
+  ogQueue.set(name, { layout: 'article', title, excerpt, badge, footerText: 'pinda.kr 블로그' });
   return `${SITE}/og/${name}.png`;
 }
 async function renderOgQueue() {

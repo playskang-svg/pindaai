@@ -547,7 +547,7 @@ document.querySelectorAll('.stage').forEach((s,i)=>s.insertAdjacentHTML('afterbe
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // chats: 이 기기에 저장된 대화 [{id, title, msgs:[{role,content}], updated}] (예전 제목만 있던 항목은 버림)
 const st={tools:new Set(store.get('tools',['saju','astrology','jami','tarot'])),tone:store.get('tone',0),profile:store.get('profile',null),
-  chats:store.get('chats',[]).filter(c=>c&&c.id&&Array.isArray(c.msgs)),cur:[],chatId:null,curPartner:null};
+  chats:store.get('chats',[]).filter(c=>c&&c.id&&(Array.isArray(c.msgs)||c.remote)),cur:[],chatId:null,curPartner:null};
 
 const toast=(m,ms=1600)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
 const sheets=['#toolSheet','#toneSheet','#profileSheet','#passSheet','#loginModal','#termsModal','#couponSheet','#partnerSheet'];
@@ -593,6 +593,7 @@ async function loadMe(){
 }
 function applyAuth(){
   const u=auth.user;
+  if(u)syncChats();
   if(u){
     if(u.profile?.date)st.profile=u.profile;
     $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
@@ -601,7 +602,8 @@ function applyAuth(){
     $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인 · ${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 질문권 구매</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
     if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
     $('#couponFromMenu').onclick=openCoupon;
-    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;auth.guestLeft=0;applyAuth();closeAll();toast('로그아웃했어요. 다시 대화하려면 로그인해 주세요')};
+    // 로그아웃하면 이 기기의 대화 목록도 비움 (서버에 저장돼 있으니 다시 로그인하면 돌아옴, 같이 쓰는 기기에서 남이 못 보게)
+    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;auth.guestLeft=0;auth.syncedFor=null;st.chats=[];store.set('chats',[]);newChat(false);applyAuth();closeAll();toast('로그아웃했어요. 다시 대화하려면 로그인해 주세요')};
     if(!u.agreed){open('#termsModal')}
     else if(location.pathname==='/welcome')showWelcome(false);
   }else{
@@ -762,11 +764,27 @@ function saveChat(){
   const old=st.chats.find(x=>x.id===st.chatId)||{};
   const c={...old,id:st.chatId,title:first.slice(0,30),msgs:st.cur.slice(),partner:st.curPartner,updated:Date.now()};
   st.chats=st.chats.filter(x=>x.id!==c.id).concat(c).slice(-MAX_CHATS);
+  store.set('chats',st.chats);renderHist();pushChat(c);
+}
+/* 회원은 대화를 서버에도 저장 → 휴대폰·PC·앱·카톡 브라우저 어디서 로그인해도 같은 목록 (비회원은 이 기기에만) */
+function pushChat(c){if(auth.user&&c.msgs?.length)api('PUT','/api/chats/'+c.id,{title:c.title,msgs:c.msgs,partner:c.partner,updated:c.updated}).catch(()=>{})}
+async function syncChats(){
+  if(!auth.user||auth.syncedFor===auth.user.id)return;auth.syncedFor=auth.user.id;
+  let remote;try{remote=(await api('GET','/api/chats')).chats}catch{auth.syncedFor=null;return}
+  const byId=new Map(st.chats.map(c=>[c.id,c]));
+  for(const r of remote){const l=byId.get(r.id);if(!l||(r.updated||0)>(l.updated||0))byId.set(r.id,{...r,remote:true})}   // 서버가 더 새 것은 목록만 받고 내용은 열 때
+  const rid=new Set(remote.map(r=>r.id));
+  for(const l of st.chats)if(l.msgs?.length&&(!rid.has(l.id)||(l.updated||0)>(remote.find(r=>r.id===l.id)?.updated||0)))pushChat(l);   // 이 기기에만 있던 대화는 올림
+  st.chats=[...byId.values()].sort((a,b)=>(a.updated||0)-(b.updated||0)).slice(-MAX_CHATS);
   store.set('chats',st.chats);renderHist();
 }
-function loadChat(id){
+async function loadChat(id){
   const c=st.chats.find(x=>x.id===id);if(!c)return;
   if(document.body.classList.contains('shared'))return location.href='/';
+  if(!c.msgs){   // 다른 기기에서 한 대화: 내용을 서버에서 받아옴
+    try{const j=await api('GET','/api/chats/'+id);c.msgs=j.msgs;c.partner=j.partner;delete c.remote;store.set('chats',st.chats)}
+    catch{return toast('대화를 불러오지 못했어요. 로그인 상태를 확인해 주세요')}
+  }
   st.chatId=c.id;st.cur=c.msgs.slice();st.curPartner=c.partner||null;st.followups=[];$('#msgs').innerHTML='';
   c.msgs.forEach(m=>add(m.role==='user'?'u':'a',m.content));renderShareBars();
   document.body.classList.add('chatting');closeAll();renderHist();
@@ -777,6 +795,7 @@ function renderHist(){
   $('#hist').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>loadChat(b.dataset.chat));
   $('#hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     st.chats=st.chats.filter(x=>x.id!==b.dataset.del);store.set('chats',st.chats);
+    if(auth.user)api('DELETE','/api/chats/'+b.dataset.del).catch(()=>{});
     if(st.chatId===b.dataset.del)newChat(false);
     renderHist();toast('대화를 삭제했어요');
   });

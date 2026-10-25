@@ -53,6 +53,8 @@ const PLANS = [
   { id: 'q300', name: '질문 300회', questions: 300, price: 24900, desc: '회당 83원 · 3개월', badge: '최저가' },
 ];
 
+const MAX_CHATS = 30;   // 회원 대화 기록 보관 개수 (화면의 MAX_CHATS와 같게)
+
 /* ---------- 저장소 (D1: 조회용 컬럼 + 전체 JSON) ---------- */
 const parse = row => row ? JSON.parse(row.data) : null;
 const db = d1 => ({
@@ -71,6 +73,19 @@ const db = d1 => ({
   share: id => d1.prepare('SELECT title, msgs, created_at FROM shares WHERE id = ?').bind(id).first(),
   saveShare: (id, title, msgs) => d1.prepare('INSERT INTO shares (id, title, msgs, created_at) VALUES (?, ?, ?, ?)')
     .bind(id, title, JSON.stringify(msgs), new Date().toISOString()).run(),
+  // 회원 대화 기록 (기기 간 동기화). 목록은 가볍게, 내용은 열 때 따로
+  chatList: async uid => (await d1.prepare('SELECT id, title, partner, updated FROM chats WHERE user_id = ? ORDER BY updated DESC LIMIT ?').bind(uid, MAX_CHATS).all()).results
+    .map(r => ({ id: r.id, title: r.title, partner: r.partner ? JSON.parse(r.partner) : null, updated: r.updated })),
+  chat: async (uid, id) => { const r = await d1.prepare('SELECT * FROM chats WHERE user_id = ? AND id = ?').bind(uid, id).first();
+    return r && { id: r.id, title: r.title, msgs: JSON.parse(r.msgs), partner: r.partner ? JSON.parse(r.partner) : null, updated: r.updated }; },
+  // 더 새 내용만 덮어쓰고(다른 기기의 옛 사본이 최신을 지우지 않게), 오래된 것은 MAX_CHATS개만 남김
+  saveChat: (uid, c) => d1.batch([
+    d1.prepare(`INSERT INTO chats (user_id, id, title, msgs, partner, updated) VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id, id) DO UPDATE SET title = excluded.title, msgs = excluded.msgs, partner = excluded.partner, updated = excluded.updated
+      WHERE excluded.updated >= chats.updated`).bind(uid, c.id, c.title, JSON.stringify(c.msgs), c.partner ? JSON.stringify(c.partner) : null, c.updated),
+    d1.prepare('DELETE FROM chats WHERE user_id = ? AND id NOT IN (SELECT id FROM chats WHERE user_id = ? ORDER BY updated DESC LIMIT ?)').bind(uid, uid, MAX_CHATS),
+  ]),
+  deleteChat: (uid, id) => d1.prepare('DELETE FROM chats WHERE user_id = ? AND id = ?').bind(uid, id).run(),
   coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
   couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
   // 사용 기록·사용 횟수·회원 보너스를 한 번에 반영 (중복 등록은 PRIMARY KEY 충돌로 실패)
@@ -420,9 +435,9 @@ function mkHeaders(base, extra) {
 const json = (code, obj, headers = {}) => new Response(JSON.stringify(obj), { status: code, headers: mkHeaders({ 'content-type': 'application/json' }, headers) });
 const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: mkHeaders({ location: to }, headers) });
 const text = (code, body, type = 'text/plain') => new Response(body, { status: code, headers: { 'content-type': type } });
-async function readBody(req) {
+async function readBody(req, max = 1e5) {
   const raw = await req.text();
-  if (raw.length > 1e5) throw Object.assign(new Error('too large'), { code: 413 });
+  if (raw.length > max) throw Object.assign(new Error('too large'), { code: 413 });
   if ((req.headers.get('content-type') || '').includes('application/x-www-form-urlencoded')) return Object.fromEntries(new URLSearchParams(raw));
   return raw ? JSON.parse(raw) : {};
 }
@@ -516,6 +531,27 @@ async function handleApi(c, store, req, url) {
     const row = await store.share(sh[1]);
     if (!row) return json(404, { error: '공유된 대화를 찾을 수 없어요. 링크를 다시 확인해 주세요.' });
     return json(200, { title: row.title, msgs: JSON.parse(row.msgs), created: row.created_at });
+  }
+
+  /* ----- 회원 대화 기록 (휴대폰·PC·앱 어디서 로그인해도 같은 목록) ----- */
+  if (p === '/api/chats' && m === 'GET') {
+    if (!me) return json(401, { error: 'login_required' });
+    return json(200, { chats: await store.chatList(me.id) });
+  }
+  const ch = p.match(/^\/api\/chats\/([A-Za-z0-9]{4,24})$/);
+  if (ch) {
+    if (!me) return json(401, { error: 'login_required' });
+    if (m === 'GET') { const c = await store.chat(me.id, ch[1]); return c ? json(200, c) : json(404, { error: 'not_found' }); }
+    if (m === 'DELETE') { await store.deleteChat(me.id, ch[1]); return json(200, { ok: true }); }
+    if (m === 'PUT') {
+      const b = await readBody(req, 4e5);   // 긴 대화(최대 40개 × 8천 자)도 저장되게
+      const msgs = Array.isArray(b.msgs) ? b.msgs.filter(x => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string')
+        .slice(-40).map(x => ({ role: x.role, content: x.content.slice(0, 8000) })) : [];
+      if (!msgs.length) return json(400, { error: '저장할 대화가 없어요.' });
+      const updated = Math.min(Number(b.updated) || Date.now(), Date.now() + 60e3);
+      await store.saveChat(me.id, { id: ch[1], title: String(b.title || '대화').slice(0, 40), msgs, partner: cleanPerson(b.partner), updated });
+      return json(200, { ok: true });
+    }
   }
 
   /* ----- 쿠폰 ----- */
@@ -633,7 +669,7 @@ async function shareOgImage(req, env, ctx, id) {
   const row = await db(env.DB).share(id);
   if (!row) return text(404, 'Not found');
   const s = shareSummary(row);
-  const tree = cardTree({ layout: 'chat', badge: s.badge, question: s.q, answer: s.a });
+  const tree = cardTree({ layout: 'chat', badge: s.badge, question: s.q, answer: s.a, footerText: 'pinda.kr · 나도 무료로 물어보기' });
   const t = cardText(tree);
   ogCache.setExecutionContext(ctx);
   const img = await ImageResponse.async(tree, { width: 1200, height: 630, emoji: 'twemoji',
@@ -647,7 +683,7 @@ async function sharePage(req, env, url, id) {
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);
-  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = `${url.origin}/og/s/${id}.png?v=2`;   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = `${url.origin}/og/s/${id}.png?v=3`;   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })

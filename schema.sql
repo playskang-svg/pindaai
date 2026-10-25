@@ -42,3 +42,15 @@ CREATE TABLE IF NOT EXISTS coupon_uses (
   used_at TEXT NOT NULL,
   PRIMARY KEY (code, user_id)
 );
+
+-- 회원 대화 기록: 기기 간 동기화 (회원당 최근 30개, updated는 ms 타임스탬프)
+CREATE TABLE IF NOT EXISTS chats (
+  user_id TEXT NOT NULL,
+  id TEXT NOT NULL,
+  title TEXT,
+  msgs TEXT NOT NULL,
+  partner TEXT,
+  updated INTEGER NOT NULL,
+  PRIMARY KEY (user_id, id)
+);
+CREATE INDEX IF NOT EXISTS chats_user_updated ON chats (user_id, updated);

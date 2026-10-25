@@ -43,11 +43,16 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       # package-lock.json에 고정된 wrangler 버전 그대로 사용
       - run: npm ci
+
+      # 블로그(content/blog/*.md) → public/blog + 글마다 SNS 공유 카드 썸네일(public/og) 자동 생성
+      # 같은 내용의 썸네일은 다시 그리지 않음. 글만 추가해 push 하면 썸네일까지 자동
+      - name: 블로그·공유 썸네일 빌드
+        run: node tools/build-blog.mjs
 
       - name: 코드 구문 검사
         run: |
