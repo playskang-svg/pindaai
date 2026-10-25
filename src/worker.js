@@ -618,9 +618,12 @@ async function handleApi(c, store, req, url) {
 /* ---------- 대화 공유 링크의 SNS 미리보기 (카드형 썸네일 + 제목·설명) ---------- */
 const TOOL_WORDS = ['사주', '자미두수', '점성술', '타로', '주역', '베딕'];
 function shareSummary(row) {
+  // 대화가 이어졌다면 가장 최근 질문·답변으로 (공유 시점의 대화가 링크마다 따로 저장됨)
   const msgs = JSON.parse(row.msgs);
-  const q = cleanText(msgs.find(m => m.role === 'user')?.content || row.title || '운세 상담');
-  const a = msgs.find(m => m.role === 'assistant')?.content || '';
+  const ai = msgs.map(m => m.role).lastIndexOf('assistant');
+  const lastQ = msgs.slice(0, ai).reverse().find(m => m.role === 'user');
+  const q = cleanText(lastQ?.content || row.title || '운세 상담');
+  const a = msgs[ai]?.content || '';
   const used = TOOL_WORDS.filter(w => a.includes(w)).slice(0, 2);
   return { q, a, badge: `${used.length ? used.join('·') : 'AI 운세'} 상담 결과` };
 }
