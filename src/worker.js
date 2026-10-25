@@ -101,17 +101,24 @@ async function recomputePass(store, u) {
   await store.saveUser(u);
 }
 
-// 질문 1회 차감: 무료·보너스 먼저, 그다음 만료가 가장 빠른 구매분. 차감할 게 없으면 false
+// 질문 1회 차감: 무료·보너스 먼저, 그다음 만료가 가장 빠른 구매분. 차감할 게 없으면 null
+// 돌려받을 때 쓰도록 어디서 뺐는지({ free } 또는 { orderId })를 돌려줍니다.
 async function consumeQuestion(c, store, u) {
-  if ((u.asked || 0) < freeTotal(c, u)) { u.asked = (u.asked || 0) + 1; await store.saveUser(u); return true; }
+  if ((u.asked || 0) < freeTotal(c, u)) { u.asked = (u.asked || 0) + 1; await store.saveUser(u); return { free: true }; }
   for (const cr of activeCredits(u)) {
     const o = await store.order(cr.id);
     if (!o || o.state !== 'paid' || (o.used || 0) >= o.questions || new Date(o.expiresAt) <= new Date()) continue;
     o.used = (o.used || 0) + 1; await store.saveOrder(o);
     await recomputePass(store, u);
-    return true;
+    return { orderId: o.id };
   }
-  return false;
+  return null;
+}
+// 답변을 못 만들었으면 차감한 1회를 되돌림
+async function refundQuestion(store, u, used) {
+  if (used.free) { u.asked = Math.max(0, (u.asked || 0) - 1); await store.saveUser(u); return; }
+  const o = await store.order(used.orderId);
+  if (o) { o.used = Math.max(0, (o.used || 0) - 1); await store.saveOrder(o); await recomputePass(store, u); }
 }
 
 async function upsertOAuthUser(store, provider, providerId, { email, name }) {
@@ -575,17 +582,21 @@ async function handleApi(c, store, req, url) {
     const headers = {};
     const b = await readBody(req);
     if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: 'messages가 필요합니다.' });
+    let used = null;
     if (!me) {
-      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
+      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈, 답변 성공 때만 쿠키가 나가므로 실패는 안 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
       const g = verify(c, cookies(req).pj_guest) || { c: 0 };
       if (g.m || g.c >= c.GUEST_LIMIT) return json(401, { error: 'login_required' });
       headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
     } else if (!passActive(me)) {
       // 회원은 무료 질문 소진 후 이용권 필요
-      if (!await consumeQuestion(c, store, me)) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
+      used = await consumeQuestion(c, store, me);
+      if (!used) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
     }
     const body = { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), messages: b.messages.slice(-20) };
-    const reply = await chat(c, body);
+    let reply;
+    try { reply = await chat(c, body); }
+    catch (e) { if (used) await refundQuestion(store, me, used); throw e; }
     // 이어서 물어볼 만한 질문 2~3개 제안 (실패해도 답변에는 영향 없음)
     const followups = await suggestFollowups(c, body, reply);
     return json(200, { reply, followups, pass: passInfo(c, me) }, headers);
