@@ -158,6 +158,12 @@ textarea::placeholder{color:var(--disabled)}
 .opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
 .send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+/* 대화를 읽으며 위로 스크롤하면 입력창이 아래로 숨고, 맨 아래까지 내려오면 다시 올라옴 */
+.composer,.foot{max-height:420px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease,padding .28s ease}
+body.dockHide .composer,body.dockHide .foot{max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;overflow:hidden;pointer-events:none}
+.dockBtn{display:none;position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;height:40px;padding:0 16px;border-radius:20px;
+  background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 4px 16px #0003;animation:fuIn .2s ease both}
+body.dockHide .dockBtn{display:block}
 .foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--muted);line-height:1.8}
 .foot a{color:var(--text2)}.foot a:hover{color:var(--text);text-decoration:underline}
 .drawer a.it{display:block;text-decoration:none;color:var(--text)}
@@ -345,6 +351,7 @@ body.shared .composer,body.shared .chips{display:none}
       <button class="send" id="send" disabled aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
   </div>
+  <button class="dockBtn" id="dockBtn">✏️ 이어서 질문하기</button>
   <!-- 공유받은 대화 보기에서만 보이는 버튼 -->
   <div class="shareCta"><button class="primary" id="shareCtaBtn">🔮 나도 무료로 물어보기</button></div>
   <div class="foot"><a href="/blog/">블로그</a> · <a href="/guide">이용안내</a> · <a href="/about">소개</a> · <a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a><br>애드블스 · 문의 kakaoID newtr</div>
@@ -764,7 +771,7 @@ function renderHist(){
     renderHist();toast('대화를 삭제했어요');
   });
 }
-function newChat(close=true){if(document.body.classList.contains('shared'))return location.href='/';st.cur=[];st.chatId=null;st.curPartner=null;st.followups=[];$('#msgs').innerHTML='';document.body.classList.remove('chatting');renderHist();if(close)closeAll()}
+function newChat(close=true){if(document.body.classList.contains('shared'))return location.href='/';st.cur=[];st.chatId=null;st.curPartner=null;st.followups=[];$('#msgs').innerHTML='';document.body.classList.remove('chatting','dockHide');renderHist();if(close)closeAll()}
 $('#newChat').onclick=()=>newChat();
 
 // chips
@@ -831,6 +838,22 @@ async function submit(){
   }
   $('#main').scrollTop=$('#main').scrollHeight;
   saveChat();
+}
+/* ---------- 입력창 자동 숨김: 위로 읽어 올라가면 숨고, 맨 아래 근처에 오면 다시 보임 ---------- */
+{
+  const main=$('#main');let lastY=0,dockH=260;
+  const setDock=h=>{if(!h)dockH=($('.composer').offsetHeight||200)+($('.foot').offsetHeight||40)+12;document.body.classList.toggle('dockHide',h)};
+  main.addEventListener('scroll',()=>{
+    const b=document.body.classList;
+    if(!b.contains('chatting')||b.contains('shared')){if(b.contains('dockHide'))setDock(false);return}
+    const y=main.scrollTop,dist=main.scrollHeight-y-main.clientHeight;
+    if(dist<40)setDock(false);
+    // 숨기면 그만큼 본문이 길어지므로, 입력창 높이보다 더 위로 올라왔을 때만 숨겨 깜빡임 방지
+    else if(dist>dockH+60&&Math.abs(y-lastY)>4&&document.activeElement!==input)setDock(true);
+    lastY=y;
+  },{passive:true});
+  $('#dockBtn').onclick=()=>{setDock(false);main.scrollTo({top:main.scrollHeight,behavior:'smooth'})};
+  input.addEventListener('focus',()=>setDock(false));
 }
 /* ---------- 대화 공유: 링크를 받은 사람은 로그인 없이 그 대화만 읽기 전용으로 봄 ---------- */
 $('#shareBtn').onclick=async()=>{
