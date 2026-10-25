@@ -52,6 +52,7 @@ const BASE = { brand: '#f5b8ff', accent: '#e9a8ff', cta: 'linear-gradient(135deg
  *  question, title  썸네일엔 안 나옴(미리보기 아래 제목으로 나오므로) — 배경 색 시드로만 씀
  *  footerText 왼쪽 아래 문구          cta  버튼 문구(없으면 "결론 바로 보기 →" 등에서 글마다 골라 씀)
  *  bgImage  배경 사진 URL 또는 data URI (없으면 skyArt 밤하늘 그림 자동)
+ *  textSize 큰 문장 글자 크기(px, 기본 84 — 세 줄에 약 36자). 브랜드를 빼려면 brand·footerText 를 안 주면 됨
  *  theme    { brand, accent, cta, text, sub } 일부만 줘도 됨
  *  privacy  chat 답변은 기본으로 개인정보 문장을 거름(false 로 끔), article 발췌는 true 일 때만 거름
  */
@@ -83,16 +84,17 @@ export function cardTree(o) {
   const hook = text => {
     const words = text.split(' ').filter(Boolean), total = text.length;
     let pos = 0;
-    return h('div', { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', overflow: 'hidden', height: 300, width: '100%', fontSize: 70, fontWeight: 700, lineHeight: 1.36, letterSpacing: -2 },
+    return h('div', { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', overflow: 'hidden', height: Math.round(size * 1.3 * 3) + 4, width: '100%', fontSize: size, fontWeight: 700, lineHeight: 1.3, letterSpacing: -3 },
       words.map(w => {
         const at = (pos += w.length + 1) / total;   // 0~1: 문장 안에서의 위치
         const op = at < 0.62 ? 1 : Math.max(0.18, 1 - (at - 0.62) / 0.38 * 0.82);
         return h('div', { display: 'flex', marginRight: 20, color: `rgba(255,255,255,${op.toFixed(2)})`, textShadow: op > 0.5 ? shadow : 'none' }, w);
       }));
   };
+  const size = o.textSize || 84, n = Math.round(3 * 1060 / size) - 2;   // 세 줄에 들어갈 만큼만 (84px ≈ 36자)
   const text = o.layout === 'article'
-    ? (o.privacy === true ? teaser(o.hook || o.excerpt, 52) : cut(cleanText(o.hook || o.excerpt), 52))   // 글 발췌는 연도 등이 본문이라 기본은 거르지 않음
-    : pick(o.hook || o.answer, 52);
+    ? (o.privacy === true ? teaser(o.hook || o.excerpt, n) : cut(cleanText(o.hook || o.excerpt), n))   // 글 발췌는 연도 등이 본문이라 기본은 거르지 않음
+    : pick(o.hook || o.answer, n);
   return root(header, hook(text), footer);
 }
 

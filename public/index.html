@@ -337,7 +337,7 @@ body.shared .composer,body.shared .chips{display:none}
       <div class="stage"><div class="orb"></div></div>
       <h2><span class="brand">핀다AI</span>에서 운명을 들여다봐요</h2>
       <p>사주 · 타로 · 점성술 · 자미두수 · 궁합</p>
-      <a class="appBanner appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 <b>핀다AI 앱 설치</b> · 눌러서 바로 다운로드</a>
+      <a class="appBanner appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 <b>앱 설치하면 질문 10회 무료</b> · 눌러서 바로 다운로드</a>
       <button class="tip" id="profileTip">💡 처음이라면 <b>프로필을 한 번만 등록</b>해 두세요<br>매번 생년월일 입력 없이 편하게 물어볼 수 있어요</button>
     </section>
     <section class="msgs" id="msgs"></section>
@@ -376,7 +376,7 @@ body.shared .composer,body.shared .chips{display:none}
     <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
-    <a class="it appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 안드로이드 앱 설치</a>
+    <a class="it appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 앱 설치 (질문 10회 무료)</a>
     <a class="it" href="/blog/">📖 블로그</a>
     <a class="it" href="/guide">💡 이용안내</a>
     <div class="hist">최근 대화</div>
@@ -582,6 +582,13 @@ document.querySelector('[data-open=profile]').onclick=openProfile;
 /* ---------- 로그인 ---------- */
 // guestLeft: 비로그인 남은 무료 질문 수. 서버가 알려주며, 한 번 로그인했던 브라우저는 0 (로그아웃 뒤 재로그인 전까지 대화 불가)
 const auth={user:null,providers:{},guestLimit:3,guestLeft:3,offline:location.protocol==='file:'};
+// 설치한 앱(안드로이드 APK, 아이폰 홈 화면 앱)으로 보는 중인지
+const IN_APP=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||navigator.standalone===true;
+// 앱으로 로그인하면 설치 보너스(계정당 1회, 서버가 중복 지급 막음)
+async function claimAppBonus(){
+  if(!IN_APP||!auth.user||auth.user.appBonus||auth.appClaimed)return;auth.appClaimed=true;
+  try{const j=await api('POST','/api/coupon/app');if(j.added>0){auth.user=j.user;applyAuth();toast(`🎉 앱 설치 보너스! 무료 질문 ${j.added}회가 추가됐어요`)}}catch{auth.appClaimed=false}
+}
 const api=async(method,url,body)=>{
   const r=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
   const j=await r.json().catch(()=>({}));
@@ -598,7 +605,7 @@ async function loadMe(){
 }
 function applyAuth(){
   const u=auth.user;
-  if(u)syncChats();
+  if(u){syncChats();claimAppBonus()}
   if(u){
     if(u.profile?.date)st.profile=u.profile;
     $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
@@ -909,8 +916,7 @@ async function submit(){
 /* ---------- 안드로이드 앱(APK) 바로 설치: 누르면 바로 다운로드 → 파일 열면 설치 ---------- */
 {
   const ua=navigator.userAgent;
-  const inApp=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');   // 이미 앱(설치본)으로 보는 중
-  if(/Android/i.test(ua)&&!inApp){
+  if(/Android/i.test(ua)&&!IN_APP){
     document.body.classList.add('hasApp');
     document.querySelectorAll('.appDl').forEach(a=>{
       a.hidden=false;
@@ -920,7 +926,7 @@ async function submit(){
         if(/KAKAOTALK/i.test(ua)){e.preventDefault();location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
         // 네이버·인스타·페북 등 다른 앱 내 브라우저는 크롬 인텐트로
         if(/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)){e.preventDefault();location.href='intent://'+location.host+'/app/pindaai.apk#Intent;scheme=https;package=com.android.chrome;end';return}
-        toast('다운로드가 끝나면 알림의 pindaai.apk를 눌러 설치하세요');
+        toast('다운로드가 끝나면 pindaai.apk를 눌러 설치하고, 앱에서 로그인하면 질문 10회!');
       };
     });
   }

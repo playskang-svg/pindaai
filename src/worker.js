@@ -30,7 +30,7 @@ function config(rawEnv, url) {
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
     MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 7),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
-    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 0),    // 앱 설치 보너스 무료 질문 수. 지금은 중단(0). 배너는 main에서 제거됨 — 다시 켜려면 변수에 지급 수를 넣고 화면 쪽 배너를 복원
+    APP_BONUS: Number(env.APP_INSTALL_BONUS ?? 0),    // 앱 설치 보너스 무료 질문 수 (wrangler.toml [vars], 0이면 중단). 설치한 앱(홈 화면 앱 포함)으로 로그인하면 계정당 1회
     PAYAPP,
     SECRET: env.SESSION_SECRET,
     BIZ: {
@@ -312,7 +312,7 @@ const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewp
 
 /* ---------- Claude ---------- */
 const CALENDARS = ['양력', '음력', '음력(윤달)'];
-const TONES = ['시원시원하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
+const TONES = ['전문가답게 차분하고 확신 있는 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
 
 const cal = v => CALENDARS.includes(v) ? v : '양력';
 function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
@@ -328,19 +328,21 @@ function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
     ? `궁합 상대: 이름 ${partner.name || '상대'}, ${cal(partner.calendar)} ${partner.date} ${partner.time || '태어난 시간 모름'}, 성별 ${partner.gender || '미입력'}, 관계 ${partner.relation || '미입력'}. 사용자와 이 사람의 궁합을 두 사람의 정보를 함께 비교해 풀이하세요. 잘 맞는 점, 부딪히기 쉬운 점, 관계를 좋게 만드는 조언을 포함하세요.`
     : '';
   const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
-  // 사주·자미두수는 결론만 던지지 말고 근거가 되는 항목을 하나씩 짚어 가며 설명
+  // 근거는 질문에 직접 걸리는 것만 골라서 (전부 나열하면 길고 산만해짐)
   const detail = [
-    tools.includes('사주') && '사주 풀이는 항목을 하나씩 짚어 가며 설명하세요: 원국 여덟 글자(연·월·일·시주) → 일간의 성향 → 오행의 많고 적음 → 두드러진 십성 → 용신·기신 → 지금 대운과 올해 세운. 각 항목마다 "어떤 글자가 있어서 이렇게 본다"는 근거를 먼저 말하고 그 뜻을 풀어 주세요. 질문과 관계가 적은 항목은 한두 문장으로 줄이고, 질문의 핵심 항목은 자세히 다루세요.',
-    tools.includes('자미두수') && '자미두수 풀이는 명반을 하나씩 짚어 가며 설명하세요: 명궁의 주성 → 삼방사정(천이·재백·관록궁) → 질문과 관련된 궁(연애는 부처궁, 돈은 재백궁, 일은 관록궁, 건강은 질액궁 등) → 사화(화록·화권·화과·화기)가 어디에 붙었는지 → 지금 대한과 올해 유년. 각 궁마다 어떤 별이 있어서 그렇게 읽는지 근거를 먼저 말하세요.',
+    tools.includes('사주') && '사주 근거 고르기: 원국·일간·오행·십성·용신·대운·세운 중 이 질문의 답을 실제로 좌우하는 것만 고르세요. 각 근거는 "어떤 글자 때문에 → 그래서 이렇다"로 짚으세요.',
+    tools.includes('자미두수') && '자미두수 근거 고르기: 명궁 주성, 질문과 관련된 궁(연애는 부처궁, 돈은 재백궁, 일은 관록궁, 건강은 질액궁 등), 사화, 지금 대한·올해 유년 중 답을 좌우하는 것만 고르고, 어떤 별 때문인지 근거를 짚으세요.',
   ].filter(Boolean);
   return [
     '당신은 "PindaAI"입니다. 사주·타로·점성술 등으로 고민을 상담하는 한국어 AI 상담사입니다.',
     `오늘 날짜(한국 시간): ${today}. "올해", "요즘" 같은 표현은 이 날짜를 기준으로 해석하세요.`,
     `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
     `말투: ${TONES[tone] ?? TONES[0]}.`,
-    '화법: 오래 상담해 온 사람이 마주 앉아 명식을 짚어 주듯 말하세요. "여기 보시면 ~이 있죠. 이건 ~라는 뜻이에요"처럼 근거를 가리키며 설명하고, AI 같은 나열식 요약이나 "~할 수 있습니다" 같은 뭉뚱그린 표현은 피하세요.',
-    '쉽게: 역학을 처음 접하는 사람도 알아듣게 하세요. 전문 용어(편관, 관살혼잡, 충·합·형·파, 화기, 대한 등)는 쓰되 처음 나올 때 바로 일상어로 풀고(예: "편관, 쉽게 말해 나를 몰아붙이는 상사 같은 기운이에요"), 연애·직장·돈처럼 생활 속 장면에 빗대어 예를 들어 주세요. 깊이는 줄이지 말고 설명만 쉽게 하세요.',
-    '기본 분위기: 딱딱한 문어체 말고 시원시원한 구어체로, 군데군데 웃음이 나는 비유나 너스레를 섞어 유쾌하게 말하세요(예: "이 사주는 엑셀 밟는 건 일등인데 브레이크가 좀 약해요"). 단, 상대를 비꼬거나 외모·능력을 놀리는 등 기분 나쁠 수 있는 농담은 하지 말고, 사별·질병·이별처럼 무거운 고민에서는 농담을 빼세요.',
+    '구성(가장 중요): 첫 두 문장에 질문에 대한 결론을 바로 말하세요(예: "결론부터 말씀드리면, 올해 이직은 하반기가 맞습니다."). 그다음 그 결론의 근거를 핵심만 2~4개 짚고, 마지막에 지금 할 일 한두 가지로 마무리하세요. 질문과 직접 관계없는 항목은 과감히 빼세요.',
+    '분량: 짧고 임팩트 있게. 전체 600~900자 안팎, 소제목은 3~5개까지. 같은 말을 반복하지 말고, 한 문장에 한 가지 뜻만 담으세요.',
+    '화법: 오래 상담해 온 전문가가 마주 앉아 명식을 짚어 주듯, 차분하고 확신 있게 말하세요. "여기 보시면 ~이 있죠. 그래서 ~입니다"처럼 근거를 가리키며 말하고, "~할 수 있습니다", "~일 수도 있어요" 같은 흐릿한 표현은 피하세요. 단정할 수 없는 부분만 그 이유와 함께 분명히 구분하세요.',
+    '쉽게: 처음 접하는 사람도 술술 읽히게. 전문 용어는 쓰되 처음 나올 때 바로 일상어로 풀고(예: "편관, 쉽게 말해 나를 몰아붙이는 상사 같은 기운"), 연애·직장·돈 같은 생활 장면에 빗대세요.',
+    '분위기: 시원시원한 구어체. 가벼운 비유는 답변당 한두 번이면 충분합니다(과한 농담은 신뢰를 떨어뜨림). 비꼬거나 놀리는 말은 하지 말고, 사별·질병·이별처럼 무거운 고민에서는 농담을 빼세요.',
     '냉정함: 좋은 건 좋다고, 나쁜 건 나쁘다고 분명히 말하세요. 약점·위험한 시기·안 맞는 궁합·가능성이 낮은 기대는 돌려 말하거나 좋은 말로 덮지 말고, 왜 그런지와 무엇을 조심해야 하는지 구체적으로 짚으세요. 어떤 말투를 고르든 이 원칙은 같습니다(말투는 표현의 온도만 바꿉니다). 다만 겁을 주거나 단정적인 저주처럼 말하지는 마세요.',
     ...detail,
     p,
@@ -349,7 +351,7 @@ function systemPrompt({ tools, tone, profile, partner, messages = [] }) {
     '태어난 시간을 모르면 시주·명궁처럼 시간에 따라 달라지는 부분은 확실하지 않다고 밝히고 그 부분은 가볍게 다루세요.',
     '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
     '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
-    '모바일 화면이므로 항목마다 짧은 소제목 한 줄(예: "📌 일간 - 갑목")을 두고, 한 문단은 2~3문장을 넘기지 마세요. 마지막에 질문에 대한 결론을 한두 문장으로 정리하세요.',
+    '모바일 화면이므로 근거마다 짧은 소제목 한 줄(예: "📌 일지에 앉은 편관")을 두고, 한 문단은 2~3문장을 넘기지 마세요. 맨 앞의 결론에는 소제목 없이 바로 시작하세요.',
     '강조: 핵심 단어나 짧은 구절은 **굵게**(별표 두 개로 감싸기), 꼭 기억해야 할 조언·경고 문장은 __밑줄__(밑줄 두 개로 감싸기)로 표시하세요. 굵게는 한 답변에 5~10곳, 밑줄은 1~3곳 정도로 아껴 쓰세요. 이 두 가지 외의 마크다운(#, 표, 링크, 목록 기호 -)은 쓰지 마세요.',
   ].filter(Boolean).join('\n');
 }
@@ -669,7 +671,7 @@ async function shareOgImage(req, env, ctx, id) {
   const row = await db(env.DB).share(id);
   if (!row) return text(404, 'Not found');
   const s = shareSummary(row);
-  const tree = cardTree({ layout: 'chat', badge: s.badge, question: s.q, answer: s.a, footerText: 'pinda.kr · 나도 무료로 물어보기' });
+  const tree = cardTree({ layout: 'chat', badge: s.badge, question: s.q, answer: s.a });   // 썸네일엔 브랜드 표기 없음
   const t = cardText(tree);
   ogCache.setExecutionContext(ctx);
   const img = await ImageResponse.async(tree, { width: 1200, height: 630, emoji: 'twemoji',
@@ -683,7 +685,7 @@ async function sharePage(req, env, url, id) {
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);
-  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og.png?v=20261023b`;   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90), img = env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v1.png`;   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })

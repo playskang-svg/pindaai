@@ -35,6 +35,7 @@ database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
 [vars]
 BASE_URL = "https://pinda.kr"
 PAYMENT_ENABLED = "true"
+APP_INSTALL_BONUS = "10"   # 앱 설치 후 앱으로 로그인하면 계정당 1회 무료 질문 지급
 
 [observability]
 enabled = true
