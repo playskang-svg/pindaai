@@ -104,7 +104,11 @@ const db = d1 => ({
   logLogin: (u, req, kind) => d1.prepare('INSERT INTO login_log (user_id, provider, name, kind, at, country) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(u.id, u.provider, u.name || u.loginId || u.email || null, kind, new Date().toISOString(), req.headers.get('cf-ipcountry') || null).run().catch(e => console.error('[login_log]', e)),
   adminStats: async now => {
-    const [online, logins, users, today, visitors] = await d1.batch([
+    // 결제 집계 기준 시각(한국 시간 오늘 0시, 이번 달 1일 0시)을 UTC ISO로
+    const k = new Date(now + 9 * 3600e3), dayStart = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - 9 * 3600e3).toISOString();
+    const monthStart = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), 1) - 9 * 3600e3).toISOString();
+    const REAL = "COALESCE(json_extract(data, '$.mock'), 0) = 0";
+    const [online, logins, users, today, visitors, paySum, payList] = await d1.batch([
       d1.prepare(`SELECT p.vid, p.user_id, p.name, p.page, p.ua, p.first_seen, p.last_seen, v.ip, v.country, v.city
         FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ? ORDER BY p.last_seen DESC LIMIT 200`).bind(now - 5 * 60e3),
       d1.prepare('SELECT user_id, provider, name, kind, at, country FROM login_log ORDER BY id DESC LIMIT 200'),
@@ -116,8 +120,21 @@ const db = d1 => ({
         FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ?`).bind(now - 864e5),
       d1.prepare(`SELECT p.vid, p.user_id, p.name, p.page, p.ua, p.first_seen, p.last_seen, v.ip, v.country, v.city
         FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ? ORDER BY p.last_seen DESC LIMIT 500`).bind(now - 864e5),
+      d1.prepare(`SELECT
+          SUM(st = 'paid' AND paid >= ?) AS day_n, COALESCE(SUM(CASE WHEN st = 'paid' AND paid >= ? THEN price END), 0) AS day_amt,
+          SUM(st = 'paid' AND paid >= ?) AS month_n, COALESCE(SUM(CASE WHEN st = 'paid' AND paid >= ? THEN price END), 0) AS month_amt,
+          SUM(st = 'paid') AS all_n, COALESCE(SUM(CASE WHEN st = 'paid' THEN price END), 0) AS all_amt,
+          SUM(st = 'canceled') AS cancel_n, COALESCE(SUM(CASE WHEN st = 'canceled' THEN price END), 0) AS cancel_amt,
+          SUM(st IN ('requested', 'pending')) AS wait_n
+        FROM (SELECT json_extract(data, '$.state') AS st, json_extract(data, '$.paidAt') AS paid, json_extract(data, '$.price') AS price FROM orders WHERE ${REAL})`)
+        .bind(dayStart, dayStart, monthStart, monthStart),
+      d1.prepare(`SELECT json_extract(o.data, '$.createdAt') AS created, json_extract(o.data, '$.paidAt') AS paid, json_extract(o.data, '$.planName') AS plan,
+          json_extract(o.data, '$.price') AS price, json_extract(o.data, '$.state') AS state, json_extract(o.data, '$.payType') AS pay_type,
+          COALESCE(json_extract(o.data, '$.mock'), 0) AS mock, json_extract(u.data, '$.name') AS name, u.provider
+        FROM orders o LEFT JOIN users u ON u.id = o.user_id ORDER BY COALESCE(json_extract(o.data, '$.paidAt'), json_extract(o.data, '$.createdAt')) DESC LIMIT 100`),
     ]);
-    return { online: online.results, logins: logins.results, users: users.results, today: today.results[0], visitors: visitors.results };
+    return { online: online.results, logins: logins.results, users: users.results, today: today.results[0], visitors: visitors.results,
+      pay: paySum.results[0], orders: payList.results };
   },
   coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
   couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
@@ -763,6 +780,8 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <form id="login" hidden><b>핀다AI 관리자</b><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" autofocus><button>로그인</button><div id="err"></div></form>
 <main id="app" hidden><h1>핀다AI 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
 <div class="cards" id="sum"></div>
+<h2>💳 결제 현황 <span class="guest">(테스트 결제 제외, 한국 시간 기준)</span></h2><div class="cards" id="paySum"></div>
+<h2>🧾 최근 결제·주문 <span class="guest">(최근 100건)</span></h2><div class="tbl"><table id="orders"></table></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
 <h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
@@ -784,6 +803,11 @@ async function load(){
   $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['최근 24시간 비회원 기기',d.today.guests||0],['비회원 IP 수(24시간)',d.today.guest_ips||0],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
   table($('#online'),['사용자','IP','지역','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
   renderVisitors();
+  const pay=d.pay||{},won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원',cnt=n=>(Number(n)||0)+'건';
+  $('#paySum').innerHTML=[['오늘 결제',cnt(pay.day_n),won(pay.day_amt)],['이번 달 결제',cnt(pay.month_n),won(pay.month_amt)],['누적 결제',cnt(pay.all_n),won(pay.all_amt)],['취소·환불',cnt(pay.cancel_n),won(pay.cancel_amt)],['결제 대기',cnt(pay.wait_n),'요청 후 미완료']]
+    .map(([k,a,b])=>'<div class="card"><span>'+k+'</span><b>'+a+'</b><span>'+b+'</span></div>').join('');
+  const ST={paid:'✅ 완료',canceled:'↩️ 취소',requested:'⏳ 요청',pending:'⏳ 입금 대기'};
+  table($('#orders'),['시각','회원','상품','금액','상태','결제수단'],(d.orders||[]).map(x=>'<tr><td>'+kst(x.paid||x.created)+'</td><td>'+esc(x.name||'-')+(x.provider?' <span class="guest">'+(PROV[x.provider]||esc(x.provider))+'</span>':'')+'</td><td>'+esc(x.plan||'-')+'</td><td>'+won(x.price)+'</td><td>'+(ST[x.state]||esc(x.state||'-'))+(x.mock?' <span class="guest">테스트</span>':'')+'</td><td>'+esc(x.pay_type||'-')+'</td></tr>'));
   table($('#logins'),['시각','이름','방법','구분','국가'],d.logins.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+(x.kind==='signup'?'가입':'로그인')+'</td><td>'+esc(x.country||'-')+'</td></tr>'));
   table($('#users'),['이름','방법','가입','마지막 로그인','마지막 접속','쓴 질문'],d.users.map(x=>'<tr><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+kst(x.created)+'</td><td>'+kst(x.last_login)+'</td><td>'+(x.last_seen?ago(x.last_seen):'-')+'</td><td>'+(x.asked||0)+'</td></tr>'));
 }
