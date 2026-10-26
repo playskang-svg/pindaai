@@ -66,6 +66,15 @@ CREATE TABLE IF NOT EXISTS presence (
   last_seen INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS presence_seen ON presence (last_seen);
+-- 접속 기기별 최근 IP·지역 (비회원 포함, 관리자 화면용). 90일 지난 기록은 자동 삭제 (개인정보처리방침 2항)
+CREATE TABLE IF NOT EXISTS visitor_ip (
+  vid TEXT PRIMARY KEY,
+  ip TEXT,
+  country TEXT,
+  city TEXT,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS visitor_ip_updated ON visitor_ip (updated);
 CREATE TABLE IF NOT EXISTS login_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL,

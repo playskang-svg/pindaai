@@ -91,21 +91,33 @@ const db = d1 => ({
   ]),
   deleteChat: (uid, id) => d1.prepare('DELETE FROM chats WHERE user_id = ? AND id = ?').bind(uid, id).run(),
   // 접속 기록: 화면이 몇 분마다 보내는 신호(/api/ping)로 현재 접속자, 로그인할 때마다 로그인 기록
-  ping: (vid, uid, name, page, ua, now) => d1.prepare(`INSERT INTO presence (vid, user_id, name, page, ua, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)
+  // IP·지역은 visitor_ip에 따로 (기존 presence 표는 그대로). 핑 100번에 1번꼴로 90일 지난 IP 기록 삭제
+  ping: (vid, uid, name, page, ua, now, ip, country, city) => d1.batch([
+    d1.prepare(`INSERT INTO presence (vid, user_id, name, page, ua, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(vid) DO UPDATE SET user_id = excluded.user_id, name = excluded.name, page = excluded.page, ua = excluded.ua, last_seen = excluded.last_seen`)
-    .bind(vid, uid, name, page, ua, now, now).run(),
+      .bind(vid, uid, name, page, ua, now, now),
+    d1.prepare(`INSERT INTO visitor_ip (vid, ip, country, city, updated) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(vid) DO UPDATE SET ip = excluded.ip, country = excluded.country, city = excluded.city, updated = excluded.updated`)
+      .bind(vid, ip, country, city, now),
+    ...(Math.random() < 0.01 ? [d1.prepare('DELETE FROM visitor_ip WHERE updated < ?').bind(now - IP_KEEP_MS)] : []),
+  ]),
   logLogin: (u, req, kind) => d1.prepare('INSERT INTO login_log (user_id, provider, name, kind, at, country) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(u.id, u.provider, u.name || u.loginId || u.email || null, kind, new Date().toISOString(), req.headers.get('cf-ipcountry') || null).run().catch(e => console.error('[login_log]', e)),
   adminStats: async now => {
-    const [online, logins, users, today] = await d1.batch([
-      d1.prepare('SELECT vid, user_id, name, page, ua, first_seen, last_seen FROM presence WHERE last_seen > ? ORDER BY last_seen DESC LIMIT 200').bind(now - 5 * 60e3),
+    const [online, logins, users, today, visitors] = await d1.batch([
+      d1.prepare(`SELECT p.vid, p.user_id, p.name, p.page, p.ua, p.first_seen, p.last_seen, v.ip, v.country, v.city
+        FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ? ORDER BY p.last_seen DESC LIMIT 200`).bind(now - 5 * 60e3),
       d1.prepare('SELECT user_id, provider, name, kind, at, country FROM login_log ORDER BY id DESC LIMIT 200'),
       d1.prepare(`SELECT u.id, u.provider, json_extract(u.data, '$.name') AS name, json_extract(u.data, '$.createdAt') AS created, json_extract(u.data, '$.lastLoginAt') AS last_login,
           json_extract(u.data, '$.asked') AS asked, (SELECT MAX(last_seen) FROM presence p WHERE p.user_id = u.id) AS last_seen
         FROM users u ORDER BY COALESCE(last_seen, 0) DESC LIMIT 300`),
-      d1.prepare('SELECT COUNT(*) AS n, COUNT(DISTINCT user_id) AS members FROM presence WHERE last_seen > ?').bind(now - 864e5),
+      d1.prepare(`SELECT COUNT(*) AS n, COUNT(DISTINCT p.user_id) AS members, SUM(p.user_id IS NULL) AS guests,
+          COUNT(DISTINCT CASE WHEN p.user_id IS NULL THEN v.ip END) AS guest_ips
+        FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ?`).bind(now - 864e5),
+      d1.prepare(`SELECT p.vid, p.user_id, p.name, p.page, p.ua, p.first_seen, p.last_seen, v.ip, v.country, v.city
+        FROM presence p LEFT JOIN visitor_ip v ON v.vid = p.vid WHERE p.last_seen > ? ORDER BY p.last_seen DESC LIMIT 500`).bind(now - 864e5),
     ]);
-    return { online: online.results, logins: logins.results, users: users.results, today: today.results[0] };
+    return { online: online.results, logins: logins.results, users: users.results, today: today.results[0], visitors: visitors.results };
   },
   coupon: code => d1.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first(),
   couponUsed: async (code, userId) => !!(await d1.prepare('SELECT 1 FROM coupon_uses WHERE code = ? AND user_id = ?').bind(code, userId).first()),
@@ -117,6 +129,7 @@ const db = d1 => ({
   ]),
 });
 
+const IP_KEEP_MS = 90 * 864e5;   // 접속 IP 보관 기간 90일 (개인정보처리방침과 같게)
 const passActive = u => !!(u?.passUntil && new Date(u.passUntil) > new Date());
 // 회원 질문 가능 횟수 = (기본 무료 + 쿠폰·앱 보너스 - 사용) + 만료 전 구매 질문권 잔여
 // 구매분은 주문마다 구매일로부터 3개월 유효. u.credits는 [{id, left, exp}] 캐시로, 결제 통보·질문 때 갱신
@@ -584,7 +597,10 @@ async function handleApi(c, store, req, url) {
     if (!/^[a-z0-9]{8,32}$/.test(vid)) return json(400, { error: 'bad vid' });
     const ua = req.headers.get('user-agent') || '';
     const dev = `${/iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : 'PC'}${/KAKAOTALK/i.test(ua) ? '·카톡' : ''}${b.app ? '·앱' : ''}`;
-    await store.ping(vid, me?.id || null, me ? (me.name || me.loginId || me.email || '회원') : null, String(b.page || '/').slice(0, 80), dev, Date.now());
+    const ip = (req.headers.get('cf-connecting-ip') || '').slice(0, 45) || null;
+    const country = req.cf?.country || req.headers.get('cf-ipcountry') || null;
+    const city = req.cf?.city ? String(req.cf.city).slice(0, 40) : null;
+    await store.ping(vid, me?.id || null, me ? (me.name || me.loginId || me.email || '회원') : null, String(b.page || '/').slice(0, 80), dev, Date.now(), ip, country, city);
     return json(200, { ok: true });
   }
 
@@ -748,6 +764,7 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <main id="app" hidden><h1>핀다AI 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
 <div class="cards" id="sum"></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
+<h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
 <h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
 <script>
@@ -755,16 +772,26 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const kst=t=>t?new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
 const ago=t=>{if(!t)return'-';const s=(Date.now()-t)/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'};
 const PROV={kakao:'카카오',google:'구글',apple:'Apple',internal:'아이디'};
+const who=x=>x.user_id?esc(x.name):'<span class="guest">비회원</span>';
+const place=x=>esc([x.country,x.city].filter(Boolean).join(' ')||'-');
+let last=null;
 const table=(el,head,rows)=>{el.innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.join(''):'<tr><td colspan="'+head.length+'" class="guest">없음</td></tr>')};
 async function load(){
   const r=await fetch('/api/admin/stats');if(r.status===401){$('#app').hidden=true;$('#login').hidden=false;return}
   const d=await r.json();$('#login').hidden=true;$('#app').hidden=false;$('#upd').textContent='갱신 '+kst(Date.now())+' · 30초마다 자동';
   const mem=d.online.filter(x=>x.user_id).length;
-  $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
-  table($('#online'),['사용자','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+(x.user_id?esc(x.name):'<span class="guest">비회원</span>')+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
+  last=d;
+  $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['최근 24시간 비회원 기기',d.today.guests||0],['비회원 IP 수(24시간)',d.today.guest_ips||0],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  table($('#online'),['사용자','IP','지역','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
+  renderVisitors();
   table($('#logins'),['시각','이름','방법','구분','국가'],d.logins.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+(x.kind==='signup'?'가입':'로그인')+'</td><td>'+esc(x.country||'-')+'</td></tr>'));
   table($('#users'),['이름','방법','가입','마지막 로그인','마지막 접속','쓴 질문'],d.users.map(x=>'<tr><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+kst(x.created)+'</td><td>'+kst(x.last_login)+'</td><td>'+(x.last_seen?ago(x.last_seen):'-')+'</td><td>'+(x.asked||0)+'</td></tr>'));
 }
+function renderVisitors(){
+  if(!last)return;const list=(last.visitors||[]).filter(x=>!$('#onlyGuest').checked||!x.user_id);
+  table($('#visitors'),['사용자','IP','지역','기기','마지막 화면','처음 들어온 시각','마지막 접속'],list.map(x=>'<tr><td>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
+}
+$('#onlyGuest').onchange=renderVisitors;
 $('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
   if(r.ok){$('#pw').value='';load()}else $('#err').textContent=(await r.json().catch(()=>({}))).error||'로그인 실패'};
 $('#out').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});location.reload()};
