@@ -5,3 +5,5 @@ tools/cloudflared.exe
 data/*.log
 .wrangler/
 android-signing/
+the/.wrangler/
+the/node_modules/

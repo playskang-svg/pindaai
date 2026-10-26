@@ -54,14 +54,21 @@ jobs:
       - name: 블로그·공유 썸네일 빌드
         run: node tools/build-blog.mjs
 
+      # the.pinda.kr 전자책 사이트: content/book·blog → the/public + src/book.generated.mjs
+      - name: the.pinda.kr 빌드
+        run: node the/tools/build.mjs
+
       - name: 코드 구문 검사
         run: |
           node --check server.js
           cp src/worker.js "$RUNNER_TEMP/worker.mjs" && node --check "$RUNNER_TEMP/worker.mjs"
+          node --check the/src/worker.js && node --check the/src/reader.js
 
       # 테이블 생성문은 모두 IF NOT EXISTS 이므로 매번 실행해도 기존 데이터는 그대로
       - name: D1 스키마 반영
-        run: npx wrangler d1 execute pindaai --remote --yes --file schema.sql
+        run: |
+          npx wrangler d1 execute pindaai --remote --yes --file schema.sql
+          npx wrangler d1 execute pindaai --remote --yes --file the/schema.sql -c the/wrangler.toml
 
       # 로그인 키를 GitHub 시크릿에 넣어 두면 Cloudflare Worker 비밀값으로 반영 (넣은 것만, 앞뒤 공백 제거)
       # 대상은 아래 목록뿐이라 결제·Claude·세션 키 등 다른 비밀값은 건드리지 않음
@@ -90,6 +97,10 @@ jobs:
       - name: Workers 배포
         run: npx wrangler deploy
 
+      # the.pinda.kr (전자책) Worker. 비밀값은 the/README.md 참고해 한 번 등록
+      - name: the.pinda.kr 배포
+        run: npx wrangler deploy -c the/wrangler.toml
+
       - name: 배포 확인 (pinda.kr 응답)
         run: |
           for i in 1 2 3 4 5 6; do
@@ -97,3 +108,11 @@ jobs:
             sleep 10
           done
           echo "::error::배포 후 https://pinda.kr/api/auth/me 가 정상 응답하지 않습니다"; exit 1
+
+      - name: 배포 확인 (the.pinda.kr 응답)
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 10 https://the.pinda.kr/api/price | grep -q '"price"'; then echo "the.pinda.kr 정상 응답"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::the.pinda.kr 가 아직 응답하지 않습니다 (커스텀 도메인 DNS 반영 전이면 정상). 대시보드에서 확인하세요"

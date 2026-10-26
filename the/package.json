@@ -1,0 +1,11 @@
+{
+  "name": "the-pinda",
+  "private": true,
+  "type": "module",
+  "description": "the.pinda.kr 전자책 판매 사이트 (빌드·배포는 저장소 루트의 node_modules를 사용)",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "npx wrangler dev -c wrangler.toml",
+    "deploy": "node tools/build.mjs && npx wrangler deploy -c wrangler.toml"
+  }
+}

@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /read
+Disallow: /thanks
+Disallow: /recover
+Disallow: /admin
+Disallow: /api/
+Disallow: /pay/
+
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://the.pinda.kr/sitemap.xml
