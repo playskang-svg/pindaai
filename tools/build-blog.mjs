@@ -34,6 +34,7 @@ async function readPosts() {
       slug, title: fm.title || slug, description: fm.description || '', category: fm.category || '기타',
       keywords: (fm.keywords || '').split(',').map((s) => s.trim()).filter(Boolean),
       date: fm.date || '2026-01-01', sns: fm.sns || '', body: m[2].trim(),
+      ask: fm.ask || '', rel: fm.rel || '', cta: fm.cta || '',
     });
   }
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
@@ -47,6 +48,8 @@ const CATS = {
   '꿈해몽': { slug: 'dream', emoji: '🌙', hue: 215, desc: '전통 해몽과 현대 심리학으로 함께 보는 꿈의 의미.' },
   '별자리': { slug: 'astro', emoji: '✦', hue: 250, desc: '태양 별자리 너머, 출생 차트가 말해주는 것들.' },
   '개운': { slug: 'lucky', emoji: '🍀', hue: 160, desc: '색과 공간, 이름까지. 일상에서 기운을 다듬는 방법.' },
+  '가족': { slug: 'family', emoji: '🏠', hue: 20, desc: '엄마, 아빠, 형제, 자녀. 가장 가까워서 가장 어려운 관계를 사주로 읽습니다.' },
+  '건강운': { slug: 'health', emoji: '🌿', hue: 140, desc: '몸이 보내는 신호와 쉬어갈 때. 건강운을 생활의 리듬으로 읽습니다.' },
   '기타': { slug: 'etc', emoji: '✧', hue: 280, desc: '' },
 };
 const cat = (name) => CATS[name] || CATS['기타'];
@@ -364,8 +367,14 @@ const shareBlock = (url, title, sns) => `<div class="share"><b>이 글이 도움
 })();
 </script>`;
 
-const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 핀다AI가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.') =>
-  `<div class="cta"><b>${esc(text)}</b><p>${esc(sub)}</p><a href="/">🔮 무료로 운세 보기</a></div>`;
+const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 핀다AI가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.', href = '/', label = '🔮 무료로 운세 보기') =>
+  `<div class="cta"><b>${esc(text)}</b><p>${esc(sub)}</p><a href="${esc(href)}">${esc(label)}</a></div>`;
+// 글에 ask가 있으면 앱으로 그 질문을 들고 감 (/?ask=...&rel=...). 결과는 대화 공유 링크로 상대에게 보낼 수 있음
+const postCta = (p) => p.ask
+  ? ctaBlock(p.rel ? '우리 둘, 실제로는 어떤 사이일까요?' : '내 사주로 직접 확인해 보세요',
+      p.rel ? '두 사람 생년월일만 넣으면 핀다AI가 바로 풀이해요. 결과는 링크로 상대에게 보낼 수 있어요.' : '생년월일만 넣으면 핀다AI가 바로 풀이해요. 가입 없이 무료로 시작할 수 있어요.',
+      '/?' + new URLSearchParams({ ask: p.ask, ...(p.rel ? { rel: p.rel } : {}) }), p.cta || '🔮 지금 바로 보기')
+  : ctaBlock();
 
 /* ---------- 페이지 생성 ---------- */
 async function build() {
@@ -414,7 +423,7 @@ async function build() {
   ${toc.length > 2 ? `<nav class="toc"><b>이 글의 순서</b><ol>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></nav>` : ''}
   <div class="adslot"></div>
   ${html}
-  ${ctaBlock()}
+  ${postCta(p)}
   <div class="disc">이 글은 전통 이론과 일반적인 해석을 정리한 참고 자료입니다. 중요한 결정은 여러 정보를 함께 고려해 내리시기 바랍니다.</div>
   ${shareBlock(url, p.title, p.sns)}
 </article>

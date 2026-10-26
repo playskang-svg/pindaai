@@ -737,6 +737,9 @@ $('#tSubmit').onclick=async()=>{
     history.replaceState(null,'',location.pathname);
   }
   if(location.pathname==='/welcome')showWelcome(true,false);
+  const ask=(q.get('ask')||'').slice(0,200),relQ=q.get('rel')||'';
+  if(ask){history.replaceState(null,'',location.pathname);   // REL·input 등은 아래에서 선언되므로 스크립트가 다 실행된 뒤에 처리
+    setTimeout(()=>{const rel=REL.includes(relQ)?relQ:'';if(rel||/궁합/.test(ask))openPartner(ask,rel);else{input.value=ask;sync();input.focus()}},500)}
   if(q.get('pay')==='return')loadMe().then(afterPayReturn);}
 
 // 하단 버튼에 고른 도구 이름을 그대로 표시 (예: "사주·점성술", 3개 이상이면 "사주 외 2")
@@ -834,7 +837,8 @@ function renderShareBars(){
   if(document.body.classList.contains('shared')||!st.cur.some(m=>m.role==='assistant'))return;
   const mk=(cls,label)=>{const d=document.createElement('div');d.className='shareBar '+cls;d.innerHTML=`<button type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>${label}</button>`;d.querySelector('button').onclick=shareChat;return d};
   $('#msgs').prepend(mk('top','이 대화 공유하기'));
-  $('#msgs').append(mk('bottom','상담 결과 공유하기'));
+  const pn=st.curPartner?.name;
+  $('#msgs').append(mk('bottom',st.curPartner?`💌 ${esc(pn||'상대')}에게 결과 보내기`:'상담 결과 공유하기'));
 }
 function renderFollowups(){
   clearFollowups();
@@ -1054,8 +1058,8 @@ document.querySelectorAll('.birth-text').forEach(txt=>{
   txt.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t==null)return;e.preventDefault();txt.value=birthFormat(t);birthSync(txt,true)});
   const cal=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');if(cal)cal.addEventListener('change',()=>birthSync(txt,!!txt.value));
 });
-function openPartner(q=''){
-  pendingQ=q;const p=store.get('partner',{})||{};
+function openPartner(q='',rel=''){
+  pendingQ=q;const saved=store.get('partner',{})||{};const p=rel&&saved.relation!==rel?{relation:rel}:saved;   // 블로그에서 다른 관계로 들어오면 이전 상대 정보는 비움
   $('#qName').value=p.name||'';$('#qCal').value=p.calendar||'양력';birthSet($('#qDate'),p.date||'');
   $('#qTime').value=p.time||'';$('#qNoTime').checked=!!p.date&&!p.time;$('#qTime').disabled=$('#qNoTime').checked;
   segs('#qRel',REL,p.relation||'연인');segs('#qGender',GEN,p.gender||(st.profile?.gender==='여성'?'남성':st.profile?.gender==='남성'?'여성':''));
