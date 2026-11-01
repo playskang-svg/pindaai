@@ -9,7 +9,7 @@ import { cardTree, cardText } from '../src/og-card.mjs';
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'public', 'blog');
-const SITE = 'https://pinda.kr';
+const SITE = 'https://saju.pinda.kr';
 const BRAND = '핀다AI';
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
@@ -594,7 +594,7 @@ ${topPosts(4)}
 
 <h2>운영 정보</h2>
 <table><tbody>
-<tr><th>서비스명</th><td>핀다AI (pinda.kr)</td></tr>
+<tr><th>서비스명</th><td>핀다AI (saju.pinda.kr)</td></tr>
 <tr><th>운영</th><td>애드블스</td></tr>
 <tr><th>문의</th><td>카카오톡 ID newtr</td></tr>
 <tr><th>이메일</th><td>playskang@gmail.com</td></tr>
@@ -611,7 +611,7 @@ ${ctaBlock()}`,
 <p class="lede">시행일: 2026년 10월 24일</p>
 
 <h2>제1조 (목적)</h2>
-<p>이 약관은 애드블스(이하 "회사")가 제공하는 핀다AI 서비스(https://pinda.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
+<p>이 약관은 애드블스(이하 "회사")가 제공하는 핀다AI 서비스(https://saju.pinda.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
 
 <h2>제2조 (정의)</h2>
 <ul>

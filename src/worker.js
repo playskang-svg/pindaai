@@ -7,15 +7,15 @@ import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
-// 서비스 주소는 pinda.kr 하나. 옛 도메인은 모두 301로 넘김
-const SERVE_HOSTS = ['pinda.kr'];
+// 서비스 주소는 saju.pinda.kr 하나. 옛 도메인은 모두 301로 넘김 (pinda.kr은 살림핀다 Worker가 받고, 옛 경로를 여기로 넘겨 줌)
+const SERVE_HOSTS = ['saju.pinda.kr'];
 // 소셜 로그인 키: 붙여넣을 때 섞인 앞뒤 공백·줄바꿈 때문에 카카오 등이 "Bad client credentials"로 거절하지 않도록 정리
 const LOGIN_KEYS = ['KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
   'APPLE_SERVICES_ID', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'];
 const cleanEnv = env => ({ ...env, ...Object.fromEntries(LOGIN_KEYS.filter(k => typeof env[k] === 'string').map(k => [k, env[k].trim()])) });
 function config(rawEnv, url) {
   const env = cleanEnv(rawEnv);
-  const BASE_URL = (url && SERVE_HOSTS.includes(url.hostname) ? url.origin : (env.BASE_URL || 'https://pinda.kr')).replace(/\/$/, '');
+  const BASE_URL = (url && SERVE_HOSTS.includes(url.hostname) ? url.origin : (env.BASE_URL || 'https://saju.pinda.kr')).replace(/\/$/, '');
   const PAYAPP = {
     userId: env.PAYAPP_USER_ID, linkKey: env.PAYAPP_LINK_KEY, linkVal: env.PAYAPP_LINK_VAL, apiKey: env.PAYAPP_API_KEY,
     endpoint: 'https://api.payapp.kr/oapi/v2',
@@ -875,15 +875,15 @@ export default {
     const c = config(env, url);
     const store = db(env.DB);
     // 옛 도메인에 남아 있는 서비스 워커는 스스로 해제시킴 (리다이렉트하면 교차 출처라 영영 갱신되지 않아 옛 화면이 계속 보임)
-    if (url.hostname !== 'pinda.kr' && url.pathname === '/sw.js') {
+    if (!SERVE_HOSTS.includes(url.hostname) && url.pathname === '/sw.js') {
       return new Response('self.addEventListener("install",()=>self.skipWaiting());\n'
         + 'self.addEventListener("activate",async()=>{for(const k of await caches.keys())await caches.delete(k);'
         + 'await self.registration.unregister();for(const c of await self.clients.matchAll())c.navigate(c.url)});\n',
         { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' } });
     }
-    // 옛 도메인·www로 들어오면 pinda.kr의 같은 경로로 이동 (결제 통보만 예외로 그대로 처리)
-    if (url.hostname !== 'pinda.kr' && !url.pathname.startsWith('/api/pay/feedback')) {
-      return Response.redirect(`${env.BASE_URL || 'https://pinda.kr'}${url.pathname}${url.search}`, 301);
+    // 옛 도메인·www로 들어오면 saju.pinda.kr의 같은 경로로 이동 (결제 통보만 예외로 그대로 처리)
+    if (!SERVE_HOSTS.includes(url.hostname) && !url.pathname.startsWith('/api/pay/feedback')) {
+      return Response.redirect(`${env.BASE_URL || 'https://saju.pinda.kr'}${url.pathname}${url.search}`, 301);
     }
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(c, store, req, url); }

@@ -15,4 +15,4 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://pinda.kr/sitemap.xml
+Sitemap: https://saju.pinda.kr/sitemap.xml

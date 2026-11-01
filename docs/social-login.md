@@ -60,7 +60,7 @@ Apple은 **첫 로그인 때만** 이름을 보내고, 이메일은 "이메일 �
 
 https://developers.kakao.com → 내 애플리케이션 → 핀다AI 앱
 - **REST API 키** → `KAKAO_REST_API_KEY`
-- 카카오 로그인 활성화, Redirect URI: `https://pinda.kr/api/auth/kakao/callback`
+- 카카오 로그인 활성화, Redirect URI: `https://saju.pinda.kr/api/auth/kakao/callback`
 - 동의항목: 닉네임(필수), 이메일(선택)
 - **클라이언트 시크릿**(콘솔 버전에 따라 `앱 → 플랫폼 키 → REST API 키` 또는 `카카오 로그인 → 보안`에 있음): 활성화 상태가 **사용함**이면
   그 코드를 반드시 `KAKAO_CLIENT_SECRET`으로 등록해야 합니다. 등록하지 않거나 값이 다르면 로그인 후 돌아올 때
