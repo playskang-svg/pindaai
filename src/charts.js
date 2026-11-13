@@ -15,15 +15,16 @@ const { Solar, Lunar } = lunarPkg;
 const DST = [['1987-05-10T02:00', '1987-10-11T03:00'], ['1988-05-08T02:00', '1988-10-09T03:00']];
 function parsePerson(p) {
   if (!p?.date) return null;
-  const m = String(p.date).match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})/);
+  const m = String(p.date).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (!m) return null;
   let [y, mo, d] = [+m[1], +m[2], +m[3]];
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1) return null;
   const cal = String(p.calendar || '양력');
   try {
     if (cal.startsWith('음력')) {   // 음력 → 양력 (윤달은 음수 월)
       const s = Lunar.fromYmd(y, cal.includes('윤') ? -mo : mo, d).getSolar();
       [y, mo, d] = [s.getYear(), s.getMonth(), s.getDay()];
-    } else Solar.fromYmd(y, mo, d);  // 잘못된 날짜면 여기서 throw
+    } else if (d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return null;
   } catch { return null; }
   const t = String(p.time || '').match(/(\d{1,2}):(\d{2})/);
   const hasTime = !!t && +t[1] < 24 && +t[2] < 60;
@@ -82,9 +83,14 @@ function relations(items) {   // items: [{label, gan, zhi}]
   return out;
 }
 
-function saju(pp, now) {
+function birthPillars(pp) {
   const [y, mo, d, h, mi] = kstParts(pp.utc);
-  const e = Solar.fromYmdHms(y, mo, d, pp.hasTime ? h : 12, pp.hasTime ? mi : 0, 0).getLunar().getEightChar();
+  return Solar.fromYmdHms(y, mo, d, pp.hasTime ? h : 12, pp.hasTime ? mi : 0, 0).getLunar().getEightChar();
+}
+
+function saju(pp, now) {
+  const [, , , h] = kstParts(pp.utc);
+  const e = birthPillars(pp);
   const cols = [['연주', e.getYear(), e.getYearShiShenGan(), e.getYearShiShenZhi(), e.getYearHideGan()],
     ['월주', e.getMonth(), e.getMonthShiShenGan(), e.getMonthShiShenZhi(), e.getMonthHideGan()],
     ['일주', e.getDay(), e.getDayShiShenGan(), e.getDayShiShenZhi(), e.getDayHideGan()]];
@@ -135,6 +141,40 @@ function shishenOf(day, other) {
   const ea = Math.floor(a / 2), eb = Math.floor(b / 2), same = a % 2 === b % 2;   // 오행: 목0 화1 토2 금3 수4
   const rel = (eb - ea + 5) % 5;   // 0 같음, 1 내가 생함, 2 내가 극함, 3 나를 극함, 4 나를 생함
   return [['比肩', '劫财'], ['食神', '伤官'], ['偏财', '正财'], ['七杀', '正官'], ['偏印', '正印']][rel][same ? 0 : 1];
+}
+
+// 상담에서 사용하는 계산값. 날짜 경계는 서버 위치와 관계없이 한국 시간 기준.
+export function calculateSajuReading(profile, now) {
+  const person = parsePerson(profile);
+  if (!person) return null;
+  const [year, month, day, hour, minute] = kstParts(now);
+  const today = year * 10000 + month * 100 + day;
+  if (person.y * 10000 + person.mo * 100 + person.d > today) return null;
+  const birth = birthPillars(person);
+  const current = Solar.fromYmdHms(year, month, day, hour, minute, 0).getLunar();
+  const pillars = [birth.getYear(), birth.getMonth(), birth.getDay()];
+  if (person.hasTime) pillars.push(birth.getTime());
+  const periods = {
+    day: current.getDayInGanZhi(),
+    month: current.getMonthInGanZhiExact(),
+    year: current.getYearInGanZhiByLiChun(),
+  };
+  return {
+    pillars: pillars.map(gz),
+    hasTime: person.hasTime,
+    dayPillar: birth.getDay(),
+    element: ko(ELEM[birth.getDayGan()]),
+    period: Object.fromEntries(Object.entries(periods).map(([key, pillar]) => [
+      key, { pillar: gz(pillar), relation: ss(shishenOf(birth.getDayGan(), pillar[0])) },
+    ])),
+  };
+}
+
+export function compareDayPillars(mine, other) {
+  return relations([
+    { label: '내 ', gan: mine[0], zhi: mine[1] },
+    { label: '상대 ', gan: other[0], zhi: other[1] },
+  ]);
 }
 
 /* ---------- 자미두수 ---------- */

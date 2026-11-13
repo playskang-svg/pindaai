@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const reading = import('./src/reading.js');
 
 // .env 읽기 (이미 설정된 환경변수가 우선)
 try {
@@ -17,10 +18,6 @@ const env = process.env;
 const PORT = env.PORT || 3000;
 const BASE_URL = (env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const SECURE = BASE_URL.startsWith('https://');
-const MODEL = env.CLAUDE_MODEL || 'claude-opus-5-5';
-const EFFORT = ['low', 'medium', 'high', 'xhigh', 'max'].includes(env.CLAUDE_EFFORT) ? env.CLAUDE_EFFORT : 'medium'; // 생각 깊이 (비용·속도와 비례)
-const MAX_TOKENS = Number(env.CLAUDE_MAX_TOKENS || 16000);   // 생각(thinking) 토큰까지 포함되는 상한 — 낮게 잡으면 답변이 비어서 옴
-const KEY = env.ANTHROPIC_API_KEY;
 const GUEST_LIMIT = Number(env.GUEST_FREE_QUESTIONS ?? 3);
 const MEMBER_FREE = Number(env.MEMBER_FREE_QUESTIONS ?? 7);   // 로그인 회원 무료 질문 수 (이후 이용권 필요)
 const DATA_DIR = path.join(__dirname, 'data');
@@ -42,7 +39,7 @@ const PAYAPP = {
 };
 PAYAPP.enabled = !!(PAYAPP.userId && PAYAPP.linkKey && PAYAPP.linkVal);
 // 결제 기능 스위치: .env에 PAYMENT_ENABLED=true일 때만 이용권 판매 (꺼져 있으면 결제요청·테스트 결제창 모두 차단)
-const PAY_ON = env.PAYMENT_ENABLED === 'true';
+const PAY_ON = false;
 
 // 사업자 정보 (전자상거래법상 유료 서비스 화면에 표시 의무) — .env의 BIZ_* 값
 const BIZ = {
@@ -249,64 +246,6 @@ const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewp
 <button style="width:100%;height:48px;border:0;border-radius:10px;background:#633974;color:#fff;font-size:15px;font-weight:600">결제 완료(테스트)</button>
 <a href="/pay/mock/${o.id}/cancel" style="display:block;margin-top:12px;font-size:13px;color:#71717b">취소하고 돌아가기</a></form>`;
 
-/* ---------- Claude ---------- */
-const TONES = ['차분하고 또렷한 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
-
-function systemPrompt({ tools, tone, profile }) {
-  const p = profile?.date
-    ? `사용자 정보: 이름 ${profile.name || '미입력'}, 양력 ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
-    : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
-  const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
-  return [
-    '당신은 "PindaAI"입니다. 사주·타로·점성술 등으로 고민을 상담하는 한국어 AI 상담사입니다.',
-    `오늘 날짜(한국 시간): ${today}. "올해", "요즘" 같은 표현은 이 날짜를 기준으로 해석하세요.`,
-    `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
-    `말투: ${TONES[tone] ?? TONES[0]}.`,
-    p,
-    '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
-    '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
-    '모바일 화면이므로 3~5개의 짧은 문단 또는 불릿으로 답하세요. 마크다운 기호(**, #)는 쓰지 마세요.',
-  ].join('\n');
-}
-
-// 키가 없으면 데모 응답 (로그인/무료 횟수 흐름은 동일하게 동작)
-function demoReply({ tools, tone, profile, messages }) {
-  const q = messages[messages.length - 1]?.content || '';
-  const who = profile?.name ? profile.name + '님' : '질문자님';
-  const t = ['', '친구처럼 편하게 말해볼게요! ', '결론부터 말할게요. ', '괜찮아요, 천천히 같이 볼게요. '][tone] || '';
-  return `${t}${who}의 질문 "${q}"을(를) ${tools.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. .env에 ANTHROPIC_API_KEY를 넣으면 Claude가 실제로 해석해요.`;
-}
-
-async function chat(body) {
-  if (!KEY) return demoReply(body);
-  // Claude 5 계열은 기본으로 생각(thinking)을 하며 끌 수 없고, effort로 깊이만 조절합니다.
-  // 안전 분류기가 거부하면 서버가 다른 모델로 자동 대체하도록 fallbacks를 켭니다.
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01',
-      'anthropic-beta': 'server-side-fallback-2026-07-01' },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      output_config: { effort: EFFORT },
-      fallbacks: 'default',
-      system: systemPrompt(body),
-      messages: body.messages,
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Anthropic API ${res.status}`);
-  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
-  if (data.stop_reason === 'refusal') return '죄송해요, 이 질문에는 답변을 드리기 어려워요. 다른 고민을 말씀해 주시면 함께 살펴볼게요.';
-  if (!text) {
-    console.error('[claude] 빈 응답', { stop_reason: data.stop_reason, usage: data.usage });
-    return data.stop_reason === 'max_tokens'
-      ? '답변이 너무 길어져 중간에 끊겼어요. 질문을 조금 나눠서 다시 물어봐 주세요.'
-      : '답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-  }
-  return text;
-}
-
 /* ---------- HTTP ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const json = (res, code, obj, headers = {}) => res.writeHead(code, { 'content-type': 'application/json', ...headers }).end(JSON.stringify(obj));
@@ -436,21 +375,9 @@ async function handleApi(req, res, url) {
   }
 
   if (m === 'POST' && p === '/api/chat') {
-    const headers = {};
-    const b = await readBody(req);
-    if (!Array.isArray(b.messages) || !b.messages.length) return json(res, 400, { error: 'messages가 필요합니다.' });
-    if (!me) {
-      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
-      const g = verify(cookies(req).pj_guest) || { c: 0 };
-      if (g.m || g.c >= GUEST_LIMIT) return json(res, 401, { error: 'login_required' });
-      headers['set-cookie'] = cookie('pj_guest', sign({ c: g.c + 1 }), 86400 * 30);
-    } else if (!passActive(me)) {
-      // 회원은 무료 질문 소진 후 이용권 필요
-      if ((me.asked || 0) >= MEMBER_FREE) return json(res, 402, { error: 'pass_required', pass: passInfo(me) });
-      me.asked = (me.asked || 0) + 1; saveUsers();
-    }
-    const reply = await chat({ tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || b.profile, messages: b.messages.slice(-20) });
-    return json(res, 200, { reply, pass: passInfo(me) }, headers);
+    const { consultation } = await reading;
+    const { status, data } = consultation(await readBody(req), me?.profile);
+    return json(res, status, data.error ? data : { ...data, pass: passInfo(me) });
   }
 
   return json(res, 404, { error: 'not_found' });
@@ -492,7 +419,7 @@ http.createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': MIME[path.extname(full)] || 'application/octet-stream' });
   fs.createReadStream(full).pipe(res);
 }).listen(PORT, () => {
-  console.log(`${BASE_URL}  (model: ${MODEL}, effort: ${EFFORT}, max_tokens: ${MAX_TOKENS}, claude key: ${KEY ? 'set' : 'MISSING'})`);
+  console.log(`${BASE_URL} · 만세력 상담`);
   console.log(`로그인: kakao=${PROVIDERS.kakao} google=${PROVIDERS.google} apple=${PROVIDERS.apple} 이메일/아이디=true`);
-  console.log(`결제: ${PAY_ON ? '켜짐' : '꺼짐 (PAYMENT_ENABLED=true로 켜기)'} · 페이앱 ${PAYAPP.enabled ? '연동됨 (feedback: ' + BASE_URL + '/api/pay/feedback)' : '키 없음 → 테스트 결제창 사용'}`);
+  console.log('신규 질문권 판매 일시 중단');
 });

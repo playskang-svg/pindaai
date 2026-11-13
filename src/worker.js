@@ -2,7 +2,7 @@
 // 비밀값은 `wrangler secret put` 으로, 공개 설정은 wrangler.toml [vars] 로 넣습니다.
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
-import { buildCharts } from './charts.js';
+import { consultation } from './reading.js';
 import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 
@@ -23,10 +23,6 @@ function config(rawEnv, url) {
   PAYAPP.enabled = !!(PAYAPP.userId && PAYAPP.linkKey && PAYAPP.linkVal);
   return {
     env, BASE_URL, SECURE: BASE_URL.startsWith('https://'),
-    MODEL: env.CLAUDE_MODEL || 'claude-opus-5-5',
-    EFFORT: ['low', 'medium', 'high', 'xhigh', 'max'].includes(env.CLAUDE_EFFORT) ? env.CLAUDE_EFFORT : 'medium',
-    MAX_TOKENS: Number(env.CLAUDE_MAX_TOKENS || 16000),
-    KEY: env.ANTHROPIC_API_KEY,
     GUEST_LIMIT: Number(env.GUEST_FREE_QUESTIONS ?? 3),
     MEMBER_FREE: Number(env.MEMBER_FREE_QUESTIONS ?? 7),
     PAY_ON: env.PAYMENT_ENABLED === 'true',
@@ -168,26 +164,6 @@ async function recomputePass(store, u) {
     .map(o => ({ id: o.id, left: (o.questions || 0) - (o.used || 0), exp: o.expiresAt || addMonths(o.paidAt, PAID_VALID_MONTHS) }))
     .filter(x => x.left > 0);
   await store.saveUser(u);
-}
-
-// 질문 1회 차감: 무료·보너스 먼저, 그다음 만료가 가장 빠른 구매분. 차감할 게 없으면 null
-// 돌려받을 때 쓰도록 어디서 뺐는지({ free } 또는 { orderId })를 돌려줍니다.
-async function consumeQuestion(c, store, u) {
-  if ((u.asked || 0) < freeTotal(c, u)) { u.asked = (u.asked || 0) + 1; await store.saveUser(u); return { free: true }; }
-  for (const cr of activeCredits(u)) {
-    const o = await store.order(cr.id);
-    if (!o || o.state !== 'paid' || (o.used || 0) >= o.questions || new Date(o.expiresAt) <= new Date()) continue;
-    o.used = (o.used || 0) + 1; await store.saveOrder(o);
-    await recomputePass(store, u);
-    return { orderId: o.id };
-  }
-  return null;
-}
-// 답변을 못 만들었으면 차감한 1회를 되돌림
-async function refundQuestion(store, u, used) {
-  if (used.free) { u.asked = Math.max(0, (u.asked || 0) - 1); await store.saveUser(u); return; }
-  const o = await store.order(used.orderId);
-  if (o) { o.used = Math.max(0, (o.used || 0) - 1); await store.saveOrder(o); await recomputePass(store, u); }
 }
 
 async function upsertOAuthUser(store, provider, providerId, { email, name }) {
@@ -362,133 +338,7 @@ const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewp
 <button style="width:100%;height:48px;border:0;border-radius:10px;background:#633974;color:#fff;font-size:15px;font-weight:600">결제 완료(테스트)</button>
 <a href="/pay/mock/${o.id}/cancel" style="display:block;margin-top:12px;font-size:13px;color:#71717b">취소하고 돌아가기</a></form>`;
 
-/* ---------- Claude ---------- */
-const CALENDARS = ['양력', '음력', '음력(윤달)'];
-const TONES = ['전문가답게 차분하고 확신 있는 말투', '친구처럼 편하고 친근한 말투', '핵심만 짚는 직설적인 말투', '다정하게 위로하는 따뜻한 말투'];
-
-const cal = v => CALENDARS.includes(v) ? v : '양력';
-// 답변 첫 단어로 부를 호칭: 프로필 이름 → 계정 이름(카카오 닉네임 등) → "질문자님". 이메일·아이디처럼 보이는 값은 쓰지 않음
-function addressOf({ profile, userName }) {
-  for (const raw of [profile?.name, userName]) {
-    const n = String(raw || '').replace(/[\s"'`<>{}\[\]\\]+/g, ' ').trim().replace(/\s*님$/, '').slice(0, 12).trim();
-    if (n && !/[@\d]{3,}|@/.test(n)) return n + '님';
-  }
-  return '질문자님';
-}
-function systemPrompt({ tools, tone, profile, partner, userName, messages = [] }) {
-  const addr = addressOf({ profile, userName });
-  // 만세력·명반·출생차트·주역 괘는 코드로 계산 (AI가 직접 계산하면 틀릴 수 있음)
-  let charts = '';
-  try { charts = buildCharts({ tools, profile, partner, question: [...messages].reverse().find(m => m.role === 'user')?.content || '' }); }
-  catch (e) { console.error('[charts]', e); }
-  const p = profile?.date
-    ? `사용자 정보: 이름 ${profile.name || '미입력'}, ${cal(profile.calendar)} ${profile.date} ${profile.time || ''}, 성별 ${profile.gender || '미입력'}.`
-    : '사용자 프로필은 아직 입력되지 않았습니다. 필요하면 생년월일시를 물어보세요.';
-  // 궁합 상대 정보 (화면의 궁합 입력 창에서 받음)
-  const q = partner?.date
-    ? `궁합 상대: 이름 ${partner.name || '상대'}, ${cal(partner.calendar)} ${partner.date} ${partner.time || '태어난 시간 모름'}, 성별 ${partner.gender || '미입력'}, 관계 ${partner.relation || '미입력'}. 사용자와 이 사람의 궁합을 두 사람의 정보를 함께 비교해 풀이하세요. 잘 맞는 점, 부딪히기 쉬운 점, 관계를 좋게 만드는 조언을 포함하세요.`
-    : '';
-  const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' }).format(new Date());
-  // 근거는 질문에 직접 걸리는 것만 골라서 (전부 나열하면 길고 산만해짐)
-  const detail = [
-    tools.includes('사주') && '사주 근거 고르기: 원국·일간·오행·십성·용신·대운·세운 중 이 질문의 답을 실제로 좌우하는 것만 고르세요. 각 근거는 "어떤 글자 때문에 → 그래서 이렇다"로 짚으세요.',
-    tools.includes('자미두수') && '자미두수 근거 고르기: 명궁 주성, 질문과 관련된 궁(연애는 부처궁, 돈은 재백궁, 일은 관록궁, 건강은 질액궁 등), 사화, 지금 대한·올해 유년 중 답을 좌우하는 것만 고르고, 어떤 별 때문인지 근거를 짚으세요.',
-  ].filter(Boolean);
-  return [
-    '당신은 "PindaAI"입니다. 사주·타로·점성술 등으로 고민을 상담하는 한국어 AI 상담사입니다.',
-    `오늘 날짜(한국 시간): ${today}. "올해", "요즘" 같은 표현은 이 날짜를 기준으로 해석하세요.`,
-    `사용 도구: ${tools.join(', ')}. 사용자가 화면에서 이미 고른 도구이므로 어떤 도구를 쓸지 되묻지 말고 이 관점으로 바로 해석하세요.`,
-    `말투: ${TONES[tone] ?? TONES[0]}.`,
-    `호칭(필수): 모든 답변은 첫 단어를 "${addr},"로 시작하세요. 사용자를 부르며 바로 본론으로 들어갑니다(예: "${addr}, 결론부터 말씀드리면 올해 이직은 하반기가 맞습니다."). 본문 중간에도 필요할 때 "${addr}"으로 부르고, "당신"이나 "너"라고 부르지 마세요.`,
-    '구성(가장 중요): 첫 두 문장에 질문에 대한 결론을 바로 말하세요(예: "결론부터 말씀드리면, 올해 이직은 하반기가 맞습니다."). 그다음 그 결론의 근거를 핵심만 2~4개 짚고, 마지막에 지금 할 일 한두 가지로 마무리하세요. 질문과 직접 관계없는 항목은 과감히 빼세요.',
-    '분량: 짧고 임팩트 있게. 전체 600~900자 안팎, 소제목은 3~5개까지. 같은 말을 반복하지 말고, 한 문장에 한 가지 뜻만 담으세요.',
-    '화법: 오래 상담해 온 전문가가 마주 앉아 명식을 짚어 주듯, 차분하고 확신 있게 말하세요. "여기 보시면 ~이 있죠. 그래서 ~입니다"처럼 근거를 가리키며 말하고, "~할 수 있습니다", "~일 수도 있어요" 같은 흐릿한 표현은 피하세요. 단정할 수 없는 부분만 그 이유와 함께 분명히 구분하세요.',
-    '쉽게: 처음 접하는 사람도 술술 읽히게. 전문 용어는 쓰되 처음 나올 때 바로 일상어로 풀고(예: "편관, 쉽게 말해 나를 몰아붙이는 상사 같은 기운"), 연애·직장·돈 같은 생활 장면에 빗대세요.',
-    '분위기: 시원시원한 구어체. 가벼운 비유는 답변당 한두 번이면 충분합니다(과한 농담은 신뢰를 떨어뜨림). 비꼬거나 놀리는 말은 하지 말고, 사별·질병·이별처럼 무거운 고민에서는 농담을 빼세요.',
-    '냉정함: 좋은 건 좋다고, 나쁜 건 나쁘다고 분명히 말하세요. 약점·위험한 시기·안 맞는 궁합·가능성이 낮은 기대는 돌려 말하거나 좋은 말로 덮지 말고, 왜 그런지와 무엇을 조심해야 하는지 구체적으로 짚으세요. 어떤 말투를 고르든 이 원칙은 같습니다(말투는 표현의 온도만 바꿉니다). 다만 겁을 주거나 단정적인 저주처럼 말하지는 마세요.',
-    ...detail,
-    p,
-    q,
-    charts && `아래는 서버가 만세력·자미두수 명반·천문 계산·동전 던지기로 정확히 계산한 결과입니다. 원국 글자, 십성, 오행 개수, 합·충·형·파·해, 대운·세운, 명반의 별 배치·사화·대한·유년, 행성 위치·상승궁·각, 주역 괘는 반드시 이 값만 그대로 쓰세요. 직접 다시 계산하거나 여기에 없는 글자·별·관계·각을 지어내지 마세요(예: 목록에 없는 충이나 합을 말하지 않기). 용신·기신, 격국, 성향 같은 해석은 이 값을 근거로 판단하세요. 주역 괘사·효사는 원문이 확실할 때만 인용하고, 아니면 뜻만 설명하세요. 계산 결과 안의 "참고·주의" 문구가 있으면 그 불확실성을 사용자에게도 밝히세요.\n<계산 결과>\n${charts}\n</계산 결과>`,
-    '태어난 시간을 모르면 시주·명궁처럼 시간에 따라 달라지는 부분은 확실하지 않다고 밝히고 그 부분은 가볍게 다루세요.',
-    '생년월일시·성별처럼 해석에 꼭 필요한 정보가 없을 때만 한 번에 모아서 짧게 물어보고, 있으면 바로 풀이하세요.',
-    '해석은 참고용이며 의료·법률·투자 판단을 대신하지 않는다고 필요할 때 짧게 알려주세요.',
-    '모바일 화면이므로 근거마다 짧은 소제목 한 줄(예: "📌 일지에 앉은 편관")을 두고, 한 문단은 2~3문장을 넘기지 마세요. 맨 앞의 결론에는 소제목 없이 바로 시작하세요.',
-    '강조: 핵심 단어나 짧은 구절은 **굵게**(별표 두 개로 감싸기), 꼭 기억해야 할 조언·경고 문장은 __밑줄__(밑줄 두 개로 감싸기)로 표시하세요. 굵게는 한 답변에 5~10곳, 밑줄은 1~3곳 정도로 아껴 쓰세요. 이 두 가지 외의 마크다운(#, 표, 링크, 목록 기호 -)은 쓰지 마세요.',
-  ].filter(Boolean).join('\n');
-}
-// 브라우저에서 온 프로필/궁합 정보는 문자열로만, 길이 제한
 const cleanPerson = x => x && typeof x === 'object' ? Object.fromEntries(['name', 'date', 'calendar', 'time', 'gender', 'relation'].map(k => [k, String(x[k] || '').slice(0, 30)])) : null;
-
-// 키가 없으면 데모 응답 (로그인/무료 횟수 흐름은 동일하게 동작)
-function demoReply({ tools, tone, profile, userName, messages }) {
-  const q = messages[messages.length - 1]?.content || '';
-  const who = addressOf({ profile, userName });
-  const t = ['', '친구처럼 편하게 말해볼게요! ', '결론부터 말할게요. ', '괜찮아요, 천천히 같이 볼게요. '][tone] || '';
-  return `${who}, ${t}${who}의 질문 "${q}"을(를) ${tools.join(', ')} 관점에서 살펴봤어요.\n\n• 큰 흐름: 지금은 준비하고 정리하는 시기에 가까워요.\n• 기회: 하반기로 갈수록 선택지가 또렷해져요.\n• 조언: 한 번에 결정하기보다 두 가지 안을 비교해 보세요.\n\n※ 데모 응답입니다. ANTHROPIC_API_KEY를 넣으면 Claude가 실제로 해석해요.`;
-}
-
-async function chat(c, body) {
-  if (!c.KEY) return demoReply(body);
-  // Claude 5 계열은 기본으로 생각(thinking)을 하며 끌 수 없고, effort로 깊이만 조절합니다.
-  // 안전 분류기가 거부하면 서버가 다른 모델로 자동 대체하도록 fallbacks를 켭니다.
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': c.KEY, 'anthropic-version': '2023-06-01',
-      'anthropic-beta': 'server-side-fallback-2026-07-01' },
-    body: JSON.stringify({
-      model: c.MODEL,
-      max_tokens: c.MAX_TOKENS,
-      output_config: { effort: c.EFFORT },
-      fallbacks: 'default',
-      system: systemPrompt(body),
-      messages: body.messages,
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Anthropic API ${res.status}`);
-  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
-  const addr = addressOf(body);
-  if (data.stop_reason === 'refusal') return `${addr}, 죄송해요. 이 질문에는 답변을 드리기 어려워요. 다른 고민을 말씀해 주시면 함께 살펴볼게요.`;
-  if (!text) {
-    console.error('[claude] 빈 응답', { stop_reason: data.stop_reason, usage: data.usage });
-    return data.stop_reason === 'max_tokens'
-      ? '답변이 너무 길어져 중간에 끊겼어요. 질문을 조금 나눠서 다시 물어봐 주세요.'
-      : '답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-  }
-  return text.startsWith(addr.replace(/님$/, '')) ? text : `${addr}, ${text}`;   // 호칭으로 시작하지 않으면 붙여서 보장
-}
-
-// 방금 답변에 이어 물어볼 만한 질문 2~3개. 빠르고 싸게(작은 모델·짧은 출력) 뽑고, 실패하면 빈 배열
-async function suggestFollowups(c, body, reply) {
-  if (!c.KEY || !reply) return [];
-  const lastQ = [...body.messages].reverse().find(m => m.role === 'user')?.content || '';
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': c.KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: 'claude-haiku-5-5',
-        max_tokens: 300,
-        output_config: { effort: 'low' },
-        system: [
-          '당신은 사주·타로·운세 상담 서비스의 "다음 질문 추천" 도우미입니다.',
-          '방금 오간 상담을 보고, 사용자가 자연스럽게 이어서 궁금해할 질문 3개를 만드세요.',
-          '규칙: 각 질문은 25자 이내의 한국어 반말 또는 평어 질문 한 문장. 사용자가 그대로 눌러서 보낼 수 있는 형태.',
-          '방금 받은 답변과 내용이 겹치지 않고, 서로도 겹치지 않게 서로 다른 방향으로.',
-          '출력은 JSON 배열만. 예: ["올해 이직운은 어때?","나랑 맞는 사람 유형은?","조심할 시기는 언제야?"]',
-          '설명·머리말·코드블록 없이 JSON 배열만 출력하세요.',
-        ].join('\n'),
-        messages: [{ role: 'user', content: `[사용자 질문]\n${lastQ.slice(0, 500)}\n\n[상담 답변]\n${reply.slice(0, 1500)}` }],
-      }),
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-    const arr = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
-    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 3) : [];
-  } catch { return []; }
-}
 
 /* ---------- HTTP ---------- */
 // set-cookie는 여러 개가 필요할 수 있어 배열을 허용합니다 (Headers.append)
@@ -511,7 +361,7 @@ async function handleApi(c, store, req, url) {
   const p = url.pathname, m = req.method;
   const me = await currentUser(c, store, req);
 
-  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON });
+  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON, appBonusEnabled: c.APP_BONUS > 0 });
 
   const start = p.match(/^\/api\/auth\/(kakao|google|apple)\/start$/);
   if (m === 'GET' && start) {
@@ -732,27 +582,8 @@ async function handleApi(c, store, req, url) {
   }
 
   if (m === 'POST' && p === '/api/chat') {
-    const headers = {};
-    const b = await readBody(req);
-    if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: 'messages가 필요합니다.' });
-    let used = null;
-    if (!me) {
-      // 비로그인은 무료 질문 수만큼만 (서명된 쿠키로 셈, 답변 성공 때만 쿠키가 나가므로 실패는 안 셈). 한 번 로그인했던 브라우저(m=1)는 로그인해야 함
-      const g = verify(c, cookies(req).pj_guest) || { c: 0 };
-      if (g.m || g.c >= c.GUEST_LIMIT) return json(401, { error: 'login_required' });
-      headers['set-cookie'] = cookie(c, 'pj_guest', sign(c, { c: g.c + 1 }), 86400 * 30);
-    } else if (!passActive(me)) {
-      // 회원은 무료 질문 소진 후 이용권 필요
-      used = await consumeQuestion(c, store, me);
-      if (!used) return json(402, { error: 'pass_required', pass: passInfo(c, me) });
-    }
-    const body = { tools: b.tools || [], tone: b.tone | 0, profile: me?.profile || cleanPerson(b.profile), partner: cleanPerson(b.partner), userName: me?.name || null, messages: b.messages.slice(-20) };
-    let reply;
-    try { reply = await chat(c, body); }
-    catch (e) { if (used) await refundQuestion(store, me, used); throw e; }
-    // 이어서 물어볼 만한 질문 2~3개 제안 (실패해도 답변에는 영향 없음)
-    const followups = await suggestFollowups(c, body, reply);
-    return json(200, { reply, followups, pass: passInfo(c, me) }, headers);
+    const { status, data } = consultation(await readBody(req), me?.profile);
+    return json(status, data.error ? data : { ...data, pass: passInfo(c, me) });
   }
 
   return json(404, { error: 'not_found' });
