@@ -229,7 +229,9 @@ textarea::placeholder{color:var(--disabled)}
 .opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text2)}
 .opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
-.send:disabled{opacity:.4}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.send:disabled,.send.off{opacity:.4}
+.hero .stage{cursor:pointer}.hero p.how{font-size:13px;color:var(--text2);letter-spacing:0;line-height:1.55;max-width:340px}
+@keyframes nudge{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 3px #8b4fa5}}textarea.nudge{animation:nudge .9s ease 2}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 /* 대화를 읽으며 위로 스크롤하면 입력창이 아래로 숨고, 맨 아래까지 내려오면 다시 올라옴 */
 .composer,.foot{max-height:420px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease,padding .28s ease}
 body.dockHide .composer,body.dockHide .foot{max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;overflow:hidden;pointer-events:none}
@@ -393,9 +395,10 @@ body.shared .composer,body.shared .chips{display:none}
 
   <main id="main">
     <section class="hero">
-      <div class="stage"><div class="orb"></div></div>
+      <div class="stage" id="heroStage" role="button" tabindex="0" aria-label="입력창으로 가서 바로 물어보기"><div class="orb"></div></div>
       <h2><span class="brand">핀다AI</span>에서 운명을 들여다봐요</h2>
       <p>만세력으로 보는 무료 사주 · 궁합</p>
+      <p class="how">아래 버튼을 누르거나 입력창에 생년월일과 궁금한 것을 쓰면 사주 풀이를 무료로 바로 보여드려요</p>
       <a class="appBanner appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 <b>안드로이드 앱 다운로드</b></a>
       <button class="tip" id="profileTip">💡 처음이라면 <b>프로필을 한 번만 등록</b>해 두세요<br>매번 생년월일 입력 없이 편하게 물어볼 수 있어요</button>
     </section>
@@ -416,7 +419,7 @@ body.shared .composer,body.shared .chips{display:none}
     <button class="profile" id="profileBtn">👤 <span id="profileLabel">프로필</span> ＋</button>
     <textarea id="input" rows="2" maxlength="2000" placeholder="양력 1990년 3월 15일 07시 30분 · 질문을 입력하세요"></textarea>
     <div class="row">
-      <button class="send" id="send" disabled aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      <button class="send off" id="send" aria-disabled="true" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
   </div>
   <button class="dockBtn" id="dockBtn">✏️ 이어서 질문하기</button>
@@ -845,10 +848,13 @@ $('#shuffle').onclick=()=>{$('#input').value=SUGGEST[Math.floor(Math.random()*SU
 
 // input
 const input=$('#input'),send=$('#send');
-function sync(){send.disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
+function sync(){const off=!input.value.trim();send.classList.toggle('off',off);send.setAttribute('aria-disabled',off);input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
 input.oninput=sync;
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}};
-send.onclick=submit;
+send.onclick=()=>{if(!input.value.trim()){nudgeInput();return}submit()};
+// 빈 입력에서 전송·그림을 누르면 입력창으로 안내(무반응 클릭 방지)
+function nudgeInput(){input.focus();input.classList.remove('nudge');void input.offsetWidth;input.classList.add('nudge')}
+const heroStage=document.getElementById('heroStage');if(heroStage){heroStage.onclick=nudgeInput;heroStage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nudgeInput()}}}
 
 /* ---------- 답변 뒤 추천 질문: 누르면 바로 이어서 질문 ---------- */
 function clearFollowups(){$('#msgs').querySelectorAll('.followups,.shareBar.bottom').forEach(e=>e.remove())}
