@@ -1,7 +1,8 @@
 // 개편 1차 라우트 묶음. worker.js 는 이 함수 하나만 부르고, 해당 없는 주소면 null 을 돌려받아 기존 처리로 넘어간다.
 //   화면: /  /ilju  /ilju/<id>  /gunghap  /g/<token>  (/welcome 은 옮겨 간 채팅 화면 /ask 로)
 //   API : POST /api/ilju/card  /api/gunghap/invite  /api/gunghap/match   (생년월일은 계산에만 쓰고 저장·기록하지 않음)
-//   기타: /img/ilju/<id>.webp(그림 없으면 팔레트 SVG)  /og/ilju/<id>.png  /sitemap.xml(도감 주소 추가)  /blog/<글>(하단 도감 링크)
+//   기타: /img/ilju/<id>.webp(그림 없으면 팔레트 SVG)  /img/thumb/(ilju|stem)/<id>.webp(작은 그림, 없으면 원본)
+//         /og/ilju/<id>.png(그림 합성 카드)  /sitemap.xml(도감 주소 추가)  /blog/<글>(하단 도감 링크)
 import { characters, findCharacter, meta } from '../ilju/data.js';
 import { readBirth, chemistry, makeInvite, readInvite, cleanNick } from '../ilju/calc.js';
 import { iljuArtSvg } from '../ilju/art.js';
@@ -56,7 +57,7 @@ export function blogBlock(slug) {
   return `<aside class="pinda-ilju" style="margin:28px 0;padding:18px;border:1px solid #e3d5bb;border-radius:16px;background:#fffaf0;color:#2b2420">
 <h2 style="margin:0 0 6px;font-size:19px">내 일주 캐릭터는 누구일까요?</h2>
 <p style="margin:0 0 12px;font-size:15px;color:#5b4d41">생년월일만 넣으면 60갑자 일주 캐릭터 가운데 내 캐릭터 카드를 무료로 보여드려요.</p>
-${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">${links.map(c => `<a href="/ilju/${c.id}" style="${pill}">${c.ko}일주 · ${esc(c.name)}</a>`).join('')}</p>` : ''}
+${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">${links.map(c => `<a href="/ilju/${c.id}" style="${pill};display:inline-flex;align-items:center;gap:7px;padding:4px 13px 4px 4px"><img src="/img/thumb/ilju/${c.id}.webp" alt="" width="36" height="36" loading="lazy" decoding="async" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin:0;display:block">${c.ko}일주 · ${esc(c.name)}</a>`).join('')}</p>` : ''}
 <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><a href="/" style="${btn}">내 캐릭터 카드 보기</a><a href="/ilju" style="${pill}">일주 도감 60명 보기</a>${gung ? `<a href="/gunghap" style="${pill}">💌 궁합 초대 보내기</a>` : ''}</p>
 </aside>`;
 }
@@ -69,12 +70,15 @@ export function sitemapExtra(origin) {
     ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
 }
 
-const imgKnown = new Map();   // 실제 그림 파일이 있는지 (인스턴스 단위로 기억)
+// 정적 그림 파일이 있으면 그 응답을, 없으면(SPA 대체 화면이 오면) null
 async function assetImage(env, url, path) {
   if (!env.ASSETS) return null;
   const r = await env.ASSETS.fetch(new Request(new URL(path, url)));
   return r.ok && (r.headers.get('content-type') || '').startsWith('image/') ? r : null;
 }
+// 그림은 하루 동안 브라우저에 두게 함 (정적 파일 기본값은 매번 재확인이라, Worker 를 거치면 매번 통째로 다시 받게 됨)
+const cachedImage = r => new Response(r.body, { headers: { 'content-type': r.headers.get('content-type'), 'cache-control': 'public, max-age=86400' } });
+const placeholder = c => new Response(iljuArtSvg(c), { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 
 export async function handleRevamp({ req, env, ctx, url, origin, secret, renderPng }) {
   const p = url.pathname, m = req.method;
@@ -123,8 +127,7 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     const c = findCharacter(il[1]);
     if (!c) return notFound(origin, '일주 캐릭터');
     if (p !== `/ilju/${c.id}`) return moved(`/ilju/${c.id}`);   // 한글·한자·다른 표기로 들어오면 대표 주소로
-    if (!imgKnown.has(c.id)) imgKnown.set(c.id, !!(await assetImage(env, url, `/img/ilju/${c.id}.webp`).catch(() => null)));
-    return html(renderIljuDetail(c, { origin, hasImage: imgKnown.get(c.id) }));
+    return html(renderIljuDetail(c, { origin }));
   }
   if (p === '/gunghap/') return moved('/gunghap');
   if (p === '/gunghap') return html(renderGunghap({ origin }));
@@ -146,16 +149,25 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     const c = findCharacter(im[1]);
     if (!c) return new Response('Not found', { status: 404 });
     const real = im[2] === 'webp' ? await assetImage(env, url, p).catch(() => null) : null;
-    if (real) return real;
-    return new Response(iljuArtSvg(c), { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });   // 그림이 올라오면 바로 바뀌게 짧게
+    return real ? cachedImage(real) : placeholder(c);   // 자리표시는 그림이 올라오면 바로 바뀌게 짧게
   }
-  const og = p.match(/^\/og\/ilju\/([a-z0-9-]{3,25})\.png$/);
+  // 작은 그림(목록·케미 카드·천간 얼굴): public/img/thumb/… 에 있으면 그것, 없으면 원본 그림, 그것도 없으면 자리표시
+  const th = p.match(/^\/img\/thumb\/(ilju|stem)\/([a-z0-9-]{2,25})\.webp$/);
+  if (th) {
+    const real = await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/${th[1]}/${th[2]}.webp`).catch(() => null);
+    if (real) return cachedImage(real);
+    const c = th[1] === 'ilju' && findCharacter(th[2]);
+    return c ? placeholder(c) : new Response('Not found', { status: 404 });
+  }
+  // 캐릭터별 OG 카드: 그림을 합성해 미리 만들어 둔 파일(public/og/ilju/<id>.jpg)이 있으면 그것을, 없으면 글자 카드를 즉석에서 그림
+  // (Worker 의 그림 엔진은 webp 를 그리지 못해 즉석 합성은 하지 않음 — docs/revamp/SITE-NOTES.md 5절)
+  const og = p.match(/^\/og\/ilju\/([a-z0-9-]{3,25})\.(?:png|jpg)$/);
   if (og) {
     const c = findCharacter(og[1]);
     if (!c) return new Response('Not found', { status: 404 });
     try {
-      const real = await assetImage(env, url, p);   // 미리 만들어 둔 파일(public/og/ilju/<id>.png)이 있으면 그것부터
-      if (real) return real;
+      const real = await assetImage(env, url, `/og/ilju/${c.id}.jpg`) || await assetImage(env, url, `/og/ilju/${c.id}.png`);
+      if (real) return cachedImage(real);
       const cache = globalThis.caches?.default, hit = cache && await cache.match(req);
       if (hit) return hit;
       const res = new Response(await renderPng(iljuOgTree(c), ctx), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });

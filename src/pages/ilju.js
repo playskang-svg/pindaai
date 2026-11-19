@@ -1,7 +1,7 @@
 // 일주 도감: /ilju (60 목록), /ilju/<id> (캐릭터 상세). 검색엔진이 바로 읽는 완성 HTML.
 import { characters, stems, chemistryOf, siblings, neighbors, meta, STEMS_H, BR_H, josa } from '../ilju/data.js';
-import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, SITE, DISCLAIMER } from './layout.js';
-import { renderMd } from './md.js';
+import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER } from './layout.js';
+import { renderMd, splitPage } from './md.js';
 
 const PUBLISHED = '2026-11-19';
 const modified = () => (meta.generatedAt || PUBLISHED).slice(0, 10);
@@ -9,12 +9,20 @@ const ORG = origin => ({ '@type': 'Organization', name: '핀다AI', url: origin 
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 const no = c => String(c.index + 1).padStart(2, '0');
 const pt = (w, a, b) => josa(String(w), a, b).slice(String(w).length);   // 받침에 맞는 조사만
+// 목차 칩에 쓸 짧은 이름: "갑술일주 성격, 마른 땅에 선 거목" → "성격", "갑술일주 여자는 단단하고…" → "여자"
+function tocLabel(text, ko) {
+  const t = text.replace(new RegExp('^' + ko + '\\s*일주\\s*'), '').split(/[,:]/)[0].trim() || text;
+  return t.length <= 9 ? t : t.split(/\s+/)[0].replace(/(는|은|의|이|가)$/, '') || t;
+}
+export const OG_VERSION = 2;   // OG 카드 디자인이 바뀌면 올림 (SNS·엣지 캐시를 새로 받게)
 // 블로그 관련 글 (일간 오행에 맞는 글 + 일주 궁합 글)
 const BLOG_BY_EL = { 목: ['saju-ilgan-wood', '갑목·을목 일간 성격'], 화: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'], 토: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'],
   금: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'], 수: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'] };
 
-export const charCard = (c, tag = '') => `<a class="ch" href="/ilju/${c.id}" style="${paletteStyle(c.palette)}">${tag ? `<em>${esc(tag)}</em>` : ''}
-<span class="medal" aria-hidden="true">${c.ganji}</span><b>${esc(c.name)}</b><span>${c.ko}일주 · ${esc(c.animal)}</span></a>`;
+// 목록용 캐릭터 카드: 작은 그림(384px, 화면에 보일 때만 불러옴) + 이름
+export const charCard = (c, tag = '', opts) => `<a class="ch" href="/ilju/${c.id}" style="${paletteStyle(c.palette)}"><img class="th" src="${thumbSrc(c, opts)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">${tag ? `<em>${esc(tag)}</em>` : ''}
+<span class="tx"><b>${esc(c.name)}</b><small>${c.ko}일주 · ${esc(c.animal)}<i>${c.ganji}</i></small></span></a>`;
+const stemAvatar = st => `<img class="avatar" src="${stemSrc(st)}" alt="${esc(st.title)} (${st.stem}${st.element} 캐릭터)" width="192" height="192" loading="lazy" decoding="async">`;
 
 /* ---------- /ilju ---------- */
 export function renderIljuIndex(opts = {}) {
@@ -23,9 +31,9 @@ export function renderIljuIndex(opts = {}) {
   const description = '갑자일주부터 계해일주까지 60갑자 일주를 60명의 설화풍 캐릭터로 풀었어요. 생년월일만 넣으면 내 일주 캐릭터와 성격, 잘 맞는 일주를 무료로 확인할 수 있어요.';
   const groups = stems.map(st => {
     const list = characters.filter(c => c.si === st.index);
-    return `<section id="${STEMS_H[st.index]}" style="${paletteStyle(st.palette)}"><h2>${st.stem}(${st.hanja}) 일간 · ${esc(st.title)}</h2>
-<p><small>${st.yinyang}${st.element} · ${esc(st.motif || '')}${st.voice.tone ? ` · 말투는 ${esc(st.voice.tone)}` : ''}</small></p>
-<div class="grid">${list.map(c => charCard(c, c.provisional ? '준비 중' : '')).join('')}</div></section>`;
+    return `<section id="${STEMS_H[st.index]}" style="${paletteStyle(st.palette)}"><div class="stemhead">${stemAvatar(st)}<div><h2>${st.stem}(${st.hanja}) 일간 · ${esc(st.title)}</h2>
+<p><small>${st.yinyang}${st.element} · ${esc(st.motif || '')}${st.voice.tone ? ` · 말투는 ${esc(st.voice.tone)}` : ''}</small></p></div></div>
+<div class="grid">${list.map(c => charCard(c, c.provisional ? '준비 중' : '', opts)).join('')}</div></section>`;
   }).join('\n');
   const body = `<p class="crumb"><a href="/">홈</a> › 일주 도감</p>
 <section class="hero"><p class="eyebrow">핀다 일주 도감</p><h1>일주 도감: 60갑자 캐릭터 60명</h1>
@@ -47,41 +55,52 @@ ${groups}
 }
 
 /* ---------- /ilju/<id> ---------- */
-export function iljuFaq(c) {
+// 본문(md)에 "자주 묻는 질문"이 있으면 그 질문을 앞에 두고, 데이터로 만드는 기본 질문 가운데 겹치지 않는 것만 덧붙인다
+export function iljuFaq(c, written = []) {
   const chem = chemistryOf(c);
   const bestNames = chem.best.map(x => `${x.ko}일주(${x.name})`).join(', ');
-  return [
+  const base = [
     [`${c.ko}일주는 어떤 성격인가요?`, `전통 명리에서 ${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${c.yinyang}${c.element})이 일지 ${c.branch}(${c.branchElement}) 위에 앉은 일주예요. 핀다 일주 도감에서는 ${c.strengths.join(', ')} 같은 면을 강점으로 풀이해요. 같은 일주라도 태어난 해·달·시간에 따라 달라질 수 있어요.`],
     [`${c.ko}일주가 살피면 좋은 점은 무엇인가요?`, `${c.cautions.join(', ')} 같은 점을 살피면 좋다고 봐요. 단점이라기보다 강점이 지나칠 때 나타나는 모습으로 이해하면 돼요.`],
     ...(bestNames ? [[`${c.ko}일주와 잘 맞는 일주는 무엇인가요?`, `${bestNames}와 호흡이 잘 맞는 편으로 봐요. ${chem.why} 궁합은 일주 하나로 정해지지 않으니 참고로만 봐 주세요.`]] : []),
     [`내 일주가 ${c.ko}인지 어떻게 확인하나요?`, '이 페이지 위쪽 입력창에 생년월일을 넣으면 만세력으로 일주를 계산해 캐릭터 카드를 보여드려요. 태어난 시간을 몰라도 일주는 확인할 수 있어요. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요.'],
   ];
+  if (!written.length) return base;
+  const seen = new Set(written.map(([q]) => q.replace(/\s/g, '')));
+  return [...written, ...base.slice(2).filter(([q]) => !seen.has(q.replace(/\s/g, '')))];   // 성격·살필 점은 본문이 이미 자세히 다룸
 }
 
 export function renderIljuDetail(c, opts = {}) {
   const origin = opts.origin || SITE, url = `${origin}/ilju/${c.id}`;
-  const st = c.stemInfo, chem = chemistryOf(c), sib = siblings(c), nb = neighbors(c), faq = iljuFaq(c);
+  const st = c.stemInfo, chem = chemistryOf(c), sib = siblings(c), nb = neighbors(c);
+  const doc = c.page ? splitPage(c.page) : { body: '', intro: '', faqs: [] };   // 작성된 도감 본문 (content/ilju/pages/<id>.md)
+  const faq = iljuFaq(c, doc.faqs);
+  const toc = [];
+  const prose = doc.body ? renderMd(doc.body, { toc }) : '';
   const title = `${c.ko}일주(${c.ganji}) 성격·연애·궁합 | ${c.name} - 핀다 일주 도감`;
-  const description = cut(`${c.ko}일주(${c.ganji})는 ${c.nickname}. 강점은 ${c.strengths.slice(0, 2).join(', ')}. 잘 맞는 일주와 살필 점, 내 일주 캐릭터 확인까지 한 번에 보세요.`, 155);
-  const ogImage = `${origin}/og/ilju/${c.id}.png?v=1`;
+  const description = doc.intro.length > 40 ? cut(doc.intro, 155)
+    : cut(`${c.ko}일주(${c.ganji})는 ${c.nickname}. 강점은 ${c.strengths.slice(0, 2).join(', ')}. 잘 맞는 일주와 살필 점, 내 일주 캐릭터 확인까지 한 번에 보세요.`, 155);
+  const ogImage = `${origin}/og/ilju/${c.id}.jpg?v=${OG_VERSION}`;   // 그림 합성 카드(정적 파일). 파일이 없으면 Worker 가 글자 카드를 대신 내보냄
   const art = artSrc(c, opts);
   const says = [...(st.voice.samples || [])].slice(0, 3);
   const defaultBody = `<p>${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${STEMS_H[c.si]}, ${c.yinyang}${c.element})이 일지 ${c.branch}(${BR_H[c.bi]}, ${c.branchElement}) 위에 앉은 일주예요. 핀다 일주 도감은 이 기운을 「${esc(c.name)}」${pt(c.name, '이라는', '라는')} 캐릭터로 그렸어요. ${esc(st.title)}${pt(st.title, '은', '는')} ${esc(st.motif || st.element)}의 기운을 닮았고, ${esc(c.branchInfo.time)}의 ${esc(c.animal)}${pt(c.animal, '이', '가')} 곁을 지켜요.</p>
 <p>${esc(c.name)}의 가장 큰 강점은 ${esc(c.strengths[0])}${pt(c.strengths[0], '이에요', '예요')}. ${c.strengths.length > 1 ? `여기에 ${esc(c.strengths.slice(1).join(', '))}도 함께 갖춘 편으로 봐요.` : ''} 반대로 ${esc(c.cautions[0])} 같은 점은 미리 살펴 두면 좋아요.</p>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/ilju">일주 도감</a> › ${c.ko}일주</p>
-<section class="hero"><p class="eyebrow">일주 도감 No.${no(c)} · ${c.ganji} · ${c.yinyang}${c.element} × ${c.branchElement}</p>
+<section class="hero char">
+<figure class="portrait"><img src="${art}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" fetchpriority="high" decoding="async"><figcaption>AI로 생성한 가상 캐릭터 그림입니다</figcaption></figure>
+<div class="in"><p class="eyebrow">일주 도감 No.${no(c)} · ${c.ganji} · ${c.yinyang}${c.element} × ${c.branchElement}</p>
 <h1>${c.ko}일주, ${esc(c.name)}</h1>
 <p class="lead">${esc(c.nickname)}</p>
 <ul class="chips"><li>일간 ${c.stem}(${STEMS_H[c.si]}) ${c.yinyang}${c.element}</li><li>일지 ${c.branch}(${BR_H[c.bi]}) ${esc(c.animal)}</li><li>${esc(c.time)}</li>${c.season ? `<li>${esc(c.season)}</li>` : ''}<li>일지 십신 ${c.sipsin}</li></ul>
-<blockquote class="quote" style="margin:14px 0 0">“${esc(c.oneLiner)}”</blockquote></section>
+<blockquote class="quote" style="margin:14px 0 0">“${esc(c.oneLiner)}”</blockquote></div></section>
 
 <section class="panel" id="me"><h2>내 일주도 ${c.ko}일까요? 내 캐릭터 확인</h2>${birthForm({ idp: 'd', compact: true })}</section>
 
 <section><h2>${esc(c.name)}${pt(c.name, '은', '는')} 어떤 캐릭터인가요</h2>
-<figure class="figure"><img src="${art}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="600" height="750" decoding="async"><figcaption>AI로 생성한 가상 캐릭터입니다${opts.hasImage ? '' : ' · 그림을 준비하는 동안 캐릭터의 색과 무늬로 보여드려요'}</figcaption></figure>
-<p style="margin-top:14px">${esc(c.scene)}</p>
-${c.page ? `<div class="prose">${renderMd(c.page)}</div>` : defaultBody}
-${says.length ? `<h3 style="margin:18px 0 8px">${esc(st.title)}의 한마디</h3>${says.map(s => `<p class="say">${esc(s)}</p>`).join('')}` : ''}
+<p>${esc(c.scene)}</p>
+${toc.length > 2 ? `<nav class="tabs" aria-label="본문 목차">${toc.map(t => `<a href="#${t.id}">${esc(tocLabel(t.text, c.ko))}</a>`).join('')}</nav>` : ''}
+${prose ? `<div class="prose">${prose}</div>` : defaultBody}
+${says.length ? `<h3 style="margin:18px 0 8px">${esc(st.title)}의 한마디</h3><div class="says">${stemAvatar(st)}<div>${says.map(s => `<p class="say">${esc(s)}</p>`).join('')}</div></div>` : ''}
 ${c.voiceExtra ? `<p><small>말버릇: ${esc(c.voiceExtra)}</small></p>` : ''}
 ${c.props?.length ? `<ul class="chips" aria-label="소품">${c.props.map(x => `<li>🎒 ${esc(x)}</li>`).join('')}</ul>` : ''}</section>
 
@@ -92,20 +111,20 @@ ${c.props?.length ? `<ul class="chips" aria-label="소품">${c.props.map(x => `<
 <section><h2>왜 이런 캐릭터인가요: 명리 근거</h2><p class="basis">${esc(c.basis)}</p></section>
 
 <section><h2>${c.ko}일주와 케미가 좋은 캐릭터</h2>
-${chem.best.length ? `<h3 style="margin-bottom:8px">호흡이 잘 맞는 캐릭터</h3><div class="grid">${chem.best.map(x => charCard(x, '찰떡')).join('')}</div>` : ''}
-${chem.clash.length ? `<h3 style="margin:16px 0 8px">서로 맞춰 가면 좋은 캐릭터</h3><div class="grid">${chem.clash.map(x => charCard(x, '조율')).join('')}</div>` : ''}
+${chem.best.length ? `<h3 style="margin-bottom:8px">호흡이 잘 맞는 캐릭터</h3><div class="grid">${chem.best.map(x => charCard(x, '찰떡', opts)).join('')}</div>` : ''}
+${chem.clash.length ? `<h3 style="margin:16px 0 8px">서로 맞춰 가면 좋은 캐릭터</h3><div class="grid">${chem.clash.map(x => charCard(x, '조율', opts)).join('')}</div>` : ''}
 ${chem.why ? `<p class="basis" style="margin-top:12px">근거: ${esc(chem.why)}</p>` : ''}
 <p style="margin-top:12px"><a class="btn alt" href="/gunghap">💌 궁합 초대 보내고 두 캐릭터 케미 보기</a></p></section>
 
 <section class="faq"><h2>${c.ko}일주 자주 묻는 질문</h2>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>
 
-<section><h2>같은 ${esc(st.title)} 캐릭터</h2><div class="grid">${sib.map(x => charCard(x)).join('')}</div>
+<section><h2>같은 ${esc(st.title)} 캐릭터</h2><div class="grid">${sib.map(x => charCard(x, '', opts)).join('')}</div>
 <p style="margin-top:12px"><a href="/blog/${BLOG_BY_EL[c.element][0]}">${BLOG_BY_EL[c.element][1]} 글 읽기</a> · <a href="/blog/gunghap-ilju">일주로 보는 궁합</a> · <a href="/blog/saju-sipsin-guide">십신 쉽게 이해하기</a></p></section>
 
 <nav class="pager" aria-label="60갑자 순서"><a href="/ilju/${nb.prev.id}"><small>← 이전 일주</small>${nb.prev.ko}일주 ${esc(nb.prev.name)}</a><a href="/ilju/${nb.next.id}"><small>다음 일주 →</small>${nb.next.ko}일주 ${esc(nb.next.name)}</a></nav>`;
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: cut(`${c.ko}일주(${c.ganji}) ${c.name}: 성격·강점·궁합`, 100), description, image: [ogImage],
+    { '@context': 'https://schema.org', '@type': 'Article', headline: cut(`${c.ko}일주(${c.ganji}) ${c.name}: 성격·강점·궁합`, 100), description, image: [ogImage, `${origin}/img/ilju/${c.id}.webp`],
       datePublished: PUBLISHED, dateModified: modified(), inLanguage: 'ko-KR', author: ORG(origin),
       publisher: { '@type': 'Organization', name: '핀다AI', logo: { '@type': 'ImageObject', url: origin + '/icons/icon-512.png' } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url }, keywords: (c.keywords || []).join(', ') },
@@ -113,5 +132,6 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
     breadcrumbLd(origin, [['홈', '/'], ['일주 도감', '/ilju'], [`${c.ko}일주`, `/ilju/${c.id}`]]),
   ];
   return page({ title, description, path: `/ilju/${c.id}`, origin, ogImage, ogType: 'article', keywords: c.keywords, palette: c.palette, active: '/ilju', body, ld, ads: !c.provisional,
+    inlineHead: opts.inlineArt ? '' : `\n<link rel="preload" as="image" href="${art}" fetchpriority="high">`,
     robots: c.provisional ? 'noindex, follow' : undefined });   // 임시 캐릭터(데이터 미작성)는 색인하지 않음
 }

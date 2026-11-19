@@ -40,7 +40,7 @@ const STEM_DEFAULT = [
 export const stems = [...STEMS_K].map((k, i) => {
   const s = (gen.stems || []).find(x => x.stem === k) || {};
   const d = STEM_DEFAULT[i];
-  return { stem: k, hanja: STEMS_H[i], element: d[1], yinyang: d[2], title: d[0], motif: d[6], ...s,
+  return { stem: k, hanja: STEMS_H[i], element: d[1], yinyang: d[2], title: d[0], motif: d[6], ...s, id: ROM_S[i],   // id = 그림 파일 이름(/img/stem/<id>.webp)
     palette: s.palette || { main: d[3], sub: d[4], accent: d[5] }, voice: { ending: '', tone: '', samples: [], ...(s.voice || {}) }, index: i };
 });
 

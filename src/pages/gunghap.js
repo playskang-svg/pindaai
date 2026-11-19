@@ -1,11 +1,11 @@
 // 궁합 초대: /gunghap (초대 링크 만들기), /g/<token> (초대받은 사람), /g/<token>?with=<token> (두 캐릭터 케미 결과)
 // 초대 링크에는 초대자의 일주·성별·별명만 서명해 담는다. 생년월일은 서버·링크 어디에도 남기지 않는다.
-import { page, esc, birthForm, paletteStyle, artSrc, SITE, DISCLAIMER } from './layout.js';
-import { charCard } from './ilju.js';
+import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER } from './layout.js';
+import { charCard, OG_VERSION } from './ilju.js';
 
 const who = (p, fallback) => p.nick ? `${esc(p.nick)}님` : fallback;
-const medal = c => `<div style="${paletteStyle(c.palette)}"><span class="medal" aria-hidden="true">${c.ganji}</span>
-<b style="font-family:var(--serif)">${esc(c.name)}</b><br><small>${c.ko}일주</small></div>`;
+const medal = c => `<div style="${paletteStyle(c.palette)}"><a href="/ilju/${c.id}"><img class="avatar" src="${thumbSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="192" height="192" decoding="async"></a>
+<b style="font-family:var(--serif)">${esc(c.name)}</b><br><small>${c.ko}일주 ${c.ganji}</small></div>`;
 
 // 두 캐릭터 케미 카드 (서버 렌더용. 브라우저에서 그릴 때는 /js/pinda-card.js 가 같은 모양으로 그림)
 export const pairCard = (a, b, chem) => `<article class="mycard" data-pair style="${paletteStyle(a.palette)}"><div class="body" style="padding-top:18px">
@@ -44,13 +44,13 @@ export function renderInvite(inv, token, opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">💌 궁합 초대가 도착했어요</p>
 <h1>${name}의 캐릭터는 「${esc(c.name)}」</h1>
 <p class="lead">${c.ko}일주 · ${esc(c.nickname)}</p>
-<figure class="figure" style="max-width:300px;margin:14px auto 0"><img src="${artSrc(c, opts)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="600" height="750"><figcaption>AI로 생성한 가상 캐릭터입니다</figcaption></figure></section>
+<figure class="figure" style="max-width:340px;margin:14px auto 0"><img src="${artSrc(c, opts)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" decoding="async"><figcaption>AI로 생성한 가상 캐릭터입니다</figcaption></figure></section>
 <section class="panel"><h2>내 생년월일을 넣고 케미 카드 받기</h2>
 <p>두 캐릭터의 케미와 내 캐릭터 카드를 함께 보여드려요. ${name}에게 내 생년월일은 전달되지 않아요.</p>
 ${birthForm({ cta: '두 캐릭터 케미 보기', endpoint: '/api/gunghap/match', token, nick: true, idp: 'i' })}</section>
 <p class="hint"><a href="/ilju/${c.id}">${c.ko}일주 ${esc(c.name)} 도감 보기</a> · <a href="/">초대 없이 내 캐릭터만 보기</a></p>`;
   return page({ title, description, path: `/g/${token}`, origin, palette: c.palette, active: '/gunghap', body, robots: 'noindex, nofollow',
-    ogImage: `${origin}/og/ilju/${c.id}.png?v=1` });
+    ogImage: `${origin}/og/ilju/${c.id}.jpg?v=${OG_VERSION}` });
 }
 
 // 두 사람 결과 화면 (초대한 사람에게 결과를 돌려보낼 때 쓰는 주소)

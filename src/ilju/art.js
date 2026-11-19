@@ -11,7 +11,7 @@ const SKY = {   // 지지 시간대별 하늘빛 (밝은 한지 톤 유지)
   night: ['#dfe6f0', '#f4efe3'], dawn: ['#f8e3d6', '#f6f0e2'], day: ['#fbf4e2', '#f7f1e4'], dusk: ['#f6dcc6', '#f5eee0'],
 };
 
-export function iljuArtSvg(c, { w = 600, h = 750 } = {}) {
+export function iljuArtSvg(c, { w = 600, h = 600 } = {}) {   // 실제 그림과 같은 정사각
   const r = rng(c.id), p = c.palette, sky = SKY[c.branchInfo?.sky || 'day'];
   const top = mix(sky[0], p.sub, 0.45), bottom = mix(sky[1], p.sub, 0.25);
   const night = c.branchInfo?.sky === 'night';

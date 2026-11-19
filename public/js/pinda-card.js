@@ -93,6 +93,15 @@
     g.strokeStyle = c.palette.accent; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r - 10, 0, 7); g.stroke();
     g.fillStyle = '#fffaf0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(r * 0.72) + 'px ' + SERIF; g.fillText(c.ganji, x, y + 4); g.textBaseline = 'alphabetic';
   }
+  // 케미 카드의 동그란 캐릭터 그림 (못 불러오면 일주 한자 원형 패)
+  async function face(g, x, y, r, c) {
+    try {
+      var im = await loadImg(c.img), s = Math.max(2 * r / im.width, 2 * r / im.height);
+      g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, r + 12, 0, 7); g.fill();
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(im, x - im.width * s / 2, y - im.height * s / 2, im.width * s, im.height * s); g.restore();
+      g.strokeStyle = c.palette.main; g.lineWidth = 6; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+    } catch (e) { medal(g, x, y, r, c); }
+  }
   function footerText(g, W, H) {
     g.textAlign = 'center'; g.fillStyle = '#77695b'; g.font = '700 34px ' + FONT; g.fillText('saju.pinda.kr', W / 2, H - 112);
     g.font = '500 26px ' + FONT; g.fillText('AI로 생성한 가상 캐릭터 · 전통 명리 바탕의 재미와 참고용', W / 2, H - 70);
@@ -101,20 +110,21 @@
     var c = d.char, p = c.palette, W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'); paper(g, W, H, p);
     g.textAlign = 'center'; g.fillStyle = p.main; g.font = '700 40px ' + FONT; g.fillText('핀다 일주 도감 · 나의 일주 캐릭터', W / 2, 132);
-    var ax = 150, ay = 180, aw = 780, ah = 975;
+    var ax = 90, ay = 180, aw = 900, ah = 900;   // 캐릭터 그림은 정사각(1024). 같은 사이트의 파일이라 canvas 저장이 막히지 않음
     g.save(); rr(g, ax, ay, aw, ah, 48); g.clip(); g.fillStyle = p.sub; g.fillRect(ax, ay, aw, ah);
     try { var im = await loadImg(c.img); var s = Math.max(aw / im.width, ah / im.height); g.drawImage(im, ax + (aw - im.width * s) / 2, ay + (ah - im.height * s) / 2, im.width * s, im.height * s); }
     catch (e) { g.restore(); g.save(); medal(g, W / 2, ay + ah / 2, 230, c); }
     g.restore(); g.strokeStyle = p.main; g.lineWidth = 6; rr(g, ax, ay, aw, ah, 48); g.stroke();
-    g.fillStyle = p.main; g.font = '700 44px ' + FONT; g.fillText(c.ko + '일주 ' + c.ganji, W / 2, 1238);
-    g.fillStyle = '#2b2420'; fit(g, c.name, '700', SERIF, 88, 940); g.fillText(c.name, W / 2, 1336);
+    g.fillStyle = p.main; g.font = '700 44px ' + FONT; g.fillText(c.ko + '일주 ' + c.ganji, W / 2, 1184);
+    g.fillStyle = '#2b2420'; fit(g, c.name, '700', SERIF, 88, 940); g.fillText(c.name, W / 2, 1282);
     g.fillStyle = '#77695b'; g.font = '500 36px ' + FONT;
-    wrap(g, c.nickname, 900, 2).forEach(function (ln, i) { g.fillText(ln, W / 2, 1398 + i * 48); });
+    var nl = wrap(g, c.nickname, 900, 2); nl.forEach(function (ln, i) { g.fillText(ln, W / 2, 1346 + i * 48); });
+    var qy = 1346 + (nl.length - 1) * 48 + 62;
     g.font = '700 44px ' + SERIF; var ql = wrap(g, '“' + c.oneLiner + '”', 820, 2), qh = 70 + ql.length * 60;
-    g.fillStyle = p.main; rr(g, 90, 1500, 900, qh, 34); g.fill(); g.fillStyle = '#fffaf0';
-    ql.forEach(function (ln, i) { g.fillText(ln, W / 2, 1500 + 78 + i * 60); });
+    g.fillStyle = p.main; rr(g, 90, qy, 900, qh, 34); g.fill(); g.fillStyle = '#fffaf0';
+    ql.forEach(function (ln, i) { g.fillText(ln, W / 2, qy + 78 + i * 60); });
     // 오행 분포
-    var ey = 1500 + qh + 62, total = d.total || 6;
+    var ey = qy + qh + 74, total = d.total || 6;
     d.elements.forEach(function (e, i) {
       var x = 118 + i * 195; g.fillStyle = EL_COLOR[e.el]; g.globalAlpha = e.n ? 1 : 0.25; g.beginPath(); g.arc(x, ey, 30, 0, 7); g.fill(); g.globalAlpha = 1;
       g.fillStyle = '#fff'; g.font = '700 30px ' + FONT; g.textBaseline = 'middle'; g.fillText(e.el, x, ey + 2); g.textBaseline = 'alphabetic';
@@ -128,7 +138,7 @@
     var g = cv.getContext('2d'), a = pr.a, b = pr.b; paper(g, W, H, a.palette);
     g.textAlign = 'center'; g.fillStyle = a.palette.main; g.font = '700 40px ' + FONT; g.fillText('핀다 일주 도감 · 두 캐릭터의 케미', W / 2, 150);
     g.fillStyle = '#2b2420'; fit(g, pr.title, '700', SERIF, 116, 900); g.fillText(pr.title, W / 2, 330);
-    medal(g, 300, 640, 180, a); medal(g, 780, 640, 180, b);
+    await face(g, 300, 640, 180, a); await face(g, 780, 640, 180, b);
     g.fillStyle = a.palette.accent; g.font = '700 90px ' + SERIF; g.fillText('×', W / 2, 668);
     [[a, 300], [b, 780]].forEach(function (x) {
       g.fillStyle = '#2b2420'; fit(g, x[0].name, '700', SERIF, 46, 440); g.fillText(x[0].name, x[1], 900);

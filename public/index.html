@@ -48,7 +48,14 @@ main{padding:18px 0 40px}section{margin:0 0 28px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 0 rgba(120,90,40,.06)}
 .hero{background:linear-gradient(180deg,var(--c-sub),var(--paper) 78%);border:1px solid var(--line);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--c-accent);opacity:.16}
-.hero>*{position:relative}.eyebrow{font-size:13px;font-weight:700;color:var(--c-main);letter-spacing:.04em;margin:0 0 6px}
+.hero>*{position:relative}
+/* 캐릭터 상세 첫 화면: 그림(정사각)을 제목 카드 맨 위에 크게 */
+.hero.char{padding:14px 14px 20px}.hero.char:before{display:none}
+.portrait{margin:0 0 16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub)}
+.portrait img{width:100%;aspect-ratio:1/1;object-fit:cover}.portrait figcaption{font-size:11.5px;color:var(--muted);padding:5px 10px;background:var(--paper)}
+.hero.char .in{padding:0 4px}
+@media(min-width:640px){.hero.char{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;padding:18px}.hero.char .portrait{margin:0}}
+.eyebrow{font-size:13px;font-weight:700;color:var(--c-main);letter-spacing:.04em;margin:0 0 6px}
 .lead{font-size:16.5px;color:#4a3f36;margin:10px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--c-main);color:#fff;font:700 16px var(--sans);text-decoration:none;cursor:pointer;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.14)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.14)}.btn[disabled]{opacity:.6}
@@ -66,7 +73,7 @@ fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fields
 [hidden]{display:none!important}
 /* 내 캐릭터 카드 */
 .mycard{margin-top:16px;background:var(--paper);border:1.5px solid var(--c-main);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,20,.14)}
-.mycard .art{background:var(--c-sub)}.mycard .art img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.mycard .art{background:var(--c-sub)}.mycard .art img{width:100%;aspect-ratio:1/1;object-fit:cover}
 .mycard .body{padding:16px 18px 6px}.ganji{font-size:14px;font-weight:700;color:var(--c-main);margin:0 0 2px;letter-spacing:.03em}
 .mycard h3{font-size:25px}.nick{color:var(--muted);margin:4px 0 12px;font-size:15px}
 .quote{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--c-sub);border-left:5px solid var(--c-accent);font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.5}
@@ -79,27 +86,30 @@ fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fields
 .actions{display:grid;gap:8px;padding:10px 18px 18px}
 /* 목록·카드 */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
-.ch{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
-.ch:before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c-main)}
-.medal,.ch .medal{width:58px;height:58px;border-radius:50%;background:var(--c-main);color:#fffaf0;display:grid;place-items:center;font:700 21px var(--serif);box-shadow:0 0 0 4px var(--c-sub);margin:6px 0 8px;letter-spacing:-.05em}
-.ch b{display:block;font:700 15.5px var(--serif);line-height:1.35}.ch span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
-.ch em{position:absolute;right:10px;top:14px;font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:#fff}
+.ch{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-bottom:4px solid var(--c-main);border-radius:16px;position:relative;overflow:hidden}
+.ch .th{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--c-sub)}
+.ch .tx{display:block;padding:9px 11px 11px}.ch b{display:block;font:700 15.5px var(--serif);line-height:1.35}
+.ch small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.ch small i{font-style:normal;font-family:var(--serif);color:var(--c-main);font-weight:700;margin-left:4px}
+.ch em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:700;color:var(--c-main);border-radius:999px;padding:1px 8px;background:rgba(255,250,240,.93)}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--c-main);box-shadow:0 0 0 4px var(--c-sub);background:var(--c-sub)}
+.stemhead{display:flex;align-items:center;gap:12px;margin:0 0 10px}.stemhead .avatar{width:62px;height:62px;flex:none}.stemhead h2{margin:0 0 2px}.stemhead p{margin:0}
+.says{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start}.says .avatar{width:54px;height:54px;border-width:2px;box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}.chips li,.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#4a3f36;text-decoration:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.tabs a{flex:none;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
 .two-col{display:grid;gap:10px}@media(min-width:600px){.two-col{grid-template-columns:1fr 1fr}}
 .list{list-style:none;padding:0;display:grid;gap:8px}.list li{padding:10px 12px 10px 38px;border-radius:12px;background:#fff;border:1px solid var(--line);position:relative}
 .list li:before{position:absolute;left:12px;top:9px;font-weight:700}.good li:before{content:"◎";color:var(--c-main)}.care li:before{content:"△";color:var(--c-accent)}
-.figure{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub);margin:14px 0 0}.figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.figure{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub);margin:14px 0 0}.figure img{width:100%;aspect-ratio:1/1;object-fit:cover}
 .figure figcaption{font-size:12px;color:var(--muted);padding:6px 10px;background:var(--paper)}figure{margin:0}
 .say{margin:0 0 8px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--c-sub);font-family:var(--serif);font-weight:700}
-.prose h2{margin-top:22px}.prose h3{margin:16px 0 6px}.prose blockquote{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--c-accent);background:var(--c-sub);border-radius:0 12px 12px 0}
+section[id],.prose h2[id]{scroll-margin-top:66px}.prose h2{margin-top:26px}.prose h3{margin:16px 0 6px}.prose blockquote{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--c-accent);background:var(--c-sub);border-radius:0 12px 12px 0}
 .basis{font-size:14.5px;background:#fff;border:1px dashed var(--c-main);border-radius:14px;padding:12px 14px}
 .faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:8px}
 .faq summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::-webkit-details-marker{display:none}
 .faq summary:after{content:"＋";color:var(--c-main)}.faq details[open] summary:after{content:"－"}.faq details p{padding-bottom:6px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pager a{display:block;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px}
 .pager a small{display:block;font-weight:500}.pager a:last-child{text-align:right}
-.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}.pair .medal{margin:0 auto 6px}.pair .x{font:700 22px var(--serif);color:var(--c-accent)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}.pair .avatar{display:block;margin:4px auto 10px}.pair .x{font:700 22px var(--serif);color:var(--c-accent)}
 .steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:8px}.steps li{counter-increment:s;padding:12px 12px 12px 50px;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px}
 .steps li:before{content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--c-main);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 footer.site{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted);background:rgba(255,250,240,.6)}
@@ -136,17 +146,17 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 
 <section><h2>도감에서 만나는 캐릭터</h2>
 <p>천간 10가지가 호칭과 말투를, 지지 12가지가 시간과 동물을 정해 60명이 모두 달라요.</p>
-<div class="grid"><a class="ch" href="/ilju/gapja" style="--c-main:#2A594E;--c-sub:#E6E5DD;--c-accent:#DB944D">
-<span class="medal" aria-hidden="true">甲子</span><b>달밤 연못의 장승 도령</b><span>갑자일주 · 쥐</span></a><a class="ch" href="/ilju/eulchuk" style="--c-main:#709A78;--c-sub:#F4E9E8;--c-accent:#D79EA6">
-<span class="medal" aria-hidden="true">乙丑</span><b>눈밭의 꽃 아씨</b><span>을축일주 · 소</span></a><a class="ch" href="/ilju/byeongin" style="--c-main:#B85A3C;--c-sub:#F4ECCE;--c-accent:#F5A11C">
-<span class="medal" aria-hidden="true">丙寅</span><b>해돋이 고개의 햇살 도령</b><span>병인일주 · 호랑이</span></a><a class="ch" href="/ilju/jeongmyo" style="--c-main:#A56645;--c-sub:#F9F5DF;--c-accent:#F5A789">
-<span class="medal" aria-hidden="true">丁卯</span><b>새벽 꽃길의 등불 아씨</b><span>정묘일주 · 토끼</span></a><a class="ch" href="/ilju/mujin" style="--c-main:#86835E;--c-sub:#EBEBDD;--c-accent:#9F9A53">
-<span class="medal" aria-hidden="true">戊辰</span><b>용바위의 산 할배</b><span>무진일주 · 용</span></a><a class="ch" href="/ilju/gisa" style="--c-main:#CD912C;--c-sub:#F9EDD6;--c-accent:#73A155">
-<span class="medal" aria-hidden="true">己巳</span><b>아침볕의 텃밭 할매</b><span>기사일주 · 뱀</span></a><a class="ch" href="/ilju/gyeongo" style="--c-main:#8E6A70;--c-sub:#F7F0E6;--c-accent:#D97F17">
-<span class="medal" aria-hidden="true">庚午</span><b>한낮 대장간의 작두 도령</b><span>경오일주 · 말</span></a><a class="ch" href="/ilju/sinmi" style="--c-main:#A4A397;--c-sub:#F9F3E3;--c-accent:#A07F73">
-<span class="medal" aria-hidden="true">辛未</span><b>늦여름 툇마루의 은장도 아씨</b><span>신미일주 · 양</span></a><a class="ch" href="/ilju/imsin" style="--c-main:#4A5F6D;--c-sub:#E8EDED;--c-accent:#A7A884">
-<span class="medal" aria-hidden="true">壬申</span><b>가을 나루의 뱃사공 도사</b><span>임신일주 · 원숭이</span></a><a class="ch" href="/ilju/gyeyu" style="--c-main:#788D94;--c-sub:#F1EFE9;--c-accent:#B89D7E">
-<span class="medal" aria-hidden="true">癸酉</span><b>바위틈 약수터의 샘물 보살</b><span>계유일주 · 닭</span></a></div>
+<div class="grid"><a class="ch" href="/ilju/gapja" style="--c-main:#2A594E;--c-sub:#E6E5DD;--c-accent:#DB944D"><img class="th" src="/img/thumb/ilju/gapja.webp?v=2" alt="달밤 연못의 장승 도령 (갑자일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>달밤 연못의 장승 도령</b><small>갑자일주 · 쥐<i>甲子</i></small></span></a><a class="ch" href="/ilju/eulchuk" style="--c-main:#709A78;--c-sub:#F4E9E8;--c-accent:#D79EA6"><img class="th" src="/img/thumb/ilju/eulchuk.webp?v=2" alt="눈밭의 꽃 아씨 (을축일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>눈밭의 꽃 아씨</b><small>을축일주 · 소<i>乙丑</i></small></span></a><a class="ch" href="/ilju/byeongin" style="--c-main:#B85A3C;--c-sub:#F4ECCE;--c-accent:#F5A11C"><img class="th" src="/img/thumb/ilju/byeongin.webp?v=2" alt="해돋이 고개의 햇살 도령 (병인일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>해돋이 고개의 햇살 도령</b><small>병인일주 · 호랑이<i>丙寅</i></small></span></a><a class="ch" href="/ilju/jeongmyo" style="--c-main:#A56645;--c-sub:#F9F5DF;--c-accent:#F5A789"><img class="th" src="/img/thumb/ilju/jeongmyo.webp?v=2" alt="새벽 꽃길의 등불 아씨 (정묘일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>새벽 꽃길의 등불 아씨</b><small>정묘일주 · 토끼<i>丁卯</i></small></span></a><a class="ch" href="/ilju/mujin" style="--c-main:#86835E;--c-sub:#EBEBDD;--c-accent:#9F9A53"><img class="th" src="/img/thumb/ilju/mujin.webp?v=2" alt="용바위의 산 할배 (무진일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>용바위의 산 할배</b><small>무진일주 · 용<i>戊辰</i></small></span></a><a class="ch" href="/ilju/gisa" style="--c-main:#CD912C;--c-sub:#F9EDD6;--c-accent:#73A155"><img class="th" src="/img/thumb/ilju/gisa.webp?v=2" alt="아침볕의 텃밭 할매 (기사일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>아침볕의 텃밭 할매</b><small>기사일주 · 뱀<i>己巳</i></small></span></a><a class="ch" href="/ilju/gyeongo" style="--c-main:#8E6A70;--c-sub:#F7F0E6;--c-accent:#D97F17"><img class="th" src="/img/thumb/ilju/gyeongo.webp?v=2" alt="한낮 대장간의 작두 도령 (경오일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>한낮 대장간의 작두 도령</b><small>경오일주 · 말<i>庚午</i></small></span></a><a class="ch" href="/ilju/sinmi" style="--c-main:#A4A397;--c-sub:#F9F3E3;--c-accent:#A07F73"><img class="th" src="/img/thumb/ilju/sinmi.webp?v=2" alt="늦여름 툇마루의 은장도 아씨 (신미일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>늦여름 툇마루의 은장도 아씨</b><small>신미일주 · 양<i>辛未</i></small></span></a><a class="ch" href="/ilju/imsin" style="--c-main:#4A5F6D;--c-sub:#E8EDED;--c-accent:#A7A884"><img class="th" src="/img/thumb/ilju/imsin.webp?v=2" alt="가을 나루의 뱃사공 도사 (임신일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>가을 나루의 뱃사공 도사</b><small>임신일주 · 원숭이<i>壬申</i></small></span></a><a class="ch" href="/ilju/gyeyu" style="--c-main:#788D94;--c-sub:#F1EFE9;--c-accent:#B89D7E"><img class="th" src="/img/thumb/ilju/gyeyu.webp?v=2" alt="바위틈 약수터의 샘물 보살 (계유일주 캐릭터)" width="384" height="384" loading="lazy" decoding="async">
+<span class="tx"><b>바위틈 약수터의 샘물 보살</b><small>계유일주 · 닭<i>癸酉</i></small></span></a></div>
 <p style="margin-top:12px"><a class="btn ghost" href="/ilju">일주 도감 60명 전체 보기</a></p></section>
 
 <section class="panel"><h2>두 캐릭터의 케미, 궁합 초대</h2>
@@ -170,5 +180,5 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 <p><b>전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.</b> 핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.</p>
 <p><a href="/">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
 <p>애드블스 · 문의 kakaoID newtr · © 2026 핀다AI</p></div></footer>
-<script src="/js/pinda-card.js?v=1" defer></script>
+<script src="/js/pinda-card.js?v=2" defer></script>
 </body></html>
