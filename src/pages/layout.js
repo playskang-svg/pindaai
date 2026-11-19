@@ -80,6 +80,14 @@ fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fields
 .ch .tx{display:block;padding:9px 11px 11px}.ch b{display:block;font:700 15.5px var(--serif);line-height:1.35}
 .ch small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.ch small i{font-style:normal;font-family:var(--serif);color:var(--c-main);font-weight:700;margin-left:4px}
 .ch em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:700;color:var(--c-main);border-radius:999px;padding:1px 8px;background:rgba(255,250,240,.93)}
+/* AI 사주 선생님 카드 */
+.tgrid{display:grid;grid-template-columns:1fr;gap:9px}@media(min-width:560px){.tgrid{grid-template-columns:1fr 1fr}}
+.tc{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c-main);border-radius:16px;padding:9px 12px 9px 9px}
+.tc img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--c-sub)}.tc .tx{display:block;min-width:0;position:relative}
+.tc em{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--c-main);border-radius:999px;padding:1px 8px}.tc b{display:block;font:700 16.5px var(--serif);margin-top:3px}
+.tc small{display:block;font-size:13px;color:var(--muted)}.tc i{position:absolute;right:0;top:0;font-style:normal;font-size:13px;font-weight:700;color:var(--c-main)}
+.tlinks{margin:18px 0 0;padding:14px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}.tlinks h3{margin:0 0 10px;font-size:16px}.tlinks .note{margin:8px 0 0}
+.cats{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}.cats a{font-size:14.5px;font-weight:700;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--c-main);color:var(--c-main);text-decoration:none}
 .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--c-main);box-shadow:0 0 0 4px var(--c-sub);background:var(--c-sub)}
 .stemhead{display:flex;align-items:center;gap:12px;margin:0 0 10px}.stemhead .avatar{width:62px;height:62px;flex:none}.stemhead h2{margin:0 0 2px}.stemhead p{margin:0}
 .says{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start}.says .avatar{width:54px;height:54px;border-width:2px;box-shadow:none}
@@ -107,7 +115,17 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 `;
 
-const NAV = [['/', '내 캐릭터'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그']];
+const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그']];
+// 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
+const SELLER = { name: '애드블스', ceo: '박서희', regNo: '479-93-02093', address: '충청남도 천안시 동남구 청수로 15, 101동 1504호', kakao: 'newtr' };
+let BIZ = {};
+export const setSite = s => { BIZ = s?.biz || {}; };
+export const seller = () => ({ name: BIZ.name || SELLER.name, ceo: BIZ.ceo || SELLER.ceo, regNo: BIZ.regNo || SELLER.regNo, address: BIZ.address || SELLER.address,
+  mailOrderNo: BIZ.mailOrderNo || '신고 준비 중', kakao: BIZ.kakao || SELLER.kakao, phone: BIZ.phone || '', email: BIZ.email || '' });
+export function sellerText() {
+  const s = seller();
+  return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)} · 통신판매업 신고번호 ${esc(s.mailOrderNo)}<br>사업장 주소 ${esc(s.address)} · 문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
+}
 export function header(active) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
 <nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></header>`;
@@ -115,8 +133,9 @@ export function header(active) {
 export function footer() {
   return `<footer class="site"><div class="wrap">
 <p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
-<p><a href="/">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
-<p>애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p></div></footer>`;
+<p><a href="/t">사주 선생님</a><a href="/#me">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
+<p>${sellerText()}</p>
+<p>© 2026 ${BRAND}</p></div></footer>`;
 }
 
 // 생년월일 입력창 (홈·도감 상단·궁합 공통). 실제 동작은 /js/pinda-card.js
@@ -176,7 +195,7 @@ ${header(active)}
 ${body}
 </div></main>
 ${footer()}
-${scripts ? '<script src="/js/pinda-card.js?v=2" defer></script>' : ''}
+${scripts === true ? '<script src="/js/pinda-card.js?v=3" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}
 </body></html>`;
 }
 

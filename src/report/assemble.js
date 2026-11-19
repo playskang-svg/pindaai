@@ -24,44 +24,44 @@ const QUIP_CH = [3, 5, 7, 9, 10, 11, 14];
 // cls: main 500~900자 / month 350~600자 / sub 250~450자 / quip 60~140자 / note·conn 자유
 export const SPEC = [
   { product: 'lifetime', ch: 1, title: '나의 캐릭터와 일주', pattern: 'ch1.ilju.<일주60>', cls: 'main', voice: '일간', keys: x('ch1.ilju', ILJU60) },
-  { product: 'lifetime', ch: 2, title: '타고난 계절과 기운(조후)', pattern: 'ch2.joohu.<일간10>.<월지12>', cls: 'main', voice: '일간', keys: x('ch2.joohu', STEMS, MONTH_BR) },
+  { product: 'lifetime', ch: 2, title: '타고난 계절과 기운(조후)', pattern: 'ch2.joohu.<일간10>.<월지12>', cls: 'main', voice: '중립', keys: x('ch2.joohu', STEMS, MONTH_BR) },
   { product: 'lifetime', ch: 2, pattern: 'ch2.has.<천간|지장간|없음>', cls: 'sub', voice: '중립', keys: x('ch2.has', ['천간', '지장간', '없음']) },
   { product: 'lifetime', ch: 3, title: '오행 균형(십신군 분포)', pattern: 'ch3.group.<십신군5>.<과다|적정|부족>', cls: 'main', voice: '중립', keys: x('ch3.group', GROUPS, LV) },
   { product: 'lifetime', ch: 3, pattern: 'ch3.balanced', cls: 'sub', voice: '중립', keys: ['ch3.balanced'] },
-  { product: 'lifetime', ch: 4, title: '신강신약과 나를 돕는 기운', pattern: 'ch4.strength.<일간10>.<신강|중화|신약>', cls: 'main', voice: '일간', keys: x('ch4.strength', STEMS, ST) },
+  { product: 'lifetime', ch: 4, title: '신강신약과 나를 돕는 기운', pattern: 'ch4.strength.<일간10>.<신강|중화|신약>', cls: 'main', voice: '중립', keys: x('ch4.strength', STEMS, ST) },
   { product: 'lifetime', ch: 4, pattern: 'ch4.yongsin.<강약>.<용신 십신군>', cls: 'main', voice: '중립', keys: [...x('ch4.yongsin.신강', ['재성', '관성', '식상']), ...x('ch4.yongsin.신약', ['인성', '비겁']), ...x('ch4.yongsin.중화', GROUPS)] },
   { product: 'lifetime', ch: 4, pattern: 'ch4.agree.<same|partial|differ>', cls: 'sub', voice: '중립', keys: x('ch4.agree', ['same', 'partial', 'differ']) },
   { product: 'lifetime', ch: 5, title: '성격의 강점과 보완점', pattern: 'ch5.dominant.<십신10>', cls: 'main', voice: '중립', keys: x('ch5.dominant', SIPSIN_LIST) },
   { product: 'lifetime', ch: 5, pattern: 'ch5.second.<십신10>', cls: 'sub', voice: '중립', keys: x('ch5.second', SIPSIN_LIST) },
-  { product: 'lifetime', ch: 6, title: '연애와 배우자', pattern: 'ch6.ilju.<일주60>', cls: 'main', voice: '일간', keys: x('ch6.ilju', ILJU60) },
+  { product: 'lifetime', ch: 6, title: '연애와 배우자', pattern: 'ch6.ilju.<일주60>', cls: 'main', voice: '중립', keys: x('ch6.ilju', ILJU60) },
   { product: 'lifetime', ch: 6, pattern: 'ch6.star.<M|F>.<과다|적정|부족> + ch6.star.X', cls: 'sub', voice: '중립', keys: [...x('ch6.star', ['M', 'F'], LV), 'ch6.star.X'] },
   { product: 'lifetime', ch: 6, pattern: 'ch6.palace.<chung|hyeong|hap|calm>', cls: 'sub', voice: '중립', keys: x('ch6.palace', ['chung', 'hyeong', 'hap', 'calm']) },
   { product: 'lifetime', ch: 7, title: '재물 그릇', pattern: 'ch7.wealth.<재성 과다|적정|부족>.<강약3>.<식상 유|무>', cls: 'main', voice: '중립', keys: x('ch7.wealth', LV, ST, ['유', '무']) },
   { product: 'lifetime', ch: 8, title: '직업과 적성', pattern: 'ch8.gyeok.<격10>', cls: 'main', voice: '중립', keys: x('ch8.gyeok', GYEOK) },
-  { product: 'lifetime', ch: 8, pattern: 'ch8.style.<일간10>', cls: 'sub', voice: '일간', keys: x('ch8.style', STEMS) },
+  { product: 'lifetime', ch: 8, pattern: 'ch8.style.<일간10>', cls: 'sub', voice: '중립', keys: x('ch8.style', STEMS) },
   { product: 'lifetime', ch: 9, title: '가족과 인간관계', pattern: 'ch9.year.<연간 십신10>', cls: 'sub', voice: '중립', keys: x('ch9.year', SIPSIN_LIST) },
   { product: 'lifetime', ch: 9, pattern: 'ch9.month.<월간 십신10>', cls: 'main', voice: '중립', keys: x('ch9.month', SIPSIN_LIST) },
   { product: 'lifetime', ch: 9, pattern: 'ch9.rel.<md-chung|ym-chung|md-hap|ym-hap|calm>', cls: 'sub', voice: '중립', keys: x('ch9.rel', ['md-chung', 'ym-chung', 'md-hap', 'ym-hap', 'calm']) },
   { product: 'lifetime', ch: 10, title: '생활 리듬과 컨디션', pattern: 'ch10.element.<오행5>.<과다|적정|부족>', cls: 'main', voice: '중립', keys: x('ch10.element', EL, LV) },
   { product: 'lifetime', ch: 11, title: '대운 흐름', pattern: 'ch11.dir.<순행|역행> + ch11.nogender', cls: 'sub', voice: '중립', keys: ['ch11.dir.순행', 'ch11.dir.역행', 'ch11.nogender'] },
   { product: 'lifetime', ch: 11, pattern: 'ch11.daeun.<대운 천간 십신10>.<fit|unfit>', cls: 'main', voice: '중립', keys: x('ch11.daeun', SIPSIN_LIST, ['fit', 'unfit']) },
-  { product: 'lifetime', ch: 12, title: '2027 정미년', pattern: 'ch12.year.<일주60>', cls: 'main', voice: '일간', keys: x('ch12.year', ILJU60) },
+  { product: 'lifetime', ch: 12, title: '2027 정미년', pattern: 'ch12.year.<일주60>', cls: 'main', voice: '중립', keys: x('ch12.year', ILJU60) },
   { product: 'lifetime', ch: 12, pattern: 'ch12.fit.<fit|neutral|unfit>', cls: 'sub', voice: '중립', keys: x('ch12.fit', ['fit', 'neutral', 'unfit']) },
-  { product: 'lifetime', ch: 13, title: '2027 월별 흐름과 길일', pattern: 'ch13.month.<일간10>.<월지12>', cls: 'month', voice: '일간', keys: x('ch13.month', STEMS, MONTH_BR) },
+  { product: 'lifetime', ch: 13, title: '2027 월별 흐름과 길일', pattern: 'ch13.month.<일간10>.<월지12>', cls: 'month', voice: '중립', keys: x('ch13.month', STEMS, MONTH_BR) },
   { product: 'lifetime', ch: 14, title: '행운 처방', pattern: 'ch14.yongsin.<오행5>', cls: 'main', voice: '중립', keys: x('ch14.yongsin', EL) },
   { product: 'lifetime', ch: 14, pattern: 'ch14.second.<오행5>', cls: 'sub', voice: '중립', keys: x('ch14.second', EL) },
   { product: 'lifetime', ch: 15, title: '캐릭터의 편지', pattern: 'ch15.letter.<일주60>', cls: 'main', voice: '일간', keys: x('ch15.letter', ILJU60) },
   { product: 'lifetime', ch: 0, title: '캐릭터 한마디', pattern: 'quip.ch<3|5|7|9|10|11|14>.<일간10>.<1~3>', cls: 'quip', voice: '일간', keys: QUIP_CH.flatMap(c => x(`quip.ch${c}`, STEMS, ['1', '2', '3'])) },
 
-  { product: 'y2027', ch: 1, title: '정미년, 나에게 어떤 해인가', pattern: 'y27.open.<일간10>', cls: 'main', voice: '일간', keys: x('y27.open', STEMS) },
-  { product: 'y2027', ch: 2, title: '내 일주와 정미년', pattern: '(공유) ch12.year.<일주60> + ch12.fit.*', cls: 'main', voice: '일간', keys: [] },
+  { product: 'y2027', ch: 1, title: '정미년, 나에게 어떤 해인가', pattern: 'y27.open.<일간10>', cls: 'main', voice: '중립', keys: x('y27.open', STEMS) },
+  { product: 'y2027', ch: 2, title: '내 일주와 정미년', pattern: '(공유) ch12.year.<일주60> + ch12.fit.*', cls: 'main', voice: '중립', keys: [] },
   { product: 'y2027', ch: 3, title: '원국과 정미년의 합·충', pattern: 'y27.rel.<chung|yukhap>.<연|월|일|시> + samhap·banhap·hyeong·ganhap·ganchung·none', cls: 'sub', voice: '중립', keys: [...x('y27.rel.chung', PS), ...x('y27.rel.yukhap', PS), ...x('y27.rel', ['samhap', 'banhap', 'hyeong', 'ganhap', 'ganchung', 'none'])] },
   { product: 'y2027', ch: 4, title: '대운과 세운이 겹치는 자리', pattern: 'y27.daeun.<fit|unfit>.<fit|neutral|unfit> + y27.daeun.none', cls: 'main', voice: '중립', keys: [...x('y27.daeun', ['fit', 'unfit'], ['fit', 'neutral', 'unfit']), 'y27.daeun.none'] },
-  { product: 'y2027', ch: 5, title: '분야별 2027(일·돈·관계·생활 리듬)', pattern: 'y27.area.<work|money|love|rhythm>.<일간10>', cls: 'sub', voice: '일간', keys: x('y27.area', ['work', 'money', 'love', 'rhythm'], STEMS) },
-  { product: 'y2027', ch: 6, title: '봄 석 달(인·묘·진월)', pattern: '(공유) ch13.month.<일간10>.<월지12>', cls: 'month', voice: '일간', keys: [] },
-  { product: 'y2027', ch: 7, title: '여름 석 달(사·오·미월)', pattern: '(공유) ch13.month', cls: 'month', voice: '일간', keys: [] },
+  { product: 'y2027', ch: 5, title: '분야별 2027(일·돈·관계·생활 리듬)', pattern: 'y27.area.<work|money|love|rhythm>.<일간10>', cls: 'sub', voice: '중립', keys: x('y27.area', ['work', 'money', 'love', 'rhythm'], STEMS) },
+  { product: 'y2027', ch: 6, title: '봄 석 달(인·묘·진월)', pattern: '(공유) ch13.month.<일간10>.<월지12>', cls: 'month', voice: '중립', keys: [] },
+  { product: 'y2027', ch: 7, title: '여름 석 달(사·오·미월)', pattern: '(공유) ch13.month', cls: 'month', voice: '중립', keys: [] },
   { product: 'y2027', ch: 8, title: '가을 석 달(신·유·술월)', pattern: '(공유) ch13.month + y27.mrel.<chung|hap|hyeong>', cls: 'sub', voice: '중립', keys: x('y27.mrel', ['chung', 'hap', 'hyeong']) },
-  { product: 'y2027', ch: 9, title: '겨울 석 달(해·자·축월)', pattern: '(공유) ch13.month', cls: 'month', voice: '일간', keys: [] },
+  { product: 'y2027', ch: 9, title: '겨울 석 달(해·자·축월)', pattern: '(공유) ch13.month', cls: 'month', voice: '중립', keys: [] },
   { product: 'y2027', ch: 10, title: '길일 달력 쓰는 법과 새해 편지', pattern: 'y27.days.guide + y27.days.<오행5> + y27.letter.<일간10>', cls: 'main', voice: '중립·일간', keys: ['y27.days.guide', ...x('y27.days', EL), ...x('y27.letter', STEMS)] },
 
   { product: 'gunghap', ch: 1, title: '두 캐릭터의 만남', pattern: 'gh.pair.<일간A>.<일간B> (순서 없는 55쌍)', cls: 'main', voice: '중립', keys: pairs(STEMS).map(k => 'gh.pair.' + k) },
@@ -80,7 +80,7 @@ export const SPEC = [
 SPEC.push(
   { product: 'common', ch: 0, title: '공통', pattern: 'note.<nohour|yaja|term>', cls: 'note', voice: '중립', keys: x('note', ['nohour', 'yaja', 'term']) },
   { product: 'common', ch: 0, pattern: 'conn.neutral.<1~24>', cls: 'conn', voice: '중립', keys: x('conn.neutral', Array.from({ length: 24 }, (_, i) => i + 1)) },
-  { product: 'common', ch: 0, pattern: 'conn.<일간10>.<1~4>', cls: 'conn', voice: '일간', keys: x('conn', STEMS, [1, 2, 3, 4]) },
+  { product: 'common', ch: 0, pattern: 'conn.<일간10>.<1~4>', cls: 'conn', voice: '중립', keys: x('conn', STEMS, [1, 2, 3, 4]) },
 );
 export const requiredKeys = product => SPEC.filter(s => !product || s.product === product).flatMap(s => s.keys);
 
@@ -422,4 +422,4 @@ export function assembleGunghap(fa, fb, lib) {
   return finish(PRODUCTS.gunghap, fa, c, chapters, { partner: { name: fb.name, ilju: fb.keys.ilju, character: vb.charName }, pair: { key: pf.pairKey, branch: pf.branch, cross: pf.cross } });
 }
 
-export { k
+export { koGZ, koZhi };

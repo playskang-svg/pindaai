@@ -117,3 +117,68 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - 壬申 일주의 한글 표기가 "임신일주"라서 금지어 검사(임신)에 걸린다. 검사 스크립트에서는 일주 이름을 예외로 둬야 한다.
 - 케미 카드는 점수를 쓰지 않는다 (찰떡·불꽃·밀고 당기는·티키타카·닮은꼴·든든한·성장 7가지 이름 + 근거 한 줄).
 - 23시대 출생과 시간 모름은 카드에 안내 문구가 붙는다. 야자시 처리 자체는 `charts.js` 를 따른다.
+
+
+---
+
+# 3차: AI 사주 선생님 + 유료 리포트 (2026-11-19, docs/revamp/TEACHERS.md 구조)
+
+## 라우트
+
+| 주소 | 내용 |
+|---|---|
+| `/` | 첫 화면이 선생님 고르기(카테고리 9개 + 선생님 카드), 아래에 무료 내 캐릭터 카드·도감·궁합 초대 |
+| `/t` | 선생님 목록 |
+| `/t/<id>` | 선생님 상세: 그림 → 소개 → 이런 분께 → 목차 → 샘플 1장 → 입력 → 무료 미리보기 → 잠긴 장 → 결제 → 환불·고지 → 다른 선생님. id: love reunion gunghap money career lifetime y2027 mind study. 천간 글자·호칭으로 들어오면 301 |
+| `/t/today` | 햇살 도령(무료): 로그인 후 오늘의 운세 + 내 일주 캐릭터 → 유료 선생님 연결 |
+| `/t/allinone` | 올인원 패키지(평생 + 2027 + 궁합) |
+| `/report/<주문>?k=<서명>` | 주문 화면: 결제 확인 → "리포트 열람하기" → 리포트 목록·재열람 링크·한 사람 추가 |
+| `/report/<주문>/<번호>?k=` | 웹 리포트 한 편 (인쇄용 CSS 로 PDF 저장) |
+| `/report/add?parent=&pk=` | 가족·연인 한 사람 추가 |
+| `/report`, `/report/preview` | `/t` 로 302 |
+| `POST /api/report/preview` | 무료 미리보기(로그인·결제 없이, 저장 없음) |
+| `POST /api/report/order` | 주문 생성 → 페이앱 결제창 주소 (테스트 모드면 바로 결제 완료) |
+| `POST /api/report/open`, `GET /api/report/status` | 열람 시작(이때 리포트를 만들어 저장), 결제 확인 대기용 상태 |
+| `POST /api/teacher/today` | 햇살 도령 무료(로그인 필요) |
+| `POST /api/pay/feedback` | 기존 주소 그대로. 주문번호가 `R` 로 시작하면 리포트 주문으로 처리 |
+
+## 상품 (worker.js 의 PLANS = 질문권 3종(hidden) + src/pages/teachers.js 의 REPORT_PLANS 11종)
+
+- 선생님 9명: 39,800원 6종(연애·재회·궁합·재물·직업·평생), 29,800원 3종(2027·관계·진로). 올인원 69,800원, 가족·연인 추가 19,800원.
+- 질문권은 `hidden: true` 로 신규 판매 화면에서 빠졌다. 보유분·차감·환불 처리 코드는 그대로다. `/api/auth/me` 의 `payEnabled` 는 질문권 판매 여부(지금 false), `reportPayEnabled` 가 리포트 판매 여부다.
+- 장 구성은 `teachers.js` 의 `compose` (TEACHERS.md 표 그대로). 엔진(src/report)이 만든 평생·2027·궁합 리포트에서 해당 장만 골라 엮는다. 엔진 파일은 고치지 않았다.
+- 2027 분야별 장은 주제에 맞는 한 분야만 넣는다(연애·재회 → 관계, 재물 → 돈, 직업 → 일).
+
+## 판매 스위치와 테스트 모드
+
+- 선생님 페이지와 무료 미리보기는 늘 열려 있다. **결제는 `PAYMENT_ENABLED = "true"` 일 때만** 된다(지금 false → 결제 칸에 "준비 중" 안내, 주문 API 403).
+- 테스트 모드: `/admin` 에 로그인한 브라우저이거나, 주소에 `?test=<REPORT_TEST_KEY>` 를 붙이면 결제 없이 전 흐름(주문 → 열람 → 재열람 → 한 사람 추가)을 볼 수 있다.
+  `REPORT_TEST_KEY` 는 8자 이상 비밀값으로 넣는다: `npx wrangler secret put REPORT_TEST_KEY`. 넣지 않으면 관리자 로그인으로만 테스트된다.
+  테스트 주문은 `test = 1` 로 저장되고 30일 뒤 입력 정보가 지워진다. `/report/<주문>/<번호>?k=…&refresh=1` 로 새 블록을 반영해 다시 만들 수 있다(테스트 주문만).
+
+## 데이터 연결
+
+- `node src/ilju/sync-data.mjs` 가 `content/blocks/*.json` 을 `src/pages/report-blocks.gen.js` 로 묶는다(Worker 에는 fs 가 없음). **블록이 바뀌면 커밋 전에 다시 실행해야 한다.**
+- `features.js` 의 `import … with { type: 'json' }` 는 wrangler 번들에서 동작한다(로컬 Worker 로 확인).
+- 선생님 말투 `content/blocks/teachers.json`: 아직 없어 대체 문구(report-lib.js 의 FALLBACK)를 쓴다. 받아 주는 모양은 report-lib.js 주석 참고:
+  `{ "teachers": [ { "id": "love" 또는 "stem": "을", "open": "…", "between": { "ch03": "…", "default": ["…"] }, "close": "…" } ] }`, 천간·id 를 키로 한 객체, 또는 블록 모양 `teacher.<id|천간>.open|close|between.ch03`. 빈칸: `{{name}} {{charName}} {{ilju}} {{teacher}} {{product}}`.
+- 일간 말투로 쓴 대목(1장·15장·한마디)은 리포트에서 "당신 안의 「캐릭터」가 하는 말" 상자로 들어간다.
+
+## D1
+
+- `report_orders`(주문, 생년월일 등은 `people` 한 칸에만), `report_cache`(처음 열람할 때 만든 리포트). `schema.sql` 끝과 `migrations/20261119_report_orders.sql` 에 같은 내용(모두 IF NOT EXISTS).
+- 보관: 결제한 주문은 365일, 결제하지 않은 주문은 7일, 테스트 주문은 30일 뒤 `people` 과 저장된 리포트를 지운다(주문이 새로 만들어질 때 정리). 주문·결제 기록(상품, 금액, 일시, 휴대폰 번호)은 남는다.
+- 무료 미리보기·캐릭터 카드·오늘의 운세는 저장하지 않는다.
+
+## 환불·고지·판매자 정보
+
+- 결제 칸: 필수 동의 2개(디지털 콘텐츠 청약철회 제한 확인, 약관·개인정보). 환불 안내와 판매자 정보는 선생님 페이지·결제 칸·주문 화면에 들어간다.
+- "리포트 열람하기"를 누르는 순간을 제공 개시로 기록(`opened_at`). 그 전에는 전액 환불.
+- 이용약관은 `tools/build-blog.mjs` 가 배포 때마다 다시 만들기 때문에 생성기와 `public/terms.html` 을 함께 고쳤다(제2·4·5·6조, 제13조 사업자 정보). 개인정보처리방침은 `public/privacy.html`.
+- 판매자 정보는 `wrangler.toml [vars]` 의 `BIZ_*`. 값이 비면 코드의 기본값(같은 내용)을 쓴다. 통신판매업 신고번호는 `BIZ_MAIL_ORDER_NO` 가 비어 있으면 "신고 준비 중".
+
+## 아직 안 한 것
+
+- 서버 PDF(Browser Rendering): 새 바인딩과 `@cloudflare/puppeteer` 설치가 필요해 넣지 않았다. 지금은 인쇄용 CSS + "PDF로 저장" 버튼.
+- 관리자 화면(/admin)의 결제 현황에는 리포트 주문이 아직 안 나온다(`report_orders` 는 별도 테이블).
+- 결제 후 재열람 링크를 문자·카톡으로 보내는 기능은 없다(주문 화면에 링크 표시 + 복사, 브라우저에도 기억).

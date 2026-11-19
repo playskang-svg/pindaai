@@ -196,6 +196,9 @@
     btn.disabled = false;
   });
 
+  // 다른 화면(햇살 도령의 오늘의 운세)이 카드를 넣었을 때도 저장·공유·초대 버튼이 동작하게
+  window.addEventListener('pinda:card', function (e) { last = e.detail; });
+
   /* ---------- 입력창 연결 ---------- */
   document.querySelectorAll('form[data-pinda-birth]').forEach(function (form) {
     var result = form.nextElementSibling, err = form.querySelector('.err'), date = form.elements.date, submit = form.querySelector('button[type=submit]');

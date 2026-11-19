@@ -11,7 +11,9 @@ import { renderHome } from './home.js';
 import { renderIljuIndex, renderIljuDetail } from './ilju.js';
 import { renderGunghap, renderInvite, renderPair, renderInviteInvalid, pairCard } from './gunghap.js';
 import { myCardHtml, cardData, publicChar } from './card.js';
-import { page, esc } from './layout.js';
+import { page, esc, setSite } from './layout.js';
+import { handleReport } from './report-routes.js';
+import { TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks } from './teachers.js';
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const html = (body, status = 200, cache = 'public, max-age=300') => new Response(body, { status, headers: { ...HTML, 'cache-control': cache } });
@@ -66,7 +68,7 @@ ${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px"
 export function sitemapExtra(origin) {
   const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
   const u = (p, freq, pri) => `<url><loc>${origin}${p}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`;
-  return [u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8')), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
     ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
 }
 
@@ -80,8 +82,13 @@ async function assetImage(env, url, path) {
 const cachedImage = r => new Response(r.body, { headers: { 'content-type': r.headers.get('content-type'), 'cache-control': 'public, max-age=86400' } });
 const placeholder = c => new Response(iljuArtSvg(c), { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 
-export async function handleRevamp({ req, env, ctx, url, origin, secret, renderPng }) {
+// site: worker.js 가 넘겨 주는 결제·회원 정보(판매 스위치, 판매자 정보, 상품, 페이앱 요청 함수 등). 없으면(점검용) 결제가 꺼진 기본값
+const NO_SITE = { payOn: false, payapp: { enabled: false }, biz: {}, providers: {}, plans: REPORT_PLANS, testKey: '', isAdmin: async () => false, user: async () => null };
+export async function handleRevamp({ req, env, ctx, url, origin, secret, renderPng, site = NO_SITE }) {
   const p = url.pathname, m = req.method;
+  setSite(site);
+  const rp = await handleReport({ req, env, ctx, url, origin, secret, site });   // /t, /report, /api/report/*, /api/teacher/today
+  if (rp) return rp;
   const get = m === 'GET' || m === 'HEAD';
 
   /* ----- API ----- */
@@ -99,7 +106,9 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     if (p === '/api/gunghap/match' && !inv) return json(400, { error: 'invalid_invite' });
     const r = readBirth(b);
     if (r.error) return json(422, { error: r.error });
-    const out = { ok: true, card: cardData(r), html: myCardHtml(r) };
+    // 카드 아래에 관련 AI 사주 선생님을 연결 (내 카드 → 평생·연애·재물·2027, 궁합 초대 결과 → 궁합·연애·재회)
+    const links = p === '/api/ilju/card' ? teacherLinks(['lifetime', 'love', 'money', 'y2027']) : inv ? teacherLinks(['gunghap', 'love', 'reunion'], '두 사람 이야기를 더 깊이 보고 싶다면') : '';
+    const out = { ok: true, card: cardData(r), html: myCardHtml(r) + links };
     if (p !== '/api/ilju/card') {
       const token = makeInvite(secret, r.char, r.gender, b.nick);
       out.invite = { token, url: `${origin}/g/${token}` };

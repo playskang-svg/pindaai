@@ -1,0 +1,313 @@
+// AI 사주 선생님 화면: /t(목록), /t/<id>(상세·무료 미리보기·결제), /t/today(햇살 도령 무료), /report/<주문>(결제 확인·열람·재열람), 웹 리포트(그래프·대운·달력·인쇄용 CSS)
+import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE } from './layout.js';
+import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherCard, won } from './teachers.js';
+import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
+
+const SCRIPT = '/js/pinda-report.js?v=1';
+const AI_TEACHER = '선생님은 AI 사주 선생님(가상 캐릭터)입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 리포트는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
+export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;
+export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 전에 꼭 확인해 주세요)</b><ul>
+<li>리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는</b> 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 <b>청약철회(환불)가 제한</b>됩니다.</li>
+<li>그래서 결제 전에 내 사주팔자와 오행, 첫 장의 앞부분, 나머지 장의 제목과 분량을 무료로 보여 드립니다.</li>
+<li><b>리포트를 열람하기 전에는 전액 환불</b>해 드립니다.</li>
+<li>사주 계산이 잘못됐거나 리포트가 정상적으로 제공되지 않은 경우에는 열람 여부와 관계없이 다시 제공하거나 <b>전액 환불</b>해 드립니다.</li>
+<li>환불·문의: 카카오톡 ${esc(seller().kakao)} (접수 후 3영업일 이내 처리)</li></ul></div>`;
+
+export const REPORT_CSS = `
+.thero{text-align:center;padding:18px 16px 22px}.thero img{width:min(100%,360px);aspect-ratio:1/1;object-fit:cover;border-radius:18px;margin:0 auto 14px;border:1px solid var(--line)}.thero .lead{margin-top:8px}
+.tsay{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;margin:0 0 16px}.tsay img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--t-main,var(--c-main))}
+.tsay b{display:block;font-size:12.5px;color:var(--t-main,var(--c-main));margin:0 0 3px}.tsay p{margin:0;padding:11px 14px;border-radius:4px 16px 16px 16px;background:var(--t-sub,var(--c-sub));font-family:var(--serif);font-weight:700;line-height:1.55}
+.inner{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--c-sub);border:1px solid var(--line)}.inner>b{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-main);margin:0 0 8px}.inner>b img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.inner p{margin:0 0 9px}.inner p:last-child{margin:0}
+.banner{background:#2b2420;color:#fff;border-radius:12px;padding:9px 13px;font-size:13.5px;margin:0 0 12px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end;padding:12px 14px;border-radius:14px;background:var(--c-sub);margin:0 0 12px}
+.sum b{font:700 17px var(--serif)}.sum span{grid-column:1;font-size:13px;color:var(--muted)}.sum strong{grid-row:1/3;grid-column:2;font:700 22px var(--serif);color:var(--c-main)}
+.agree{align-items:flex-start;font-size:13.5px;font-weight:500;line-height:1.55}.agree input{flex:none;margin-top:2px}
+.refund,.seller{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.refund ul{padding-left:17px;margin-top:4px}.refund b,.seller b{color:#4a3f36}
+.toc{list-style:none;padding:0;display:grid;gap:6px;counter-reset:t}.toc li{counter-increment:t;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px 9px 44px;position:relative;font-weight:600}
+.toc li:before{content:counter(t) "장";position:absolute;left:12px;top:9px;font-size:13px;color:var(--c-main);font-weight:700}.toc.lock li{color:#5b4d41}.toc.lock li:after{content:"🔒";float:right;font-size:13px}.toc small{font-weight:500;margin-left:6px}
+.fade{position:relative;max-height:none}.fade:after{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(180deg,rgba(255,250,240,0),var(--bg))}
+.cover{text-align:center;background:linear-gradient(180deg,var(--c-sub),var(--paper) 85%);border:1px solid var(--line);border-radius:22px;padding:16px 16px 22px;margin:0 0 16px}
+.cover>img{width:min(100%,400px);aspect-ratio:1/1;object-fit:cover;border-radius:16px;margin:0 auto 14px;border:1px solid var(--line)}.cover .duo{display:flex;justify-content:center;gap:10px;margin:0 0 14px}.cover .duo img{width:46%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.cover.mini{display:grid;grid-template-columns:88px 1fr;gap:14px;text-align:left;align-items:center;padding:12px}.cover.mini>img{width:88px;margin:0;border-radius:14px}
+.chap{margin:0 0 30px}.chap>h2{display:flex;align-items:baseline;gap:8px;padding-bottom:8px;border-bottom:2px solid var(--c-main);margin-bottom:14px}.chap>h2 i{font-style:normal;font-size:14px;color:var(--c-main);white-space:nowrap}
+.sec{margin:0 0 16px}.sec p{margin:0 0 10px}
+.rb{font-size:13px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:7px 10px;margin:0 0 9px!important;line-height:1.55}.rb:before{content:"근거 ";font-weight:700;color:var(--c-main)}
+.viz{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px}.viz h3{font-size:15px;margin:0 0 10px}.viz .note{margin:8px 0 0}
+.pt{width:100%;border-collapse:separate;border-spacing:5px 0;text-align:center;table-layout:fixed}.pt th{font-size:12px;color:var(--muted);font-weight:600;padding-bottom:4px}
+.pt td{border:1px solid var(--line);background:#fff;padding:6px 2px;font-size:11.5px;color:var(--muted);line-height:1.35}.pt td b{display:block;font:700 23px var(--serif)}.pt td.me{border-color:var(--c-main);background:var(--c-sub)}
+.pt tr:first-of-type td{border-radius:10px 10px 0 0;border-bottom:0}.pt tr.b td{border-top:0}.pt tr.h td{border-top:0;border-radius:0 0 10px 10px;font-size:11px}
+.hb{display:grid;grid-template-columns:38px 1fr 80px;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin:0 0 7px}.hb i{display:block;height:13px;border-radius:999px;background:#eee3cd;position:relative;overflow:hidden}
+.hb i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px}.hb span:last-child{font-weight:600;font-size:12.5px;text-align:right}.hb em{font-style:normal;font-size:11px;border-radius:999px;padding:0 6px;margin-left:4px;background:#f1eadb}
+.gauge{position:relative;height:18px;border-radius:999px;background:linear-gradient(90deg,#9fb8cf 0 34%,#d9cfb4 34% 47%,#d9a08a 47% 100%);margin:26px 0 6px}
+.gauge i{position:absolute;top:-7px;width:4px;height:32px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}.gauge b{position:absolute;top:-27px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.gl{display:grid;grid-template-columns:34% 13% 53%;font-size:11.5px;color:var(--muted);text-align:center}
+.dt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.dt div{flex:none;width:88px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;font-size:11.5px;color:var(--muted)}
+.dt b{display:block;font:700 21px var(--serif);color:var(--ink)}.dt .cur{border:2px solid var(--c-main);background:var(--c-sub)}.dt em{display:inline-block;font-style:normal;font-size:11px;border-radius:999px;padding:0 7px;margin-top:3px}
+.f-용신{background:#d7ead9;color:#245c36}.f-희신{background:#e6efd8;color:#4a6a25}.f-중립{background:#eee8da;color:#6a5f52}.f-기신{background:#f3dfd6;color:#8a4a34}
+.cal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.cal{grid-template-columns:repeat(3,1fr)}}
+.cal table{width:100%;border-collapse:collapse;font-size:11px;text-align:center}.cal caption{font:700 13.5px var(--serif);padding-bottom:3px;text-align:left}.cal th{color:var(--muted);font-weight:600;font-size:10px}.cal td{padding:2px 0;height:21px}
+.cal .lk{background:var(--c-main);color:#fff;border-radius:50%;font-weight:700}.cal .rs{outline:1.5px dashed var(--c-accent);outline-offset:-3px;border-radius:50%;color:var(--c-accent);font-weight:700}
+.legend{font-size:12px;color:var(--muted);margin:8px 0 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin:0 4px 0 10px}
+.rlist{display:grid;gap:10px}.rlist a{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1.5px solid var(--c-main);border-radius:16px;padding:10px 14px 10px 10px;text-decoration:none;color:var(--ink)}
+.rlist img{width:64px;height:64px;border-radius:50%;object-fit:cover}.rlist b{font:700 16.5px var(--serif)}.rlist small{display:block}.rlist span{font-weight:700;color:var(--c-main)}
+.linkbox{display:grid;grid-template-columns:1fr auto;gap:8px}.linkbox input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:500 13px var(--sans);background:#fff;min-width:0}
+.acts{position:sticky;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0;z-index:5}
+@media print{@page{size:A4;margin:14mm 12mm}html,body{background:#fff!important;background-image:none!important}body{font-size:11.5pt}.top,.noprint,footer.site,.toast,.acts,.crumb{display:none!important}
+main{padding:0}.wrap{max-width:none;padding:0}.chap{break-before:page}.sec,.viz,.inner,.tsay,.pt,.cal table{break-inside:avoid}.cover{break-after:avoid;border:0}.dt{flex-wrap:wrap;overflow:visible}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:inherit;text-decoration:none}}
+`;
+const head = `\n<style>${REPORT_CSS}</style>`;
+const testBanner = t => t ? '<p class="banner noprint">🧪 테스트 모드: 결제 없이 전체 흐름을 확인합니다. 일반 방문자에게는 결제 버튼이 보이지 않습니다.</p>' : '';
+const tVars = t => { const p = stemOf(t).palette; return `--t-main:${p.main};--t-sub:${p.sub}`; };
+export const teacherSay = (t, text) => !text ? '' : `<div class="tsay" style="${tVars(t)}"><img src="${teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy"><div><b>${esc(teacherName(t))} · AI 사주 선생님</b><p>${esc(text)}</p></div></div>`;
+
+/* ---------- 입력칸 ---------- */
+function personFields(px, legend, hint = '') {
+  const seg = (label, nm, opts) => `<fieldset class="seg"><legend>${label}</legend><div>${opts.map(([v, t, on]) => `<label><input type="radio" name="${px}${nm}" value="${esc(v)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+  return `<fieldset data-person="${px}" style="border:0;padding:0;margin:0;display:grid;gap:12px;min-width:0"><legend style="font:700 17px var(--serif);padding:0;margin-bottom:4px">${legend}</legend>${hint ? `<p class="hint" style="text-align:left">${hint}</p>` : ''}
+<label class="f"><span>이름 <small>(선택 · 리포트에서 불러 드려요)</small></span><input name="${px}name" maxlength="20" autocomplete="off" placeholder="예: 민지"></label>
+<label class="f"><span>생년월일</span><input name="${px}date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" required></label>
+${seg('양력 / 음력', 'calendar', [['양력', '양력', 1], ['음력', '음력'], ['음력(윤달)', '음력 윤달']])}
+<div class="row two" style="align-items:end"><label class="f"><span>태어난 시간 <small>(선택)</small></span><input name="${px}time" type="time" disabled></label>
+<label class="chk" style="height:50px"><input type="checkbox" name="${px}notime" checked> 시간 모름</label></div>
+${seg('성별 <small>(대운 계산에 필요)</small>', 'gender', [['여성', '여성'], ['남성', '남성'], ['', '선택 안 함', 1]])}</fieldset>`;
+}
+const reportForm = ({ plan, partner, parent, testKey, cta = '무료로 사주팔자·오행 미리보기', me = '내 정보' }) => `<form class="birth" data-report-form data-plan="${esc(plan)}"${parent ? ` data-parent="${esc(parent.id)}" data-pk="${esc(parent.k)}"` : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate>
+${personFields('a_', me)}
+${partner ? `<hr style="border:0;border-top:1px dashed var(--line);margin:6px 0">${personFields('b_', '상대 정보', '궁합 리포트에 쓰입니다. 상대의 태어난 시간을 몰라도 됩니다.')}` : ''}
+<button class="btn" type="submit">${esc(cta)}</button><p class="err" role="alert" hidden></p>
+<p class="hint">로그인 없이 바로 확인 · 미리보기는 무료이고, 입력한 정보는 결제 전에는 저장하지 않아요</p></form><div data-report-result aria-live="polite"></div>`;
+
+/* ---------- 그래프 ---------- */
+const elOfStem = h => ELEMENTS[STEMS_H.indexOf(h) >> 1], BR_ELI = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4], elOfBranch = h => ELEMENTS[BR_ELI[BR_H.indexOf(h)]];
+export function pillarsTable(pl, title = '사주팔자 (사주 원국)') {
+  const cols = [['hour', '시주'], ['day', '일주'], ['month', '월주'], ['year', '연주']];
+  const cell = (k, f) => { const v = pl[k]; return `<td${k === 'day' ? ' class="me"' : ''}>${v ? f(v) : '<b>?</b>모름'}</td>`; };
+  return `<div class="viz"><h3>${esc(title)}</h3><table class="pt"><thead><tr>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr></thead><tbody>
+<tr>${cols.map(([k]) => cell(k, v => `${k === 'day' ? '일간(나)' : esc(v.ss)}<b style="color:${EL_COLOR[elOfStem(v.gz[0])]}">${v.gz[0]}</b>${v.ko[0]}`)).join('')}</tr>
+<tr class="b">${cols.map(([k]) => cell(k, v => `<b style="color:${EL_COLOR[elOfBranch(v.gz[1])]}">${v.gz[1]}</b>${v.ko[1]} · ${esc(v.bs)}`)).join('')}</tr>
+<tr class="h">${cols.map(([k]) => cell(k, v => `${esc(v.hid.join(' / '))}${v.un ? `<br>12운성 ${esc(v.un)}` : ''}`)).join('')}</tr></tbody></table>
+<p class="note">글자 색은 오행(목·화·토·금·수)입니다. 아랫줄은 지지 속에 든 글자(지장간)와 그 십신입니다.</p></div>`;
+}
+const LEVEL_NOTE = '기준: 30% 이상 과다 · 10% 미만 부족';
+export const elementBars = el => `<div class="viz"><h3>오행 분포</h3>${ELEMENTS.map(e => `<div class="hb"><span style="color:${EL_COLOR[e]}">${e}</span><i><b style="width:${Math.min(100, el[e].pct * 2)}%;background:${EL_COLOR[e]}"></b></i><span>${el[e].pct}%<em>${esc(el[e].level)}</em></span></div>`).join('')}<p class="note">${LEVEL_NOTE} (막대는 50%를 끝으로 그렸어요)</p></div>`;
+export const groupBars = gr => `<div class="viz"><h3>십신군 분포 (일간 제외)</h3>${Object.entries(gr).map(([g, v]) => `<div class="hb"><span>${g}</span><i><b style="width:${Math.min(100, v.pct * 2)}%;background:${EL_COLOR[v.element] || '#999'}"></b></i><span>${v.pct}%<em>${esc(v.level)}</em></span></div>`).join('')}<p class="note">${LEVEL_NOTE}</p></div>`;
+export function strengthGauge(s) {
+  const x = Math.max(4, Math.min(96, s.score)), names = ['득령', '득지', '득세'];
+  return `<div class="viz"><h3>신강·신약 점수</h3><div class="gauge"><b style="left:${Math.max(16, Math.min(84, x))}%">${s.score}점 · ${esc(s.label)}</b><i style="left:${x}%"></i></div>
+<div class="gl"><span>신약 (${s.limits?.weak ?? 34} 미만)</span><span>중화</span><span>신강 (${s.limits?.strong ?? 47} 이상)</span></div>
+<p class="note">${s.parts.map((p, i) => `${names[i]} ${p.score}/${p.max}${p.ok ? ' ○' : ' ×'}`).join(' · ')}</p></div>`;
+}
+export const daeunTimeline = (list, d) => !list?.length ? '' : `<div class="viz"><h3>대운 흐름 (10년 단위${d ? ` · ${esc(d.dir)}` : ''})</h3><div class="dt">${list.map(v =>
+  `<div${v.current ? ' class="cur"' : ''}>만 ${v.fullAge}세~<b>${v.ganzhi}</b>${esc(v.ko)} · ${esc(v.sipsin)}<br>${v.startYear}~${v.endYear}<br><em class="f-${esc(v.fitLevel)}">${esc(v.fitLevel)}</em>${v.current ? '<br><span style="font-weight:700;color:var(--c-main)">지금</span>' : ''}</div>`).join('')}</div>
+<p class="note">색 표시는 대운 천간이 용신·희신·기신 가운데 어디에 해당하는지입니다.</p></div>`;
+export function calendar2027(months) {
+  const lucky = new Set(months.flatMap(m => m.lucky)), rest = new Set(months.flatMap(m => m.rest)), grids = [];
+  for (let i = 0; i < 12; i++) {
+    const y = 2027 + Math.floor((1 + i) / 12), mo = (1 + i) % 12, first = new Date(Date.UTC(y, mo, 1)).getUTCDay(), days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    let cells = '<tr>' + '<td></td>'.repeat(first);
+    for (let d = 1; d <= days; d++) {
+      const date = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells += `<td${lucky.has(date) ? ' class="lk"' : rest.has(date) ? ' class="rs"' : ''}>${d}</td>` + ((first + d) % 7 === 0 && d < days ? '</tr><tr>' : '');
+    }
+    grids.push(`<table><caption>${y}년 ${mo + 1}월</caption><thead><tr>${[...'일월화수목금토'].map(w => `<th>${w}</th>`).join('')}</tr></thead><tbody>${cells}</tr></tbody></table>`);
+  }
+  return `<div class="viz"><h3>2027 정미년 길일 달력</h3><div class="cal">${grids.join('')}</div>
+<p class="legend"><i style="background:var(--c-main);margin-left:0"></i>힘이 실리는 날<i style="outline:1.5px dashed var(--c-accent);outline-offset:-2px"></i>쉬어 갈 날 · 정미년은 2027년 2월 4일(입춘)부터 2028년 2월 3일까지로 봅니다.</p></div>`;
+}
+
+/* ---------- 본문 조각 ---------- */
+const paras = t => String(t || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
+// 손님 일주 캐릭터 말투로 쓴 대목(1장·15장, 한마디)은 "당신 안의 ○○이 하는 말" 상자로 넣는다
+function sectionHtml(s, who) {
+  if (s.v && s.v !== '중립') {
+    const st = stems.find(x => x.stem === s.v), mine = who?.char && who.char.stem === s.v;
+    const label = mine ? `당신 안의 「${esc(who.char.name)}」${s.q ? '의 한마디' : josa(who.char.name, '이', '가').slice(who.char.name.length) + ' 하는 말'}` : `${esc(st?.title || '캐릭터')}의 한마디`;
+    const img = mine ? thumbSrc(who.char) : st ? stemSrc(st) : '';
+    return `<div class="sec">${s.b && !s.q ? `<p class="rb">${esc(s.b)}</p>` : ''}<div class="inner"><b>${img ? `<img src="${img}" alt="" width="64" height="64" loading="lazy">` : ''}${label}</b>${paras(s.t)}</div></div>`;
+  }
+  return `<div class="sec">${s.b ? `<p class="rb">${esc(s.b)}</p>` : ''}${paras(s.t)}</div>`;
+}
+const chapterHtml = (ch, who, extra = '') => `<section class="chap" id="c${ch.no}"><h2><i>${ch.no}장</i>${esc(ch.title)}</h2>${extra}${ch.sections.map(s => sectionHtml(s, who)).join('')}</section>`;
+const VIZ_AT = { ch3: v => groupBars(v.groups), ch4: v => strengthGauge(v.strength), ch11: (v, r) => daeunTimeline(r.meta.daeun, v.daeun), ch13: v => calendar2027(v.months), y10: v => calendar2027(v.months) };
+const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div></section>`;
+const pageOf = o => page({ inlineHead: head, scripts: SCRIPT, active: '/t', ...o });
+
+/* ---------- /t : 선생님 목록 ---------- */
+export function renderTeacherList({ origin = SITE, test } = {}) {
+  const title = 'AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 | 핀다AI', description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 재회, 궁합, 재물, 직업, 평생 사주, 2027 신년운세, 관계, 진로. 로그인 없이 사주팔자와 오행을 무료로 미리 볼 수 있어요.';
+  const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
+<section class="hero"><p class="eyebrow">AI 사주 선생님</p><h1>어떤 고민으로 오셨나요? 선생님을 골라 보세요</h1>
+<p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 이름과 생년월일을 넣으면 사주팔자와 오행은 무료로 바로 볼 수 있어요.</p>
+<div class="cats">${TEACHERS.map(t => `<a href="/t/${t.id}">${esc(t.cat)}</a>`).join('')}</div></section>
+<section><h2>선생님 고르기</h2><div class="tgrid">${TEACHERS.map(teacherCard).join('')}</div></section>
+<section><h2>무료로 먼저 만나 보기</h2><div class="tgrid">${teacherCard(TODAY)}</div><p class="note" style="margin-top:8px">햇살 도령의 오늘의 운세와 내 일주 캐릭터는 로그인하면 무료예요.</p></section>
+<section class="panel"><h2>${esc(PACKAGE.name)}</h2><p>산 할배의 평생 사주, 뱃사공 도사의 2027 신년, 은장도 아씨의 궁합 리포트를 한 번에 받는 묶음이에요. ${won(PACKAGE.price)} (세 가지를 따로 구매하면 합계 ${won(PACKAGE.listSum)})</p>
+<a class="btn ghost" href="/t/${PACKAGE.id}">올인원 패키지 보기</a></section>
+<section><h2>이렇게 진행돼요</h2><ol class="steps">
+<li><b>선생님 고르기</b><br><small>지금 가장 궁금한 주제의 선생님을 고릅니다.</small></li>
+<li><b>이름·생년월일 입력</b><br><small>양력·음력 모두 되고, 태어난 시간은 몰라도 됩니다.</small></li>
+<li><b>무료 미리보기</b><br><small>내 사주팔자와 오행, 첫 장의 앞부분, 나머지 장의 제목을 봅니다.</small></li>
+<li><b>결제 후 바로 열람</b><br><small>웹에서 읽고 PDF로 저장할 수 있고, 재열람 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.</small></li></ol></section>
+<section class="panel"><p>${AI_TEACHER}</p><p>${DISCLAIMER} 의료·법률·투자 조언이 아니며, 중요한 결정은 전문가와 상의해 주세요.</p>${refundNotice()}${sellerInfo()}</section>`;
+  return pageOf({ title, description, path: '/t', origin, body, ads: false,
+    keywords: ['AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세'],
+    ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: origin + '/t', inLanguage: 'ko-KR',
+      mainEntity: { '@type': 'ItemList', itemListElement: TEACHERS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${teacherName(t)} · ${t.product}`, url: `${origin}/t/${t.id}` })) } }, breadcrumbLd(origin, [['홈', '/'], ['사주 선생님', '/t']])] });
+}
+
+/* ---------- /t/<id> : 선생님 상세 (그림 → 소개 → 이런 분께 → 목차 → 샘플 1장 → 입력 → 미리보기·결제 → 환불·고지 → 다른 선생님) ---------- */
+export function renderTeacherPage({ origin = SITE, t, test, testKey = '' }) {
+  const st = stemOf(t), name = teacherName(t), sm = sampleOf(t.id), sc = sm?.chapter, who = sm && { char: characterOf(sm.meta.ilju) };
+  const title = `${name}의 ${t.product}: ${t.topic} | 핀다AI`, description = `${t.line} AI 사주 선생님 ${name}. 이름과 생년월일을 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요.`;
+  const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>${testBanner(test)}
+<section class="hero thero"><img src="${teacherImg(t)}" alt="${esc(name)} (AI 사주 선생님 그림)" width="1024" height="1024" fetchpriority="high">
+<p class="eyebrow">${esc(t.cat)} · AI 사주 선생님</p><h1>${esc(name)}의 ${esc(t.product)}</h1><p class="lead">${esc(t.line)}</p>
+<p style="margin:14px 0 0"><a class="btn" href="#start">무료로 사주팔자·오행 미리보기</a></p></section>
+<section><h2>이런 분께 권해요</h2><ul class="list good">${t.forWhom.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${t.caution ? `<p class="note" style="margin-top:10px">※ ${esc(t.caution)}</p>` : ''}</section>
+<section><h2>리포트 목차 (모두 ${sm?.toc.length || 0}장)</h2><ol class="toc">${(sm?.toc || []).map(c => `<li>${esc(c.title)}</li>`).join('')}</ol>
+<p class="note" style="margin-top:8px">장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요. 선생님의 여는 말과 한마디가 장 사이에 들어갑니다.</p></section>
+${sc ? `<section style="${who.char ? paletteStyle(who.char.palette) : ''}"><h2>샘플로 보는 ${sc.no}장</h2><p class="note">가상 인물(홍길동, 1990년 2월 15일 오전 7시 30분생)의 리포트 가운데 한 장입니다. 실제 리포트는 내 사주에 맞는 글로 채워집니다.</p>${chapterHtml(sc, who)}</section>` : ''}
+<section class="panel" id="start"><h2>내 사주로 무료 미리보기</h2><p>이름과 생년월일을 넣으면 내 사주팔자와 오행, 첫 장의 앞부분을 바로 보여 드려요.</p>
+${reportForm({ plan: t.id, partner: !!t.partner, testKey })}</section>
+<section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p>${refundNotice()}${sellerInfo()}</section>
+${otherTeachers(t.up, '다른 선생님도 만나 보세요')}
+<p><a href="/t">← 선생님 전체 보기</a></p>`;
+  return pageOf({ title, description, path: `/t/${t.id}`, origin, palette: st.palette, body, ogImage: `${origin}/img/stem/${st.id}.webp`,
+    keywords: [t.product, `${t.cat} 사주`, `AI 사주 ${t.cat}`, name, '무료 사주팔자', '오행 분포'], robots: test ? 'noindex, nofollow' : undefined,
+    inlineHead: head + `\n<link rel="preload" as="image" href="${teacherImg(t)}" fetchpriority="high">`,
+    ld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${origin}/t/${t.id}`, inLanguage: 'ko-KR' }, breadcrumbLd(origin, [['홈', '/'], ['사주 선생님', '/t'], [name, `/t/${t.id}`]])] });
+}
+
+/* ---------- /t/allinone, 한 사람 추가 ---------- */
+export function renderPackagePage({ origin = SITE, test, testKey = '' }) {
+  const ts = PACKAGE.includes.map(findTeacher);
+  const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(PACKAGE.name)}</p>${testBanner(test)}
+<section class="hero"><p class="eyebrow">묶음 · ${won(PACKAGE.price)}</p><h1>${esc(PACKAGE.name)}: 평생 + 2027 + 궁합</h1>
+<p class="lead">세 선생님의 리포트를 한 번에 받는 묶음이에요. 세 가지를 따로 구매하면 합계 ${won(PACKAGE.listSum)}입니다.</p></section>
+<section><h2>함께 받는 리포트</h2><div class="tgrid">${ts.map(teacherCard).join('')}</div></section>
+<section class="panel" id="start"><h2>내 사주로 무료 미리보기</h2><p>내 정보와 궁합 상대의 생년월일을 넣으면 세 리포트의 미리보기를 한 번에 보여 드려요.</p>${reportForm({ plan: PACKAGE.id, partner: true, testKey })}</section>
+<section class="panel"><p>${AI_TEACHER}</p>${refundNotice()}${sellerInfo()}</section>`;
+  return pageOf({ title: `${PACKAGE.name}: 평생 사주 + 2027 신년 + 궁합 | 핀다AI`, description: `평생 사주, 2027 신년, 궁합 리포트를 한 번에. ${won(PACKAGE.price)} (따로 구매하면 합계 ${won(PACKAGE.listSum)})`, path: `/t/${PACKAGE.id}`, origin, body, robots: test ? 'noindex, nofollow' : undefined });
+}
+export function renderAddonPage({ origin = SITE, parent, parentPlan, test, testKey = '' }) {
+  const body = `${testBanner(test)}<section class="hero"><p class="eyebrow">${esc(ADDON.name)} · ${won(ADDON.price)}</p><h1>가족·연인 한 사람 추가</h1>
+<p class="lead">구매하신 「${esc(parentPlan?.name || '리포트')}」를 추가한 사람 기준으로 한 번 더 만들어 드려요(궁합 리포트는 나와 그 사람).</p></section>
+<section class="panel" id="start"><h2>추가할 사람의 사주로 미리보기</h2>${reportForm({ plan: ADDON.id, parent, testKey, me: '추가할 사람' })}</section>
+<section class="panel">${refundNotice()}${sellerInfo()}</section><p><a href="/report/${esc(parent.id)}?k=${esc(parent.k)}">← 주문 화면으로</a></p>`;
+  return pageOf({ title: `${ADDON.name} | 핀다AI`, description: '구매한 리포트에 가족·연인 한 사람을 추가합니다.', path: '/report', origin, body, robots: 'noindex, nofollow' });
+}
+
+/* ---------- /t/today : 햇살 도령 (로그인 후 무료) ---------- */
+export function renderTodayPage({ origin = SITE, user, providers = {} }) {
+  const t = TODAY, st = stemOf(t), name = teacherName(t), back = encodeURIComponent('/t/today');
+  const login = `<p>오늘의 운세는 로그인한 분께 무료로 보여 드려요.</p><div class="row" style="margin-top:6px">
+${providers.kakao !== false ? `<a class="btn" style="background:#fee500;color:#191600" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
+${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo=${back}">구글로 로그인</a>` : ''}
+<a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 서버에 저장하지 않아요.</p>`;
+  const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 일주 캐릭터를 바로 보여 드릴게요.</p>
+<form class="birth" data-today-form novalidate>${personFields('a_', '내 정보').replace(/<label class="f"><span>이름[\s\S]*?<\/label>/, '')}
+<button class="btn" type="submit">오늘의 운세 보기</button><p class="err" role="alert" hidden></p></form><div data-report-result aria-live="polite"></div>`;
+  const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>
+<section class="hero thero"><img src="${teacherImg(t)}" alt="${esc(name)} (AI 사주 선생님 그림)" width="1024" height="1024" fetchpriority="high">
+<p class="eyebrow">무료 · AI 사주 선생님</p><h1>${esc(name)}의 오늘의 운세</h1><p class="lead">${esc(t.line)}</p></section>
+<section class="panel" id="start"><h2>${user ? '오늘의 운세 보기' : '로그인하고 무료로 보기'}</h2>${user ? form : login}</section>
+<section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
+${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
+  return pageOf({ title: `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | 핀다AI`, description: `${t.line} 로그인하면 무료로 볼 수 있어요.`, path: '/t/today', origin, palette: st.palette, body,
+    scripts: ['/js/pinda-card.js?v=3', SCRIPT], ogImage: `${origin}/img/stem/${st.id}.webp` });
+}
+export const todayFragment = ({ open, close, fortune, cardHtml }) => `${teacherSay(TODAY, open)}
+<section class="panel"><h2>오늘의 운세</h2>${fortune}</section>
+<h2 style="margin:22px 0 0">내 일주 캐릭터</h2>${cardHtml}
+<div style="margin-top:18px">${teacherSay(TODAY, close)}</div>${otherTeachers(TODAY.up, '오늘 운세와 이어지는 선생님')}`;
+
+/* ---------- 무료 미리보기 + 결제 칸 (API 가 돌려주는 조각) ---------- */
+export function previewFragment({ plan, previews, canBuy, test, parent }) {
+  const one = pv => {
+    const c = characterOf(pv.meta.ilju), t = findTeacher(pv.product), who = { char: c };
+    return `<section style="${c ? paletteStyle(c.palette) : ''}">${teacherSay(t, pv.open)}
+<div class="cover mini">${c ? `<img src="${thumbSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="384" height="384">` : '<span></span>'}<div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
+<h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '그대'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
+${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}${elementBars(pv.elements)}
+<section class="chap"><h2><i>1장</i>${esc(pv.first.title)}</h2><div class="fade">${sectionHtml({ b: pv.first.basis, t: pv.first.text, v: pv.first.voice }, who)}</div>
+<p class="lock">🔒 1장의 나머지와 아래 장은 결제 후 열람할 수 있어요.</p></section>
+<h3 style="margin:0 0 10px">잠긴 장 ${pv.locked.length}개 · 본문 약 ${pv.chars.toLocaleString('ko-KR')}자</h3>
+<ol class="toc lock">${pv.locked.map(ch => `<li>${esc(ch.title)}<small>${ch.chars.toLocaleString('ko-KR')}자</small></li>`).join('')}</ol>
+${pv.meta.noGender && pv.product !== 'gunghap' ? '<p class="note" style="margin-top:10px">※ 성별을 선택하지 않아 대운(10년 단위 흐름)은 계산하지 않았어요. 성별을 넣고 다시 미리보기를 만들면 대운이 채워집니다.</p>' : ''}
+${pv.meta.noHour ? '<p class="note">※ 태어난 시간을 몰라 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p>' : ''}</section>`;
+  };
+  const total = previews.reduce((n, p) => n + p.chars, 0), chapters = previews.reduce((n, p) => n + p.chapters, 0);
+  const payForm = !canBuy ? '<p class="basis">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요. 지금은 무료 미리보기까지 볼 수 있습니다.</p>'
+    : `<form class="birth" data-report-order novalidate>
+<label class="f"><span>휴대폰 번호 <small>(결제 안내·환불 문의 확인용${test ? ' · 테스트는 비워도 됨' : ''})</small></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
+<label class="chk agree"><input type="checkbox" name="agreeDigital"> <span>[필수] 리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠이며, <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는 청약철회(환불)가 제한</b>된다는 점을 확인했습니다. 열람 전에는 전액 환불됩니다.</span></label>
+<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별, 휴대폰 번호 / 목적: 리포트 제공, 결제·환불 처리 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
+<button class="btn" type="submit">${test ? '🧪 테스트 주문 (결제 없이 열람)' : `${won(plan.price)} 결제하고 전체 보기`}</button><p class="err" role="alert" hidden></p></form>`;
+  return `${previews.map(one).join('<hr style="border:0;border-top:2px dashed var(--line);margin:26px 0">')}
+<section class="panel" id="pay"><h2>${parent ? '한 사람 추가하고 리포트 받기' : '잠긴 장까지 전체 리포트 받기'}</h2>
+<div class="sum"><b>${esc(plan.name)}</b><span>${previews.map(p => esc(p.title)).join(' + ')} · 모두 ${chapters}장 · 본문 약 ${total.toLocaleString('ko-KR')}자</span><strong>${won(plan.price)}</strong></div>
+${plan.listSum ? `<p class="note">세 가지를 따로 구매하면 합계 ${won(plan.listSum)}입니다.</p>` : ''}
+${payForm}${refundNotice()}${sellerInfo()}</section>`;
+}
+
+/* ---------- /report/<주문> ---------- */
+const STATE_TEXT = { requested: '결제 확인 중', pending: '입금 대기 중', paid: '결제 완료', canceled: '취소·환불된 주문' };
+export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, testKey = '' }) {
+  const link = `${origin}/report/${order.id}?k=${key}`, q = `?k=${key}`, who = order.people?.[0];
+  let main;
+  if (order.state === 'canceled') main = `<section class="panel"><h2>취소·환불된 주문입니다</h2><p>이 주문은 취소되어 리포트를 볼 수 없어요. 문의는 카카오톡 ${esc(seller().kakao)}로 부탁드립니다.</p><a class="btn ghost" href="/t">선생님 다시 보러 가기</a></section>`;
+  else if (order.state !== 'paid') main = `<section class="panel" data-report-wait data-id="${order.id}" data-k="${key}"><h2>${STATE_TEXT[order.state] || '결제 확인 중'}</h2>
+<p>결제가 끝나면 이 화면이 자동으로 바뀝니다. 가상계좌는 입금이 확인된 뒤에 열람할 수 있어요.</p>
+${order.data?.payurl ? `<a class="btn" href="${esc(order.data.payurl)}">결제창 다시 열기</a>` : ''}<p class="hint" style="margin-top:10px">결제했는데 화면이 바뀌지 않으면 잠시 뒤 새로고침해 주세요.</p></section>`;
+  else if (!order.people) main = `<section class="panel"><h2>재열람 기간이 지났어요</h2><p>재열람 기간(${KEEP_DAYS}일)이 지나 리포트와 입력 정보를 삭제했습니다. 주문·결제 기록만 남아 있어요.</p></section>`;
+  else if (!order.openedAt) main = `<section class="panel"><h2>리포트 열람하기</h2>
+<p>아래 버튼을 누르면 리포트가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.</p>
+<button class="btn" type="button" data-report-open data-id="${order.id}" data-k="${key}">리포트 열람하기</button><p class="err" role="alert" hidden></p></section>`;
+  else main = `<section><h2>내 리포트</h2><div class="rlist">${list.map((r, i) => { const t = findTeacher(r.product); return `<a href="/report/${order.id}/${i + 1}${q}"><img src="${teacherThumb(t)}" alt="" width="192" height="192"><div><b>${esc(teacherName(t))}의 ${esc(t.product)}</b><small>${esc(r.label)}</small></div><span>보기 →</span></a>`; }).join('')}</div></section>
+${children.length ? `<section><h2>추가한 사람</h2><div class="rlist">${children.map(ch => `<a href="/report/${ch.id}?k=${ch.k}"><span></span><div><b>${esc(ch.name || '추가한 사람')}</b><small>가족·연인 추가</small></div><span>보기 →</span></a>`).join('')}</div></section>` : ''}
+${addon ? `<section class="panel"><h2>가족·연인 한 사람 추가</h2><p>이 주문에 한 사람을 추가하면, 구매한 리포트를 그 사람 기준으로 한 번 더 만들어 드려요(궁합 리포트는 나와 그 사람). ${won(addon.price)}</p>
+<a class="btn ghost" href="/report/add?parent=${order.id}&pk=${key}${testKey ? '&test=' + encodeURIComponent(testKey) : ''}">한 사람 추가 미리보기</a></section>` : ''}`;
+  const body = `${testBanner(order.test)}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 리포트')}</h1>
+<p class="lead">${who?.name ? esc(who.name) + '님, ' : ''}${order.state === 'paid' ? '구매해 주셔서 고맙습니다.' : '주문을 확인하고 있어요.'}${order.paidAt ? ` 결제 ${esc(order.paidAt.slice(0, 10))} · ${won(order.price)}` : ''}</p></section>
+${main}${parentLink ? `<p><a href="${esc(parentLink)}">← 원래 주문으로 돌아가기</a></p>` : ''}
+${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는 이 링크로</h2><p>로그인 없이 아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>
+<div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
+<section class="panel">${refundNotice()}${sellerInfo()}</section>`;
+  return pageOf({ title: `${plan?.name || '사주 리포트'} 주문 | 핀다AI`, description: '주문하신 사주 리포트를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow' });
+}
+
+/** 웹 리포트 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */
+export function renderReport({ origin = SITE, rep, back = '', test = false }) {
+  const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c };
+  const title = `${rep.meta.name ? esc(rep.meta.name) + '님의 ' : ''}${esc(rep.title)}`;
+  const img = x => x ? `<img src="${artSrc(x)}" alt="${esc(x.name)} (${x.ko}일주 캐릭터 그림)" width="1024" height="1024">` : '';
+  const body = `${testBanner(test)}<article class="report"><header class="cover">${cb ? `<div class="duo">${img(c)}${img(cb)}</div>` : img(c)}
+<p class="eyebrow">${esc(teacherName(t))} · AI 사주 선생님</p><h1>${title}</h1>
+<p class="nick" style="margin:8px 0 0">${esc(rep.meta.ilju)}일주 「${esc(rep.meta.character)}」${rep.meta.partner ? ` × ${esc(rep.meta.partner.ilju)}일주 「${esc(rep.meta.partner.character)}」` : ''}<br>모두 ${rep.chapters.length}장 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
+${teacherSay(t, rep.voice.open)}
+<nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
+${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}
+${rep.chapters.map(ch => (rep.voice.between[ch.no] ? teacherSay(t, rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : '')).join('\n')}
+${teacherSay(t, rep.voice.close)}
+<p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(teacherName(t), '은', '는'))} AI 사주 선생님(가상 캐릭터)이고, 이 리포트는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © 핀다AI saju.pinda.kr</p></article>
+<div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
+<p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요. 휴대폰은 인쇄 미리보기에서 공유 → 파일에 저장.</p>
+<div class="noprint" style="margin-top:26px">${otherTeachers(t.up, '다음으로 이런 선생님은 어떠세요')}</div>`;
+  return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: c?.palette, body, robots: 'noindex, nofollow' });
+}
+
+export function renderReportMessage({ origin = SITE, title, text }) {
+  const body = `<section class="hero"><p class="eyebrow">사주 리포트</p><h1>${esc(title)}</h1><p class="lead">${esc(text)}</p>
+<p style="margin-top:14px"><a class="btn" href="/t">사주 선생님 보러 가기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">홈으로</a></p></section>`;
+  return page({ title: `${title} | 핀다AI`, description: text, path: '/report', origin, active: '/t', body, robots: 'noindex, nofollow' });
+}
+export const mockPayPage = (order, plan, key) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>테스트 결제</title>
+<body style="font-family:sans-serif;background:#f6efe1;display:grid;place-items:center;height:100vh;margin:0">
+<form method="post" action="/report/${order.id}/mockpay?k=${key}" style="background:#fff;padding:28px;border-radius:16px;width:min(360px,90vw);text-align:center;box-shadow:0 8px 30px #0002">
+<div style="font-size:12px;color:#77695b;margin-bottom:8px">페이앱 키가 없어 표시되는 테스트 결제창</div>
+<h2 style="margin:0 0 6px">${esc(plan.name)}</h2><div style="font-size:22px;font-weight:700;margin-bottom:20px">${won(order.price)}</div>
+<button style="width:100%;height:48px;border:0;border-radius:10px;background:#2f6b4f;color:#fff;font-size:15px;font-weight:600">결제 완료(테스트)</button>
+<a href="/report/${order.id}?k=${key}" style="display:block;margin-top:12px;font-size:13px;color:#77695b">결제하지 않고 돌아가기</a></form>`;

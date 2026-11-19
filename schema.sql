@@ -92,3 +92,36 @@ CREATE TABLE IF NOT EXISTS share_images (
   data TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- 유료 리포트 주문 (로그인 없이 구매, 재열람은 서명된 링크). 생년월일 등 입력 정보는 people 에만 두고 purge_at 이 지나면 지운다
+--   state: requested(결제 요청) | pending(입금 대기) | paid(결제 완료) | canceled(취소·환불)
+--   people: JSON [{name, date, calendar, time, gender}] 본인(+궁합 상대). 추가 주문은 추가한 사람만
+--   data: JSON 결제 부가정보(상품명, 휴대폰 번호, 결제수단, 페이앱 상태, 동의 시각 등)
+CREATE TABLE IF NOT EXISTS report_orders (
+  id TEXT PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  state TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  mul_no TEXT,
+  parent_id TEXT,
+  test INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  paid_at TEXT,
+  opened_at TEXT,
+  purge_at TEXT,
+  people TEXT,
+  data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS report_orders_mul ON report_orders (mul_no);
+CREATE INDEX IF NOT EXISTS report_orders_parent ON report_orders (parent_id);
+CREATE INDEX IF NOT EXISTS report_orders_purge ON report_orders (purge_at);
+-- 생성한 리포트 결과(처음 열람할 때 만든 것을 그대로 다시 보여 줌). 주문의 purge_at 이 지나면 함께 지운다
+CREATE TABLE IF NOT EXISTS report_cache (
+  order_id TEXT NOT NULL,
+  idx INTEGER NOT NULL,
+  product TEXT NOT NULL,
+  lib TEXT,
+  created_at TEXT NOT NULL,
+  body TEXT NOT NULL,
+  PRIMARY KEY (order_id, idx)
+);

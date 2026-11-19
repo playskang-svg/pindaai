@@ -1,0 +1,193 @@
+// 유료 리포트: 사이트 쪽 공통 로직 (선생님별 장 구성, 블록 라이브러리, 선생님 말투, 미리보기·본문 생성, 주문 저장소, 재열람 토큰)
+// 리포트 조립은 src/report 엔진(makeReport, featuresOf)을 호출만 한다. 운영 중 AI 호출 없음.
+// 선생님별 리포트는 엔진이 만든 평생·2027·궁합 리포트에서 TEACHERS.md 표의 장만 골라 엮는다(장 구성은 teachers.js 의 compose).
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
+import { makeReport, featuresOf, createLibrary, fill } from '../report/index.js';
+import { characters, stems } from '../ilju/data.js';
+import { cleanBirth } from '../ilju/calc.js';
+import { TEACHERS, PACKAGE, findTeacher, stemOf, teacherName } from './teachers.js';
+import BLOCKS from './report-blocks.gen.js';
+
+/* ---------- 블록 라이브러리 (번들에 넣은 JSON 을 처음 쓸 때 한 번만 풀어 둠) ---------- */
+let lib = null;
+export const library = () => (lib ||= createLibrary({ files: JSON.parse(BLOCKS.json), characters, stems }));
+export const LIB_VERSION = BLOCKS.version, LIB_COUNT = BLOCKS.count;
+export const KEEP_DAYS = 365;        // 결제한 주문: 재열람 기간(이 뒤에는 생년월일과 생성 결과를 지움)
+export const KEEP_UNPAID_DAYS = 7;   // 결제하지 않은 주문의 입력 정보
+export const KEEP_TEST_DAYS = 30;    // 테스트 주문
+export const characterOf = ko => characters.find(c => c.ko === ko) || null;
+
+/* ---------- 선생님 말투: 여는 말·장 사이 한마디·닫는 말 ---------- */
+// content/blocks/teachers.json 이 있으면 그것을, 없거나 그 선생님 것이 빠져 있으면 아래 대체 문구를 쓴다.
+// 받아 주는 모양 (어느 것이든):
+//   1) { "teachers": [ { "id":"love" | "stem":"을" | "name":"꽃 아씨", "open":"…"|[…], "between":{ "ch03":"…", "default":[…] }|[…], "close":"…"|[…] } ] }
+//   2) { "을": { open, between, close }, "love": {…} }   (천간 글자·선생님 id·호칭을 키로)
+//   3) 블록 모양 { "blocks": [ { "key":"teacher.<id|천간>.open" | ".close" | ".between.ch03" | ".between.1", "text":"…" } ] }
+//   빈칸: {{name}} {{charName}} {{ilju}} {{teacher}} {{product}}
+const FALLBACK = {
+  갑: ['{{name}}님, 장승 도령이오. 공부와 진로의 줄기를 순서대로 곧게 짚겠소.', ['다음 장이오. 이어서 보시오.', '여기까지 왔으면 절반은 온 것이오.', '한 줄만 적어 두고 넘어가시오.'], '여기까지요. 오늘 할 일 하나만 곧게 세우시오.'],
+  을: ['{{name}}님, 어서 와요. 꽃 아씨예요. 사랑 이야기는 급할 것 없으니 천천히 같이 살펴봐요.', ['여기까지 잘 따라왔어요. 다음 이야기로 넘어가 볼게요.', '한숨 돌리고 이어서 볼게요.', '마음에 걸리는 대목은 표시해 두고 가요.'], '오늘 이야기는 여기까지예요. 마음에 남는 한 줄만 챙겨 가도 충분해요.'],
+  병: ['{{name}}님, 햇살 도령이야! 오늘 하루가 어떻게 흘러갈지 환하게 보자고!', ['좋아, 다음으로 가 보자고!'], '오늘도 한 걸음만 가 보자고! 더 깊은 이야기는 아래 선생님들이 기다리고 있어.'],
+  정: ['{{name}}님, 등불 아씨랍니다. 마음 한쪽을 조용히 비춰 볼 테니 편히 읽어 주세요.', ['다음 장으로 불빛을 옮겨 볼게요.', '조금만 더 가까이서 비춰 볼게요.', '여기서 잠깐 숨을 고르고 갈게요.'], '불빛은 여기까지 비춰 드렸답니다. 어느 쪽으로 정하든 그 선택을 응원한답니다.'],
+  무: ['허허, {{name}}님 왔는가. 산 할배일세. 긴 이야기니 서두르지 말고 읽어 보게나.', ['허허, 다음 고개로 넘어가 보세.', '숨 한번 돌리고 이어서 보게나.', '여기까지 오느라 애썼네. 조금 더 가 보세.'], '허허, 긴 글 읽느라 애썼네. 급할 것 없으니 마음에 닿는 대목부터 천천히 해 보게나.'],
+  기: ['{{name}}님 오셨구먼. 텃밭 할매야. 돈 이야기는 결국 살림 이야기니 찬찬히 살펴보는 게야.', ['자, 다음 고랑으로 넘어가는 게야.', '물 한 모금 마시고 이어서 보는 게야.', '여기까지 봤으면 반은 본 게야.'], '밭은 하루아침에 일구는 게 아니야. 오늘 본 것 가운데 하나만 먼저 해 보는 게야.'],
+  경: ['{{name}}님, 작두 도령이오. 군말 없이 순서대로 정리하겠소.', ['다음 장이오.', '이어서 보겠소.', '요점만 더 짚겠소.'], '정리는 여기까지요. 정할 것은 하나만 정하시오. 끝.'],
+  신: ['{{name}}님, 은장도 아씨입니다. 두 분의 사주를 나란히 놓고 차례로 짚어 드리겠습니다.', ['다음 대목으로 넘어가시지요.', '이어서 살펴보시지요.', '한 가지만 더 짚어 드리지요.'], '여기까지 짚어 드렸습니다. 맞고 틀림을 가리기보다 서로 다른 점을 아는 데 쓰시지요.'],
+  임: ['{{name}}님, 뱃사공 도사라네. 정미년 한 해의 물길을 차례로 건너가 보세.', ['다음 나루로 노를 저어 가세.', '물살이 바뀌는 대목이라네. 이어서 보세.', '잠깐 노를 쉬었다 가도 되는 법이지.'], '물길 안내는 여기까지라네. 물때를 보고 움직이면 되는 법이지.'],
+  계: ['{{name}}님, 샘물 보살이에요. 지금 마음 그대로 괜찮아요. 천천히 같이 볼게요.', ['다음 이야기로 조용히 넘어가 볼게요.', '여기서 잠깐 쉬었다 가도 괜찮아요.', '조금만 더 같이 들여다볼게요.'], '여기까지 읽느라 애쓰셨어요. 오늘은 물 한 모금 마시고 쉬어도 괜찮아요.'],
+};
+const arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]).map(x => (typeof x === 'string' ? x : x?.text)).filter(x => typeof x === 'string' && x.trim());
+const chKey = k => { const m = String(k).match(/(\d{1,2})$/); return /^(y27|y2027|gunghap|gh)/i.test(k) ? String(k).toLowerCase().replace('y2027', 'y27').replace(/^gh.*/, 'gunghap') : m ? 'ch' + +m[1] : 'any'; };
+const linesCache = new Map();
+export function teacherLines(t) {
+  if (linesCache.has(t.id)) return linesCache.get(t.id);
+  const st = stemOf(t), names = [t.id, t.stem, st.id, st.title, st.title.replace(/\s/g, '')];
+  const out = { open: [], close: [], map: {}, any: [], written: false };
+  const add = (k, v) => { const key = chKey(k); (key === 'any' ? out.any : (out.map[key] ||= [])).push(...arr(v)); };
+  const raw = BLOCKS.teachers, hit = e => e && typeof e === 'object' && names.some(n => [e.id, e.stem, e.teacher, e.name, e.title].includes(n));
+  const entry = !raw ? null : Array.isArray(raw) ? raw.find(hit) : Array.isArray(raw.teachers) ? raw.teachers.find(hit)
+    : (raw.teachers && typeof raw.teachers === 'object' ? names.map(n => raw.teachers[n]).find(Boolean) : null) || names.map(n => raw[n]).find(x => x && typeof x === 'object' && !Array.isArray(x)) || null;
+  if (entry) {
+    out.open = arr(entry.open ?? entry.opening); out.close = arr(entry.close ?? entry.closing);
+    const bt = entry.between ?? entry.bridges ?? entry.quips;
+    if (Array.isArray(bt) || typeof bt === 'string') out.any.push(...arr(bt)); else if (bt && typeof bt === 'object') for (const [k, v] of Object.entries(bt)) add(k, v);
+  }
+  for (const k of library().keys()) {   // 블록 모양: teacher.<이름>.open …
+    const m = k.match(/^(?:teacher|t)\.([^.]+)\.(.+)$/);
+    if (!m || !names.includes(m[1])) continue;
+    const text = library().get(k).text;
+    if (m[2] === 'open') out.open.push(text); else if (m[2] === 'close') out.close.push(text); else add(m[2], text);
+  }
+  out.written = !!(out.open.length || out.close.length || out.any.length || Object.keys(out.map).length);
+  const fb = FALLBACK[t.stem];
+  if (!out.open.length) out.open = [fb[0]];
+  if (!out.close.length) out.close = [fb[2]];
+  if (!out.any.length) out.any = fb[1];
+  linesCache.set(t.id, out);
+  return out;
+}
+
+/* ---------- 입력 정리 ---------- */
+export function cleanPerson(p) {   // 이름(선택, 20자) + 생년월일·달력·시간·성별. 잘못된 생일이면 null
+  const b = cleanBirth(p);
+  if (!b) return null;
+  const name = String(p.name || '').replace(/[<>"'&\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  return { name, date: b.date, calendar: b.calendar, time: b.time, gender: b.gender };
+}
+export const cleanPhone = p => { const d = String(p || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; };
+
+/* ---------- 주문에 들어 있는 리포트 목록 ---------- */
+export const planProducts = planId => planId === PACKAGE.id ? PACKAGE.includes : TEACHERS.some(t => t.id === planId) ? [planId] : [];
+export const needsPartner = planId => planProducts(planId).includes('gunghap');
+// order.people: 일반 주문 [본인, (궁합 상대)], 추가 주문 [추가한 사람]. 추가 주문은 원래 주문(parent)의 리포트를 그 사람 기준으로 한 번 더(궁합은 구매자 × 추가한 사람)
+export function reportsOf(order, parent) {
+  const P = order.people || [];
+  if (order.planId !== 'addon') return planProducts(order.planId).map(product => ({ product, a: P[0], b: product === 'gunghap' ? P[1] : null }));
+  const buyer = parent?.people?.[0];
+  return planProducts(parent?.planId).map(product => product === 'gunghap' ? { product, a: buyer, b: P[0] } : { product, a: P[0], b: null }).filter(r => r.a);
+}
+
+/* ---------- 리포트 생성 ---------- */
+const AREA_TITLE = { love: '2027년 관계의 흐름', money: '2027년 돈의 흐름', work: '2027년 일의 흐름' };
+const isQuip = key => /^(quip\.|fbquip\.|gh\.word\.)/.test(key || '');
+const vizOf = f => f && ({
+  elements: f.elements, groups: f.groups,
+  strength: { score: f.strength.score, label: f.strength.label, limits: f.strength.limits, parts: ['deukryeong', 'deukji', 'deukse'].map(k => ({ ok: f.strength[k].ok, score: f.strength[k].score, max: f.strength[k].max })) },
+  pillars: Object.fromEntries(Object.entries(f.pillars).map(([k, v]) => [k, v && { gz: v.ganzhi, ko: v.ko, ss: v.stemSipsin, bs: v.branchSipsin, un: v.unseong, hid: (v.hidden || []).map(h => h.ko + ' ' + h.sipsin) }])),
+  daeun: f.daeun ? { dir: f.daeun.direction, start: f.daeun.startAge } : null,
+  months: (f.months || []).map(m => ({ no: m.no, ko: m.ko, gz: m.ganzhi, label: m.label, tone: m.tone, lucky: m.luckyDays.map(d => d.date), rest: m.restDays.map(d => d.date) })),
+});
+
+/** 선생님 리포트 한 편을 만들어 화면·저장용으로 간추린다. r: { product(선생님 id), a(본인), b(궁합 상대) }. 실패하면 { error } */
+export function buildReport(r, now = new Date()) {
+  const t = TEACHERS.find(x => x.id === r.product);
+  if (!t) return { error: 'unknown_product' };
+  const kinds = new Set(t.compose.map(c => c[0]));
+  const run = (kind, partner) => makeReport(kind, r.a, library(), { partner, now });
+  const L = kinds.has('L') ? run('lifetime') : null, Y = kinds.has('Y') || kinds.has('A') ? run('y2027') : null, G = kinds.has('G') ? run('gunghap', r.b) : null;
+  const bad = [L, Y, G].find(x => x?.error);
+  if (bad) return { error: bad.error };
+  const sec = s => ({ b: s.basis, t: s.text, v: s.voice, q: isQuip(s.key) ? 1 : 0, fb: s.fallback ? 1 : 0 });
+  const chapters = [], push = (src, title, sections) => { if (sections.length) chapters.push({ src, title, sections: sections.map(sec) }); };
+  for (const [kind, ...args] of t.compose) {
+    if (kind === 'L') for (const n of args) { const ch = L.chapters.find(c => c.no === n); if (ch) push('ch' + n, ch.title, ch.sections); }
+    else if (kind === 'Y') for (const ch of Y.chapters) push('y' + ch.no, ch.title, ch.sections);
+    else if (kind === 'G') for (const ch of G.chapters) push('g' + ch.no, ch.title, ch.sections);
+    else if (kind === 'A') push('y27', AREA_TITLE[args[0]], Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${args[0]}.`)));
+  }
+  chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
+  const m = (L || Y || G).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
+  // 선생님 말투: 여는 말, 장 사이 한마디(2장부터 장 앞에 한 줄), 닫는 말. 만든 순간 정해 저장해 두므로 다시 열어도 같다
+  const tl = teacherLines(t), vars = { name: m.name, charName: m.character, ilju: m.ilju, teacher: teacherName(t), product: t.product }, used = new Set();
+  const pick = (pool, seed) => { const free = pool.filter(x => !used.has(x)); const p = free.length ? free : pool; const x = p[seed % p.length]; used.add(x); return x; };
+  const between = {};
+  chapters.forEach((ch, i) => { if (i) { const key = ch.src.startsWith('ch') ? ch.src : ch.src.startsWith('g') ? 'gunghap' : 'y27'; const line = pick(tl.map[key]?.length ? tl.map[key] : tl.any, i + m.ilju.charCodeAt(0)); if (line) between[ch.no] = fill(line, vars); } });
+  return {
+    v: 2, product: t.id, title: t.product, teacher: t.stem, lib: LIB_VERSION, at: now.toISOString(), chapters,
+    voice: { open: fill(tl.open[0], vars), close: fill(tl.close[0], vars), between, written: tl.written },
+    meta: { name: m.name, ilju: m.ilju, character: m.character, chars: chapters.reduce((n, c) => n + c.chars, 0), sections: chapters.reduce((n, c) => n + c.sections.length, 0),
+      noHour: m.noHour, noGender: m.noGender, daeun: L?.meta.daeunTimeline || null, partner: G?.meta.partner || null, fallback: chapters.reduce((n, c) => n + c.sections.filter(s => s.fb).length, 0) },
+    viz: vizOf(fa), vizB: vizOf(fb),
+  };
+}
+
+/** 결제 전 무료 미리보기: 사주팔자·오행 + 첫 장의 앞부분만. 나머지는 장 제목과 분량만 (본문은 내보내지 않음) */
+export function previewOf(rep) {
+  const first = rep.chapters[0], s0 = first.sections[0], paras = s0.t.split(/\n{2,}/);
+  let shown = paras[0];
+  if (shown.length < 150 && paras[1]) shown += '\n\n' + paras[1];
+  if (shown.length > 420) shown = shown.slice(0, 420).replace(/[^.!?…]*$/, '') || shown.slice(0, 400);
+  return {
+    product: rep.product, title: rep.title, teacher: rep.teacher, open: rep.voice.open,
+    meta: { name: rep.meta.name, ilju: rep.meta.ilju, character: rep.meta.character, partner: rep.meta.partner, noHour: rep.meta.noHour, noGender: rep.meta.noGender },
+    chars: rep.meta.chars, chapters: rep.chapters.length, first: { title: first.title, basis: s0.b, text: shown, voice: s0.v, more: first.chars > shown.length },
+    locked: rep.chapters.map(ch => ({ no: ch.no, title: ch.title, chars: ch.chars })),
+    pillars: rep.viz.pillars, pillarsB: rep.vizB?.pillars || null, elements: rep.viz.elements,
+  };
+}
+
+// 선생님 상세페이지용: 가상 인물로 만든 리포트의 목차와 샘플 1장 (블록이 아직 없어 대체 문장만 있는 장은 샘플로 쓰지 않음)
+export const SAMPLE = { a: { name: '홍길동', date: '1990-02-15', calendar: '양력', time: '07:30', gender: '남성' }, b: { name: '김영희', date: '1992-06-06', calendar: '양력', time: '', gender: '여성' } };
+const sampleCache = new Map();
+export function sampleOf(productId) {
+  if (sampleCache.has(productId)) return sampleCache.get(productId);
+  const rep = buildReport({ product: productId, a: SAMPLE.a, b: productId === 'gunghap' ? SAMPLE.b : null }, new Date('2026-11-19T03:00:00Z'));
+  const out = rep.error ? null : { toc: rep.chapters.map(ch => ({ no: ch.no, title: ch.title })), chapter: rep.chapters.find(ch => ch.sections.every(s => !s.fb)) || null, meta: rep.meta };
+  sampleCache.set(productId, out);
+  return out;
+}
+export { findTeacher };
+
+/* ---------- 재열람 링크 토큰: 주문번호에 서명 (로그인 없이 링크만으로 다시 봄) ---------- */
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+export const newOrderId = () => 'R' + Array.from(crypto.randomBytes(21), x => ABC[x % ABC.length]).join('');
+export const orderKey = (secret, id) => crypto.createHmac('sha256', String(secret || 'pinda-dev-only')).update('report-order:' + id).digest('base64url').slice(0, 16);
+export function keyOk(secret, id, k) {
+  const good = orderKey(secret, id), got = String(k || '');
+  return got.length === good.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(good));
+}
+export const ORDER_ID = /^R[A-Za-z0-9]{21}$/;
+
+/* ---------- 저장소 (D1: report_orders, report_cache) ---------- */
+const parse = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
+const toOrder = r => r && ({ id: r.id, planId: r.plan_id, state: r.state, price: r.price, mulNo: r.mul_no, parentId: r.parent_id, test: !!r.test,
+  createdAt: r.created_at, paidAt: r.paid_at, openedAt: r.opened_at, purgeAt: r.purge_at, people: parse(r.people, null), data: parse(r.data, {}) });
+const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 864e5).toISOString();
+export const reportStore = d1 => ({
+  get: async id => toOrder(await d1.prepare('SELECT * FROM report_orders WHERE id = ?').bind(id).first()),
+  children: async id => (await d1.prepare("SELECT * FROM report_orders WHERE parent_id = ? AND state = 'paid' ORDER BY created_at").bind(id).all()).results.map(toOrder),
+  save: o => d1.prepare(`INSERT INTO report_orders (id, plan_id, state, price, mul_no, parent_id, test, created_at, paid_at, opened_at, purge_at, people, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET state = excluded.state, mul_no = excluded.mul_no, paid_at = excluded.paid_at, opened_at = excluded.opened_at, purge_at = excluded.purge_at, people = excluded.people, data = excluded.data`)
+    .bind(o.id, o.planId, o.state, o.price, o.mulNo || null, o.parentId || null, o.test ? 1 : 0, o.createdAt, o.paidAt || null, o.openedAt || null, o.purgeAt || null,
+      o.people ? JSON.stringify(o.people) : null, JSON.stringify(o.data || {})).run(),
+  cacheGet: async (id, idx) => parse((await d1.prepare('SELECT body FROM report_cache WHERE order_id = ? AND idx = ?').bind(id, idx).first())?.body, null),
+  cachePut: (id, idx, rep) => d1.prepare('INSERT OR REPLACE INTO report_cache (order_id, idx, product, lib, created_at, body) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(id, idx, rep.product, rep.lib, rep.at, JSON.stringify(rep)).run(),
+  // 보관 기간이 지난 주문의 생년월일·이름과 생성 결과를 지움 (주문·결제 기록 자체는 남김)
+  purge: now => d1.batch([
+    d1.prepare('DELETE FROM report_cache WHERE order_id IN (SELECT id FROM report_orders WHERE purge_at IS NOT NULL AND purge_at < ?)').bind(now),
+    d1.prepare('UPDATE report_orders SET people = NULL WHERE purge_at IS NOT NULL AND purge_at < ? AND people IS NOT NULL').bind(now),
+  ]),
+});
+export const keepUntil = (o, now) => addDays(now, o.test ? KEEP_TEST_DAYS : o.state === 'paid' ? KEEP_DAYS : KEEP_UNPAID_DAYS);

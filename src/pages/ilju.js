@@ -2,6 +2,7 @@
 import { characters, stems, chemistryOf, siblings, neighbors, meta, STEMS_H, BR_H, josa } from '../ilju/data.js';
 import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER } from './layout.js';
 import { renderMd, splitPage } from './md.js';
+import { teacherLinks } from './teachers.js';
 
 const PUBLISHED = '2026-11-19';
 const modified = () => (meta.generatedAt || PUBLISHED).slice(0, 10);
@@ -44,7 +45,7 @@ ${groups}
 <section class="panel"><h2>일주 도감 보는 법</h2>
 <p>일주(日柱)는 사주 네 기둥 가운데 태어난 날의 기둥이에요. 윗글자(일간)는 나 자신을, 아랫글자(일지)는 내가 딛고 선 자리를 뜻한다고 봐요. 그래서 일주만으로도 타고난 기질의 큰 줄기를 살필 수 있어요.</p>
 <p>같은 일주라도 태어난 해·달·시간에 따라 풀이가 달라져요. 도감의 캐릭터는 일주의 대표적인 성향을 알기 쉽게 그린 것이니 가볍게 참고해 주세요. ${DISCLAIMER}</p>
-<p><a href="/blog/gunghap-ilju">일주로 보는 궁합 글 읽기</a> · <a href="/blog/saju-rare-ilju">희귀한 일주 이야기</a> · <a href="/gunghap">궁합 초대 보내기</a></p></section>`;
+<p><a href="/blog/gunghap-ilju">일주로 보는 궁합 글 읽기</a> · <a href="/blog/saju-rare-ilju">희귀한 일주 이야기</a> · <a href="/gunghap">궁합 초대 보내기</a> · <a href="/t">AI 사주 선생님 만나기</a></p></section>`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, inLanguage: 'ko-KR', dateModified: modified(), isPartOf: { '@type': 'WebSite', name: 'PindaAI', url: origin + '/' },
       mainEntity: { '@type': 'ItemList', numberOfItems: characters.length, itemListElement: characters.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${c.ko}일주 ${c.name}`, url: `${origin}/ilju/${c.id}` })) } },
@@ -115,6 +116,8 @@ ${chem.best.length ? `<h3 style="margin-bottom:8px">호흡이 잘 맞는 캐릭�
 ${chem.clash.length ? `<h3 style="margin:16px 0 8px">서로 맞춰 가면 좋은 캐릭터</h3><div class="grid">${chem.clash.map(x => charCard(x, '조율', opts)).join('')}</div>` : ''}
 ${chem.why ? `<p class="basis" style="margin-top:12px">근거: ${esc(chem.why)}</p>` : ''}
 <p style="margin-top:12px"><a class="btn alt" href="/gunghap">💌 궁합 초대 보내고 두 캐릭터 케미 보기</a></p></section>
+
+<section>${teacherLinks(['lifetime', 'love', 'money', 'career'], `${c.ko}일주, 내 사주 전체로 더 깊이 보고 싶다면`)}</section>
 
 <section class="faq"><h2>${c.ko}일주 자주 묻는 질문</h2>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>

@@ -5,7 +5,9 @@ import { Buffer } from 'node:buffer';
 import { consultation } from './reading.js';
 import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
-import { handleRevamp } from './pages/routes.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
+import { handleRevamp } from './pages/routes.js';
+import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
+import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
 // 서비스 주소는 saju.pinda.kr 하나. 옛 도메인은 모두 301로 넘김 (pinda.kr은 살림핀다 Worker가 받고, 옛 경로를 여기로 넘겨 줌)
@@ -33,7 +35,7 @@ function config(rawEnv, url) {
     BIZ: {
       type: env.BIZ_TYPE === 'business' ? 'business' : 'individual',
       name: env.BIZ_NAME || '', ceo: env.BIZ_CEO || '', regNo: env.BIZ_REG_NO || '', mailOrderNo: env.BIZ_MAIL_ORDER_NO || '',
-      address: env.BIZ_ADDRESS || '', phone: env.BIZ_PHONE || '', email: env.BIZ_EMAIL || '', hours: env.BIZ_HOURS || '',
+      address: env.BIZ_ADDRESS || '', phone: env.BIZ_PHONE || '', email: env.BIZ_EMAIL || '', hours: env.BIZ_HOURS || '', kakao: env.BIZ_KAKAO || '',
     },
     PROVIDERS: {
       kakao: !!env.KAKAO_REST_API_KEY,
@@ -44,11 +46,14 @@ function config(rawEnv, url) {
 }
 
 // 질문권 상품: 구매하면 질문 횟수가 그만큼 추가됨 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
-const PLANS = [
+// 2026-11-19: 질문권은 신규 판매를 멈추고(hidden) 보유분만 그대로 쓴다. 새로 파는 상품은 선생님별 리포트(kind:'report', src/pages/teachers.js)
+const QUESTION_PLANS = [
   { id: 'q30',  name: '질문 30회',  questions: 30,  price: 3900,  desc: '회당 130원 · 3개월' },
   { id: 'q100', name: '질문 100회', questions: 100, price: 9900,  desc: '회당 99원 · 3개월', badge: '인기' },
   { id: 'q300', name: '질문 300회', questions: 300, price: 24900, desc: '회당 83원 · 3개월', badge: '최저가' },
-];
+].map(p => ({ ...p, kind: 'question', hidden: true }));
+const PLANS = [...QUESTION_PLANS, ...REPORT_PLANS];
+const QUESTION_SALE = PLANS.some(p => p.kind === 'question' && !p.hidden);   // 질문권을 다시 팔 때는 hidden 을 풀면 됨
 
 const MAX_CHATS = 30;   // 회원 대화 기록 보관 개수 (화면의 MAX_CHATS와 같게)
 const CALENDARS = ['양력', '음력', '음력(윤달)'];   // 프로필 저장(/api/me/profile)에서 쓰는 달력 값 (정의가 빠져 있어 저장이 500 오류가 나던 것을 바로잡음)
@@ -300,17 +305,18 @@ const normalizePhone = p => String(p || '').replace(/\D/g, '');
 const NO_PHONE = '01000000000';   // 구매자가 번호를 안 넣었을 때 페이앱에 보내는 대체 번호
 
 // 결제요청 → 결제창 URL. 성공은 '요청 성공'일 뿐, 결제완료는 feedback에서만 확정합니다.
-async function payappRequest(c, order, user) {
+// o: { memo, returnUrl } — 리포트 주문은 회원이 아니어도 사므로 user 없이 부르고, 결제 후 돌아갈 주소를 주문 화면으로 준다
+async function payappRequest(c, order, user, o = {}) {
   const r = await fetch(c.PAYAPP.endpoint, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
     body: new URLSearchParams({
       cmd: 'payrequest', userid: c.PAYAPP.userId,
       goodname: `핀다AI ${order.planName}`, price: String(order.price), recvphone: order.phone,
-      memo: `핀다AI 질문권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
+      memo: o.memo || `핀다AI 질문권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
       smsuse: 'n',
       feedbackurl: `${c.BASE_URL}/api/pay/feedback`,
-      returnurl: `${c.BASE_URL}/pay/return`,
-      var1: order.id, var2: user.id,
+      returnurl: o.returnUrl || `${c.BASE_URL}/pay/return`,
+      var1: order.id, var2: user?.id || 'report',
       checkretry: 'y',
     }),
   });
@@ -363,7 +369,7 @@ async function handleApi(c, store, req, url) {
   const p = url.pathname, m = req.method;
   const me = await currentUser(c, store, req);
 
-  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON, appBonusEnabled: c.APP_BONUS > 0 });
+  if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON && QUESTION_SALE, reportPayEnabled: c.PAY_ON, appBonusEnabled: c.APP_BONUS > 0 });
 
   const start = p.match(/^\/api\/auth\/(kakao|google|apple)\/start$/);
   if (m === 'GET' && start) {
@@ -536,13 +542,13 @@ async function handleApi(c, store, req, url) {
   }
 
   /* ----- 이용권 / 결제 ----- */
-  if (m === 'GET' && p === '/api/pass') return json(200, { plans: PLANS, pass: passInfo(c, me), memberFree: c.MEMBER_FREE, payapp: c.PAYAPP.enabled });
+  if (m === 'GET' && p === '/api/pass') return json(200, { plans: PLANS.filter(x => x.kind === 'question' && !x.hidden), pass: passInfo(c, me), memberFree: c.MEMBER_FREE, payapp: c.PAYAPP.enabled });
 
   if (m === 'POST' && p === '/api/pay/request') {
     if (!c.PAY_ON) return json(403, { error: '질문권 판매는 준비 중이에요.' });
     if (!me) return json(401, { error: 'login_required' });
     const { planId, phone } = await readBody(req);
-    const plan = PLANS.find(x => x.id === planId);
+    const plan = PLANS.find(x => x.id === planId && x.kind === 'question' && !x.hidden);   // 리포트 상품은 /api/report/order 로 산다
     if (!plan) return json(400, { error: '질문권을 선택해 주세요.' });
     // 휴대폰 번호는 선택. 페이앱 결제요청은 번호 칸(recvphone)이 필수라, 비우면 형식만 맞춘 대체 번호를 보냄 (smsuse=n이라 요청 문자는 안 감)
     let ph = normalizePhone(phone);
@@ -568,6 +574,9 @@ async function handleApi(c, store, req, url) {
   // 페이앱 결제결과 통보 (서버→서버). 여러 번 올 수 있으므로 멱등하게 처리하고 반드시 'SUCCESS'로 응답
   if (m === 'POST' && p === '/api/pay/feedback') {
     const f = await readBody(req);
+    // 리포트 주문(주문번호가 R로 시작)은 따로 처리. 검증(userid·연동 KEY/VALUE·hash·금액)은 같은 함수를 쓴다
+    const rf = await reportFeedback({ env: c.env, f, verify: (ff, o) => verifyFeedback(c, ff, o) });
+    if (rf) return text(rf === 'SUCCESS' ? 200 : 400, rf);
     const order = (f.var1 && await store.order(f.var1)) || (f.mul_no && await store.orderByMul(f.mul_no));
     const bad = verifyFeedback(c, f, order);
     if (bad) { console.error('[payapp] feedback 검증 실패:', bad, f.mul_no); return text(400, 'FAIL'); }
@@ -728,7 +737,11 @@ export default {
     }
     // 개편 1차 라우트(새 홈·일주 도감·궁합 초대·사이트맵·블로그 내부 링크). 해당 없으면 null → 아래 기존 처리. 오류가 나도 기존 기능은 그대로 동작
     try {
-      const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng });
+      const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
+        isAdmin: async () => { try { return !!verify(c, cookies(req).pj_admin)?.admin; } catch { return false; } },
+        user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
+        payappRequest: (order, o) => payappRequest(c, order, null, o) };
+      const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng, site });
       if (revamp) return revamp;
     } catch (e) { console.error('[revamp]', e); }
     if (url.pathname.startsWith('/api/')) {

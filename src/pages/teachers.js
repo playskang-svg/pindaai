@@ -1,0 +1,81 @@
+// AI 사주 선생님 목록 (docs/revamp/TEACHERS.md). 천간 10 캐릭터의 그림·말투를 선생님으로 쓴다.
+// 선생님은 모두 "AI 사주 선생님(가상 캐릭터)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
+import { stems } from '../ilju/data.js';
+import { esc, paletteStyle, stemSrc, IMG_V } from './layout.js';
+
+// compose: 리포트 장 구성. L=평생 리포트의 장 번호, Y=2027 리포트 전체, A=2027 분야별 장에서 한 분야만, G=궁합 리포트 전체
+export const TEACHERS = [
+  { id: 'love', stem: '을', cat: '연애', topic: '연애·인연', product: '연애운 리포트', price: 39800,
+    line: '솔로 탈출부터 썸, 지금 연애의 흐름까지. 내 사주가 사랑을 맺는 방식을 살펴봐요.',
+    forWhom: ['좋은 사람을 만나고 싶은데 인연이 잘 닿지 않는다고 느낄 때', '썸이 늘 비슷한 지점에서 멈추는 이유가 궁금할 때', '지금 만나는 사람과의 흐름을 차분히 살펴보고 싶을 때'],
+    compose: [['L', 1, 3, 6, 5, 12], ['A', 'love'], ['L', 15]], up: ['gunghap', 'reunion'] },
+  { id: 'reunion', stem: '정', cat: '재회', topic: '재회·그 사람 속마음', product: '재회·속마음 리포트', price: 39800,
+    line: '다시 연락할지, 마음을 정리할지. 내 사주가 관계를 맺고 놓는 방식을 조용히 비춰 봐요.',
+    forWhom: ['헤어진 사람이 자꾸 생각나 마음이 정리되지 않을 때', '그 사람과 왜 엇갈렸는지 내 쪽의 이유를 알고 싶을 때', '다시 연락해도 될지, 2027년 관계의 흐름을 참고하고 싶을 때'],
+    caution: '상대의 마음을 단정하지 않아요. 내 사주를 근거로 관계의 흐름을 살펴, 스스로 정하는 데 참고가 되게 풀어 드려요.',
+    compose: [['L', 1, 6, 9, 5, 12], ['A', 'love']], up: ['love', 'gunghap'] },
+  { id: 'gunghap', stem: '신', cat: '궁합', topic: '궁합 (두 사람)', product: '궁합 리포트', price: 39800, partner: true,
+    line: '두 사람의 사주를 나란히 놓고 합과 충, 말이 통하는 방식을 예리하게 짚어 드려요.',
+    forWhom: ['연인·배우자와 왜 같은 문제로 부딪히는지 알고 싶을 때', '결혼을 앞두고 서로의 다른 점을 미리 살펴보고 싶을 때', '썸 타는 상대와 잘 맞는 부분, 맞춰 가야 할 부분이 궁금할 때'],
+    caution: '좋고 나쁨을 가르는 점수가 아니에요. 서로를 이해하는 실마리로 봐 주세요.',
+    compose: [['G']], up: ['love', 'y2027'] },
+  { id: 'money', stem: '기', cat: '재물', topic: '재물·살림·돈 그릇', product: '재물운 리포트', price: 39800,
+    line: '돈을 버는 방식과 지키는 방식, 내 재물 그릇을 살림하듯 꼼꼼히 살펴봐요.',
+    forWhom: ['버는 만큼 모이지 않는 이유가 궁금할 때', '나에게 맞는 돈 관리 방식을 알고 싶을 때', '2027년 돈의 흐름을 미리 참고하고 싶을 때'],
+    caution: '투자 수익이나 큰돈이 들어올 때를 점치지 않아요. 돈을 다루는 내 방식을 살펴봅니다.',
+    compose: [['L', 1, 3, 4, 7, 11, 12], ['A', 'money'], ['L', 14]], up: ['career', 'y2027'] },
+  { id: 'career', stem: '경', cat: '직업', topic: '직업·이직·결단', product: '직업·이직 리포트', price: 39800,
+    line: '이직할지 버틸지. 내 사주가 일하는 방식과 지금 대운의 흐름을 단칼에 정리해 드려요.',
+    forWhom: ['이직·퇴사를 고민하지만 결정을 못 내리고 있을 때', '나에게 맞는 일의 방식과 자리를 알고 싶을 때', '지금 대운과 2027년 일의 흐름을 참고하고 싶을 때'],
+    compose: [['L', 1, 4, 5, 8, 11, 12], ['A', 'work']], up: ['money', 'study'] },
+  { id: 'lifetime', stem: '무', cat: '평생', topic: '평생 사주·대운', product: '평생 사주 리포트', price: 39800,
+    line: '타고난 기운부터 대운의 큰 흐름까지, 평생 사주를 열다섯 장으로 느긋하게 풀어 드려요.',
+    forWhom: ['내 사주 전체를 한 번 제대로 정리해 보고 싶을 때', '10년 단위 대운의 흐름이 궁금할 때', '성격·연애·재물·직업을 한 번에 보고 싶을 때'],
+    compose: [['L', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], up: ['y2027', 'money'] },
+  { id: 'y2027', stem: '임', cat: '2027', topic: '2027 정미년 신년운세', product: '2027 신년 리포트', price: 29800,
+    line: '2027 정미년 한 해의 물길을 월별 흐름과 실제 길일 날짜로 안내해 드려요.',
+    forWhom: ['새해 계획을 세우기 전에 한 해의 흐름을 보고 싶을 때', '중요한 일정을 잡을 날을 고르고 싶을 때', '어느 달에 힘을 쓰고 어느 달에 쉬어 갈지 알고 싶을 때'],
+    compose: [['Y']], up: ['lifetime', 'money'] },
+  { id: 'mind', stem: '계', cat: '관계', topic: '마음·가족·인간관계', product: '관계·마음 리포트', price: 29800,
+    line: '마음이 지칠 때, 가족과 사람 사이의 내 자리와 생활 리듬을 차분히 살펴봐요.',
+    forWhom: ['가족이나 가까운 사람과의 관계가 버겁게 느껴질 때', '사람들 사이에서 유독 쉽게 지치는 이유가 궁금할 때', '나를 돌보는 생활 리듬을 찾고 싶을 때'],
+    caution: '의료·심리 상담을 대신하지 않아요. 생활 리듬은 일반적인 생활 습관 안내예요.',
+    compose: [['L', 1, 3, 9, 10, 5, 14]], up: ['love', 'lifetime'] },
+  { id: 'study', stem: '갑', cat: '진로', topic: '공부·진로 리듬', product: '진로 리포트', price: 29800,
+    line: '공부와 진로, 나에게 맞는 리듬과 일하는 방식을 곧게 짚어 드려요.',
+    forWhom: ['어떤 방식으로 공부해야 오래 가는지 알고 싶을 때', '진로를 정하기 전에 내 적성의 큰 줄기를 보고 싶을 때', '준비 기간의 리듬을 어떻게 잡을지 고민될 때'],
+    caution: '합격 여부를 점치지 않아요. 나에게 맞는 공부·일의 방식을 살펴봅니다.',
+    compose: [['L', 1, 5, 8, 4, 11]], up: ['career', 'y2027'] },
+];
+// 무료 미끼: 햇살 도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
+export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 일주 캐릭터', product: '오늘의 운세', price: 0, free: true,
+  line: '오늘의 운세와 내 일주 캐릭터를 무료로 환하게 알려 드려요.', up: ['lifetime', 'love', 'money'] };
+export const PACKAGE = { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 };
+export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 19800 };
+// worker.js 의 PLANS 에 그대로 들어가는 판매 상품 (kind:'report')
+export const REPORT_PLANS = [
+  ...TEACHERS.map(t => ({ id: t.id, kind: 'report', name: t.product, price: t.price, teacher: t.stem })),
+  { id: PACKAGE.id, kind: 'report', name: PACKAGE.name, price: PACKAGE.price, includes: PACKAGE.includes, listSum: PACKAGE.listSum },
+  { id: ADDON.id, kind: 'report', name: ADDON.name, price: ADDON.price },
+];
+export const CATEGORIES = TEACHERS.map(t => [t.cat, t.id]);
+
+const ALL = [...TEACHERS, TODAY];
+export const stemOf = t => stems.find(s => s.stem === t.stem);
+export const teacherName = t => stemOf(t).title;
+export const teacherImg = t => `/img/stem/${stemOf(t).id}.webp?v=${IMG_V}`;
+export const teacherThumb = t => stemSrc(stemOf(t));
+// 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(꽃 아씨) 어느 것으로도 찾음
+export function findTeacher(key) {
+  let k = String(key || '').trim();
+  try { k = decodeURIComponent(k); } catch {}
+  return ALL.find(t => t.id === k.toLowerCase()) || ALL.find(t => { const s = stemOf(t); return s.id === k.toLowerCase() || s.stem === k || s.title === k || s.title.replace(/\s/g, '') === k; }) || null;
+}
+export const won = n => Number(n).toLocaleString('ko-KR') + '원';
+
+/** 선생님 카드 (홈·목록·업셀·도감 연결에 공통) */
+export const teacherCard = t => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
+<span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(t.topic)}</small><i>${t.free ? '무료' : won(t.price)}</i></span></a>`;
+/** "관련 선생님" 묶음 (캐릭터 카드·도감·궁합 초대 결과 아래) */
+export const teacherLinks = (ids, title = '더 깊이 보고 싶다면, AI 사주 선생님') => `<div class="tlinks"><h3>${esc(title)}</h3><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div>
+<p class="note">선생님은 AI 사주 선생님(가상 캐릭터)이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;

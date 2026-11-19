@@ -33,8 +33,16 @@ database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
 
 [vars]
 BASE_URL = "https://saju.pinda.kr"
-PAYMENT_ENABLED = "false"  # 기본 풀이 무료 제공 중에는 신규 질문권 판매 중단
+PAYMENT_ENABLED = "true"
 APP_INSTALL_BONUS = "0"
+# 판매자 정보 (비밀값 아님. 결제 화면·사이트 하단·이용약관에 표시). 통신판매업 신고번호가 나오면 BIZ_MAIL_ORDER_NO 에 넣으면 바로 표시됨(비어 있으면 "신고 준비 중")
+BIZ_TYPE = "business"
+BIZ_NAME = "애드블스"
+BIZ_CEO = "박서희"
+BIZ_REG_NO = "479-93-02093"
+BIZ_ADDRESS = "충청남도 천안시 동남구 청수로 15, 101동 1504호"
+BIZ_MAIL_ORDER_NO = ""
+BIZ_KAKAO = "newtr"
 
 [observability]
 enabled = true

@@ -91,6 +91,39 @@ await fs.writeFile(OUT, '// 자동 생성 파일입니다. 직접 고치지 말�
 console.log(`[ilju] 천간 ${stems.length}/10 (${data.source.stems}), 일주 ${chars.length}/60 (${data.source.characters}), 본문 ${data.source.pages}편 → src/ilju/data.gen.js`);
 if (warn.length) console.log('[ilju] 확인 필요:\n - ' + warn.join('\n - '));
 
+// 유료 리포트 문장 블록(content/blocks/*.json) → src/pages/report-blocks.gen.js (Worker 에는 fs 가 없어 번들에 넣음)
+//   한 덩어리 JSON 문자열로 넣고 리포트를 처음 만들 때만 JSON.parse 한다 (Worker 시작 시간을 늘리지 않게).
+//   작성 중이라 깨진 파일은 건너뛰고 알려 준다. 조립에 안 쓰는 항목(basis·len 등 작성 메모)은 빼서 용량을 줄인다.
+{
+  const BDIR = path.join(ROOT, 'content', 'blocks'), bwarn = [], files = [];
+  let names = [];
+  try { names = (await fs.readdir(BDIR)).filter(n => n.endsWith('.json')).sort(); } catch (e) { if (e.code !== 'ENOENT') bwarn.push(e.message); }
+  const seen = new Set();
+  let teachers = null;   // 선생님 말투(여는 말·장 사이 한마디·닫는 말): content/blocks/teachers.json 을 원문 그대로 넘김 (모양은 report-lib.js 가 맞춤)
+  for (const n of names) {
+    try {
+      const j = JSON.parse((await fs.readFile(path.join(BDIR, n), 'utf8')).replace(/^\uFEFF/, ''));
+      if (/^teachers?\.json$/i.test(n)) teachers = j;
+      const blocks = [];
+      for (const b of j.blocks || []) {
+        const ok = b && typeof b.key === 'string' && (Array.isArray(b.parts) ? b.parts.every(x => typeof x === 'string') && b.parts.length : typeof b.text === 'string' && b.text);
+        if (!ok) { bwarn.push(`${n}: 형식이 맞지 않는 블록 건너뜀 (${b?.key ?? '?'})`); continue; }
+        if (seen.has(b.key)) bwarn.push(`${n}: 키 중복 (${b.key}) — 뒤에 읽은 것이 쓰임`);
+        seen.add(b.key);
+        blocks.push(b.parts ? { key: b.key, voice: b.voice, parts: b.parts } : { key: b.key, voice: b.voice, text: b.text });
+      }
+      files.push({ file: n, blocks });
+    } catch (e) { bwarn.push(`${n}: 읽지 못해 건너뜀 (${e.message.slice(0, 80)})`); }
+  }
+  const json = JSON.stringify(files), { createHash } = await import('node:crypto');
+  const version = `${seen.size}-${createHash('sha1').update(json).digest('hex').slice(0, 8)}`;
+  await fs.writeFile(path.join(ROOT, 'src', 'pages', 'report-blocks.gen.js'), '// 자동 생성 파일입니다. content/blocks/*.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n'
+    + `export default { generatedAt: ${JSON.stringify(new Date().toISOString())}, version: ${JSON.stringify(version)}, count: ${seen.size}, files: ${JSON.stringify(files.map(f => `${f.file}(${f.blocks.length})`))},\n  teachers: ${JSON.stringify(teachers)},\n  json: ${JSON.stringify(json)} };\n`);
+  console.log(`[report] 선생님 말투(teachers.json): ${teachers ? '있음' : '없음 → 대체 문구 사용'}`);
+  console.log(`[report] 문장 블록 ${seen.size}개 (${files.map(f => `${f.file} ${f.blocks.length}`).join(', ') || '파일 없음'}) → src/pages/report-blocks.gen.js (${(json.length / 1024).toFixed(0)}KB, 버전 ${version})`);
+  if (bwarn.length) console.log('[report] 확인 필요:\n - ' + bwarn.join('\n - '));
+}
+
 // 새 홈 화면을 정적 파일로도 떨굼 (not_found_handling 대체 화면용. 실제 "/" 는 Worker 가 그때그때 그려 줌)
 if (!process.argv.includes('--no-home')) {
   try {

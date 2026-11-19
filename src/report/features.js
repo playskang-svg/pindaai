@@ -24,7 +24,7 @@ export const HIDDEN = {
 // 자리 배점(합 100, 일간 제외). 시간 모름이면 시간·시지를 빼고 76점 만점을 100으로 환산한다.
 export const POINTS = { stem: { year: 8, month: 12, hour: 12 }, branch: { year: 8, month: 30, day: 18, hour: 12 }, self: 12 };
 // 판정 기준(%)
-export const LIMITS = { over: 30, under: 10, strong: 50, weak: 37 };
+export const LIMITS = { over: 30, under: 10, strong: 47, weak: 34 };
 
 const mod = (a, n) => ((a % n) + n) % n;
 export const stemEl = g => GAN.indexOf(g) >> 1;

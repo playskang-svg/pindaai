@@ -2,6 +2,7 @@
 // 초대 링크에는 초대자의 일주·성별·별명만 서명해 담는다. 생년월일은 서버·링크 어디에도 남기지 않는다.
 import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER } from './layout.js';
 import { charCard, OG_VERSION } from './ilju.js';
+import { teacherLinks } from './teachers.js';
 
 const who = (p, fallback) => p.nick ? `${esc(p.nick)}님` : fallback;
 const medal = c => `<div style="${paletteStyle(c.palette)}"><a href="/ilju/${c.id}"><img class="avatar" src="${thumbSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="192" height="192" decoding="async"></a>
@@ -29,7 +30,8 @@ ${birthForm({ cta: '💌 초대 링크 만들기', endpoint: '/api/gunghap/invit
 <li><b>두 캐릭터 케미 카드 확인</b><br><small>두 일주 사이의 천간합·지지합·충을 근거 한 줄로 보여드려요.</small></li></ol></section>
 <section class="panel"><h2>일주 궁합, 어디까지 볼 수 있나요</h2>
 <p>여기서는 두 사람의 일주(태어난 날의 간지)만 비교해요. 전통 명리에서 합은 호흡을 맞추기 쉬운 면으로, 충은 속도와 기준이 다른 면으로 읽어요. 좋고 나쁨을 가르는 점수가 아니라 서로를 이해하는 실마리로 봐 주세요.</p>
-<p><a href="/blog/gunghap-ilju">일주로 보는 궁합 글 읽기</a> · <a href="/ilju">일주 도감 보기</a></p></section>`;
+<p><a href="/blog/gunghap-ilju">일주로 보는 궁합 글 읽기</a> · <a href="/ilju">일주 도감 보기</a></p></section>
+${teacherLinks(['gunghap', 'love'], '두 사람의 사주 전체를 비교하고 싶다면')}`;
   return page({ title, description, path: '/gunghap', origin, active: '/gunghap', body,
     keywords: ['궁합 초대', '일주 궁합', '무료 궁합', '커플 궁합', '친구 궁합', '천간합', '지지합'],
     ld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: origin + '/gunghap', inLanguage: 'ko-KR' }] });
@@ -61,6 +63,7 @@ export function renderPair(a, b, chem, opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">두 캐릭터의 케미 카드</p>
 <h1>${who(a, a.char.ko + '일주')} × ${who(b, b.char.ko + '일주')}</h1><p class="lead">${esc(a.char.name)} · ${esc(b.char.name)}</p></section>
 ${pairCard(a.char, b.char, chem)}
+${teacherLinks(['gunghap', 'love', 'reunion'], '두 사람 이야기를 더 깊이 보고 싶다면')}
 <section style="margin-top:22px"><h2>두 캐릭터 도감</h2><div class="grid">${charCard(a.char)}${charCard(b.char)}</div></section>
 <section class="panel"><h2>나도 내 캐릭터 카드 받기</h2>${birthForm({ idp: 'p' })}</section>`;
   return page({ title, description, path: '/g/', origin, palette: a.char.palette, active: '/gunghap', body, robots: 'noindex, nofollow' });
