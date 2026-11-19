@@ -167,7 +167,7 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 ## D1
 
 - `report_orders`(주문, 생년월일 등은 `people` 한 칸에만), `report_cache`(처음 열람할 때 만든 리포트). `schema.sql` 끝과 `migrations/20261119_report_orders.sql` 에 같은 내용(모두 IF NOT EXISTS).
-- 보관: 결제한 주문은 365일, 결제하지 않은 주문은 7일, 테스트 주문은 30일 뒤 `people` 과 저장된 리포트를 지운다(주문이 새로 만들어질 때 정리). 주문·결제 기록(상품, 금액, 일시, 휴대폰 번호)은 남는다.
+- 보관: 결제한 주문은 365일, 결제하지 않은 주문은 7일, 테스트 주문은 30일 뒤 `people` 과 저장된 리포트를 지운다(주문이 새로 만들어질 때 정리). 주문·결제 기록(상품, 금액, 일시)은 남는다. 휴대폰 번호는 받지도 저장하지도 않는다.
 - 무료 미리보기·캐릭터 카드·오늘의 운세는 저장하지 않는다.
 
 ## 환불·고지·판매자 정보
@@ -175,10 +175,45 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - 결제 칸: 필수 동의 2개(디지털 콘텐츠 청약철회 제한 확인, 약관·개인정보). 환불 안내와 판매자 정보는 선생님 페이지·결제 칸·주문 화면에 들어간다.
 - "리포트 열람하기"를 누르는 순간을 제공 개시로 기록(`opened_at`). 그 전에는 전액 환불.
 - 이용약관은 `tools/build-blog.mjs` 가 배포 때마다 다시 만들기 때문에 생성기와 `public/terms.html` 을 함께 고쳤다(제2·4·5·6조, 제13조 사업자 정보). 개인정보처리방침은 `public/privacy.html`.
-- 판매자 정보는 `wrangler.toml [vars]` 의 `BIZ_*`. 값이 비면 코드의 기본값(같은 내용)을 쓴다. 통신판매업 신고번호는 `BIZ_MAIL_ORDER_NO` 가 비어 있으면 "신고 준비 중".
+- 판매자 정보는 `wrangler.toml [vars]` 의 `BIZ_*`. 값이 비면 코드의 기본값(같은 내용)을 쓴다. 통신판매업 신고번호는 `BIZ_MAIL_ORDER_NO` 에 값이 있을 때만 표시한다(비어 있으면 항목 자체가 안 나옴).
 
 ## 아직 안 한 것
 
 - 서버 PDF(Browser Rendering): 새 바인딩과 `@cloudflare/puppeteer` 설치가 필요해 넣지 않았다. 지금은 인쇄용 CSS + "PDF로 저장" 버튼.
 - 관리자 화면(/admin)의 결제 현황에는 리포트 주문이 아직 안 나온다(`report_orders` 는 별도 테이블).
 - 결제 후 재열람 링크를 문자·카톡으로 보내는 기능은 없다(주문 화면에 링크 표시 + 복사, 브라우저에도 기억).
+
+
+---
+
+# 3차 수정: 페이앱 JS 결제창, 휴대폰 번호 미수집, 환불 문구, 1장 전체 무료 (2026-11-19 밤)
+
+위 3차 설명 가운데 아래 내용이 바뀌었다. (판매 스위치 `PAYMENT_ENABLED` 는 배포 때 "true" 로 켜졌다.)
+
+## 결제: 페이앱 JS 방식
+
+- 우리 화면에서 휴대폰 번호를 받지 않는다. 페이앱 REST `payrequest` 는 `recvphone` 이 필수라서, 리포트 결제는 **페이앱 JS API**(`https://lite.payapp.kr/public/api/v2/payapp-lite.js`)로 바꿨다. 구매자가 페이앱 결제창에서 번호를 직접 넣는다.
+- 순서: `POST /api/report/order` 가 주문을 만들고(가격은 서버 값) 결제창에 넘길 값 `pay` 를 내려준다 → 브라우저가 `PayApp.setDefault(userid, shopname)` + `PayApp.setParam(...)` + `PayApp.payrequest()` → 원래 창은 주문 화면(`/report/<주문>?k=`)으로 가서 결제 확인을 기다린다.
+- 넘기는 값(`report-routes.js` 의 `payParams`): `userid, shopname=핀다AI, goodname, price, recvphone=''(빈 값), feedbackurl, returnurl, var1=주문번호, var2=재열람 서명, smsuse=n, redirectpay=1, skip_cstpage=y, checkretry=y`. 연동 KEY/VALUE 는 브라우저로 내려가지 않는다.
+- 팝업 차단 대비: 결제 버튼을 누른 그 순간에 `PayAppWindow` 라는 빈 창을 먼저 열고, 주문이 만들어지면 그 창에 결제창을 띄운다. 창이 안 떴으면 주문 화면의 "결제창 열기" 버튼(페이앱 스크립트를 미리 불러 둠)으로 다시 연다.
+- 통보(`/api/pay/feedback`) 검증은 그대로(userid, 연동 KEY/VALUE, hash, 금액)이고 JS 주문은 `var2` 서명도 대조한다. 금액이나 서명이 다르면 FAIL 로 답한다. JS 방식은 첫 통보(`pay_state=1`)에 SUCCESS 를 못 받으면 결제가 진행되지 않는다.
+- JS 방식은 결제창을 열 때마다 페이앱 결제번호(`mul_no`)가 새로 생긴다. 결제 전 요청의 취소·만료는 주문을 닫지 않는다. 결제된 주문에 새 결제요청이 오면 FAIL(중복 결제 방지), 다른 결제번호의 결제 완료가 오면 `data.extraPaid` 에 적고 로그를 남긴다(환불 확인용).
+- 통보에 들어 있는 `recvphone` 은 저장하지 않는다. 배포 직후 REST 방식으로 만들어진 주문에는 `data.phone` 이 남아 있을 수 있다. 지우려면:
+  `npx wrangler d1 execute pindaai --remote --yes --command "UPDATE report_orders SET data = json_remove(data, '$.phone') WHERE json_extract(data, '$.phone') IS NOT NULL"`
+- REST 방식으로 만들어진 기존 주문(`data.payurl` 있음, `data.js` 없음)은 예전 처리 그대로 동작한다. 질문권 결제 코드(`payappRequest`)도 그대로다.
+
+## 무료 미리보기
+
+- 1장은 전체를 무료로 보여 준다(결제 전 시험 사용). 잠긴 장 목록은 2장부터이고 분량도 2장부터의 합계다. `report-lib.js` 의 `previewOf`.
+
+## 환불 안내·판매자 정보
+
+- 환불 안내 목록은 세 줄이다: 디지털 콘텐츠와 무료 미리보기 범위 / 열람 전 전액 환불 / "열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됩니다. 다만 같은 법 제17조 제3항에 해당하는 경우는 예외입니다." 계산 오류 환불 약속과 카카오톡 문의 줄은 뺐다. 문의 연락처는 판매자 정보(하단·결제 칸)에만 있다.
+- 이용약관 제6조 리포트 항목도 같은 기준으로 맞췄다(`tools/build-blog.mjs` 와 `public/terms.html` 을 함께 수정).
+- 통신판매업 신고번호는 `BIZ_MAIL_ORDER_NO` 에 값이 있을 때만 "통신판매업 신고번호: …" 로 나온다. 비어 있으면 항목 자체가 없다("신고 준비 중" 문구 삭제).
+- 개인정보처리방침: 리포트 구매 항목과 보관 기록에서 휴대폰 번호를 뺐고, 번호는 페이앱 결제창에서 직접 입력한다는 안내를 넣었다. 질문권(판매 중단, 기존 구매분) 항목에는 그때 받은 번호가 남아 있어 표시를 유지했다.
+
+## 로컬 확인 방법
+
+- `wrangler dev --var PAYAPP_USER_ID:localshop --var PAYAPP_LINK_KEY:… --var PAYAPP_LINK_VAL:… --var REPORT_TEST_KEY:… --var SESSION_SECRET:…` 로 띄우면 결제 칸이 JS 방식(`data-mode="js"`)으로 나온다. 키가 없으면 개발용 가짜 결제창(`mockpay`)이다.
+- 실제 페이앱 결제창의 화면 동작(번호 입력 → 결제 → 돌아오기)은 운영 키로만 볼 수 있다.

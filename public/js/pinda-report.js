@@ -9,14 +9,36 @@
     invalid_parent: '원래 주문을 확인할 수 없어요. 주문 화면에서 다시 시도해 주세요.',
     not_on_sale: '결제는 준비 중이에요. 지금은 무료 미리보기까지 볼 수 있어요.',
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
-    phone_required: '휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)',
     pay_failed: '결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     not_paid: '아직 결제가 확인되지 않았어요.',
-    build_failed: '리포트를 만들지 못했어요. 카카오톡 newtr 로 문의해 주세요.',
+    build_failed: '리포트를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.',
     login_required: '로그인이 필요해요. 페이지를 새로고침한 뒤 로그인해 주세요.',
     too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.'
   };
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
+
+  /* ---------- 페이앱 결제창 (JS 방식) ----------
+     결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호(recvphone)는 비워 보내고 구매자가 결제창에서 직접 입력한다. */
+  var PAYAPP_SRC = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js', PAY_WIN = 'PayAppWindow', payLoading = null;
+  function loadPayApp() {
+    if (window.PayApp) return Promise.resolve();
+    if (!payLoading) payLoading = new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = PAYAPP_SRC; s.async = true;
+      s.onload = function () { window.PayApp ? ok() : fail(new Error('payapp')); };
+      s.onerror = function () { payLoading = null; fail(new Error('payapp')); };
+      document.head.appendChild(s);
+    });
+    return payLoading;
+  }
+  function openPay(p) {
+    var P = window.PayApp; if (!P || !p) return false;
+    P.setDefault('userid', p.userid); P.setDefault('shopname', p.shopname);
+    Object.keys(p).forEach(function (k) { if (k !== 'userid' && k !== 'shopname') P.setParam(k, p[k]); });
+    P.payrequest();
+    return true;
+  }
+  // 결제가 끝나 결제창(새 창)이 주문 화면으로 돌아온 경우: 원래 창에 주문 화면을 띄우고 결제창은 닫는다 (안 되면 이 창에서 그대로 본다)
+  try { if (window.name === PAY_WIN && window.opener && !window.opener.closed && /^\/report\/R/.test(location.pathname)) { window.opener.location.href = location.href; window.close(); } } catch (e) {}
 
   function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2800); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -67,6 +89,7 @@
         var j = await api('POST', '/api/report/preview', payload);
         if (!isAddon) remember(a);
         result.innerHTML = j.html; result.hidden = false;
+        if (result.querySelector('form[data-report-order][data-mode=js]')) loadPayApp().catch(function () {});   // 결제 버튼을 누르기 전에 미리 불러 둠
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) { showErr(form, e.message); }
       btn.disabled = false; btn.textContent = label;
@@ -80,12 +103,19 @@
     if (!payload) return showErr(form, '미리보기를 먼저 만들어 주세요.');
     if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
     var btn = form.querySelector('button[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
+    // 결제창은 버튼을 누른 그 순간에 열어야 팝업 차단에 걸리지 않는다. 빈 창을 먼저 열고, 주문이 만들어지면 그 창에 페이앱 결제창을 띄운다.
+    var pre = null;
+    if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
     try {
-      var body = Object.assign({}, payload, { phone: form.elements.phone.value, agreeDigital: true, agreeTerms: true });
+      var body = Object.assign({}, payload, { agreeDigital: true, agreeTerms: true });
       var j = await api('POST', '/api/report/order', body);
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
+      if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)
+        try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} }
+        setTimeout(function () { location.href = j.url; }, 900); return;
+      }
       location.href = j.url || j.payurl; return;
-    } catch (e) { showErr(form, e.message); }
+    } catch (e) { if (pre) try { pre.close(); } catch (e2) {} showErr(form, e.message); }
     btn.disabled = false; btn.textContent = label;
   });
 
@@ -110,8 +140,13 @@
 
   /* ---------- 주문 화면: 열람하기, 결제 확인 대기, 링크 복사, 인쇄 ---------- */
   document.addEventListener('click', async function (ev) {
-    var open = ev.target.closest('[data-report-open]'), copy = ev.target.closest('[data-copy]'), print = ev.target.closest('[data-print]');
+    var open = ev.target.closest('[data-report-open]'), copy = ev.target.closest('[data-copy]'), print = ev.target.closest('[data-print]'), pay = ev.target.closest('[data-pay-open]');
     if (print) return window.print();
+    if (pay) {   // 주문 화면의 '결제창 열기' (페이앱 스크립트는 이 화면에서 미리 불러 둠 → 누르는 즉시 열림)
+      var pp = null; try { pp = JSON.parse(pay.dataset.pay); } catch (e) {}
+      if (!openPay(pp)) loadPayApp().then(function () { openPay(pp); }).catch(function () { toast(ERR.pay_failed); });
+      return;
+    }
     if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); toast('링크를 복사했어요'); } catch (e) { prompt('아래 링크를 복사해 보관해 주세요', copy.dataset.copy); } return; }
     if (!open) return;
     var err = open.parentElement.querySelector('.err'); open.disabled = true;

@@ -4,15 +4,15 @@ import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js'
 import { TEACHERS, TODAY, PACKAGE, ADDON, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherCard, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 
-const SCRIPT = '/js/pinda-report.js?v=1';
+const SCRIPT = '/js/pinda-report.js?v=2';
 const AI_TEACHER = '선생님은 AI 사주 선생님(가상 캐릭터)입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 리포트는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
 export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;
 export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 전에 꼭 확인해 주세요)</b><ul>
-<li>리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는</b> 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 <b>청약철회(환불)가 제한</b>됩니다.</li>
-<li>그래서 결제 전에 내 사주팔자와 오행, 첫 장의 앞부분, 나머지 장의 제목과 분량을 무료로 보여 드립니다.</li>
-<li><b>리포트를 열람하기 전에는 전액 환불</b>해 드립니다.</li>
-<li>사주 계산이 잘못됐거나 리포트가 정상적으로 제공되지 않은 경우에는 열람 여부와 관계없이 다시 제공하거나 <b>전액 환불</b>해 드립니다.</li>
-<li>환불·문의: 카카오톡 ${esc(seller().kakao)} (접수 후 3영업일 이내 처리)</li></ul></div>`;
+<li>리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. 결제 전에 내 사주팔자와 오행, 1장 전체, 나머지 장의 제목과 분량을 무료로 보여 드립니다.</li>
+<li><b>'리포트 열람하기'를 눌러 내용을 열기 전에는 전액 환불</b>됩니다.</li>
+<li><b>열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됩니다.</b> 다만 같은 법 제17조 제3항에 해당하는 경우는 예외입니다.</li></ul></div>`;
+const PAYAPP_JS = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js';   // 페이앱 JS 방식 결제창 (휴대폰 번호는 결제창에서 구매자가 페이앱에 직접 입력)
+const PAY_NOTE = '결제는 페이앱(PayApp) 결제창에서 진행돼요. 결제에 필요한 휴대폰 번호는 결제창에서 페이앱에 직접 입력하며, 핀다AI는 저장하지 않아요.';
 
 export const REPORT_CSS = `
 .thero{text-align:center;padding:18px 16px 22px}.thero img{width:min(100%,360px);aspect-ratio:1/1;object-fit:cover;border-radius:18px;margin:0 auto 14px;border:1px solid var(--line)}.thero .lead{margin-top:8px}
@@ -149,7 +149,7 @@ export function renderTeacherList({ origin = SITE, test } = {}) {
 <section><h2>이렇게 진행돼요</h2><ol class="steps">
 <li><b>선생님 고르기</b><br><small>지금 가장 궁금한 주제의 선생님을 고릅니다.</small></li>
 <li><b>이름·생년월일 입력</b><br><small>양력·음력 모두 되고, 태어난 시간은 몰라도 됩니다.</small></li>
-<li><b>무료 미리보기</b><br><small>내 사주팔자와 오행, 첫 장의 앞부분, 나머지 장의 제목을 봅니다.</small></li>
+<li><b>무료 미리보기</b><br><small>내 사주팔자와 오행, 1장 전체, 나머지 장의 제목을 봅니다.</small></li>
 <li><b>결제 후 바로 열람</b><br><small>웹에서 읽고 PDF로 저장할 수 있고, 재열람 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.</small></li></ol></section>
 <section class="panel"><p>${AI_TEACHER}</p><p>${DISCLAIMER} 의료·법률·투자 조언이 아니며, 중요한 결정은 전문가와 상의해 주세요.</p>${refundNotice()}${sellerInfo()}</section>`;
   return pageOf({ title, description, path: '/t', origin, body, ads: false,
@@ -170,7 +170,7 @@ export function renderTeacherPage({ origin = SITE, t, test, testKey = '' }) {
 <section><h2>리포트 목차 (모두 ${sm?.toc.length || 0}장)</h2><ol class="toc">${(sm?.toc || []).map(c => `<li>${esc(c.title)}</li>`).join('')}</ol>
 <p class="note" style="margin-top:8px">장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요. 선생님의 여는 말과 한마디가 장 사이에 들어갑니다.</p></section>
 ${sc ? `<section style="${who.char ? paletteStyle(who.char.palette) : ''}"><h2>샘플로 보는 ${sc.no}장</h2><p class="note">가상 인물(홍길동, 1990년 2월 15일 오전 7시 30분생)의 리포트 가운데 한 장입니다. 실제 리포트는 내 사주에 맞는 글로 채워집니다.</p>${chapterHtml(sc, who)}</section>` : ''}
-<section class="panel" id="start"><h2>내 사주로 무료 미리보기</h2><p>이름과 생년월일을 넣으면 내 사주팔자와 오행, 첫 장의 앞부분을 바로 보여 드려요.</p>
+<section class="panel" id="start"><h2>내 사주로 무료 미리보기</h2><p>이름과 생년월일을 넣으면 내 사주팔자와 오행, 1장 전체를 바로 보여 드려요.</p>
 ${reportForm({ plan: t.id, partner: !!t.partner, testKey })}</section>
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p>${refundNotice()}${sellerInfo()}</section>
 ${otherTeachers(t.up, '다른 선생님도 만나 보세요')}
@@ -225,27 +225,27 @@ export const todayFragment = ({ open, close, fortune, cardHtml }) => `${teacherS
 <div style="margin-top:18px">${teacherSay(TODAY, close)}</div>${otherTeachers(TODAY.up, '오늘 운세와 이어지는 선생님')}`;
 
 /* ---------- 무료 미리보기 + 결제 칸 (API 가 돌려주는 조각) ---------- */
-export function previewFragment({ plan, previews, canBuy, test, parent }) {
+// mode: 'js'(페이앱 결제창) | 'test'(테스트 모드, 결제 없이) | 'mock'(개발용 가짜 결제창)
+export function previewFragment({ plan, previews, canBuy, test, parent, mode = test ? 'test' : 'js' }) {
   const one = pv => {
     const c = characterOf(pv.meta.ilju), t = findTeacher(pv.product), who = { char: c };
     return `<section style="${c ? paletteStyle(c.palette) : ''}">${teacherSay(t, pv.open)}
 <div class="cover mini">${c ? `<img src="${thumbSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="384" height="384">` : '<span></span>'}<div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
 <h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '그대'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
 ${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}${elementBars(pv.elements)}
-<section class="chap"><h2><i>1장</i>${esc(pv.first.title)}</h2><div class="fade">${sectionHtml({ b: pv.first.basis, t: pv.first.text, v: pv.first.voice }, who)}</div>
-<p class="lock">🔒 1장의 나머지와 아래 장은 결제 후 열람할 수 있어요.</p></section>
-<h3 style="margin:0 0 10px">잠긴 장 ${pv.locked.length}개 · 본문 약 ${pv.chars.toLocaleString('ko-KR')}자</h3>
-<ol class="toc lock">${pv.locked.map(ch => `<li>${esc(ch.title)}<small>${ch.chars.toLocaleString('ko-KR')}자</small></li>`).join('')}</ol>
+<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개 · 전체 ${pv.first.chars.toLocaleString('ko-KR')}자</small></h2>${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
+<p class="lock">✅ 1장은 여기까지 전체예요. 🔒 2장부터는 결제 후 열람할 수 있어요.</p></section>
+${pv.locked.length ? `<h3 style="margin:0 0 10px">잠긴 장 ${pv.locked.length}개 (2장~${pv.locked.length + 1}장) · 본문 약 ${pv.lockedChars.toLocaleString('ko-KR')}자</h3>
+<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map(ch => `<li>${esc(ch.title)}<small>${ch.chars.toLocaleString('ko-KR')}자</small></li>`).join('')}</ol>` : ''}
 ${pv.meta.noGender && pv.product !== 'gunghap' ? '<p class="note" style="margin-top:10px">※ 성별을 선택하지 않아 대운(10년 단위 흐름)은 계산하지 않았어요. 성별을 넣고 다시 미리보기를 만들면 대운이 채워집니다.</p>' : ''}
 ${pv.meta.noHour ? '<p class="note">※ 태어난 시간을 몰라 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p>' : ''}</section>`;
   };
   const total = previews.reduce((n, p) => n + p.chars, 0), chapters = previews.reduce((n, p) => n + p.chapters, 0);
   const payForm = !canBuy ? '<p class="basis">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요. 지금은 무료 미리보기까지 볼 수 있습니다.</p>'
-    : `<form class="birth" data-report-order novalidate>
-<label class="f"><span>휴대폰 번호 <small>(결제 안내·환불 문의 확인용${test ? ' · 테스트는 비워도 됨' : ''})</small></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
+    : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate>
 <label class="chk agree"><input type="checkbox" name="agreeDigital"> <span>[필수] 리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠이며, <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는 청약철회(환불)가 제한</b>된다는 점을 확인했습니다. 열람 전에는 전액 환불됩니다.</span></label>
-<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별, 휴대폰 번호 / 목적: 리포트 제공, 결제·환불 처리 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
-<button class="btn" type="submit">${test ? '🧪 테스트 주문 (결제 없이 열람)' : `${won(plan.price)} 결제하고 전체 보기`}</button><p class="err" role="alert" hidden></p></form>`;
+<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별 / 목적: 리포트 제공, 결제·환불 처리 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
+<button class="btn" type="submit">${test ? '🧪 테스트 주문 (결제 없이 열람)' : `${won(plan.price)} 결제하고 전체 보기`}</button><p class="err" role="alert" hidden></p>${mode === 'js' ? `<p class="hint">${PAY_NOTE}</p>` : ''}</form>`;
   return `${previews.map(one).join('<hr style="border:0;border-top:2px dashed var(--line);margin:26px 0">')}
 <section class="panel" id="pay"><h2>${parent ? '한 사람 추가하고 리포트 받기' : '잠긴 장까지 전체 리포트 받기'}</h2>
 <div class="sum"><b>${esc(plan.name)}</b><span>${previews.map(p => esc(p.title)).join(' + ')} · 모두 ${chapters}장 · 본문 약 ${total.toLocaleString('ko-KR')}자</span><strong>${won(plan.price)}</strong></div>
@@ -255,13 +255,14 @@ ${payForm}${refundNotice()}${sellerInfo()}</section>`;
 
 /* ---------- /report/<주문> ---------- */
 const STATE_TEXT = { requested: '결제 확인 중', pending: '입금 대기 중', paid: '결제 완료', canceled: '취소·환불된 주문' };
-export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, testKey = '' }) {
+export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, pay = null, testKey = '' }) {
   const link = `${origin}/report/${order.id}?k=${key}`, q = `?k=${key}`, who = order.people?.[0];
   let main;
-  if (order.state === 'canceled') main = `<section class="panel"><h2>취소·환불된 주문입니다</h2><p>이 주문은 취소되어 리포트를 볼 수 없어요. 문의는 카카오톡 ${esc(seller().kakao)}로 부탁드립니다.</p><a class="btn ghost" href="/t">선생님 다시 보러 가기</a></section>`;
+  if (order.state === 'canceled') main = `<section class="panel"><h2>취소·환불된 주문입니다</h2><p>이 주문은 취소되어 리포트를 볼 수 없어요. 문의는 화면 아래 판매자 정보의 연락처로 부탁드립니다.</p><a class="btn ghost" href="/t">선생님 다시 보러 가기</a></section>`;
   else if (order.state !== 'paid') main = `<section class="panel" data-report-wait data-id="${order.id}" data-k="${key}"><h2>${STATE_TEXT[order.state] || '결제 확인 중'}</h2>
 <p>결제가 끝나면 이 화면이 자동으로 바뀝니다. 가상계좌는 입금이 확인된 뒤에 열람할 수 있어요.</p>
-${order.data?.payurl ? `<a class="btn" href="${esc(order.data.payurl)}">결제창 다시 열기</a>` : ''}<p class="hint" style="margin-top:10px">결제했는데 화면이 바뀌지 않으면 잠시 뒤 새로고침해 주세요.</p></section>`;
+${pay ? `<button class="btn" type="button" data-pay-open data-pay="${esc(JSON.stringify(pay))}">${won(order.price)} 결제창 열기</button><p class="hint" style="margin-top:8px">결제창이 뜨지 않았거나 닫았다면 위 버튼을 눌러 주세요. ${PAY_NOTE}</p>`
+  : order.data?.payurl ? `<a class="btn" href="${esc(order.data.payurl)}">결제창 다시 열기</a>` : ''}<p class="hint" style="margin-top:10px">결제했는데 화면이 바뀌지 않으면 잠시 뒤 새로고침해 주세요.</p></section>`;
   else if (!order.people) main = `<section class="panel"><h2>재열람 기간이 지났어요</h2><p>재열람 기간(${KEEP_DAYS}일)이 지나 리포트와 입력 정보를 삭제했습니다. 주문·결제 기록만 남아 있어요.</p></section>`;
   else if (!order.openedAt) main = `<section class="panel"><h2>리포트 열람하기</h2>
 <p>아래 버튼을 누르면 리포트가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.</p>
@@ -276,7 +277,8 @@ ${main}${parentLink ? `<p><a href="${esc(parentLink)}">← 원래 주문으로 �
 ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는 이 링크로</h2><p>로그인 없이 아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>
 <div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
 <section class="panel">${refundNotice()}${sellerInfo()}</section>`;
-  return pageOf({ title: `${plan?.name || '사주 리포트'} 주문 | 핀다AI`, description: '주문하신 사주 리포트를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow' });
+  return pageOf({ title: `${plan?.name || '사주 리포트'} 주문 | 핀다AI`, description: '주문하신 사주 리포트를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow',
+    scripts: pay ? [PAYAPP_JS, SCRIPT] : SCRIPT });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
 }
 
 /** 웹 리포트 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */

@@ -75,7 +75,6 @@ export function cleanPerson(p) {   // 이름(선택, 20자) + 생년월일·달�
   const name = String(p.name || '').replace(/[<>"'&\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
   return { name, date: b.date, calendar: b.calendar, time: b.time, gender: b.gender };
 }
-export const cleanPhone = p => { const d = String(p || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; };
 
 /* ---------- 주문에 들어 있는 리포트 목록 ---------- */
 export const planProducts = planId => planId === PACKAGE.id ? PACKAGE.includes : TEACHERS.some(t => t.id === planId) ? [planId] : [];
@@ -132,17 +131,14 @@ export function buildReport(r, now = new Date()) {
   };
 }
 
-/** 결제 전 무료 미리보기: 사주팔자·오행 + 첫 장의 앞부분만. 나머지는 장 제목과 분량만 (본문은 내보내지 않음) */
+/** 결제 전 무료 미리보기(시험 사용 제공): 사주팔자·오행 + 1장 전체. 2장부터는 장 제목과 분량만 (본문은 내보내지 않음) */
 export function previewOf(rep) {
-  const first = rep.chapters[0], s0 = first.sections[0], paras = s0.t.split(/\n{2,}/);
-  let shown = paras[0];
-  if (shown.length < 150 && paras[1]) shown += '\n\n' + paras[1];
-  if (shown.length > 420) shown = shown.slice(0, 420).replace(/[^.!?…]*$/, '') || shown.slice(0, 400);
+  const first = rep.chapters[0], rest = rep.chapters.slice(1);
   return {
     product: rep.product, title: rep.title, teacher: rep.teacher, open: rep.voice.open,
     meta: { name: rep.meta.name, ilju: rep.meta.ilju, character: rep.meta.character, partner: rep.meta.partner, noHour: rep.meta.noHour, noGender: rep.meta.noGender },
-    chars: rep.meta.chars, chapters: rep.chapters.length, first: { title: first.title, basis: s0.b, text: shown, voice: s0.v, more: first.chars > shown.length },
-    locked: rep.chapters.map(ch => ({ no: ch.no, title: ch.title, chars: ch.chars })),
+    chars: rep.meta.chars, chapters: rep.chapters.length, first: { no: first.no, title: first.title, chars: first.chars, sections: first.sections },
+    locked: rest.map((ch, i) => ({ no: i + 2, title: ch.title, chars: ch.chars })), lockedChars: rest.reduce((n, ch) => n + ch.chars, 0),
     pillars: rep.viz.pillars, pillarsB: rep.vizB?.pillars || null, elements: rep.viz.elements,
   };
 }

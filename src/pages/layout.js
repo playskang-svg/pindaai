@@ -117,14 +117,15 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 
 const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그']];
 // 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
+// 통신판매업 신고번호(BIZ_MAIL_ORDER_NO)는 값이 있을 때만 항목을 표시한다(비어 있으면 라벨도 나오지 않음)
 const SELLER = { name: '애드블스', ceo: '박서희', regNo: '479-93-02093', address: '충청남도 천안시 동남구 청수로 15, 101동 1504호', kakao: 'newtr' };
 let BIZ = {};
 export const setSite = s => { BIZ = s?.biz || {}; };
 export const seller = () => ({ name: BIZ.name || SELLER.name, ceo: BIZ.ceo || SELLER.ceo, regNo: BIZ.regNo || SELLER.regNo, address: BIZ.address || SELLER.address,
-  mailOrderNo: BIZ.mailOrderNo || '신고 준비 중', kakao: BIZ.kakao || SELLER.kakao, phone: BIZ.phone || '', email: BIZ.email || '' });
+  mailOrderNo: BIZ.mailOrderNo || '', kakao: BIZ.kakao || SELLER.kakao, phone: BIZ.phone || '', email: BIZ.email || '' });
 export function sellerText() {
   const s = seller();
-  return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)} · 통신판매업 신고번호 ${esc(s.mailOrderNo)}<br>사업장 주소 ${esc(s.address)} · 문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
+  return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)}${s.mailOrderNo ? ` · 통신판매업 신고번호: ${esc(s.mailOrderNo)}` : ''}<br>사업장 주소 ${esc(s.address)} · 문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
 }
 export function header(active) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>

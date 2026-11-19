@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
 import { TEACHERS, TODAY, PACKAGE, ADDON, findTeacher, teacherName } from './teachers.js';
-import { reportStore, cleanPerson, cleanPhone, reportsOf, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
+import { reportStore, cleanPerson, reportsOf, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
 import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage } from './report-view.js';
 import { myCardHtml, cardData } from './card.js';
 import { esc } from './layout.js';
@@ -53,18 +53,35 @@ const labelOf = r => r.product === 'gunghap' ? `${r.a.name || '나'} × ${r.b?.n
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
 
 /** 페이앱 결제 통보 가운데 리포트 주문(var1 이 R…)을 처리. 리포트 주문이 아니면 null */
-export async function reportFeedback({ env, f, verify }) {
+// 결제창은 페이앱 JS 방식으로 브라우저가 열기 때문에(금액·상품명이 브라우저를 거침), 통보를 받을 때 주문의 금액과 서명(var2)을 서버 값과 다시 대조한다.
+// 맞지 않으면 FAIL → 페이앱은 첫 통보(pay_state=1)에 SUCCESS 를 못 받으면 결제를 진행하지 않는다.
+export const payParams = (site, origin, order, key) => ({
+  userid: site.payapp.userId, shopname: '핀다AI', goodname: `핀다AI ${order.data.planName}`, price: String(order.price), recvphone: '',   // 휴대폰 번호는 결제창에서 구매자가 직접 입력
+  feedbackurl: `${origin}/api/pay/feedback`, returnurl: `${origin}/report/${order.id}?k=${key}`, var1: order.id, var2: key,
+  smsuse: 'n', redirectpay: '1', skip_cstpage: 'y', checkretry: 'y',
+});
+export async function reportFeedback({ env, f, verify, secret }) {
   if (!ORDER_ID.test(String(f.var1 || ''))) return null;
   const store = reportStore(env.DB), order = await store.get(f.var1);
-  const bad = verify(f, order);
+  const bad = verify(f, order) || (order.data?.js && !keyOk(secret, order.id, f.var2) ? 'sign' : null);
   if (bad) { console.error('[report] feedback 검증 실패:', bad, f.mul_no); return 'FAIL'; }
-  const state = String(f.pay_state), now = new Date().toISOString();
-  order.mulNo = order.mulNo || f.mul_no;
+  const state = String(f.pay_state), now = new Date().toISOString(), mul = String(f.mul_no || '');
+  // JS 방식은 결제창을 열 때마다 페이앱 결제번호(mul_no)가 새로 생긴다. 구매자 휴대폰 번호(recvphone)는 통보에 들어 있어도 저장하지 않는다.
+  const other = !!(order.mulNo && mul && String(order.mulNo) !== mul);
+  if (state === '1' && (order.state === 'paid' || order.state === 'canceled')) return 'FAIL';   // 이미 끝난 주문에 새 결제요청 → 거절(첫 통보에 SUCCESS 를 못 받으면 페이앱이 결제를 진행하지 않음 = 중복 결제 방지)
+  if (order.state === 'paid' && other) {   // 결제된 주문과 다른 결제번호의 통보: 주문 상태는 그대로 둔다
+    if (state === '4') { order.data.extraPaid = [...new Set([...(order.data.extraPaid || []), mul])]; await store.save(order); console.error('[report] 중복 결제 확인 필요:', order.id, mul); }
+    return 'SUCCESS';
+  }
   Object.assign(order.data, { payType: f.pay_type, lastState: state, lastFeedbackAt: now });
-  if (state === '4' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = now; order.purgeAt = keepUntil(order, now); }
-  else if (['8', '9', '16', '31', '32', '64'].includes(state)) { order.state = 'canceled'; order.data.canceledAt = now; order.data.cancelMemo = f.cancelmemo || ''; }
+  if (state === '4') { if (order.state !== 'paid') { order.state = 'paid'; order.paidAt = now; order.purgeAt = keepUntil(order, now); } order.mulNo = mul || order.mulNo; }
+  else if (['8', '9', '16', '31', '32', '64'].includes(state)) {
+    // JS 방식에서 결제 전 요청이 취소·만료된 것은 주문을 닫지 않는다(결제창을 다시 열 수 있게). 결제된 건의 취소만 주문 취소로 처리
+    if (order.state === 'paid' || !order.data.js) { order.state = 'canceled'; order.data.canceledAt = now; order.data.cancelMemo = f.cancelmemo || ''; }
+  }
   else if (['70', '71'].includes(state)) order.data.partialCancel = true;
-  else if (state === '10' && order.state !== 'paid') order.state = 'pending';   // 가상계좌 입금 대기
+  else if (state === '10' && order.state !== 'paid') { order.state = 'pending'; order.mulNo = mul || order.mulNo; }   // 가상계좌 입금 대기
+  else if (!order.mulNo) order.mulNo = mul || null;
   await store.save(order);
   return 'SUCCESS';
 }
@@ -131,14 +148,12 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (failed) return json(422, { error: failed.error });
 
     if (p === '/api/report/preview') {   // 무료 미리보기는 판매 스위치와 관계없이 열려 있음 (결제 칸만 달라짐)
-      return json(200, { ok: true, html: previewFragment({ plan, previews: reps.map(previewOf), canBuy, test, parent: !!who.parent }) });
+      return json(200, { ok: true, html: previewFragment({ plan, previews: reps.map(previewOf), canBuy, test, parent: !!who.parent, mode: test ? 'test' : site.payapp.enabled ? 'js' : 'mock' }) });
     }
     if (p === '/api/report/order') {
       if (!canBuy) return json(403, { error: 'not_on_sale' });
       if (!b.agreeDigital || !b.agreeTerms) return json(400, { error: 'agree_required' });
-      const phone = cleanPhone(b.phone);
-      if (!phone && !test) return json(400, { error: 'phone_required' });
-      Object.assign(order.data, { phone: phone || null, agreedAt: iso });
+      order.data.agreedAt = iso;   // 휴대폰 번호는 받지도 저장하지도 않는다 (결제에 필요한 번호는 페이앱 결제창에서 구매자가 직접 입력)
       const key = orderKey(secret, order.id), link = `${origin}/report/${order.id}?k=${key}`;
       if (ctx) ctx.waitUntil(store.purge(iso).catch(e => console.error('[report] purge', e)));
       if (test) {   // 테스트 모드: 결제 없이 결제 완료 상태로
@@ -147,14 +162,14 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
         return json(200, { ok: true, test: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}` });
       }
       order.purgeAt = keepUntil(order, iso);
-      try {
-        if (site.payapp.enabled) {
-          const r = await site.payappRequest({ id: order.id, planName: plan.name, price: plan.price, phone }, { memo: `핀다AI 리포트 (${plan.name})`, returnUrl: link });
-          order.mulNo = r.mul_no; order.data.payurl = r.payurl;
-        } else { order.data.mock = true; order.data.payurl = `/report/${order.id}/mockpay?k=${key}`; }   // 결제는 켜졌는데 페이앱 키가 없을 때(개발용)
+      if (site.payapp.enabled) {   // 페이앱 JS 방식: 주문은 서버가 만들고(가격은 서버 값), 결제창에 넘길 값도 서버가 정해 내려준다
+        order.data.js = 1;
         await store.save(order);
-        return json(200, { ok: true, id: order.id, k: key, payurl: order.data.payurl });
-      } catch (e) { console.error('[report] 결제요청 실패:', e.message); return json(502, { error: 'pay_failed', message: e.message }); }
+        return json(200, { ok: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}`, pay: payParams(site, origin, order, key) });
+      }
+      order.data.mock = true; order.data.payurl = `/report/${order.id}/mockpay?k=${key}`;   // 결제는 켜졌는데 페이앱 키가 없을 때(개발용)
+      await store.save(order);
+      return json(200, { ok: true, id: order.id, k: key, payurl: order.data.payurl });
     }
     return json(404, { error: 'not_found' });
   }
@@ -213,7 +228,8 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const items = order.state === 'paid' && order.openedAt ? list.map(r => ({ product: r.product, label: labelOf(r) })) : [];
   const kids = order.planId === ADDON.id ? [] : (await store.children(id)).map(c => ({ id: c.id, k: orderKey(secret, c.id), name: c.people?.[0]?.name }));
   const addon = order.state === 'paid' && order.openedAt && order.planId !== ADDON.id && (site.payOn || order.test) ? ADDON : null;
-  return html(renderHub({ origin, order, plan, key: k, list: items, children: kids, addon, testKey: order.test ? String(site.testKey || '') : '',
+  const pay = ['requested', 'pending'].includes(order.state) && order.data.js && site.payOn && site.payapp.enabled ? payParams(site, origin, order, k) : null;   // 결제창을 (다시) 열 때 쓸 값
+  return html(renderHub({ origin, order, plan, key: k, list: items, children: kids, addon, pay, testKey: order.test ? String(site.testKey || '') : '',
     parentLink: parent ? `/report/${parent.id}?k=${orderKey(secret, parent.id)}` : '' }));
 }
 export { TEACHERS };

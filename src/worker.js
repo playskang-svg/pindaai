@@ -575,7 +575,7 @@ async function handleApi(c, store, req, url) {
   if (m === 'POST' && p === '/api/pay/feedback') {
     const f = await readBody(req);
     // 리포트 주문(주문번호가 R로 시작)은 따로 처리. 검증(userid·연동 KEY/VALUE·hash·금액)은 같은 함수를 쓴다
-    const rf = await reportFeedback({ env: c.env, f, verify: (ff, o) => verifyFeedback(c, ff, o) });
+    const rf = await reportFeedback({ env: c.env, f, secret: c.SECRET, verify: (ff, o) => verifyFeedback(c, ff, o) });
     if (rf) return text(rf === 'SUCCESS' ? 200 : 400, rf);
     const order = (f.var1 && await store.order(f.var1)) || (f.mul_no && await store.orderByMul(f.mul_no));
     const bad = verifyFeedback(c, f, order);
@@ -739,8 +739,7 @@ export default {
     try {
       const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
         isAdmin: async () => { try { return !!verify(c, cookies(req).pj_admin)?.admin; } catch { return false; } },
-        user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
-        payappRequest: (order, o) => payappRequest(c, order, null, o) };
+        user: async () => { try { return await currentUser(c, store, req); } catch { return null; } } };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
       const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng, site });
       if (revamp) return revamp;
     } catch (e) { console.error('[revamp]', e); }
