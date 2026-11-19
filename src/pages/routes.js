@@ -1,0 +1,182 @@
+// 개편 1차 라우트 묶음. worker.js 는 이 함수 하나만 부르고, 해당 없는 주소면 null 을 돌려받아 기존 처리로 넘어간다.
+//   화면: /  /ilju  /ilju/<id>  /gunghap  /g/<token>  (/welcome 은 옮겨 간 채팅 화면 /ask 로)
+//   API : POST /api/ilju/card  /api/gunghap/invite  /api/gunghap/match   (생년월일은 계산에만 쓰고 저장·기록하지 않음)
+//   기타: /img/ilju/<id>.webp(그림 없으면 팔레트 SVG)  /og/ilju/<id>.png  /sitemap.xml(도감 주소 추가)  /blog/<글>(하단 도감 링크)
+import { characters, findCharacter, meta } from '../ilju/data.js';
+import { readBirth, chemistry, makeInvite, readInvite, cleanNick } from '../ilju/calc.js';
+import { iljuArtSvg } from '../ilju/art.js';
+import { iljuOgTree } from '../ilju/og.js';
+import { renderHome } from './home.js';
+import { renderIljuIndex, renderIljuDetail } from './ilju.js';
+import { renderGunghap, renderInvite, renderPair, renderInviteInvalid, pairCard } from './gunghap.js';
+import { myCardHtml, cardData, publicChar } from './card.js';
+import { page, esc } from './layout.js';
+
+const HTML = { 'content-type': 'text/html; charset=utf-8' };
+const html = (body, status = 200, cache = 'public, max-age=300') => new Response(body, { status, headers: { ...HTML, 'cache-control': cache } });
+const json = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const moved = (to, status = 301) => new Response(null, { status, headers: { location: to } });
+
+// 카드 API 남용 방지: IP당 10분에 60회 (Worker 인스턴스 단위의 대략적인 제한)
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 600e3);
+  a.push(now); hits.set(ip, a);
+  if (hits.size > 5000) hits.clear();
+  return a.length > 60;
+}
+async function body(req) {
+  const raw = await req.text();
+  if (raw.length > 2000) return null;
+  try { const o = JSON.parse(raw || '{}'); return o && typeof o === 'object' ? o : null; } catch { return null; }
+}
+
+function notFound(origin, what = '페이지') {
+  return html(page({ title: `${what}를 찾을 수 없어요 | 핀다AI`, description: '주소를 다시 확인해 주세요.', path: '/ilju', origin, robots: 'noindex, follow', active: '/ilju',
+    body: `<section class="hero"><p class="eyebrow">핀다 일주 도감</p><h1>${esc(what)}를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
+<p style="margin-top:14px"><a class="btn" href="/ilju">일주 도감 60명 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">내 캐릭터 카드 보기</a></p></section>` }), 404, 'no-store');
+}
+
+/* ---------- 블로그 글 하단 → 관련 일주·도감 링크 (글 파일은 건드리지 않고 내보낼 때만 덧붙임) ---------- */
+const hash = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const BLOG_STEMS = { 'saju-ilgan-wood': [0, 1], 'saju-ilgan-fire-earth': [2, 3, 4, 5], 'saju-ilgan-metal-water': [6, 7, 8, 9] };
+const BLOG_GANJI = { 'saju-goegang-baekho': ['庚辰', '庚戌', '壬辰', '戊戌', '甲辰', '乙未', '丙戌', '丁丑', '戊辰', '壬戌', '癸丑'] };
+export function blogLinks(slug, n = 4) {
+  const real = characters.filter(c => !c.provisional);
+  if (!real.length) return [];
+  let pool = BLOG_STEMS[slug] ? real.filter(c => BLOG_STEMS[slug].includes(c.si)) : BLOG_GANJI[slug] ? real.filter(c => BLOG_GANJI[slug].includes(c.ganji)) : [];
+  if (pool.length < 2) pool = real;
+  const start = hash(slug) % pool.length, step = Math.max(1, Math.floor(pool.length / n));   // 글마다 다른 캐릭터로 고르게 연결
+  return [...new Set(Array.from({ length: Math.min(n, pool.length) }, (_, i) => pool[(start + i * step) % pool.length]))];
+}
+export function blogBlock(slug) {
+  const links = blogLinks(slug), gung = /gunghap|lover|some-|reunion|marriage|spouse|friend|family/.test(slug);
+  const pill = 'display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #e3d5bb;background:#fff;color:#2b2420;text-decoration:none;font-size:14px;font-weight:600';
+  const btn = 'display:inline-block;padding:11px 18px;border-radius:12px;background:#b8402d;color:#fff;text-decoration:none;font-weight:700;font-size:15px';
+  return `<aside class="pinda-ilju" style="margin:28px 0;padding:18px;border:1px solid #e3d5bb;border-radius:16px;background:#fffaf0;color:#2b2420">
+<h2 style="margin:0 0 6px;font-size:19px">내 일주 캐릭터는 누구일까요?</h2>
+<p style="margin:0 0 12px;font-size:15px;color:#5b4d41">생년월일만 넣으면 60갑자 일주 캐릭터 가운데 내 캐릭터 카드를 무료로 보여드려요.</p>
+${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">${links.map(c => `<a href="/ilju/${c.id}" style="${pill}">${c.ko}일주 · ${esc(c.name)}</a>`).join('')}</p>` : ''}
+<p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><a href="/" style="${btn}">내 캐릭터 카드 보기</a><a href="/ilju" style="${pill}">일주 도감 60명 보기</a>${gung ? `<a href="/gunghap" style="${pill}">💌 궁합 초대 보내기</a>` : ''}</p>
+</aside>`;
+}
+
+/* ---------- 사이트맵: 정적 sitemap.xml(블로그 빌드가 만듦)에 도감 주소를 덧붙임 ---------- */
+export function sitemapExtra(origin) {
+  const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
+  const u = (p, freq, pri) => `<url><loc>${origin}${p}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`;
+  return [u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+    ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
+}
+
+const imgKnown = new Map();   // 실제 그림 파일이 있는지 (인스턴스 단위로 기억)
+async function assetImage(env, url, path) {
+  if (!env.ASSETS) return null;
+  const r = await env.ASSETS.fetch(new Request(new URL(path, url)));
+  return r.ok && (r.headers.get('content-type') || '').startsWith('image/') ? r : null;
+}
+
+export async function handleRevamp({ req, env, ctx, url, origin, secret, renderPng }) {
+  const p = url.pathname, m = req.method;
+  const get = m === 'GET' || m === 'HEAD';
+
+  /* ----- API ----- */
+  if (m === 'POST' && (p === '/api/ilju/card' || p === '/api/gunghap/invite' || p === '/api/gunghap/match')) {
+    if (limited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: 'too_many' });
+    const b = await body(req);
+    if (!b) return json(400, { error: 'invalid_birth' });
+    if (p === '/api/gunghap/invite' && b.ilju) {   // 이미 카드를 받은 사람: 일주 id 만 보내 초대 링크를 만듦 (생년월일을 다시 보내지 않음)
+      const c = findCharacter(String(b.ilju).slice(0, 30));
+      if (!c) return json(400, { error: 'invalid_birth' });
+      const token = makeInvite(secret, c, String(b.gender || ''), b.nick);
+      return json(200, { ok: true, invite: { token, url: `${origin}/g/${token}` } });
+    }
+    const inv = p === '/api/gunghap/match' ? readInvite(secret, b.token) : null;
+    if (p === '/api/gunghap/match' && !inv) return json(400, { error: 'invalid_invite' });
+    const r = readBirth(b);
+    if (r.error) return json(422, { error: r.error });
+    const out = { ok: true, card: cardData(r), html: myCardHtml(r) };
+    if (p !== '/api/ilju/card') {
+      const token = makeInvite(secret, r.char, r.gender, b.nick);
+      out.invite = { token, url: `${origin}/g/${token}` };
+      if (inv) {
+        const chem = chemistry(inv.char, r.char);
+        out.pair = { title: chem.title, text: chem.text, tip: chem.tip, basis: chem.basis, html: pairCard(inv.char, r.char, chem),
+          url: `${origin}/g/${b.token}?with=${token}`, a: { ...publicChar(inv.char), nick: inv.nick }, b: { ...publicChar(r.char), nick: cleanNick(b.nick) } };
+      }
+    }
+    return json(200, out);
+  }
+  if (!get) return null;
+
+  /* ----- 화면 ----- */
+  if (p === '/') {
+    // 옛 홈(채팅)으로 들어오던 주소: 블로그의 /?ask=질문, 결제 복귀(/?pay=return) → 옮겨 간 /ask 로
+    if (url.searchParams.has('ask') || url.searchParams.has('pay') || url.searchParams.has('rel')) return moved('/ask' + url.search, 302);
+    return html(renderHome({ origin }));
+  }
+  if (p === '/welcome' && env.ASSETS) return env.ASSETS.fetch(new Request(new URL('/ask', url), req));   // 로그인 화면은 채팅 화면(/ask) 안에 있음
+  if (p === '/ilju/') return moved('/ilju');
+  if (p === '/ilju') return html(renderIljuIndex({ origin }));
+  const il = p.match(/^\/ilju\/([^/]{1,40})\/?$/);
+  if (il) {
+    const c = findCharacter(il[1]);
+    if (!c) return notFound(origin, '일주 캐릭터');
+    if (p !== `/ilju/${c.id}`) return moved(`/ilju/${c.id}`);   // 한글·한자·다른 표기로 들어오면 대표 주소로
+    if (!imgKnown.has(c.id)) imgKnown.set(c.id, !!(await assetImage(env, url, `/img/ilju/${c.id}.webp`).catch(() => null)));
+    return html(renderIljuDetail(c, { origin, hasImage: imgKnown.get(c.id) }));
+  }
+  if (p === '/gunghap/') return moved('/gunghap');
+  if (p === '/gunghap') return html(renderGunghap({ origin }));
+  const g = p.match(/^\/g\/([A-Za-z0-9_~.-]{6,90})$/);
+  if (g) {
+    const a = readInvite(secret, g[1]);
+    if (!a) return html(renderInviteInvalid({ origin }), 404, 'no-store');
+    const w = url.searchParams.get('with');
+    if (w) {
+      const b = readInvite(secret, w);
+      if (b) return html(renderPair(a, b, chemistry(a.char, b.char), { origin }), 200, 'no-store');
+    }
+    return html(renderInvite(a, g[1], { origin }), 200, 'no-store');
+  }
+
+  /* ----- 그림·OG ----- */
+  const im = p.match(/^\/img\/ilju\/([a-z0-9-]{3,25})\.(webp|svg)$/);
+  if (im) {
+    const c = findCharacter(im[1]);
+    if (!c) return new Response('Not found', { status: 404 });
+    const real = im[2] === 'webp' ? await assetImage(env, url, p).catch(() => null) : null;
+    if (real) return real;
+    return new Response(iljuArtSvg(c), { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });   // 그림이 올라오면 바로 바뀌게 짧게
+  }
+  const og = p.match(/^\/og\/ilju\/([a-z0-9-]{3,25})\.png$/);
+  if (og) {
+    const c = findCharacter(og[1]);
+    if (!c) return new Response('Not found', { status: 404 });
+    try {
+      const real = await assetImage(env, url, p);   // 미리 만들어 둔 파일(public/og/ilju/<id>.png)이 있으면 그것부터
+      if (real) return real;
+      const cache = globalThis.caches?.default, hit = cache && await cache.match(req);
+      if (hit) return hit;
+      const res = new Response(await renderPng(iljuOgTree(c), ctx), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
+      if (cache && ctx) ctx.waitUntil(cache.put(req, res.clone()));
+      return res;
+    } catch (e) { console.error('[og ilju]', e); return moved(`${url.origin}/og.png`, 302); }
+  }
+
+  /* ----- 사이트맵·블로그 내부 링크 ----- */
+  if (p === '/sitemap.xml' && env.ASSETS) {
+    const r = await env.ASSETS.fetch(req);
+    const xml = await r.text();
+    if (!r.ok || !xml.includes('</urlset>')) return new Response(xml, r);
+    return new Response(xml.replace('</urlset>', sitemapExtra(origin) + '</urlset>'), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  }
+  const bl = p.match(/^\/blog\/([a-z0-9-]+)\/?$/);
+  if (bl && bl[1] !== 'index' && env.ASSETS && typeof HTMLRewriter !== 'undefined') {
+    const r = await env.ASSETS.fetch(req);
+    if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
+    let done = false;
+    return new HTMLRewriter().on('article', { element(e) { if (!done) { done = true; e.after(blogBlock(bl[1]), { html: true }); } } }).transform(r);
+  }
+  return null;
+}

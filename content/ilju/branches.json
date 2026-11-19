@@ -1,0 +1,251 @@
+[
+  {
+    "branch": "자",
+    "id": "ja",
+    "hanja": "子",
+    "element": "수",
+    "animal": "쥐",
+    "time": "자시(밤 11시~1시)",
+    "season": "한겨울(음력 11월)",
+    "kind": "왕지",
+    "hidden": [
+      "임",
+      "계"
+    ],
+    "palette": {
+      "tone": "#1E2A4A",
+      "bg": "#E3E7F1",
+      "accent": "#F4D35E"
+    },
+    "imageSetting": "midwinter midnight under soft moonlight"
+  },
+  {
+    "branch": "축",
+    "id": "chuk",
+    "hanja": "丑",
+    "element": "토",
+    "animal": "소",
+    "time": "축시(새벽 1시~3시)",
+    "season": "늦겨울(음력 12월)",
+    "kind": "고지",
+    "hidden": [
+      "계",
+      "신",
+      "기"
+    ],
+    "palette": {
+      "tone": "#4A4E69",
+      "bg": "#ECE9E4",
+      "accent": "#C9ADA7"
+    },
+    "imageSetting": "late winter before dawn with snow on the ground"
+  },
+  {
+    "branch": "인",
+    "id": "in",
+    "hanja": "寅",
+    "element": "목",
+    "animal": "호랑이",
+    "time": "인시(새벽 3시~5시)",
+    "season": "초봄(음력 1월)",
+    "kind": "생지",
+    "hidden": [
+      "무",
+      "병",
+      "갑"
+    ],
+    "palette": {
+      "tone": "#3D6B5C",
+      "bg": "#E8F0E4",
+      "accent": "#F28C38"
+    },
+    "imageSetting": "early spring dawn with thin mist"
+  },
+  {
+    "branch": "묘",
+    "id": "myo",
+    "hanja": "卯",
+    "element": "목",
+    "animal": "토끼",
+    "time": "묘시(아침 5시~7시)",
+    "season": "봄 한가운데(음력 2월)",
+    "kind": "왕지",
+    "hidden": [
+      "갑",
+      "을"
+    ],
+    "palette": {
+      "tone": "#7BB661",
+      "bg": "#F3F8E8",
+      "accent": "#F7A8B8"
+    },
+    "imageSetting": "mid-spring early morning with fresh dew"
+  },
+  {
+    "branch": "진",
+    "id": "jin",
+    "hanja": "辰",
+    "element": "토",
+    "animal": "용",
+    "time": "진시(아침 7시~9시)",
+    "season": "늦봄(음력 3월)",
+    "kind": "고지",
+    "hidden": [
+      "을",
+      "계",
+      "무"
+    ],
+    "palette": {
+      "tone": "#4C9A8A",
+      "bg": "#E6F2EE",
+      "accent": "#E0B84C"
+    },
+    "imageSetting": "late spring morning with rising mist and clouds"
+  },
+  {
+    "branch": "사",
+    "id": "sa",
+    "hanja": "巳",
+    "element": "화",
+    "animal": "뱀",
+    "time": "사시(오전 9시~11시)",
+    "season": "초여름(음력 4월)",
+    "kind": "생지",
+    "hidden": [
+      "무",
+      "경",
+      "병"
+    ],
+    "palette": {
+      "tone": "#D9673A",
+      "bg": "#FBEEDD",
+      "accent": "#6BA36B"
+    },
+    "imageSetting": "early summer mid-morning sunshine"
+  },
+  {
+    "branch": "오",
+    "id": "o",
+    "hanja": "午",
+    "element": "화",
+    "animal": "말",
+    "time": "오시(낮 11시~1시)",
+    "season": "한여름(음력 5월)",
+    "kind": "왕지",
+    "hidden": [
+      "병",
+      "기",
+      "정"
+    ],
+    "palette": {
+      "tone": "#E23E2B",
+      "bg": "#FFF0D9",
+      "accent": "#FFC300"
+    },
+    "imageSetting": "midsummer high noon with bright sunlight"
+  },
+  {
+    "branch": "미",
+    "id": "mi",
+    "hanja": "未",
+    "element": "토",
+    "animal": "양",
+    "time": "미시(낮 1시~3시)",
+    "season": "늦여름(음력 6월)",
+    "kind": "고지",
+    "hidden": [
+      "정",
+      "을",
+      "기"
+    ],
+    "palette": {
+      "tone": "#D9A441",
+      "bg": "#FAF1D7",
+      "accent": "#8DB26B"
+    },
+    "imageSetting": "late summer warm afternoon"
+  },
+  {
+    "branch": "신",
+    "id": "sin",
+    "hanja": "申",
+    "element": "금",
+    "animal": "원숭이",
+    "time": "신시(오후 3시~5시)",
+    "season": "초가을(음력 7월)",
+    "kind": "생지",
+    "hidden": [
+      "무",
+      "임",
+      "경"
+    ],
+    "palette": {
+      "tone": "#B8894F",
+      "bg": "#F3EEE4",
+      "accent": "#5B8FB9"
+    },
+    "imageSetting": "early autumn afternoon with clear sky"
+  },
+  {
+    "branch": "유",
+    "id": "yu",
+    "hanja": "酉",
+    "element": "금",
+    "animal": "닭",
+    "time": "유시(저녁 5시~7시)",
+    "season": "가을 한가운데(음력 8월)",
+    "kind": "왕지",
+    "hidden": [
+      "경",
+      "신"
+    ],
+    "palette": {
+      "tone": "#C46A3F",
+      "bg": "#F8E9DC",
+      "accent": "#D4AF37"
+    },
+    "imageSetting": "mid-autumn dusk with golden light"
+  },
+  {
+    "branch": "술",
+    "id": "sul",
+    "hanja": "戌",
+    "element": "토",
+    "animal": "개",
+    "time": "술시(저녁 7시~9시)",
+    "season": "늦가을(음력 9월)",
+    "kind": "고지",
+    "hidden": [
+      "신",
+      "정",
+      "무"
+    ],
+    "palette": {
+      "tone": "#8A4F3A",
+      "bg": "#F0E3D6",
+      "accent": "#E07A3F"
+    },
+    "imageSetting": "late autumn evening with red sunset glow"
+  },
+  {
+    "branch": "해",
+    "id": "hae",
+    "hanja": "亥",
+    "element": "수",
+    "animal": "돼지",
+    "time": "해시(밤 9시~11시)",
+    "season": "초겨울(음력 10월)",
+    "kind": "생지",
+    "hidden": [
+      "무",
+      "갑",
+      "임"
+    ],
+    "palette": {
+      "tone": "#2E4057",
+      "bg": "#E1E8EE",
+      "accent": "#9AD1D4"
+    },
+    "imageSetting": "early winter night with stars"
+  }
+]

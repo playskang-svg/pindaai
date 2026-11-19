@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer';
 import { consultation } from './reading.js';
 import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
+import { handleRevamp } from './pages/routes.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
 // 서비스 주소는 saju.pinda.kr 하나. 옛 도메인은 모두 301로 넘김 (pinda.kr은 살림핀다 Worker가 받고, 옛 경로를 여기로 넘겨 줌)
@@ -50,6 +51,7 @@ const PLANS = [
 ];
 
 const MAX_CHATS = 30;   // 회원 대화 기록 보관 개수 (화면의 MAX_CHATS와 같게)
+const CALENDARS = ['양력', '음력', '음력(윤달)'];   // 프로필 저장(/api/me/profile)에서 쓰는 달력 값 (정의가 빠져 있어 저장이 500 오류가 나던 것을 바로잡음)
 
 /* ---------- 저장소 (D1: 조회용 컬럼 + 전체 JSON) ---------- */
 const parse = row => row ? JSON.parse(row.data) : null;
@@ -680,8 +682,16 @@ async function shareOgImage(req, env, ctx, id) {
   ctx.waitUntil(caches.default.put(req, res.clone()));   // 공유 내용은 바뀌지 않으므로 한 번 만들면 계속 재사용
   return res;
 }
+// 캐릭터별 OG 이미지 등 개편 페이지용: 노드 트리 → PNG (공유 카드와 같은 방식)
+async function renderPng(tree, ctx) {
+  const t = cardText(tree);
+  if (ctx) ogCache.setExecutionContext(ctx);
+  const img = await ImageResponse.async(tree, { width: 1200, height: 630,
+    fonts: [new GoogleFont('Noto Sans KR', { weight: 400, text: t }), new GoogleFont('Noto Sans KR', { weight: 700, text: t })] });
+  return img.arrayBuffer();
+}
 async function sharePage(req, env, url, id) {
-  const page = await env.ASSETS.fetch(new Request(new URL('/', url), req));
+  const page = await env.ASSETS.fetch(new Request(new URL('/ask', url), req));   // 채팅 화면은 /ask 로 옮김 (새 홈은 캐릭터 카드)
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);
@@ -716,6 +726,11 @@ export default {
     if (!SERVE_HOSTS.includes(url.hostname) && !url.pathname.startsWith('/api/pay/feedback')) {
       return Response.redirect(`${env.BASE_URL || 'https://saju.pinda.kr'}${url.pathname}${url.search}`, 301);
     }
+    // 개편 1차 라우트(새 홈·일주 도감·궁합 초대·사이트맵·블로그 내부 링크). 해당 없으면 null → 아래 기존 처리. 오류가 나도 기존 기능은 그대로 동작
+    try {
+      const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng });
+      if (revamp) return revamp;
+    } catch (e) { console.error('[revamp]', e); }
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(c, store, req, url); }
       catch (e) { console.error(e); return json(e.code === 413 ? 413 : 500, { error: e.message }); }
@@ -742,7 +757,7 @@ export default {
     const sp = url.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/);
     if (sp && req.method === 'GET') return sharePage(req, env, url, sp[1]);
     // 결제 후 돌아오는 주소 (페이앱이 GET 또는 POST로 이동시킴) → 홈에서 이용권 상태 확인
-    if (url.pathname === '/pay/return') return redirect('/?pay=return');
+    if (url.pathname === '/pay/return') return redirect('/ask?pay=return');   // 이용권 상태 확인은 채팅 화면(/ask)에서
 
     // 테스트 결제 페이지 (결제가 켜져 있고 페이앱 키가 없을 때만)
     const mock = url.pathname.match(/^\/pay\/mock\/([0-9a-f-]{36})(?:\/(complete|cancel))?$/);

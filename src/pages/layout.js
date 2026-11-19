@@ -1,0 +1,170 @@
+// 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 캐릭터 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
+export const SITE = 'https://saju.pinda.kr';
+export const BRAND = '핀다AI';
+export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
+export const AI_NOTE = '핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
+const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
+// 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
+export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp`;
+
+export const CSS = `
+:root{--bg:#f6efe1;--paper:#fffaf0;--ink:#2b2420;--muted:#77695b;--line:#e3d5bb;--red:#b8402d;--c-main:#2f6b4f;--c-sub:#e6efe2;--c-accent:#c8553d;
+--serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo","Batang",serif;--sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);word-break:keep-all;overflow-wrap:anywhere;
+background-image:radial-gradient(rgba(120,90,40,.07) 1px,transparent 1.2px),radial-gradient(rgba(120,90,40,.045) 1px,transparent 1.2px);background-size:23px 23px,13px 13px;background-position:0 0,7px 9px}
+a{color:var(--c-main);text-underline-offset:3px}img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--serif);line-height:1.35;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(25px,6.6vw,34px)}h2{font-size:clamp(20px,5.2vw,25px);margin:0 0 12px}h3{font-size:17px}
+p{margin:0 0 12px}ul{margin:0;padding-left:20px}small{color:var(--muted)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:rgba(246,239,225,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:4px;padding:0 12px}
+.logo{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.logo i{width:20px;height:20px;flex:none;border-radius:50%;background:var(--red);display:inline-block;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 1.5px var(--red)}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.top nav a{padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
+.top nav a[aria-current],.top nav a:hover{background:var(--c-sub);color:var(--c-main)}
+main{padding:18px 0 40px}section{margin:0 0 28px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 12px}.crumb a{color:var(--muted)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 0 rgba(120,90,40,.06)}
+.hero{background:linear-gradient(180deg,var(--c-sub),var(--paper) 78%);border:1px solid var(--line);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--c-accent);opacity:.16}
+.hero>*{position:relative}.eyebrow{font-size:13px;font-weight:700;color:var(--c-main);letter-spacing:.04em;margin:0 0 6px}
+.lead{font-size:16.5px;color:#4a3f36;margin:10px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--c-main);color:#fff;font:700 16px var(--sans);text-decoration:none;cursor:pointer;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.14)}.btn[disabled]{opacity:.6}
+.btn.alt{background:var(--c-accent)}.btn.ghost{background:var(--paper);color:var(--c-main);border:1.5px solid var(--c-main);box-shadow:none}.btn.sm{min-height:42px;font-size:14.5px;padding:0 14px}
+.row{display:grid;gap:8px}.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:repeat(3,1fr)}
+form.birth{display:grid;gap:12px;margin-top:14px}
+.f{display:grid;gap:5px;font-size:14px;font-weight:700}.f input{height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:500 17px var(--sans);background:#fff;color:var(--ink);width:100%}
+.f input:focus{outline:2px solid var(--c-main);outline-offset:1px}.f input:disabled{background:#f1eadb;color:var(--muted)}
+fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fieldset.seg legend{font-size:14px;font-weight:700;padding:0;margin-bottom:5px}
+.seg div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg label{position:relative;display:block}.seg input{position:absolute;opacity:0;inset:0}.seg span{display:block;text-align:center;padding:12px 4px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg input:checked+span{background:var(--c-main);color:#fff}.seg input:focus-visible+span{outline:2px solid var(--c-accent);outline-offset:-3px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--c-main)}
+.hint{font-size:13px;color:var(--muted);margin:0;text-align:center}.err{font-size:14px;color:var(--red);font-weight:700;margin:0}
+[hidden]{display:none!important}
+/* 내 캐릭터 카드 */
+.mycard{margin-top:16px;background:var(--paper);border:1.5px solid var(--c-main);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,20,.14)}
+.mycard .art{background:var(--c-sub)}.mycard .art img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.mycard .body{padding:16px 18px 6px}.ganji{font-size:14px;font-weight:700;color:var(--c-main);margin:0 0 2px;letter-spacing:.03em}
+.mycard h3{font-size:25px}.nick{color:var(--muted);margin:4px 0 12px;font-size:15px}
+.quote{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--c-sub);border-left:5px solid var(--c-accent);font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.5}
+.pillars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 12px}
+.pillars div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:7px 2px;background:#fff;font-size:12px;color:var(--muted)}
+.pillars b{display:block;font:700 19px var(--serif);color:var(--ink)}.pillars .me{border-color:var(--c-main);background:var(--c-sub)}
+.bars{display:grid;gap:6px;margin:0 0 10px}.bar{display:grid;grid-template-columns:34px 1fr 22px;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.bar i{display:block;height:12px;border-radius:999px;background:#eee3cd;overflow:hidden}.bar i b{display:block;height:100%;border-radius:999px}
+.note{font-size:13px;color:var(--muted);margin:0 0 6px}
+.actions{display:grid;gap:8px;padding:10px 18px 18px}
+/* 목록·카드 */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.ch{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+.ch:before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c-main)}
+.medal,.ch .medal{width:58px;height:58px;border-radius:50%;background:var(--c-main);color:#fffaf0;display:grid;place-items:center;font:700 21px var(--serif);box-shadow:0 0 0 4px var(--c-sub);margin:6px 0 8px;letter-spacing:-.05em}
+.ch b{display:block;font:700 15.5px var(--serif);line-height:1.35}.ch span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.ch em{position:absolute;right:10px;top:14px;font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}.chips li,.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#4a3f36;text-decoration:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.tabs a{flex:none;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
+.two-col{display:grid;gap:10px}@media(min-width:600px){.two-col{grid-template-columns:1fr 1fr}}
+.list{list-style:none;padding:0;display:grid;gap:8px}.list li{padding:10px 12px 10px 38px;border-radius:12px;background:#fff;border:1px solid var(--line);position:relative}
+.list li:before{position:absolute;left:12px;top:9px;font-weight:700}.good li:before{content:"◎";color:var(--c-main)}.care li:before{content:"△";color:var(--c-accent)}
+.figure{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub);margin:14px 0 0}.figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.figure figcaption{font-size:12px;color:var(--muted);padding:6px 10px;background:var(--paper)}figure{margin:0}
+.say{margin:0 0 8px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--c-sub);font-family:var(--serif);font-weight:700}
+.prose h2{margin-top:22px}.prose h3{margin:16px 0 6px}.prose blockquote{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--c-accent);background:var(--c-sub);border-radius:0 12px 12px 0}
+.basis{font-size:14.5px;background:#fff;border:1px dashed var(--c-main);border-radius:14px;padding:12px 14px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"＋";color:var(--c-main)}.faq details[open] summary:after{content:"－"}.faq details p{padding-bottom:6px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pager a{display:block;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px}
+.pager a small{display:block;font-weight:500}.pager a:last-child{text-align:right}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}.pair .medal{margin:0 auto 6px}.pair .x{font:700 22px var(--serif);color:var(--c-accent)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:8px}.steps li{counter-increment:s;padding:12px 12px 12px 50px;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.steps li:before{content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--c-main);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+footer.site{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted);background:rgba(255,250,240,.6)}
+footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.site p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2420;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:88vw;text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+`;
+
+const NAV = [['/', '내 캐릭터'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그']];
+export function header(active) {
+  return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
+<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></header>`;
+}
+export function footer() {
+  return `<footer class="site"><div class="wrap">
+<p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
+<p><a href="/">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
+<p>애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p></div></footer>`;
+}
+
+// 생년월일 입력창 (홈·도감 상단·궁합 공통). 실제 동작은 /js/pinda-card.js
+// compact: 도감 페이지 상단용(성별 칸 생략 — 카드 계산에는 필요 없고 궁합 초대 때만 씀)
+export function birthForm({ cta = '내 캐릭터 카드 보기', endpoint = '/api/ilju/card', token = '', auto = false, nick = false, compact = false, idp = 'b' } = {}) {
+  const seg = (legend, name, opts) => `<fieldset class="seg"><legend>${legend}</legend><div>${opts.map(([v, t, on]) =>
+    `<label><input type="radio" name="${name}" value="${esc(v)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+  return `<form class="birth" data-pinda-birth data-endpoint="${esc(endpoint)}"${token ? ` data-token="${esc(token)}"` : ''}${auto ? ' data-auto' : ''} novalidate>
+<label class="f"><span>생년월일</span><input name="date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" required aria-describedby="${idp}-hint"></label>
+${seg('양력 / 음력', 'calendar', [['양력', '양력', 1], ['음력', '음력'], ['음력(윤달)', '음력 윤달']])}
+<div class="row two" style="align-items:end"><label class="f"><span>태어난 시간 <small>(선택)</small></span><input name="time" type="time" disabled aria-label="태어난 시간"></label>
+<label class="chk" style="height:50px"><input type="checkbox" name="notime" checked> 시간 모름</label></div>
+${compact ? '' : seg('성별 <small>(선택)</small>', 'gender', [['여성', '여성'], ['남성', '남성'], ['', '선택 안 함', 1]])}
+${nick ? '<label class="f"><span>별명 <small>(선택, 상대에게 보여요 · 10자 이내)</small></span><input name="nick" maxlength="10" autocomplete="off" placeholder="예: 민지"></label>' : ''}
+<button class="btn" type="submit">${esc(cta)}</button>
+<p class="err" role="alert" hidden></p>
+<p class="hint" id="${idp}-hint">로그인 없이 바로 확인 · 입력한 생년월일은 서버에 저장하지 않아요</p>
+</form><div data-pinda-result aria-live="polite"></div>`;
+}
+
+export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '' }) {
+  const url = canonical || origin + (path || '/');
+  const img = ogImage || `${origin}/og.png?v=20261023b`;
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">\n` : ''}<meta name="robots" content="${robots || 'index, follow, max-image-preview:large, max-snippet:-1'}">
+<link rel="canonical" href="${esc(url)}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23b8402d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fffaf0' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta property="og:type" content="${ogType}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="PindaAI (핀다AI)">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${esc(img)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(img)}">
+${ld.map(jsonLd).join('\n')}
+<style>${CSS}</style>${inlineHead}
+${ads && ADS ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4030620718116834" crossorigin="anonymous"></script>' : ''}
+</head>
+<body${palette ? ` style="${paletteStyle(palette)}"` : ''}>
+${header(active)}
+<main><div class="wrap">
+${body}
+</div></main>
+${footer()}
+${scripts ? '<script src="/js/pinda-card.js?v=1" defer></script>' : ''}
+</body></html>`;
+}
+
+export const breadcrumbLd = (origin, items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + p })) });

@@ -3,1089 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FAFAFA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23633974'/%3E%3C/svg%3E">
-<title>PindaAI(핀다AI) - 무료 사주·오늘의 운세·궁합</title>
-<meta name="description" content="생년월일로 만세력을 계산해 오늘의 운세, 연애운, 재물운과 일주 궁합을 무료로 풀어 드려요.">
-<meta name="keywords" content="핀다AI, PindaAI, 무료 사주, AI 사주, 사주팔자, 오늘의 운세, 무료 운세, 신년운세, 2026 신년운세, 무료 타로, AI 타로, 타로점, 연애운, 재물운, 직업운, 이직운, 취업운, 사업운, 합격운, 무료 궁합, 사주 궁합, 연애 궁합, 속궁합, 별자리 운세, 서양 점성술, 자미두수 명반, 만세력, 생년월일 운세, 익명 고민상담">
-<meta name="author" content="PindaAI">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#f6efe1">
+<title>핀다AI - 생년월일로 보는 내 일주 캐릭터 카드·무료 사주·궁합</title>
+<meta name="description" content="생년월일만 넣으면 로그인 없이 내 일주 캐릭터 카드가 바로 나와요. 60갑자 일주 캐릭터 60명, 오행 분포, 한 줄 처방, 친구·연인과 보는 궁합 초대까지 무료로 확인하세요.">
+<meta name="keywords" content="핀다AI, PindaAI, 일주 캐릭터, 내 일주 확인, 무료 사주, 일주 궁합, 60갑자, 만세력, 오행 분포, 궁합 초대">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://saju.pinda.kr/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23b8402d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fffaf0' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PindaAI">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="PindaAI (핀다AI)">
 <meta property="og:url" content="https://saju.pinda.kr/">
-<meta property="og:title" content="PindaAI(핀다AI) - 무료 사주·오늘의 운세·궁합">
-<meta property="og:description" content="생년월일로 보는 무료 사주·궁합. 만세력 계산 근거를 함께 확인하세요.">
+<meta property="og:title" content="핀다AI - 생년월일로 보는 내 일주 캐릭터 카드·무료 사주·궁합">
+<meta property="og:description" content="생년월일만 넣으면 로그인 없이 내 일주 캐릭터 카드가 바로 나와요. 60갑자 일주 캐릭터 60명, 오행 분포, 한 줄 처방, 친구·연인과 보는 궁합 초대까지 무료로 확인하세요.">
 <meta property="og:image" content="https://saju.pinda.kr/og.png?v=20261023b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PindaAI(핀다AI) - 무료 사주·오늘의 운세·궁합">
-<meta name="twitter:description" content="생년월일로 보는 무료 사주·궁합. 만세력 계산 근거를 함께 확인하세요.">
+<meta name="twitter:title" content="핀다AI - 생년월일로 보는 내 일주 캐릭터 카드·무료 사주·궁합">
+<meta name="twitter:description" content="생년월일만 넣으면 로그인 없이 내 일주 캐릭터 카드가 바로 나와요. 60갑자 일주 캐릭터 60명, 오행 분포, 한 줄 처방, 친구·연인과 보는 궁합 초대까지 무료로 확인하세요.">
 <meta name="twitter:image" content="https://saju.pinda.kr/og.png?v=20261023b">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://saju.pinda.kr/#website",
-      "name": "PindaAI",
-      "alternateName": ["핀다AI", "사주핀다", "핀다 사주"],
-      "url": "https://saju.pinda.kr/",
-      "description": "만세력 기반 무료 사주와 일주 궁합 풀이",
-      "inLanguage": "ko-KR"
-    },
-    {
-      "@type": "WebApplication",
-      "name": "PindaAI 운세 상담",
-      "url": "https://saju.pinda.kr/",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "All",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "KRW"
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "PindaAI에서 무료로 사주와 궁합을 볼 수 있나요?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "네. 가입 없이 생년월일을 입력해 사주 풀이와 일주 궁합을 볼 수 있어요."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "어떤 운세를 확인할 수 있나요?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "오늘·이번 달·올해의 사주 풀이와 연애, 재물, 일, 시험·면접 주제의 조언을 볼 수 있어요."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "개인정보나 상담 내용이 저장되나요?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "프로필과 대화는 브라우저에 저장됩니다. 로그인하면 계정에 동기화되고, 공유한 대화는 링크를 받은 사람이 볼 수 있습니다."
-          }
-        }
-      ]
-    }
-  ]
-}
-</script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%95%80%EB%8B%A4AI&display=swap">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://saju.pinda.kr/#website","name":"PindaAI","alternateName":["핀다AI","사주핀다","핀다 사주"],"url":"https://saju.pinda.kr/","description":"60갑자 일주 캐릭터 카드와 만세력 기반 무료 사주·궁합","inLanguage":"ko-KR"},{"@type":"WebApplication","name":"핀다AI 일주 캐릭터 카드","url":"https://saju.pinda.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"일주 캐릭터가 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"태어난 날의 간지를 일주라고 하고, 일주는 모두 60가지예요. 핀다 일주 도감은 60가지 일주를 60명의 설화풍 캐릭터로 풀었어요. 생년월일을 넣으면 그중 내 일주에 해당하는 캐릭터를 보여드려요. 캐릭터와 그림은 AI로 생성한 가상 캐릭터예요."}},{"@type":"Question","name":"태어난 시간을 몰라도 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 일주는 태어난 날짜로 정해져서 시간을 몰라도 캐릭터를 확인할 수 있어요. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요."}},{"@type":"Question","name":"입력한 생년월일은 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"서버에는 저장하지 않고 계산에만 써요. 다시 방문했을 때 편하도록 이 브라우저에만 기억해 두며, 카드 아래 \"입력 정보 지우기\"로 언제든 지울 수 있어요."}},{"@type":"Question","name":"궁합 초대는 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"내 캐릭터 카드에서 \"궁합 초대\" 버튼을 누르면 초대 링크가 만들어져요. 링크를 받은 사람이 생년월일을 넣으면 두 캐릭터의 케미 카드를 함께 볼 수 있어요. 초대 링크에는 내 일주와 별명만 담기고 생년월일은 담기지 않아요."}},{"@type":"Question","name":"예전에 쓰던 사주 질문 기능은 어디에 있나요?","acceptedAnswer":{"@type":"Answer","text":"사주 질문하기(/ask)에서 그대로 쓸 수 있어요. 가지고 계신 질문권과 대화 기록도 그대로예요."}}]}]}</script>
 <style>
-:root{
-  --canvas:#FAFAFA; --surface:#fff; --elevated:#FAF8FC; --sunken:#F4F4F5; --input:#F7F7F8;
-  --text:#27272A; --text2:#52525C; --muted:#71717B; --disabled:#9F9FA9;
-  --border:#E9E4ED; --border-strong:#D9D3E2;
-  --brand:#633974; --brand-emph:#4D285D; --brand-soft:#63397414; --brand-border:#63397429;
-  --select-bg:#F5EEF8; --select-border:#AD46FF; --overlay:#0F172A59;
-}
-@media (prefers-color-scheme: dark){
-  :root{--canvas:#17141A;--surface:#211D26;--elevated:#27222D;--sunken:#2B2631;--input:#2B2631;
-    --text:#F4F1F7;--text2:#CFC8D6;--muted:#A59DAE;--disabled:#7C7586;--border:#3A3342;--border-strong:#4A4255;
-    --brand:#B58AC8;--brand-emph:#CFA9DE;--brand-soft:#B58AC826;--brand-border:#B58AC84D;--select-bg:#33283B;--overlay:#000A}
-}
-*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe1;--paper:#fffaf0;--ink:#2b2420;--muted:#77695b;--line:#e3d5bb;--red:#b8402d;--c-main:#2f6b4f;--c-sub:#e6efe2;--c-accent:#c8553d;
+--serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo","Batang",serif;--sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);word-break:keep-all;overflow-wrap:anywhere;
+background-image:radial-gradient(rgba(120,90,40,.07) 1px,transparent 1.2px),radial-gradient(rgba(120,90,40,.045) 1px,transparent 1.2px);background-size:23px 23px,13px 13px;background-position:0 0,7px 9px}
+a{color:var(--c-main);text-underline-offset:3px}img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--serif);line-height:1.35;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(25px,6.6vw,34px)}h2{font-size:clamp(20px,5.2vw,25px);margin:0 0 12px}h3{font-size:17px}
+p{margin:0 0 12px}ul{margin:0;padding-left:20px}small{color:var(--muted)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:rgba(246,239,225,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:4px;padding:0 12px}
+.logo{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.logo i{width:20px;height:20px;flex:none;border-radius:50%;background:var(--red);display:inline-block;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 1.5px var(--red)}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.top nav a{padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
+.top nav a[aria-current],.top nav a:hover{background:var(--c-sub);color:var(--c-main)}
+main{padding:18px 0 40px}section{margin:0 0 28px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 12px}.crumb a{color:var(--muted)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 0 rgba(120,90,40,.06)}
+.hero{background:linear-gradient(180deg,var(--c-sub),var(--paper) 78%);border:1px solid var(--line);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--c-accent);opacity:.16}
+.hero>*{position:relative}.eyebrow{font-size:13px;font-weight:700;color:var(--c-main);letter-spacing:.04em;margin:0 0 6px}
+.lead{font-size:16.5px;color:#4a3f36;margin:10px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--c-main);color:#fff;font:700 16px var(--sans);text-decoration:none;cursor:pointer;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.14)}.btn[disabled]{opacity:.6}
+.btn.alt{background:var(--c-accent)}.btn.ghost{background:var(--paper);color:var(--c-main);border:1.5px solid var(--c-main);box-shadow:none}.btn.sm{min-height:42px;font-size:14.5px;padding:0 14px}
+.row{display:grid;gap:8px}.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:repeat(3,1fr)}
+form.birth{display:grid;gap:12px;margin-top:14px}
+.f{display:grid;gap:5px;font-size:14px;font-weight:700}.f input{height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:500 17px var(--sans);background:#fff;color:var(--ink);width:100%}
+.f input:focus{outline:2px solid var(--c-main);outline-offset:1px}.f input:disabled{background:#f1eadb;color:var(--muted)}
+fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fieldset.seg legend{font-size:14px;font-weight:700;padding:0;margin-bottom:5px}
+.seg div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg label{position:relative;display:block}.seg input{position:absolute;opacity:0;inset:0}.seg span{display:block;text-align:center;padding:12px 4px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg input:checked+span{background:var(--c-main);color:#fff}.seg input:focus-visible+span{outline:2px solid var(--c-accent);outline-offset:-3px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--c-main)}
+.hint{font-size:13px;color:var(--muted);margin:0;text-align:center}.err{font-size:14px;color:var(--red);font-weight:700;margin:0}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{font-family:Pretendard,system-ui,sans-serif;background:var(--canvas);color:var(--text);
-  display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.app{position:relative;width:100%;height:100dvh;display:flex;flex-direction:column;background:var(--canvas);overflow:hidden}
-
-/* header */
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);z-index:5}
-header .l{display:flex;align-items:center;gap:12px}
-header .r{display:flex;align-items:center;gap:6px}
-.homeLink{text-decoration:none;color:inherit;cursor:pointer}
-.pill.coupon{height:32px;padding:0 12px;background:linear-gradient(135deg,#6a5cff22,#d03d8c22);border:1px solid #b76dd055;color:var(--text);white-space:nowrap;font-size:12.5px}
-.pill.blog{display:inline-flex;align-items:center;height:32px;padding:0 12px;background:var(--sunken);border:1px solid var(--border-strong);
-  color:var(--text);white-space:nowrap;font-size:12.5px;font-weight:600;text-decoration:none}
-.pill.blog:hover{border-color:var(--brand)}
-@media (max-width:400px){.pill.coupon,.pill.blog{padding:0 9px;font-size:12px}.pill.coupon span{display:none}}
-header h1{font-size:20px;font-weight:600}
-.icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
-.icon:hover{background:var(--sunken)}
-.icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* main */
-main{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
-  background:radial-gradient(60% 40% at 50% 100%,#c9a2e61f,transparent)}
-.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px 16px 16px}
-/* 화면 높이에 맞춰 장면 크기를 줄여 제목·설명이 가려지지 않게 (작은 폰 → 작은 장면) */
-.hero .stage{width:min(330px,100%,calc((100dvh - 745px) * 400 / 260));min-width:80px}
-.hero h2{font-size:clamp(18px,5.2vw,22px)}
-@media (max-height:780px){.hero .tip{display:none}.hero .stage{width:min(330px,100%,calc((100dvh - 660px) * 400 / 260))}}
-/* 하트: 그라데이션을 하트 모양으로 마스킹, 두 번 뛰는 심장 박동 + 위아래로 둥실 + 빛 번짐 */
-.orb{width:52px;height:52px;position:relative;filter:drop-shadow(0 6px 14px #d03d8c55);
-  animation:beat 1.3s ease-in-out infinite,float 3.2s ease-in-out infinite}
-.orb::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,#7a8be0,#8b4fa5 55%,#d03d8c);
-  -webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat}
-:root{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E")}
-@keyframes beat{0%,100%{scale:1;filter:drop-shadow(0 6px 14px #d03d8c55)}14%{scale:1.16;filter:drop-shadow(0 8px 22px #d03d8caa)}28%{scale:.97}42%{scale:1.1;filter:drop-shadow(0 8px 20px #d03d8c99)}70%{scale:1}}
-@keyframes float{0%,100%{translate:0 0;rotate:0deg}25%{rotate:-4deg}50%{translate:0 -6px}75%{rotate:4deg}}
-@media (prefers-reduced-motion:reduce){.orb{animation:none}}
-/* 하트 뒤 장면: 수채화 번짐 → 연필 스케치 → 꽃이 활짝 → 꿀벌이 날아듦 (모든 시작 상태는 keyframes from에 두어 애니메이션이 꺼져도 완성 그림이 보임) */
-.stage{position:relative;width:min(330px,100%);aspect-ratio:400/260;display:grid;place-items:center}
-.stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.stage .orb{z-index:1}
-.stage .wash{animation:wash 2.4s ease-out both}
-.stage .draw{stroke-dasharray:1;animation:draw 1.6s ease-in-out both;animation-delay:var(--d,0s)}
-.stage .petal{stroke-dasharray:1;animation:draw 1s ease-in-out both,fillin 1.2s ease both;animation-delay:var(--d),calc(var(--d) + .7s)}
-.stage .bloom{animation:bloom 1.3s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
-.stage .sway{animation:sway 4.5s ease-in-out infinite;animation-delay:var(--d)}
-.stage .wing{transform-box:fill-box;transform-origin:center;animation:flap .11s ease-in-out infinite alternate}
-.stage .pollen{transform-box:fill-box;transform-origin:center;animation:twinkle 2.2s ease-in-out infinite both;animation-delay:var(--d)}
-@keyframes wash{from{transform:scale(.1);opacity:0}}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes fillin{from{fill-opacity:0}}
-@keyframes bloom{from{transform:scale(0) rotate(-50deg)}}
-@keyframes sway{0%,100%{rotate:0deg}50%{rotate:3deg}}
-@keyframes flap{to{transform:scaleX(.35)}}
-@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.stage *{animation:none!important}}
-.hero h2{font-size:22px;font-weight:600;margin-top:18px}
-.hero p{font-size:14px;color:var(--muted);letter-spacing:.04em}
-.hero .tip{margin-top:6px;padding:10px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text2);font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
-.hero .tip b{color:var(--text)}
-.appBanner{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:9px 16px;border-radius:20px;background:var(--brand);color:#fff;font-size:13px;text-decoration:none;box-shadow:0 4px 14px #63397440}
-.appBanner b{color:#fff}.appBanner[hidden],.appDl[hidden]{display:none}
-@media (max-height:900px){body.hasApp .hero .tip{display:none}}   /* 설치 버튼이 있으면 짧은 화면에선 프로필 안내를 숨겨 겹치지 않게 */
-/* 브랜드 글자: 하트와 같은 그라데이션 + 굵은 디자인 글꼴, 빛이 천천히 흐름 */
-.brand{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:1.25em;letter-spacing:.01em;margin-right:2px;
-  background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
-  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px #d03d8c40);animation:shine 4s linear infinite}
-header .brand{font-size:1.15em}
-@keyframes shine{to{background-position:200% center}}
-@media (prefers-reduced-motion:reduce){.brand{animation:none}}
-.msgs{display:none;flex-direction:column;gap:14px;padding:16px}
-.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.msg.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-.msg.a{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
-.msg.a b{font-weight:700;color:var(--text)}.msg.a u{text-decoration-color:#a855f7;text-decoration-thickness:2px;text-underline-offset:3px}
-.msg .meta{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
-.followups{align-self:flex-start;max-width:92%;display:flex;flex-wrap:wrap;gap:7px;margin-top:-4px;animation:fuIn .25s ease both}
-.followups .fl{width:100%;font-size:11px;color:var(--muted);margin-bottom:1px}
-.followups button{padding:8px 13px;border-radius:16px;border:1px solid var(--brand-border);background:var(--brand-soft);
-  color:var(--text);font:inherit;font-size:13px;line-height:1.3;text-align:left;cursor:pointer}
-.followups button:hover{background:var(--select-bg);border-color:var(--select-border)}
-@keyframes fuIn{from{opacity:0;transform:translateY(5px)}}
-.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--disabled);animation:b 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes b{50%{transform:translateY(-4px);opacity:.5}}
-.shareBar{display:flex;justify-content:flex-end}.shareBar.bottom{justify-content:center;margin-top:2px}
-.shareBar button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--brand-border);
-  background:var(--brand-soft);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.shareBar button:hover{background:var(--select-bg);border-color:var(--select-border)}
-.shareBar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-.wait{display:flex;flex-direction:column;gap:8px;min-width:min(250px,64vw);white-space:normal}
-.wait .wt{font-size:14px;font-weight:600;line-height:1.5}.wait .wt .typing{margin-left:4px;vertical-align:middle}
-.wait .ws{font-size:13px;color:var(--text2)}
-.wbar{height:4px;border-radius:2px;background:var(--sunken);overflow:hidden}.wbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#a066e0,#d03d8c);transition:width .9s ease}
-.wtip{font-size:12px;line-height:1.55;color:var(--muted);padding-top:8px;border-top:1px dashed var(--border);animation:fuIn .3s ease both}
-body.chatting .hero{display:none}body.chatting .msgs{display:flex}body.chatting .chips{display:none}
-
-/* chips: 화면에 고르게 흩어져 각자 다른 리듬으로 떠다니는 말풍선 */
-.chips{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:20px 12px;padding:12px 14px 14px}
-/* 화면이 짧으면 말풍선 수를 줄여 본문이 밀리지 않게 */
-@media (max-height:760px){.chips .chip:nth-child(n+8){display:none}}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 14px;border-radius:18px;background:var(--surface);
-  border:1px solid var(--border-strong);font-size:13px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;
-  box-shadow:0 2px 10px #0000000f;animation:drift var(--dur,7s) ease-in-out var(--del,0s) infinite alternate;will-change:transform}
-.chip:hover{border-color:var(--brand);animation-play-state:paused}
-/* 서로 어긋난 주기·방향으로 움직여 한 줄처럼 보이지 않게 */
-.chip:nth-child(6n+1){--dur:3.4s;--del:0s;--dx:-6px;--dy:-8px;--rot:-2.5deg;--sc:1.06}
-.chip:nth-child(6n+2){--dur:4.3s;--del:.4s;--dx:6px;--dy:-7px;--rot:2.2deg;--sc:.95}
-.chip:nth-child(6n+3){--dur:3.8s;--del:.9s;--dx:-5px;--dy:8px;--rot:2.6deg;--sc:1.05}
-.chip:nth-child(6n+4){--dur:4.7s;--del:.2s;--dx:6px;--dy:7px;--rot:-2deg;--sc:.96}
-.chip:nth-child(6n+5){--dur:3.6s;--del:1.3s;--dx:-7px;--dy:-6px;--rot:2deg;--sc:1.07}
-.chip:nth-child(6n+6){--dur:4.1s;--del:.7s;--dx:5px;--dy:-9px;--rot:-2.6deg;--sc:.94}
-@keyframes drift{to{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--rot,0)) scale(var(--sc,1))}}
-@media (prefers-reduced-motion:reduce){.chip{animation:none}}
-.chip.sug{background:#EEEDFB;border-color:#EEEDFB;color:#4b49b8;font-weight:600}
-.chip .d{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff}
-
-/* composer */
-.composer{margin:8px 16px 4px;padding:12px 14px;background:var(--surface);border-radius:20px;box-shadow:0 4px 20px #0000001a;border:1px solid var(--border)}
-.profile{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--sunken);font-size:13px;font-weight:500;color:var(--text2)}
-textarea{width:100%;border:0;outline:0;resize:none;background:none;font:inherit;font-size:15px;color:var(--text);min-height:48px;max-height:140px;margin:8px 0}
-textarea::placeholder{color:var(--disabled)}
-.row{display:flex;align-items:center;gap:14px}
-.opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text2)}
-.opt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.send{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
-.send:disabled,.send.off{opacity:.4}
-.hero .stage{cursor:pointer}.hero p.how{font-size:13px;color:var(--text2);letter-spacing:0;line-height:1.55;max-width:340px}
-@keyframes nudge{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 3px #8b4fa5}}textarea.nudge{animation:nudge .9s ease 2}.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-/* 대화를 읽으며 위로 스크롤하면 입력창이 아래로 숨고, 맨 아래까지 내려오면 다시 올라옴 */
-.composer,.foot{max-height:420px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease,padding .28s ease}
-body.dockHide .composer,body.dockHide .foot{max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;overflow:hidden;pointer-events:none}
-.dockBtn{display:none;position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;height:40px;padding:0 16px;border-radius:20px;
-  background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 4px 16px #0003;animation:fuIn .2s ease both}
-body.dockHide .dockBtn{display:block}
-.foot{text-align:center;padding:6px 0 12px;font-size:12px;color:var(--muted);line-height:1.8}
-.foot a{color:var(--text2)}.foot a:hover{color:var(--text);text-decoration:underline}
-.drawer a.it{display:block;text-decoration:none;color:var(--text)}
-
-/* drawer + sheet */
-.scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;pointer-events:none;transition:.2s;z-index:20}
-.scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:var(--surface);transform:translateX(-100%);transition:.25s;z-index:21;padding:20px 16px;display:flex;flex-direction:column;gap:6px}
-.drawer.on{transform:none}
-.drawer h3{font-size:18px;margin-bottom:10px}
-.drawer .it{padding:12px;border-radius:10px;font-size:15px;text-align:left}.drawer .it:hover{background:var(--sunken)}
-#hist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-/* 공유: 대화 중에만 공유 버튼(알림 대신), 공유받은 화면은 읽기 전용 + 하단 '나도 물어보기' */
-#shareBtn{display:none}body.chatting #shareBtn{display:grid}body.chatting .pill.blog{display:none}body.shared #shareBtn{display:none}
-.shareCta{display:none;padding:8px 16px 4px;width:100%;max-width:760px;margin:0 auto}body.shared .shareCta{display:block}
-body.shared .composer,body.shared .chips{display:none}
-.shareHead{align-self:center;text-align:center;font-size:14px;line-height:1.6;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
-.shareHead span{font-size:12px;color:var(--muted)}
-/* 궁합 입력 */
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px}
-.seg button.sel{border-color:var(--select-border);background:var(--select-bg);font-weight:600}
-.two{display:flex;gap:8px;align-items:flex-end}.two>.field{flex:1;min-width:0}
-.nt{display:flex;align-items:center;gap:6px;height:42px;margin-bottom:12px;font-size:13px;color:var(--text2);white-space:nowrap}
-.mine{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;background:var(--sunken);margin-bottom:12px;color:var(--text2)}
-.mine button{color:var(--brand-emph);font-weight:600;text-decoration:underline}
-#partnerSheet{max-height:92%}
-#gunghapChip{border-color:#ec489966;background:linear-gradient(135deg,#ec489922,#8b5cf622);font-weight:600}
-.hrow{display:flex;align-items:center;border-radius:10px}.hrow.cur{background:var(--sunken)}
-.hrow .it{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding:10px 12px}
-.hrow .del{flex:none;width:32px;height:32px;border-radius:8px;color:var(--disabled);font-size:13px}.hrow .del:hover{color:var(--text);background:var(--sunken)}
-.drawer .hist{font-size:12px;color:var(--muted);margin:14px 0 4px}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px 24px;transform:translateY(100%);transition:.25s;z-index:22;max-height:75%;overflow:auto}
-.sheet.on{transform:none}
-.sheet h3{font-size:17px;margin-bottom:4px}.sheet .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{padding:12px;border-radius:14px;border:1.5px solid var(--border);text-align:left;background:var(--elevated)}
-.card.sel{border-color:var(--select-border);background:var(--select-bg)}
-.card b{display:flex;align-items:center;gap:6px;font-size:14px}.card b i{width:10px;height:10px;border-radius:50%}
-.card span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text2)}
-.field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;background:var(--input);color:var(--text)}
-.field input.birth-text{letter-spacing:.5px}.field input.birth-text.bad{border-color:#e0245e}
-.birth-err{font-size:12px;color:#e0245e;line-height:1.3}.birth-err:empty{display:none}
-.primary{width:100%;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;margin-top:6px}
-.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#27272A;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
-.toast.on{opacity:1}
-
-/* 로그인 팝업 */
-.modal{position:absolute;left:50%;top:50%;width:min(340px,calc(100% - 40px));transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.2s;z-index:23;background:var(--surface);border-radius:24px;overflow:hidden;text-align:center}
-.modal.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
-.promo{height:150px;background:linear-gradient(160deg,#c3f7e8,#72dcc6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#10202e}
-.promo small{background:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700;color:#0f766e}
-.promo strong{font-size:24px;font-weight:900;letter-spacing:-.02em}
-.promo em{font-style:normal;background:#f472b6;color:#fff;font-weight:900;font-size:20px;padding:6px 22px;border-radius:10px;box-shadow:0 6px 14px #db277740}
-.modal .body{padding:20px 20px 16px}
-.modal h3{font-size:22px;font-weight:700}
-.modal .kinds{font-size:14px;color:var(--muted);margin:8px 0 12px;font-weight:600;letter-spacing:.05em}
-.perk{display:inline-block;padding:7px 14px;border-radius:16px;box-shadow:0 2px 10px #0000001f;font-size:12px;margin-bottom:16px;background:var(--surface)}.perk b{color:#9a1fe6}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;font-weight:600;font-size:15px;position:relative}
-.btn .ic{position:absolute;left:20px;display:grid;place-items:center}.btn .ic svg{width:20px;height:20px}
-.btn[hidden]{display:none}
-.btn.kakao{background:#FEE500;color:#191600}
-.btn.google{background:#fff;color:#1f1f1f;border:1px solid var(--border-strong)}
-.btn.apple{background:#111827;color:#fff}
-.btn.line{background:var(--surface);border:1px solid var(--border-strong)}
-.link{display:block;margin:12px auto;font-size:13px;color:var(--text2);text-decoration:underline}
-.terms{font-size:11px;color:var(--disabled);margin-top:4px}.terms a{color:var(--brand);text-decoration:underline;cursor:pointer}
-/* 약관 동의 */
-#termsModal .body{text-align:left}
-.chk{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:14px;cursor:pointer}
-.chk input{width:18px;height:18px;accent-color:var(--brand)}
-.chk.all{font-weight:700;border-bottom:1px solid var(--border);margin-bottom:4px}
-.primary:disabled{opacity:.4}
-/* /welcome 페이지 */
-.page{position:absolute;inset:0;background:var(--canvas);z-index:25;display:none;flex-direction:column;overflow-y:auto}
-.page.on{display:flex}
-.page header{background:var(--canvas);border:0}
-.pill{height:34px;padding:0 14px;border-radius:17px;background:var(--sunken);font-size:13px;font-weight:600}
-.page .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
-.page .orb{width:132px;height:132px}
-.page .stage{width:min(460px,100%);margin-bottom:6px}
-.page .center h2{font-size:40px;font-weight:800;letter-spacing:-.02em}
-.page .center p{color:var(--muted);font-size:15px}
-.actions{width:100%;max-width:400px;margin:0 auto;padding:0 24px 40px;display:flex;flex-direction:column;gap:10px}
-.actions .link{margin:2px auto}
-.actions .field{margin:0}
-.actions .err{color:#B91C1C;font-size:13px;min-height:18px}
-/* 이용권 */
-.plans{display:grid;gap:10px;margin-bottom:14px}
-.plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1.5px solid var(--border);background:var(--elevated);text-align:left;position:relative}
-.plan.sel{border-color:var(--select-border);background:var(--select-bg)}
-.plan .r{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);flex:none;display:grid;place-items:center}
-.plan.sel .r{border-color:var(--brand)}.plan.sel .r::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--brand)}
-.plan b{font-size:15px;display:block}.plan span{font-size:12px;color:var(--muted)}
-.plan .price{margin-left:auto;font-weight:700;font-size:16px;white-space:nowrap}
-.plan .badge{position:absolute;top:-9px;right:12px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
-.passState{padding:12px 14px;border-radius:12px;background:var(--brand-soft);border:1px solid var(--brand-border);font-size:13px;color:var(--text2);margin-bottom:14px}
-.passState b{color:var(--brand)}
-.payNote{font-size:11px;color:var(--disabled);margin-top:10px;line-height:1.5}
-.payMsg{font-size:13px;color:#ff7a9c;margin-top:8px;min-height:0;line-height:1.5}.payMsg:empty{display:none}
-/* 회사 정보 */
-.biz{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;margin-bottom:14px}
-.biz dt{color:var(--muted);white-space:nowrap}.biz dd{color:var(--text);word-break:break-all}
-.biz .none{color:var(--disabled)}
-/* 사이드바 계정 */
-#account{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
-.acct{padding:4px 12px 8px}.acct b{display:block;font-size:15px}.acct span{font-size:12px;color:var(--muted)}
-
-/* 반응형: 본문 폭을 화면에 맞춰 가운데 정렬 */
-.hero,.msgs,.chips,.composer,.foot{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
-.composer{width:auto}
-@media (min-width:600px){
-  .composer{margin:8px auto 4px;width:calc(100% - 48px)}
-  .chips{padding:10px 24px 4px}
-  .msgs{padding:24px}
-  .msg{max-width:75%}
-  .hero h2{font-size:26px}
-  .orb{width:64px;height:64px}
-  .drawer{width:320px}
-  .grid{grid-template-columns:repeat(3,1fr)}
-  /* 시트를 가운데 팝업으로 */
-  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(560px,calc(100% - 48px));border-radius:22px;
-    transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.2s;max-height:85%}
-  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
-  .toast{bottom:140px}
-  .page .center h2{font-size:48px}
-}
-@media (min-width:1024px){
-  /* 데스크톱: 왼쪽 사이드바 고정 */
-  .app{padding-left:280px}
-  .drawer{width:280px;transform:none;border-right:1px solid var(--border);z-index:6;box-shadow:none}
-  #menuBtn{display:none}
-  header{padding:14px 24px}
-  .toast{left:calc(50% + 140px)}
-  .modal{left:calc(50% + 140px)}
-  .page header{padding:14px 24px}
-}
+/* 내 캐릭터 카드 */
+.mycard{margin-top:16px;background:var(--paper);border:1.5px solid var(--c-main);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,20,.14)}
+.mycard .art{background:var(--c-sub)}.mycard .art img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.mycard .body{padding:16px 18px 6px}.ganji{font-size:14px;font-weight:700;color:var(--c-main);margin:0 0 2px;letter-spacing:.03em}
+.mycard h3{font-size:25px}.nick{color:var(--muted);margin:4px 0 12px;font-size:15px}
+.quote{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--c-sub);border-left:5px solid var(--c-accent);font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.5}
+.pillars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 12px}
+.pillars div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:7px 2px;background:#fff;font-size:12px;color:var(--muted)}
+.pillars b{display:block;font:700 19px var(--serif);color:var(--ink)}.pillars .me{border-color:var(--c-main);background:var(--c-sub)}
+.bars{display:grid;gap:6px;margin:0 0 10px}.bar{display:grid;grid-template-columns:34px 1fr 22px;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.bar i{display:block;height:12px;border-radius:999px;background:#eee3cd;overflow:hidden}.bar i b{display:block;height:100%;border-radius:999px}
+.note{font-size:13px;color:var(--muted);margin:0 0 6px}
+.actions{display:grid;gap:8px;padding:10px 18px 18px}
+/* 목록·카드 */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.ch{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+.ch:before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c-main)}
+.medal,.ch .medal{width:58px;height:58px;border-radius:50%;background:var(--c-main);color:#fffaf0;display:grid;place-items:center;font:700 21px var(--serif);box-shadow:0 0 0 4px var(--c-sub);margin:6px 0 8px;letter-spacing:-.05em}
+.ch b{display:block;font:700 15.5px var(--serif);line-height:1.35}.ch span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.ch em{position:absolute;right:10px;top:14px;font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}.chips li,.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#4a3f36;text-decoration:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.tabs a{flex:none;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
+.two-col{display:grid;gap:10px}@media(min-width:600px){.two-col{grid-template-columns:1fr 1fr}}
+.list{list-style:none;padding:0;display:grid;gap:8px}.list li{padding:10px 12px 10px 38px;border-radius:12px;background:#fff;border:1px solid var(--line);position:relative}
+.list li:before{position:absolute;left:12px;top:9px;font-weight:700}.good li:before{content:"◎";color:var(--c-main)}.care li:before{content:"△";color:var(--c-accent)}
+.figure{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub);margin:14px 0 0}.figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.figure figcaption{font-size:12px;color:var(--muted);padding:6px 10px;background:var(--paper)}figure{margin:0}
+.say{margin:0 0 8px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--c-sub);font-family:var(--serif);font-weight:700}
+.prose h2{margin-top:22px}.prose h3{margin:16px 0 6px}.prose blockquote{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--c-accent);background:var(--c-sub);border-radius:0 12px 12px 0}
+.basis{font-size:14.5px;background:#fff;border:1px dashed var(--c-main);border-radius:14px;padding:12px 14px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"＋";color:var(--c-main)}.faq details[open] summary:after{content:"－"}.faq details p{padding-bottom:6px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pager a{display:block;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px}
+.pager a small{display:block;font-weight:500}.pager a:last-child{text-align:right}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}.pair .medal{margin:0 auto 6px}.pair .x{font:700 22px var(--serif);color:var(--c-accent)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:8px}.steps li{counter-increment:s;padding:12px 12px 12px 50px;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.steps li:before{content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--c-main);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+footer.site{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted);background:rgba(255,250,240,.6)}
+footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.site p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2420;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:88vw;text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4030620718116834" crossorigin="anonymous"></script>
 </head>
 <body>
-<div class="app" id="app">
-  <header>
-    <div class="l">
-      <button class="icon" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-      <h1><a href="/" class="homeLink" aria-label="핀다AI 메인으로"><span class="brand">핀다AI</span></a></h1>
-    </div>
-    <div class="r">
-      <a class="pill blog" href="/blog/">📖 블로그</a>
-      <button class="pill coupon" id="couponBtn0">🎟️ <span>무료</span>쿠폰</button>
-      <button class="icon" id="shareBtn" aria-label="이 대화 공유하기"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
-    </div>
-  </header>
+<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="핀다AI 홈"><i></i>핀다AI</a>
+<nav aria-label="주요 메뉴"><a href="/" aria-current="page">내 캐릭터</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/blog/">블로그</a></nav></div></header>
+<main><div class="wrap">
+<section class="hero"><p class="eyebrow">핀다 일주 도감 · 60갑자 캐릭터</p>
+<h1>생년월일만 넣으면 나오는 내 일주 캐릭터</h1>
+<p class="lead">태어난 날이 정해 준 60명의 설화 캐릭터 가운데 나는 누구일까요? 가입 없이 바로 카드로 받아 보세요.</p>
+<form class="birth" data-pinda-birth data-endpoint="/api/ilju/card" data-auto novalidate>
+<label class="f"><span>생년월일</span><input name="date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" required aria-describedby="h-hint"></label>
+<fieldset class="seg"><legend>양력 / 음력</legend><div><label><input type="radio" name="calendar" value="양력" checked><span>양력</span></label><label><input type="radio" name="calendar" value="음력"><span>음력</span></label><label><input type="radio" name="calendar" value="음력(윤달)"><span>음력 윤달</span></label></div></fieldset>
+<div class="row two" style="align-items:end"><label class="f"><span>태어난 시간 <small>(선택)</small></span><input name="time" type="time" disabled aria-label="태어난 시간"></label>
+<label class="chk" style="height:50px"><input type="checkbox" name="notime" checked> 시간 모름</label></div>
+<fieldset class="seg"><legend>성별 <small>(선택)</small></legend><div><label><input type="radio" name="gender" value="여성"><span>여성</span></label><label><input type="radio" name="gender" value="남성"><span>남성</span></label><label><input type="radio" name="gender" value="" checked><span>선택 안 함</span></label></div></fieldset>
 
-  <main id="main">
-    <section class="hero">
-      <div class="stage" id="heroStage" role="button" tabindex="0" aria-label="입력창으로 가서 바로 물어보기"><div class="orb"></div></div>
-      <h2><span class="brand">핀다AI</span>에서 운명을 들여다봐요</h2>
-      <p>만세력으로 보는 무료 사주 · 궁합</p>
-      <p class="how">아래 버튼을 누르거나 입력창에 생년월일과 궁금한 것을 쓰면 사주 풀이를 무료로 바로 보여드려요</p>
-      <a class="appBanner appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 <b>안드로이드 앱 다운로드</b></a>
-      <button class="tip" id="profileTip">💡 처음이라면 <b>프로필을 한 번만 등록</b>해 두세요<br>매번 생년월일 입력 없이 편하게 물어볼 수 있어요</button>
-    </section>
-    <section class="msgs" id="msgs"></section>
-  </main>
+<button class="btn" type="submit">내 캐릭터 카드 보기</button>
+<p class="err" role="alert" hidden></p>
+<p class="hint" id="h-hint">로그인 없이 바로 확인 · 입력한 생년월일은 서버에 저장하지 않아요</p>
+</form><div data-pinda-result aria-live="polite"></div></section>
 
-  <div class="chips" id="chips">
-    <button class="chip" id="gunghapChip">💞 우리 궁합</button>
-    <button class="chip" data-q="오늘의 운세를 봐줘">🍀 오늘의 운세</button>
-    <button class="chip" data-q="이번 달 연애운을 봐줘">💘 연애운</button>
-    <button class="chip" data-q="이번 달 시험·면접운을 봐줘">🎓 시험·면접운</button>
-    <button class="chip" data-q="이번 달 재물운을 봐줘">💸 재물운</button>
-    <button class="chip" data-q="올해 내 이직운은 어때? 지금 옮기는 게 나을까?">💼 이직운</button>
-    <button class="chip sug" id="shuffle">✦ 추천질문</button>
-  </div>
+<section><h2>이렇게 써 보세요</h2><ol class="steps">
+<li><b>생년월일 입력</b><br><small>양력·음력 모두 되고, 태어난 시간은 몰라도 돼요.</small></li>
+<li><b>내 캐릭터 카드 확인</b><br><small>캐릭터 이름과 별명, 한 줄 처방, 오행 분포를 보여드려요.</small></li>
+<li><b>이미지로 저장하고 공유</b><br><small>인스타 스토리 크기(9:16) 카드로 저장할 수 있어요.</small></li>
+<li><b>궁합 초대 보내기</b><br><small>친구·연인이 생일을 넣으면 두 캐릭터의 케미 카드가 나와요.</small></li></ol></section>
 
-  <div class="composer">
-    <button class="profile" id="profileBtn">👤 <span id="profileLabel">프로필</span> ＋</button>
-    <textarea id="input" rows="2" maxlength="2000" placeholder="양력 1990년 3월 15일 07시 30분 · 질문을 입력하세요"></textarea>
-    <div class="row">
-      <button class="send off" id="send" aria-disabled="true" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-    </div>
-  </div>
-  <button class="dockBtn" id="dockBtn">✏️ 이어서 질문하기</button>
-  <!-- 공유받은 대화 보기에서만 보이는 버튼 -->
-  <div class="shareCta"><button class="primary" id="shareCtaBtn">🔮 나도 무료로 물어보기</button></div>
-  <div class="foot"><a href="/blog/">블로그</a> · <a href="/guide">이용안내</a> · <a href="/about">소개</a> · <a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a><br>애드블스 · 문의 kakaoID newtr</div>
+<section><h2>도감에서 만나는 캐릭터</h2>
+<p>천간 10가지가 호칭과 말투를, 지지 12가지가 시간과 동물을 정해 60명이 모두 달라요.</p>
+<div class="grid"><a class="ch" href="/ilju/gapja" style="--c-main:#2A594E;--c-sub:#E6E5DD;--c-accent:#DB944D">
+<span class="medal" aria-hidden="true">甲子</span><b>달밤 연못의 장승 도령</b><span>갑자일주 · 쥐</span></a><a class="ch" href="/ilju/eulchuk" style="--c-main:#709A78;--c-sub:#F4E9E8;--c-accent:#D79EA6">
+<span class="medal" aria-hidden="true">乙丑</span><b>눈밭의 꽃 아씨</b><span>을축일주 · 소</span></a><a class="ch" href="/ilju/byeongin" style="--c-main:#B85A3C;--c-sub:#F4ECCE;--c-accent:#F5A11C">
+<span class="medal" aria-hidden="true">丙寅</span><b>해돋이 고개의 햇살 도령</b><span>병인일주 · 호랑이</span></a><a class="ch" href="/ilju/jeongmyo" style="--c-main:#A56645;--c-sub:#F9F5DF;--c-accent:#F5A789">
+<span class="medal" aria-hidden="true">丁卯</span><b>새벽 꽃길의 등불 아씨</b><span>정묘일주 · 토끼</span></a><a class="ch" href="/ilju/mujin" style="--c-main:#86835E;--c-sub:#EBEBDD;--c-accent:#9F9A53">
+<span class="medal" aria-hidden="true">戊辰</span><b>용바위의 산 할배</b><span>무진일주 · 용</span></a><a class="ch" href="/ilju/gisa" style="--c-main:#CD912C;--c-sub:#F9EDD6;--c-accent:#73A155">
+<span class="medal" aria-hidden="true">己巳</span><b>아침볕의 텃밭 할매</b><span>기사일주 · 뱀</span></a><a class="ch" href="/ilju/gyeongo" style="--c-main:#8E6A70;--c-sub:#F7F0E6;--c-accent:#D97F17">
+<span class="medal" aria-hidden="true">庚午</span><b>한낮 대장간의 작두 도령</b><span>경오일주 · 말</span></a><a class="ch" href="/ilju/sinmi" style="--c-main:#A4A397;--c-sub:#F9F3E3;--c-accent:#A07F73">
+<span class="medal" aria-hidden="true">辛未</span><b>늦여름 툇마루의 은장도 아씨</b><span>신미일주 · 양</span></a><a class="ch" href="/ilju/imsin" style="--c-main:#4A5F6D;--c-sub:#E8EDED;--c-accent:#A7A884">
+<span class="medal" aria-hidden="true">壬申</span><b>가을 나루의 뱃사공 도사</b><span>임신일주 · 원숭이</span></a><a class="ch" href="/ilju/gyeyu" style="--c-main:#788D94;--c-sub:#F1EFE9;--c-accent:#B89D7E">
+<span class="medal" aria-hidden="true">癸酉</span><b>바위틈 약수터의 샘물 보살</b><span>계유일주 · 닭</span></a></div>
+<p style="margin-top:12px"><a class="btn ghost" href="/ilju">일주 도감 60명 전체 보기</a></p></section>
 
+<section class="panel"><h2>두 캐릭터의 케미, 궁합 초대</h2>
+<p>초대 링크를 보내면 상대가 자기 생년월일을 넣고, 두 일주 사이의 천간합·지지합·충을 근거로 한 케미 카드를 함께 받아요. 링크에는 내 일주와 별명만 담겨요.</p>
+<a class="btn alt" href="/gunghap">💌 궁합 초대 링크 만들기</a></section>
 
-  <div class="scrim" id="scrim"></div>
-  <aside class="drawer" id="drawer">
-    <h3><span class="brand">핀다AI</span></h3>
-    <button class="it" id="newChat">＋ 새 대화</button>
-    <button class="it" data-open="profile">👤 내 프로필</button>
-    <a class="it appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 안드로이드 앱 다운로드</a>
-    <a class="it" href="/blog/">📖 블로그</a>
-    <a class="it" href="/guide">💡 이용안내</a>
-    <div class="hist">최근 대화</div>
-    <div id="hist"></div>
-    <div id="account"></div>
-  </aside>
+<section class="panel"><h2>사주 질문하기</h2>
+<p>오늘의 운세, 이번 달 연애운·재물운처럼 궁금한 것을 물어보던 기존 기능은 그대로 있어요. 가지고 계신 질문권과 대화 기록도 그대로 쓸 수 있어요.</p>
+<a class="btn ghost" href="/ask">사주 질문하러 가기</a>
+<p class="hint" style="margin-top:10px"><a href="/blog/">블로그에서 사주·궁합 글 읽기</a></p></section>
 
-  <div class="sheet" id="profileSheet">
-    <h3>프로필</h3><div class="sub" id="profileSub">정보는 이 브라우저에만 저장돼요.</div>
-    <label class="field">이름<input id="pName" placeholder="홍길동"></label>
-    <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="pDate" type="hidden"><small class="birth-err"></small></label>
-    <label class="field">양력/음력<select id="pCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
-    <label class="field">태어난 시각 (선택)<input id="pTime" type="time"></label>
-    <label class="field">성별<select id="pGender"><option>선택 안 함</option><option>여성</option><option>남성</option></select></label>
-    <button class="primary" id="pSave">저장</button>
-  </div>
-
-  <!-- 이용권 구매 (페이앱) -->
-  <div class="sheet" id="passSheet">
-    <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서 구매일로부터 3개월 동안 쓰세요.</div>
-    <div class="passState" id="passState"></div>
-    <div class="plans" id="plans"></div>
-    <label class="field">휴대폰 번호 <small style="color:var(--muted);font-weight:400">(선택 · 결제 문자를 받을 번호, 비워도 결제돼요)</small><input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000 (선택)" autocomplete="tel"></label>
-    <button class="primary" id="payBtn">결제하기</button>
-    <div class="payMsg" id="payMsg" role="alert"></div>
-    <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
-    <div class="payNote" style="margin-top:6px">판매자 애드블스 · 결제·환불 문의: 카카오톡 ID newtr (전자상거래법상 판매자 연락처)</div>
-  </div>
-
-  <!-- 로그인 팝업 (원본: 프로필을 누르면 카카오 시작 팝업) -->
-  <div class="modal" id="loginModal" role="dialog" aria-label="로그인">
-    <div class="promo"><small>사주·궁합</small><strong>로그인하고 기록 저장</strong><em>FREE</em></div>
-    <div class="body">
-      <h3>PindaAI랑 무료로 대화하기</h3>
-      <div class="kinds">무료 사주 · 궁합</div>
-      <div class="perk">플친혜택 <b>첫결제 10%</b> 할인</div>
-      <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
-      <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
-      <button class="link" data-welcome>이메일 또는 아이디로 로그인</button>
-      <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
-    </div>
-  </div>
-
-  <!-- 궁합 상대 정보 -->
-  <div class="sheet" id="partnerSheet">
-    <h3>💞 궁합 볼 상대 정보</h3><div class="sub">생년월일만 알아도 볼 수 있어요. 태어난 시간은 몰라도 괜찮아요.</div>
-    <div class="mine" id="partnerMine"></div>
-    <label class="field">상대 이름 (별명도 괜찮아요)<input id="qName" placeholder="예: 민준" maxlength="20"></label>
-    <div class="field">관계<div class="seg" id="qRel"></div></div>
-    <div class="two">
-      <label class="field">생년월일<input type="text" class="birth-text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19900215" aria-label="생년월일 8자리"><input id="qDate" type="hidden"><small class="birth-err"></small></label>
-      <label class="field">양력/음력<select id="qCal"><option>양력</option><option>음력</option><option>음력(윤달)</option></select></label>
-    </div>
-    <div class="two">
-      <label class="field">태어난 시간<input id="qTime" type="time"></label>
-      <label class="nt"><input type="checkbox" id="qNoTime"> 시간 모름</label>
-    </div>
-    <div class="field">성별<div class="seg" id="qGender"></div></div>
-    <div class="payMsg" id="qMsg"></div>
-    <button class="primary" id="qSave">💞 궁합 보기</button>
-  </div>
-
-  <!-- 쿠폰 등록 -->
-  <div class="sheet" id="couponSheet">
-    <h3>쿠폰 등록</h3><div class="sub">발급받은 쿠폰번호를 입력하면 무료 질문 횟수가 바로 추가돼요.</div>
-    <label class="field">쿠폰번호<input id="couponCode" placeholder="PINDA-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
-    <button class="primary" id="couponBtn">쿠폰 적용</button>
-    <div class="payNote" id="couponMsg"></div>
-  </div>
-
-  <!-- 첫 로그인 약관 동의 -->
-  <div class="modal" id="termsModal" role="dialog" aria-label="약관 동의">
-    <div class="body">
-      <h3 style="text-align:center;margin-bottom:14px">서비스 이용 동의</h3>
-      <label class="chk all"><input type="checkbox" id="tAll">전체 동의</label>
-      <label class="chk"><input type="checkbox" class="t" id="tTerms">[필수] 이용약관 동의</label>
-      <label class="chk"><input type="checkbox" class="t" id="tPriv">[필수] 개인정보 수집·이용 동의</label>
-      <label class="chk"><input type="checkbox" class="t" id="tMkt">[선택] 혜택·이벤트 알림 수신</label>
-      <button class="primary" id="tSubmit" disabled>동의하고 시작하기</button>
-    </div>
-  </div>
-
-  <!-- /welcome 로그인 페이지 -->
-  <section class="page" id="welcome">
-    <header>
-      <div class="l">
-        <button class="icon" id="welcomeBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-        <h1><a href="/" class="homeLink" aria-label="핀다AI 메인으로"><span class="brand">핀다AI</span></a></h1>
-      </div>
-      <button class="pill" id="passBtn">질문권 구매</button>
-    </header>
-    <div class="center">
-      <div class="stage"><div class="orb"></div></div>
-      <h2><span class="brand">핀다AI</span></h2>
-      <p>운명의 첫번째 검색창</p>
-    </div>
-    <div class="actions" id="welcomeBtns">
-      <button class="btn kakao" data-login="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9l-1 3.6 4.2-2.8c.5.1 1 .1 1.6.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z"/></svg></span>카카오로 시작</button>
-      <button class="link" id="moreToggle" hidden>다른 방법으로 로그인</button>
-      <div id="moreOpts" class="actions" style="padding:0;gap:10px">
-        <button class="btn google" data-login="google"><span class="ic"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span>구글로 시작</button>
-        <button class="btn apple" data-login="apple"><span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg></span>Apple로 계속하기</button>
-        <button class="btn line" id="emailOpen">이메일 또는 아이디로 로그인</button>
-      </div>
-      <div class="terms">로그인 시 <a data-terms>이용약관</a>에 동의하는 것으로 간주합니다.</div>
-    </div>
-    <form class="actions" id="emailForm" hidden>
-      <label class="field">이메일 또는 아이디<input id="eId" autocomplete="username" required></label>
-      <label class="field">비밀번호<input id="ePw" type="password" autocomplete="current-password" minlength="8" required></label>
-      <label class="field" id="eNameWrap" hidden>이름(선택)<input id="eName" autocomplete="nickname"></label>
-      <div class="err" id="eErr"></div>
-      <button class="primary" id="eSubmit">로그인</button>
-      <button type="button" class="link" id="eMode">처음이신가요? 회원가입</button>
-      <button type="button" class="link" id="eBack">다른 방법으로 로그인</button>
-    </form>
-  </section>
-  <div class="toast" id="toast"></div>
-</div>
-
-<script>
-const SUGGEST=[...document.querySelectorAll('.chip[data-q]')].map(button=>button.dataset.q);
-const $=s=>document.querySelector(s);
-
-/* ---------- 하트 뒤 꽃밭 장면 (SVG, 화면마다 id가 겹치지 않게 번호를 붙임) ---------- */
-function flowerScene(n){
-  const o=(x,y)=>`transform-origin:${x}px ${y}px`;
-  const wash=[[110,175,80,'#ff8fb8',.34],[300,175,80,'#ffb38a',.32],[200,115,100,'#b9a4ff',.24],[60,90,45,'#ffd36b',.28],[345,90,50,'#9fe0c0',.26]]
-    .map(([x,y,r,c,a],i)=>`<circle class="wash" cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${a}" style="${o(x,y)};animation-delay:${i*.18}s"/>`).join('');
-  // [x, y, 꽃 크기, 꽃잎색, 꽃잎 수, 피는 시점(s), 줄기 끝 x]
-  const F=[[95,150,19,'#ff8fb8',6,1.3,80],[312,158,21,'#ffa47a',5,1.6,330],[58,92,13,'#c3b0ff',6,1.9,40],[345,92,14,'#ffe08a',8,2.1,365],[148,206,12,'#ffb3d1',5,2.3,140],[255,210,13,'#b9a4ff',6,2.5,268]];
-  const flowers=F.map(([x,y,r,c,k,d,bx])=>{
-    const stem=`<path class="draw" pathLength="1" style="--d:${d-1}s" d="M${x} ${y} C ${x+(bx-x)*.2} ${y+40}, ${bx} ${y+50}, ${bx} 262" fill="none" stroke="#7fcf9a" stroke-width="2" stroke-linecap="round"/>`;
-    const lx=(x+bx)/2, ly=y+(262-y)*.55, s=x<200?-1:1;
-    const leaf=`<path class="petal" pathLength="1" style="--d:${d-.6}s" d="M${lx} ${ly} q ${s*16} -14 ${s*26} -4 q ${-s*12} 12 ${-s*26} 4z" fill="#7fcf9a" fill-opacity=".75" stroke="#5fae7c" stroke-width="1"/>`;
-    const petals=Array.from({length:k},(_,i)=>`<ellipse class="petal" pathLength="1" style="--d:${d}s" cx="${x}" cy="${y-r*.55}" rx="${r*.36}" ry="${r*.6}" transform="rotate(${i*360/k} ${x} ${y})" fill="${c}" fill-opacity=".92" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`).join('');
-    const core=`<circle cx="${x}" cy="${y}" r="${r*.28}" fill="#ffd36b" stroke="#e9a93a" stroke-width="1"/>`;
-    return `<g class="sway" style="${o(bx,262)};--d:${d+1.3}s">${stem}${leaf}<g class="bloom" style="${o(x,y)};--d:${d}s">${petals}${core}</g></g>`;
-  }).join('');
-  const pollen=[[130,70],[270,60],[200,40],[90,200],[320,215],[230,95]].map(([x,y],i)=>`<circle class="pollen" cx="${x}" cy="${y}" r="2" fill="#ffe9a8" style="--d:${2.6+i*.4}s"/>`).join('');
-  // 꿀벌: 위에서 본 모양(좌우 대칭)이라 경로를 따라 회전해도 자연스러움
-  const bee=(path,dur,begin)=>`<g opacity="0"><set attributeName="opacity" to="1" begin="${begin}s" fill="freeze"/>
-    <animateMotion path="${path}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite" rotate="auto"/>
-    <ellipse class="wing" cx="-1" cy="-5" rx="4" ry="5" fill="#fff" fill-opacity=".8"/><ellipse class="wing" cx="-1" cy="5" rx="4" ry="5" fill="#fff" fill-opacity=".8"/>
-    <ellipse cx="0" cy="0" rx="7" ry="4.2" fill="#ffd36b"/><path d="M-3 -4v8M1 -4.2v8.4" stroke="#3b2a1a" stroke-width="1.6"/><circle cx="7" cy="0" r="2.6" fill="#3b2a1a"/></g>`;
-  return `<svg viewBox="0 0 400 260" aria-hidden="true"><defs><filter id="wc${n}" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="${n+2}"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="5"/></filter>
-    <filter id="sk${n}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>
-    <g filter="url(#wc${n})">${wash}</g><g filter="url(#sk${n})">${flowers}</g>${pollen}
-    ${bee('M30 70 C 110 10, 170 40, 95 140 S 210 230, 300 150 S 380 60, 330 40 S 120 0, 30 70Z',10,3)}
-    ${bee('M380 200 C 300 250, 230 180, 312 150 S 250 40, 150 70 S 30 120, 60 95 S 200 260, 380 200Z',12.5,4.2)}</svg>`;
-}
-document.querySelectorAll('.stage').forEach((s,i)=>s.insertAdjacentHTML('afterbegin',flowerScene(i)));
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-// chats: 이 기기에 저장된 대화 [{id, title, msgs:[{role,content}], updated}] (예전 제목만 있던 항목은 버림)
-const st={profile:store.get('profile',null),
-  chats:store.get('chats',[]).filter(c=>c&&c.id&&(Array.isArray(c.msgs)||c.remote)),cur:[],chatId:null,curPartner:null};
-
-const toast=(m,ms=1600)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
-const sheets=['#profileSheet','#passSheet','#loginModal','#termsModal','#couponSheet','#partnerSheet'];
-// 앱 틀은 스크롤되면 안 됨: 휴대폰에서 입력칸을 누르면 브라우저가 틀을 밀어 올려 창이 겹치고 버튼 위치가 어긋남
-$('#app').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0});
-function closeAll(){$('#app').scrollTop=0;$('#drawer').classList.remove('on');sheets.forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on')}
-function open(el){closeAll();$(el).classList.add('on');$('#scrim').classList.add('on')}
-$('#scrim').onclick=()=>{if(!$('#termsModal').classList.contains('on'))closeAll()};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
-$('#menuBtn').onclick=()=>{renderHist();open('#drawer')};
-// PWA: 브라우저 메뉴의 '앱 설치'로 홈 화면에 추가할 수 있게 서비스 워커만 등록 (권유 배너는 두지 않음)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-let resumePartner=false;
-const openProfile=(returnToPartner=false)=>{
-  resumePartner=returnToPartner===true;
-  const p=st.profile;   // 저장된 값으로 채움 (예전 프로필은 양력으로 간주)
-  $('#pName').value=p?.name||'';
-  $('#pTime').value=p?.time||'';
-  $('#pGender').value=p?.gender||'선택 안 함';
-  $('#pCal').value=p?.calendar||'양력';
-  birthSet($('#pDate'),p?.date||'');   // 양력/음력을 먼저 채운 뒤 검증해야 음력 30일이 오류로 표시되지 않음
-  open('#profileSheet');
-};
-$('#profileBtn').onclick=openProfile;
-$('#profileTip').onclick=openProfile;
-document.querySelector('[data-open=profile]').onclick=openProfile;
-
-/* ---------- 로그인 ---------- */
-const auth={user:null,providers:{},offline:location.protocol==='file:'};
-// 설치한 앱(안드로이드 APK, 아이폰 홈 화면 앱)으로 보는 중인지
-const IN_APP=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||navigator.standalone===true;
-// 앱으로 로그인하면 설치 보너스(계정당 1회, 서버가 중복 지급 막음)
-async function claimAppBonus(){
-  if(!auth.appBonusEnabled||!IN_APP||!auth.user||auth.user.appBonus||auth.appClaimed)return;auth.appClaimed=true;
-  try{const j=await api('POST','/api/coupon/app');if(j.added>0){auth.user=j.user;applyAuth();toast(`🎉 앱 설치 보너스! 무료 질문 ${j.added}회가 추가됐어요`)}}catch{auth.appClaimed=false}
-}
-const api=async(method,url,body)=>{
-  const r=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error(j.error||r.status),{status:r.status,code:j.error});
-  return j;
-};
-async function loadMe(){
-  if(auth.offline)return;
-  try{const j=await api('GET','/api/auth/me');auth.user=j.user;auth.providers=j.providers||{};auth.biz=j.biz||{};auth.payEnabled=!!j.payEnabled;auth.appBonusEnabled=!!j.appBonusEnabled;
-    // 키가 설정되지 않은 소셜 로그인 버튼은 숨김 (눌러도 안 되는 버튼을 보여주지 않음)
-    document.querySelectorAll('[data-login]').forEach(b=>b.hidden=!auth.providers[b.dataset.login])}catch{}
-  $('#passBtn').hidden=!auth.payEnabled;$('.perk').hidden=!auth.payEnabled;
-  applyAuth();
-}
-function applyAuth(){
-  const u=auth.user;
-  if(u){syncChats();claimAppBonus()}
-  if(u){
-    if(u.profile?.date)st.profile=u.profile;
-    $('#profileSub').textContent='저장하면 계정에 함께 보관돼요.';
-    const ps=u.pass||{};
-    const passLine=ps.paidLeft>0?` · 기존 구매 질문권 ${ps.paidLeft}회`:'';
-    $('#account').innerHTML=`<div class="acct"><b>${esc(u.name||u.loginId||u.email||'회원')}</b><span>${{kakao:'카카오',google:'구글',apple:'Apple',internal:'이메일/아이디'}[u.provider]||''} 로그인${passLine}</span></div>${auth.payEnabled?'<button class="it" id="passFromMenu">🎫 질문권 구매</button>':''}<button class="it" id="couponFromMenu">🎟️ 쿠폰 등록</button><button class="it" id="logout">로그아웃</button>`;
-    if(auth.payEnabled)$('#passFromMenu').onclick=openPass;
-    $('#couponFromMenu').onclick=openCoupon;
-    // 로그아웃하면 이 기기의 대화 목록도 비움 (서버에 저장돼 있으니 다시 로그인하면 돌아옴, 같이 쓰는 기기에서 남이 못 보게)
-    $('#logout').onclick=async()=>{await api('POST','/api/auth/logout').catch(()=>{});auth.user=null;auth.syncedFor=null;st.chats=[];st.profile=null;store.set('chats',[]);store.set('profile',null);newChat(false);applyAuth();closeAll();toast('로그아웃했어요')};
-    if(!u.agreed){open('#termsModal')}
-    else if(location.pathname==='/welcome')showWelcome(false);
-  }else{
-    $('#profileSub').textContent='정보는 이 브라우저에만 저장돼요.';
-    $('#account').innerHTML=`<button class="it" id="loginFromMenu">로그인 / 회원가입</button>`;
-    $('#loginFromMenu').onclick=()=>open('#loginModal');
-  }
-  syncProfile();
-}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// 소셜 로그인은 서버의 /api/auth/{provider}/start 로 이동 (키는 서버 .env에만)
-document.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{
-  const p=b.dataset.login;
-  if(auth.offline)return toast('서버(node server.js)를 켜야 로그인할 수 있어요');
-  if(!auth.providers[p])return toast({kakao:'카카오',google:'구글',apple:'Apple'}[p]+' 로그인은 준비 중이에요. 다른 방법으로 로그인해 주세요');
-  location.href=`/api/auth/${p}/start?returnTo=${encodeURIComponent(location.pathname==='/welcome'?'/':location.pathname)}`;
-});
-document.querySelectorAll('[data-terms]').forEach(a=>a.onclick=e=>{e.stopPropagation();toast('이용약관 페이지는 준비 중이에요')});
-document.querySelectorAll('[data-welcome]').forEach(b=>b.onclick=()=>showWelcome(true));
-
-// /welcome 페이지
-function showWelcome(on,push=true){
-  closeAll();$('#welcome').classList.toggle('on',on);
-  if(push&&!auth.offline){const want=on?'/welcome?loginOptions=all':'/';if(location.pathname+location.search!==want)history.pushState(null,'',want)}
-  if(on){$('#moreOpts').hidden=false;$('#moreToggle').hidden=true;$('#emailForm').hidden=true;$('#welcomeBtns').hidden=false}
-}
-window.onpopstate=()=>showWelcome(location.pathname==='/welcome',false);
-$('#welcomeBack').onclick=()=>showWelcome(false);
-$('#passBtn').onclick=()=>{showWelcome(false);openPass()};
-
-/* ---------- 쿠폰 ---------- */
-// 로그인 전이면 로그인 먼저 (쿠폰은 계정에 적립)
-// 입력칸 자동 포커스는 마우스 기기에서만 (모바일은 키보드가 창을 가리고, 창이 올라오는 중에 포커스하면 화면 전체가 밀려 올라감)
-function openCoupon(){if(!auth.user)return open('#loginModal');$('#couponMsg').textContent='';$('#couponCode').value='';open('#couponSheet');if(matchMedia('(hover:hover)').matches)setTimeout(()=>$('#couponCode').focus({preventScroll:true}),320)}
-$('#couponBtn0').onclick=openCoupon;
-$('#couponCode').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,13);e.target.value=v.replace(/^(PINDA)(\w{1,4})(\w{0,4})$/,(m,a,b,c)=>c?`${a}-${b}-${c}`:`${a}-${b}`)};
-$('#couponCode').onkeydown=e=>{if(e.key==='Enter')$('#couponBtn').click()};
-$('#couponBtn').onclick=async()=>{
-  const code=$('#couponCode').value.trim();if(!code)return toast('쿠폰번호를 입력해 주세요');
-  $('#couponBtn').disabled=true;
-  try{const j=await api('POST','/api/coupon/redeem',{code});auth.user=j.user;applyAuth();$('#couponMsg').textContent=`✅ 무료 질문 ${j.added}회가 추가됐어요 (남은 무료 질문 ${j.user.pass.freeLeft}회)`;toast(`쿠폰 적용! 무료 질문 ${j.added}회 추가`)}
-  catch(e){$('#couponMsg').textContent='❌ '+(e.message||'쿠폰을 적용하지 못했어요')}
-  $('#couponBtn').disabled=false;
-};
-
-/* ---------- 이용권 / 결제 (페이앱) ---------- */
-const pay={plans:[],sel:store.get('plan','q100')};
-const fmtDate=iso=>{const d=new Date(iso);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
-async function openPass(){
-  if(auth.offline)return toast('서버(node server.js)를 켜야 결제할 수 있어요');
-  if(!auth.payEnabled)return toast('질문권 판매는 준비 중이에요');
-  if(!auth.user)return open('#loginModal');
-  try{const j=await api('GET','/api/pass');pay.plans=j.plans;auth.user.pass=j.pass;pay.payapp=j.payapp}catch(e){return toast('질문권 정보를 불러오지 못했어요')}
-  renderPass();open('#passSheet');
-}
-function renderPass(){
-  const ps=auth.user?.pass||{};
-  $('#passState').innerHTML=`남은 질문 <b>${ps.freeLeft??0}회</b>`+(ps.paidLeft?` (구매분 ${ps.paidLeft}회 · 가장 빠른 만료 ${fmtDate(ps.paidExpires)})`:'')+`<br>구매한 질문은 <b>구매일로부터 3개월</b> 동안 쓸 수 있어요`;
-  $('#payMsg').textContent='';
-  if(!pay.plans.some(p=>p.id===pay.sel))pay.sel=pay.plans[0]?.id;
-  $('#plans').innerHTML=pay.plans.map(p=>`<button class="plan ${p.id===pay.sel?'sel':''}" data-id="${p.id}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="r"></span><div><b>${esc(p.name)}</b><span>${esc(p.desc||'')}</span></div><span class="price">${p.price.toLocaleString()}원</span></button>`).join('');
-  $('#plans').querySelectorAll('.plan').forEach(b=>b.onclick=()=>{pay.sel=b.dataset.id;store.set('plan',pay.sel);renderPass()});
-  const sel=pay.plans.find(p=>p.id===pay.sel);$('#payBtn').textContent=sel?`${sel.price.toLocaleString()}원 결제하기`:'결제하기';
-  $('#payPhone').value=$('#payPhone').value||store.get('phone','');
-  $('.payNote').textContent=pay.payapp?'결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.':'페이앱 키가 아직 설정되지 않아 테스트 결제창이 열려요. (.env에 PAYAPP_* 입력 시 실결제)';
-}
-$('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=v.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3').replace(/^(\d{3})(\d{1,4})$/,'$1-$2')};
-// 오류는 토스트(1.6초)로 사라지지 않게 버튼 아래에 남겨 둠
-$('#payBtn').onclick=async()=>{
-  const phone=$('#payPhone').value;$('#payMsg').textContent='';
-  if(phone.trim()&&!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone.trim())){$('#payMsg').textContent='휴대폰 번호를 확인해 주세요 (예: 010-1234-5678). 비워 두셔도 결제할 수 있어요.';return}
-  if(phone.trim())store.set('phone',phone.trim());store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
-  try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
-  catch(e){$('#payMsg').textContent=e.code==='login_required'?'로그인이 풀렸어요. 다시 로그인한 뒤 결제해 주세요.':(e.message||'결제 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.');renderPass();$('#payBtn').disabled=false}
-};
-// 결제 후 복귀: 통보가 조금 늦게 올 수 있어 몇 초간 이용권 상태를 다시 확인
-async function afterPayReturn(){
-  history.replaceState(null,'',location.pathname);
-  const before=store.get('payBefore',null);store.set('payBefore',null);
-  for(let i=0;i<8;i++){
-    try{const j=await api('GET','/api/pass');if(j.pass){auth.user&&(auth.user.pass=j.pass);if((j.pass.paidLeft||0)>(before||0)){applyAuth();return toast(`질문 ${j.pass.paidLeft-(before||0)}회 추가 · ${fmtDate(j.pass.paidExpires)}까지 사용 가능`)}}}catch{}
-    await new Promise(r=>setTimeout(r,1500));
-  }
-  toast('결제 확인이 아직이에요. 잠시 뒤 사이드바에서 남은 질문 수를 확인해 주세요');
-}
-$('#moreToggle').onclick=()=>{$('#moreOpts').hidden=false;$('#moreToggle').hidden=true};
-$('#emailOpen').onclick=()=>{$('#welcomeBtns').hidden=true;$('#emailForm').hidden=false;$('#eId').focus()};
-$('#eBack').onclick=()=>{$('#emailForm').hidden=true;$('#welcomeBtns').hidden=false};
-let signupMode=false;
-$('#eMode').onclick=()=>{signupMode=!signupMode;$('#eNameWrap').hidden=!signupMode;$('#eSubmit').textContent=signupMode?'회원가입':'로그인';
-  $('#eMode').textContent=signupMode?'이미 계정이 있어요. 로그인':'처음이신가요? 회원가입';$('#ePw').autocomplete=signupMode?'new-password':'current-password';$('#eErr').textContent=''};
-$('#emailForm').onsubmit=async e=>{
-  e.preventDefault();$('#eErr').textContent='';
-  if(auth.offline)return $('#eErr').textContent='서버(node server.js)를 켜야 로그인할 수 있어요.';
-  try{
-    const j=await api('POST',signupMode?'/api/auth/signup':'/api/auth/login',{loginId:$('#eId').value,password:$('#ePw').value,name:$('#eName').value});
-    auth.user=j.user;$('#emailForm').reset();showWelcome(false);applyAuth();if(j.user.agreed)toast(`${j.user.name||'회원'}님, 반가워요`);
-  }catch(err){$('#eErr').textContent=err.message}
-};
-
-// 약관 동의
-const tboxes=[...document.querySelectorAll('#termsModal .t')];
-const tSync=()=>{$('#tSubmit').disabled=!($('#tTerms').checked&&$('#tPriv').checked);$('#tAll').checked=tboxes.every(b=>b.checked)};
-$('#tAll').onchange=()=>{tboxes.forEach(b=>b.checked=$('#tAll').checked);tSync()};tboxes.forEach(b=>b.onchange=tSync);
-$('#tSubmit').onclick=async()=>{
-  try{const j=await api('POST','/api/auth/agree',{terms:$('#tTerms').checked,privacy:$('#tPriv').checked,marketing:$('#tMkt').checked});
-    auth.user=j.user;closeAll();showWelcome(false);applyAuth();toast('가입이 완료됐어요. 무료로 대화해 보세요!')}
-  catch(err){toast(err.message)}
-};
-
-// 로그인 뒤 돌아왔을 때 에러 표시 / welcome 경로 처리
-{const q=new URLSearchParams(location.search);
-  if(q.get('error')){
-    const E={kakao_not_configured:'카카오 로그인 키가 설정되지 않았어요',google_not_configured:'구글 로그인 키가 설정되지 않았어요',apple_not_configured:'Apple 로그인 키가 설정되지 않았어요',
-      kakao_failed:'카카오 로그인에 실패했어요. 구글이나 이메일로 로그인해 주세요.',google_failed:'구글 로그인에 실패했어요. 다른 방법으로 로그인해 주세요.',
-      apple_failed:'Apple 로그인에 실패했어요. 다른 방법으로 로그인해 주세요.',invalid_state:'로그인 시간이 지났어요. 다시 시도해 주세요.'};
-    setTimeout(()=>toast(E[q.get('error')]||'로그인에 실패했어요. 다시 시도해 주세요.',4500),300);
-    history.replaceState(null,'',location.pathname);
-  }
-  if(location.pathname==='/welcome')showWelcome(true,false);
-  const ask=(q.get('ask')||'').slice(0,200),relQ=q.get('rel')||'';
-  if(ask){history.replaceState(null,'',location.pathname);   // REL·input 등은 아래에서 선언되므로 스크립트가 다 실행된 뒤에 처리
-    setTimeout(()=>{const rel=REL.includes(relQ)?relQ:'';if(rel||/궁합/.test(ask))openPartner(ask,rel);else{input.value=ask;sync();input.focus()}},500)}
-  if(q.get('pay')==='return')loadMe().then(afterPayReturn);}
-
-$('#pSave').onclick=async()=>{
-  const pTxt=$('#pDate').previousElementSibling;
-  if(!birthValid(pTxt)){if(!pTxt.value)pTxt.parentElement.querySelector('.birth-err').textContent='생년월일을 입력해 주세요. 예: 19900215';pTxt.classList.add('bad');pTxt.focus();return}
-  const p={name:$('#pName').value.trim(),date:$('#pDate').value,calendar:$('#pCal').value,time:$('#pTime').value,gender:$('#pGender').value};
-  st.profile=p;store.set('profile',p);
-  if(auth.user)await api('PUT','/api/me/profile',{profile:p}).catch(()=>toast('계정 저장에 실패해 이 기기에만 저장했어요'));
-  syncProfile();
-  if(resumePartner){resumePartner=false;updatePartnerMine();open('#partnerSheet')}
-  else closeAll();
-  toast('프로필을 저장했어요')};
-function syncProfile(){
-  const p=st.profile; $('#profileLabel').textContent=p?.name||'프로필';
-  $('#profileTip').hidden=!!p?.date;   // 프로필을 등록하면 안내 숨김
-  $('#input').placeholder=p?.date?'오늘의 운세, 이번 달 연애운처럼 물어보세요':'양력 1990년 3월 15일 07시 30분 · 질문을 입력하세요';
-}
-/* ---------- 최근 대화: 대화 단위로 저장 → 누르면 불러와서 이어서 질문 ---------- */
-const MAX_CHATS=30;
-function saveChat(){
-  if(!st.cur.length)return;
-  if(!st.chatId)st.chatId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const first=st.cur.find(m=>m.role==='user')?.content||'대화';
-  const old=st.chats.find(x=>x.id===st.chatId)||{};
-  const c={...old,id:st.chatId,title:first.slice(0,30),msgs:st.cur.slice(),partner:st.curPartner,updated:Date.now()};
-  st.chats=st.chats.filter(x=>x.id!==c.id).concat(c).slice(-MAX_CHATS);
-  store.set('chats',st.chats);renderHist();pushChat(c);
-}
-/* 회원은 대화를 서버에도 저장 → 휴대폰·PC·앱·카톡 브라우저 어디서 로그인해도 같은 목록 (비회원은 이 기기에만) */
-function pushChat(c){if(auth.user&&c.msgs?.length)api('PUT','/api/chats/'+c.id,{title:c.title,msgs:c.msgs,partner:c.partner,updated:c.updated}).catch(()=>{})}
-async function syncChats(){
-  if(!auth.user||auth.syncedFor===auth.user.id)return;auth.syncedFor=auth.user.id;
-  let remote;try{remote=(await api('GET','/api/chats')).chats}catch{auth.syncedFor=null;return}
-  const byId=new Map(st.chats.map(c=>[c.id,c]));
-  for(const r of remote){const l=byId.get(r.id);if(!l||(r.updated||0)>(l.updated||0))byId.set(r.id,{...r,remote:true})}   // 서버가 더 새 것은 목록만 받고 내용은 열 때
-  const rid=new Set(remote.map(r=>r.id));
-  for(const l of st.chats)if(l.msgs?.length&&(!rid.has(l.id)||(l.updated||0)>(remote.find(r=>r.id===l.id)?.updated||0)))pushChat(l);   // 이 기기에만 있던 대화는 올림
-  st.chats=[...byId.values()].sort((a,b)=>(a.updated||0)-(b.updated||0)).slice(-MAX_CHATS);
-  store.set('chats',st.chats);renderHist();
-}
-async function loadChat(id){
-  const c=st.chats.find(x=>x.id===id);if(!c)return;
-  if(document.body.classList.contains('shared'))return location.href='/';
-  if(!c.msgs){   // 다른 기기에서 한 대화: 내용을 서버에서 받아옴
-    try{const j=await api('GET','/api/chats/'+id);c.msgs=j.msgs;c.partner=j.partner;delete c.remote;store.set('chats',st.chats)}
-    catch{return toast('대화를 불러오지 못했어요. 로그인 상태를 확인해 주세요')}
-  }
-  st.chatId=c.id;st.cur=c.msgs.slice();st.curPartner=c.partner||null;st.followups=[];$('#msgs').innerHTML='';
-  c.msgs.forEach(m=>add(m.role==='user'?'u':'a',m.content));renderShareBars();
-  document.body.classList.add('chatting');closeAll();renderHist();
-  $('#main').scrollTop=$('#main').scrollHeight;
-}
-function renderHist(){
-  $('#hist').innerHTML=st.chats.length?st.chats.slice().reverse().map(c=>`<div class="hrow${c.id===st.chatId?' cur':''}"><button class="it" data-chat="${c.id}">${esc(c.title)}</button><button class="del" data-del="${c.id}" aria-label="대화 삭제">✕</button></div>`).join(''):'<div class="hist">아직 대화가 없어요</div>';
-  $('#hist').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>loadChat(b.dataset.chat));
-  $('#hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
-    st.chats=st.chats.filter(x=>x.id!==b.dataset.del);store.set('chats',st.chats);
-    if(auth.user)api('DELETE','/api/chats/'+b.dataset.del).catch(()=>{});
-    if(st.chatId===b.dataset.del)newChat(false);
-    renderHist();toast('대화를 삭제했어요');
-  });
-}
-function newChat(close=true){if(document.body.classList.contains('shared'))return location.href='/';st.cur=[];st.chatId=null;st.curPartner=null;st.followups=[];$('#msgs').innerHTML='';document.body.classList.remove('chatting','dockHide');renderHist();if(close)closeAll()}
-$('#newChat').onclick=()=>newChat();
-
-// chips
-document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{$('#input').value=c.dataset.q;sync();$('#input').focus()});
-$('#shuffle').onclick=()=>{$('#input').value=SUGGEST[Math.floor(Math.random()*SUGGEST.length)];sync();$('#input').focus()};
-
-// input
-const input=$('#input'),send=$('#send');
-function sync(){const off=!input.value.trim();send.classList.toggle('off',off);send.setAttribute('aria-disabled',off);input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
-input.oninput=sync;
-input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}};
-send.onclick=()=>{if(!input.value.trim()){nudgeInput();return}submit()};
-// 빈 입력에서 전송·그림을 누르면 입력창으로 안내(무반응 클릭 방지)
-function nudgeInput(){input.focus();input.classList.remove('nudge');void input.offsetWidth;input.classList.add('nudge')}
-const heroStage=document.getElementById('heroStage');if(heroStage){heroStage.onclick=nudgeInput;heroStage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nudgeInput()}}}
-
-/* ---------- 답변 뒤 추천 질문: 누르면 바로 이어서 질문 ---------- */
-function clearFollowups(){$('#msgs').querySelectorAll('.followups,.shareBar.bottom').forEach(e=>e.remove())}
-// 대화 맨 위와 마지막 답변 아래에 공유 버튼 (답변이 하나라도 있을 때만)
-function renderShareBars(){
-  $('#msgs').querySelectorAll('.shareBar').forEach(e=>e.remove());
-  if(document.body.classList.contains('shared')||!st.cur.some(m=>m.role==='assistant'))return;
-  const mk=(cls,label)=>{const d=document.createElement('div');d.className='shareBar '+cls;d.innerHTML=`<button type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>${label}</button>`;d.querySelector('button').onclick=shareChat;return d};
-  $('#msgs').prepend(mk('top','이 대화 공유하기'));
-  const pn=st.curPartner?.name;
-  $('#msgs').append(mk('bottom',st.curPartner?`💌 ${esc(pn||'상대')}에게 결과 보내기`:'상담 결과 공유하기'));
-}
-function renderFollowups(){
-  clearFollowups();
-  const qs=(st.followups||[]).slice(0,3);
-  if(!qs.length||document.body.classList.contains('shared'))return;
-  const box=document.createElement('div');box.className='followups';
-  box.innerHTML='<span class="fl">이어서 물어보기</span>'+qs.map(q=>`<button type="button">${esc(q)}</button>`).join('');
-  box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{clearFollowups();input.value=qs[i];sync();submit()});
-  $('#msgs').append(box);$('#main').scrollTop=$('#main').scrollHeight;
-}
-// 답변의 **굵게**, __밑줄__ 만 꾸밈으로 바꿈 (먼저 이스케이프하므로 다른 HTML은 그대로 글자로 보임)
-function rich(t){const s=document.createElement('span');s.innerHTML=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>');return s}
-function add(role,text){
-  clearFollowups();
-  const d=document.createElement('div');d.className='msg '+(role==='u'?'u':'a');
-  d.append(text===null?'만세력을 계산하고 있어요…':role==='a'?rich(text):text);
-  $('#msgs').append(d);$('#main').scrollTop=$('#main').scrollHeight;return d;
-}
-const READING_ERRORS={
-  birth_required:'생년월일을 알려주세요. 프로필에 저장하거나 질문에 “양력 1990년 3월 15일”처럼 적어 주세요.',
-  invalid_birth:'생년월일과 양력·음력·윤달 선택을 다시 확인해 주세요.',
-  invalid_partner_birth:'상대의 생년월일과 양력·음력·윤달 선택을 다시 확인해 주세요.',
-  partner_birth_required:'궁합을 보려면 상대의 생년월일도 필요해요.',
-  unsupported_reading:'지금은 오늘·이번 달·올해의 사주 운세와 일주 궁합을 볼 수 있어요.',
-  invalid_question:'질문을 2,000자 이내로 적어 주세요.',
-};
-let submitting=false;
-async function submit(){
-  const q=input.value.trim();if(!q||submitting)return;
-  if(/궁합/.test(q)&&!st.curPartner)return openPartner(q);   // 궁합 질문이면 상대 정보부터 받기
-  submitting=true;
-  const messages=st.cur, userMessage={role:'user',content:q};
-  document.body.classList.add('chatting');add('u',q);input.value='';sync();
-  const bubble=add('a',null);
-  try{
-    const j=await api('POST','/api/chat',{messages:[...messages.slice(-19),userMessage],profile:st.profile,partner:st.curPartner});
-    if(!bubble.isConnected||messages!==st.cur)return;
-    messages.push(userMessage,{role:'assistant',content:j.reply});
-    st.followups=j.followups||[];
-    bubble.lastChild.replaceWith(rich(j.reply));renderFollowups();renderShareBars();saveChat();
-  }
-  catch(e){
-    if(!bubble.isConnected||messages!==st.cur)return;
-    bubble.lastChild.replaceWith(READING_ERRORS[e.code]||'답변을 불러오지 못했어요. 다시 시도해 주세요.');
-    if(!input.value){input.value=q;sync()}
-    if(e.code==='birth_required'||e.code==='invalid_birth')openProfile();
-    if(e.code==='invalid_partner_birth'||e.code==='partner_birth_required')openPartner(q);
-  }
-  finally{submitting=false;$('#main').scrollTop=$('#main').scrollHeight}
-}
-/* ---------- 접속 신호: 화면을 보고 있는 동안 3분마다 (관리자 화면의 현재 접속자용, 익명 기기 ID) ---------- */
-{
-  let vid=store.get('vid','');if(!/^[a-z0-9]{8,32}$/.test(vid)){vid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));store.set('vid',vid)}
-  const ping=()=>{if(document.visibilityState==='visible'&&!auth.offline)api('POST','/api/ping',{vid,page:location.pathname,app:IN_APP}).catch(()=>{})};
-  setTimeout(ping,3000);setInterval(ping,180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});
-}
-/* ---------- 안드로이드 앱(APK) 바로 설치: 누르면 바로 다운로드 → 파일 열면 설치 ---------- */
-{
-  const ua=navigator.userAgent;
-  if(/Android/i.test(ua)&&!IN_APP){
-    document.body.classList.add('hasApp');
-    document.querySelectorAll('.appDl').forEach(a=>{
-      a.hidden=false;
-      a.onclick=e=>{
-        const url=location.origin+'/app/pindaai.apk';
-        // 카톡 안 브라우저는 파일 다운로드를 막으므로 크롬(기본 브라우저)으로 넘겨서 바로 받게 함
-        if(/KAKAOTALK/i.test(ua)){e.preventDefault();location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
-        // 네이버·인스타·페북 등 다른 앱 내 브라우저는 크롬 인텐트로
-        if(/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)){e.preventDefault();location.href='intent://'+location.host+'/app/pindaai.apk#Intent;scheme=https;package=com.android.chrome;end';return}
-        toast('다운로드가 끝나면 pindaai.apk를 눌러 설치하고, 앱에서 로그인하면 질문 10회!');
-      };
-    });
-  }
-}
-/* ---------- 입력창 자동 숨김: 위로 읽어 올라가면 숨고, 맨 아래 근처에 오면 다시 보임 ---------- */
-{
-  const main=$('#main');let lastY=0,dockH=260;
-  const setDock=h=>{if(!h)dockH=($('.composer').offsetHeight||200)+($('.foot').offsetHeight||40)+12;document.body.classList.toggle('dockHide',h)};
-  main.addEventListener('scroll',()=>{
-    const b=document.body.classList;
-    if(!b.contains('chatting')||b.contains('shared')){if(b.contains('dockHide'))setDock(false);return}
-    const y=main.scrollTop,dist=main.scrollHeight-y-main.clientHeight;
-    if(dist<40)setDock(false);
-    // 숨기면 그만큼 본문이 길어지므로, 입력창 높이보다 더 위로 올라왔을 때만 숨겨 깜빡임 방지
-    else if(dist>dockH+60&&Math.abs(y-lastY)>4&&document.activeElement!==input)setDock(true);
-    lastY=y;
-  },{passive:true});
-  $('#dockBtn').onclick=()=>{setDock(false);main.scrollTo({top:main.scrollHeight,behavior:'smooth'})};
-  input.addEventListener('focus',()=>setDock(false));
-}
-/* ---------- 대화 공유: 링크를 받은 사람은 로그인 없이 그 대화만 읽기 전용으로 봄 ---------- */
-/* 공유 썸네일 카드: 공유하는 순간 이 브라우저가 대화 내용으로 1200×630 카드를 그려 함께 올림
-   (서버에서 그리면 무료 플랜 CPU 한도를 넘음). 배경 그림·문장 고르기·버튼 문구는 서버와 같은 /js/og-card.mjs */
-async function renderShareCard(){
-  const m=await import('/js/og-card.mjs');
-  const ai=st.cur.map(x=>x.role).lastIndexOf('assistant');if(ai<0)return null;
-  const a=st.cur[ai].content,q=st.cur.slice(0,ai).reverse().find(x=>x.role==='user')?.content||'';
-  const used=['사주','자미두수','점성술','타로','주역','베딕'].filter(w=>a.includes(w)).slice(0,2);
-  const badge=(used.length?used.join('·'):'AI 운세')+' 상담 결과',cta=m.pickCta({layout:'chat',answer:a});
-  const FONT='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
-  const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');
-  const bg=new Image();bg.src=m.skyArt(q);await bg.decode();g.drawImage(bg,0,0,1200,630);
-  const ov=g.createLinearGradient(0,0,1200,210);ov.addColorStop(0,'rgba(10,4,24,.82)');ov.addColorStop(.55,'rgba(10,4,24,.55)');ov.addColorStop(1,'rgba(10,4,24,.25)');
-  g.fillStyle=ov;g.fillRect(0,0,1200,630);
-  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-  // 배지 (오른쪽 위)
-  g.font=`700 26px ${FONT}`;g.textBaseline='middle';let w=g.measureText(badge).width+44;
-  rr(1140-w,40,w,48,24);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.strokeStyle='#e9a8ff';g.lineWidth=2;g.stroke();
-  g.fillStyle='#fff';g.fillText(badge,1140-w+22,64);
-  // 흰 말풍선 + 답변 도입부를 진하고 크게 (띄어쓰기에서만 줄바꿈, 최대 3줄, 넘치면 "…")
-  const size=74,lh=98,text=m.teaser(a,40),inner=1080-92;g.font=`700 ${size}px ${FONT}`;g.textBaseline='top';
-  const lines=[[]];let lw=0;const sp=g.measureText(' ').width;
-  for(const word of text.split(' ').filter(Boolean)){const ww=g.measureText(word).width;if(lw&&lw+sp+ww>inner){if(lines.length===3){lines[2][lines[2].length-1]+='…';break}lines.push([]);lw=0}lines[lines.length-1].push(word);lw+=(lw?sp:0)+ww}
-  const bh=lines.length*lh+68,bt=96+(418-bh)/2;   // 배지 아래~버튼 위 사이 가운데
-  g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=40;g.shadowOffsetY=12;
-  g.beginPath();g.moveTo(104,bt);g.arcTo(1140,bt,1140,bt+bh,44);g.arcTo(1140,bt+bh,60,bt+bh,44);g.arcTo(60,bt+bh,60,bt,10);g.arcTo(60,bt,1140,bt,44);g.closePath();
-  g.fillStyle='#fff';g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
-  g.fillStyle='#1d1030';lines.forEach((ln,i)=>g.fillText(ln.join(' '),106,bt+34+i*lh+4));
-  // 후킹 버튼 (오른쪽 아래)
-  g.font=`700 36px ${FONT}`;g.textBaseline='middle';w=g.measureText(cta).width+72;
-  const bx=1140-w,by=514,grd=g.createLinearGradient(bx,by,bx+w,by+76);grd.addColorStop(0,'#a855f7');grd.addColorStop(1,'#db2777');
-  g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=28;rr(bx,by,w,76,38);g.fillStyle=grd;g.fill();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.35)';g.stroke();
-  g.fillStyle='#fff';g.fillText(cta,bx+36,by+39);
-  return c.toDataURL('image/jpeg',.86);
-}
-$('#shareBtn').onclick=()=>shareChat();
-async function shareChat(){
-  if(!st.cur.some(m=>m.role==='assistant'))return toast('공유할 답변이 아직 없어요');
-  const c=st.chats.find(x=>x.id===st.chatId);
-  let url=c?.shareUrl&&c.shareLen===st.cur.length?c.shareUrl:null;   // 대화가 그대로면 같은 링크 재사용
-  try{
-    if(!url){let image=null;try{image=await renderShareCard()}catch(e){console.warn('share card',e)}   // 실패해도 공유는 그대로(기본 썸네일)
-      const j=await api('POST','/api/share',{title:c?.title,msgs:st.cur,image});url=j.url;if(c){c.shareUrl=url;c.shareLen=st.cur.length;store.set('chats',st.chats)}}
-    if(navigator.share){try{await navigator.share({title:'핀다AI 상담 결과',text:'핀다AI에서 본 상담 결과를 공유해요 🔮',url});return}catch(e){if(e.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(url);toast('공유 링크를 복사했어요. 카톡에 붙여넣어 보내세요')}
-    catch{prompt('아래 링크를 복사해서 보내세요',url)}
-  }catch(e){toast(e.message||'공유 링크를 만들지 못했어요')}
-}
-async function openShared(id){
-  document.body.classList.add('chatting','shared');$('#msgs').innerHTML='';
-  const head=document.createElement('div');head.className='shareHead';
-  head.innerHTML='💌 <b>공유받은 상담 결과</b>예요<br><span>핀다AI에서 나도 무료로 물어볼 수 있어요</span>';$('#msgs').append(head);
-  try{
-    const r=await fetch('/api/share/'+id);const j=await r.json();if(!r.ok)throw new Error(j.error);
-    j.msgs.forEach(m=>add(m.role==='user'?'u':'a',m.content));
-    document.title=`${j.title} - 핀다AI`;
-  }catch(e){add('a',e.message||'공유된 대화를 불러오지 못했어요')}
-  $('#main').scrollTop=0;
-}
-$('#shareCtaBtn').onclick=()=>location.href='/';
-
-/* ---------- 궁합: 상대 정보를 쉽게 입력 (관계·성별은 버튼, 시간 모름 체크) ---------- */
-const REL=['연인','썸','배우자','짝사랑','친구','직장 동료','가족'],GEN=['여성','남성'];
-let pendingQ='';
-function segs(el,list,val){
-  $(el).innerHTML=list.map(v=>`<button type="button" class="${v===val?'sel':''}">${v}</button>`).join('');
-  $(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(el).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
-}
-const segVal=el=>$(el).querySelector('.sel')?.textContent||'';
-/* ---------- 생년월일 숫자 직접 입력 (.birth-text 바로 다음 hidden input에 YYYY-MM-DD로 저장) ----------
-   입력: 19900215 / 1990-02-15 / 1990.02.15 / 1990/02/15 모두 허용(붙여넣기 포함). 숫자만 남겨 자동으로 YYYY-MM-DD 표시.
-   검증: 8자리, 1900년~올해, 월 1~12, 일은 양력이면 실제 달력, 음력이면 1~30. 유효할 때만 hidden에 값을 넣고 아니면 비움. */
-const BIRTH_MIN_YEAR=1900;
-function birthParts(txt){const hid=txt.nextElementSibling;const err=txt.parentElement.querySelector('.birth-err');return{hid,err}}
-function birthCal(txt){const sel=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');return sel?sel.value:'양력'}   // 양력/음력 select: 궁합은 #qCal, 프로필은 #pCal
-function birthFormat(raw){const d=String(raw||'').replace(/\D/g,'').slice(0,8);let o=d.slice(0,4);if(d.length>4)o+='-'+d.slice(4,6);if(d.length>6)o+='-'+d.slice(6,8);return o}
-function birthCheck(txt){   // → {ok, value:'YYYY-MM-DD'|'' , msg}
-  const d=txt.value.replace(/\D/g,'');
-  if(!d)return{ok:false,value:'',msg:''};
-  if(d.length<8)return{ok:false,value:'',msg:'생년월일 8자리를 입력해 주세요. 예: 19900215'};
-  const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6,8),thisYear=new Date().getFullYear();
-  if(y<BIRTH_MIN_YEAR||y>thisYear)return{ok:false,value:'',msg:`연도는 ${BIRTH_MIN_YEAR}~${thisYear} 사이여야 해요.`};
-  if(m<1||m>12)return{ok:false,value:'',msg:'월은 01~12 사이여야 해요.'};
-  const lunar=/음력/.test(birthCal(txt));
-  const maxDay=lunar?30:new Date(y,m,0).getDate();
-  if(dd<1||dd>maxDay)return{ok:false,value:'',msg:lunar?'음력 일은 01~30 사이여야 해요.':`${y}년 ${m}월은 ${maxDay}일까지 있어요.`};
-  return{ok:true,value:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,msg:''};
-}
-function birthSync(txt,showErr=true){
-  const{hid,err}=birthParts(txt),r=birthCheck(txt);
-  hid.value=r.value;txt.classList.toggle('bad',showErr&&!r.ok&&!!txt.value);if(err)err.textContent=showErr?r.msg:'';
-  return r.ok;
-}
-function birthValid(txt){return birthSync(txt,true)}
-function birthSet(hid,value){const txt=hid.previousElementSibling;txt.value=birthFormat(value);birthSync(txt,false)}   // 저장된 값(YYYY-MM-DD)을 입력칸에 표시
-document.querySelectorAll('.birth-text').forEach(txt=>{
-  txt.addEventListener('input',()=>{txt.value=birthFormat(txt.value);birthSync(txt,txt.value.replace(/\D/g,'').length>=8)});   // 입력 중엔 8자리 채워졌을 때만 오류 표시
-  txt.addEventListener('blur',()=>birthSync(txt,true));
-  txt.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t==null)return;e.preventDefault();txt.value=birthFormat(t);birthSync(txt,true)});
-  const cal=txt.closest('.two,.sheet,.modal,form,body').querySelector('select[id$="Cal"]');if(cal)cal.addEventListener('change',()=>birthSync(txt,!!txt.value));
-});
-function openPartner(q='',rel=''){
-  pendingQ=q;const saved=store.get('partner',{})||{};const p=rel&&saved.relation!==rel?{relation:rel}:saved;   // 블로그에서 다른 관계로 들어오면 이전 상대 정보는 비움
-  $('#qName').value=p.name||'';$('#qCal').value=p.calendar||'양력';birthSet($('#qDate'),p.date||'');
-  $('#qTime').value=p.time||'';$('#qNoTime').checked=!!p.date&&!p.time;$('#qTime').disabled=$('#qNoTime').checked;
-  segs('#qRel',REL,p.relation||'연인');segs('#qGender',GEN,p.gender||(st.profile?.gender==='여성'?'남성':st.profile?.gender==='남성'?'여성':''));
-  updatePartnerMine();
-  $('#qMsg').textContent='';open('#partnerSheet');
-}
-function updatePartnerMine(){
-  const me=st.profile;
-  $('#partnerMine').innerHTML=me?.date?`내 정보: ${esc(me.name||'나')} · ${esc(me.calendar||'양력')} ${esc(me.date)}${me.time?' '+esc(me.time):''} · ${esc(me.gender||'')}`
-    :'궁합은 <b>내 생년월일</b>도 필요해요. <button type="button" id="qMineBtn">내 정보 입력하기</button>';
-  if($('#qMineBtn'))$('#qMineBtn').onclick=()=>openProfile(true);
-}
-$('#qNoTime').onchange=e=>{$('#qTime').disabled=e.target.checked;if(e.target.checked)$('#qTime').value=''};
-$('#gunghapChip').onclick=()=>openPartner();
-$('#qSave').onclick=()=>{
-  if(!st.profile?.date){$('#qMsg').textContent='내 생년월일도 입력해 주세요.';return}
-  const qTxt=$('#qDate').previousElementSibling;
-  if(!birthValid(qTxt)){if(!qTxt.value)qTxt.parentElement.querySelector('.birth-err').textContent='상대의 생년월일을 입력해 주세요. 예: 19900215';qTxt.classList.add('bad');qTxt.focus();return}
-  const p={name:$('#qName').value.trim(),date:$('#qDate').value,calendar:$('#qCal').value,time:$('#qNoTime').checked?'':$('#qTime').value,gender:segVal('#qGender'),relation:segVal('#qRel')};
-  store.set('partner',p);
-  if(st.cur.length&&!st.curPartner)newChat(false);   // 다른 주제 대화 중이면 궁합은 새 대화로
-  st.curPartner=p;closeAll();
-  input.value=pendingQ||'우리 두 사람의 궁합을 봐줘';sync();pendingQ='';submit();
-};
-
-syncProfile();renderHist();applyAuth();loadMe();
-{const m=location.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/);if(m)openShared(m[1])}
-</script>
-</body>
-</html>
+<section class="faq"><h2>자주 묻는 질문</h2>
+<details><summary>일주 캐릭터가 무엇인가요?</summary><p>태어난 날의 간지를 일주라고 하고, 일주는 모두 60가지예요. 핀다 일주 도감은 60가지 일주를 60명의 설화풍 캐릭터로 풀었어요. 생년월일을 넣으면 그중 내 일주에 해당하는 캐릭터를 보여드려요. 캐릭터와 그림은 AI로 생성한 가상 캐릭터예요.</p></details>
+<details><summary>태어난 시간을 몰라도 볼 수 있나요?</summary><p>네. 일주는 태어난 날짜로 정해져서 시간을 몰라도 캐릭터를 확인할 수 있어요. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요.</p></details>
+<details><summary>입력한 생년월일은 저장되나요?</summary><p>서버에는 저장하지 않고 계산에만 써요. 다시 방문했을 때 편하도록 이 브라우저에만 기억해 두며, 카드 아래 &quot;입력 정보 지우기&quot;로 언제든 지울 수 있어요.</p></details>
+<details><summary>궁합 초대는 어떻게 하나요?</summary><p>내 캐릭터 카드에서 &quot;궁합 초대&quot; 버튼을 누르면 초대 링크가 만들어져요. 링크를 받은 사람이 생년월일을 넣으면 두 캐릭터의 케미 카드를 함께 볼 수 있어요. 초대 링크에는 내 일주와 별명만 담기고 생년월일은 담기지 않아요.</p></details>
+<details><summary>예전에 쓰던 사주 질문 기능은 어디에 있나요?</summary><p>사주 질문하기(/ask)에서 그대로 쓸 수 있어요. 가지고 계신 질문권과 대화 기록도 그대로예요.</p></details></section>
+<p class="note">전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다. 핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><b>전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.</b> 핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.</p>
+<p><a href="/">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
+<p>애드블스 · 문의 kakaoID newtr · © 2026 핀다AI</p></div></footer>
+<script src="/js/pinda-card.js?v=1" defer></script>
+</body></html>

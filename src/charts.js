@@ -1,6 +1,6 @@
 // 명식 계산 엔진: 사주(만세력)·자미두수 명반·점성술 출생차트·주역 괘를 코드로 정확히 계산해
 // Claude에게 "계산 결과"로 넘깁니다. AI가 머릿속으로 만세력을 짚다가 틀리는 일을 막기 위함입니다.
-//   사주: lunar-javascript (절기 기준 연·월주, 대운)
+//   사주: src/engine (천문연 절기 시각·음력 기준표, 한국 표준시·서머타임 보정) + lunar-javascript (대운, 기준표 밖 연도)
 //   자미두수: iztro (명반·14주성·사화·대한·유년)
 //   점성술: astronomy-engine (행성 황경, 상승궁) — 출생지는 서울로 가정
 import crypto from 'node:crypto';
@@ -8,11 +8,15 @@ import lunarPkg from 'lunar-javascript';
 import { astro } from 'iztro';
 import * as A from 'astronomy-engine';
 
-const { Solar, Lunar } = lunarPkg;
+import { koreaWallToUtc } from './engine/korea-time.js';
+import { lunarToSolar } from './engine/kasi-lunar.js';
+import { pillarsAtUtc, yearMonthPillars, dayPillar } from './engine/pillars.js';
+
+const { Solar, Lunar, LunarUtil } = lunarPkg;
 
 /* ---------- 공통: 입력 → 표준시(UTC) ---------- */
-// 한국 표준시 이력: 1954-03-21 ~ 1961-08-09 은 UTC+8:30, 그 외 UTC+9. 1987·1988 서머타임(+1시간)
-const DST = [['1987-05-10T02:00', '1987-10-11T03:00'], ['1988-05-08T02:00', '1988-10-09T03:00']];
+// 한국 표준시·서머타임 이력은 engine/korea-time.js (1908~1911·1954~1961 UTC+8:30, 서머타임 1948~1951·1955~1960·1987~1988)
+// 음력 → 양력은 한국천문연구원 기준표(engine/kasi-lunar.js, 1900~2050)를 먼저 쓰고 범위 밖만 lunar-javascript
 function parsePerson(p) {
   if (!p?.date) return null;
   const m = String(p.date).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -21,19 +25,21 @@ function parsePerson(p) {
   if (y < 1900 || mo < 1 || mo > 12 || d < 1) return null;
   const cal = String(p.calendar || '양력');
   try {
-    if (cal.startsWith('음력')) {   // 음력 → 양력 (윤달은 음수 월)
-      const s = Lunar.fromYmd(y, cal.includes('윤') ? -mo : mo, d).getSolar();
-      [y, mo, d] = [s.getYear(), s.getMonth(), s.getDay()];
+    if (cal.startsWith('음력')) {   // 음력 → 양력
+      const leap = cal.includes('윤'), k = lunarToSolar(y, mo, d, leap);
+      if (k === null) return null;   // 기준표 범위 안인데 없는 날짜(없는 윤달, 작은달의 30일)
+      if (k) [y, mo, d] = [k.y, k.m, k.d];
+      else {   // 기준표 범위 밖: lunar-javascript (윤달은 음수 월)
+        const s = Lunar.fromYmd(y, leap ? -mo : mo, d).getSolar();
+        [y, mo, d] = [s.getYear(), s.getMonth(), s.getDay()];
+      }
     } else if (d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return null;
   } catch { return null; }
   const t = String(p.time || '').match(/(\d{1,2}):(\d{2})/);
   const hasTime = !!t && +t[1] < 24 && +t[2] < 60;
   const [h, mi] = hasTime ? [+t[1], +t[2]] : [12, 0];
-  const local = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
-  let offset = local >= '1954-03-21' && local < '1961-08-10' ? 8.5 : 9;
-  const dst = DST.some(([a, b]) => local >= a && local < b);
-  if (dst) offset += 1;
-  const utc = new Date(Date.UTC(y, mo - 1, d, h, mi) - offset * 3600e3);
+  const w = koreaWallToUtc(y, mo, d, h, mi);   // 당시 법정시(표준시 변경·서머타임 반영) → UTC
+  const utc = new Date(w.utcMs), dst = w.dstSec > 0;
   const gender = /여|女|f/i.test(p.gender || '') ? 'F' : /남|男|m/i.test(p.gender || '') ? 'M' : null;
   return { name: p.name || '', y, mo, d, h, mi, hasTime, utc, dst, gender, solarText: `양력 ${y}-${mo}-${d}${hasTime ? ` ${h}:${String(mi).padStart(2, '0')}` : ''}`,
     oldDstRisk: hasTime && y >= 1948 && y <= 1961 };
@@ -83,9 +89,24 @@ function relations(items) {   // items: [{label, gan, zhi}]
   return out;
 }
 
+// 네 기둥. 연주·월주는 절입 "순간"(천문연 절기 시각, 범위 밖은 lunar-javascript를 중국 표준시로 환산)으로,
+// 일주·시주는 한국 표준시(UTC+9) 시계로 세운다. 23시대는 야자시(일주 당일, 시주는 자시).
+// lunar-javascript 의 EightChar 와 같은 이름의 메서드를 가진 객체를 돌려준다.
 function birthPillars(pp) {
-  const [y, mo, d, h, mi] = kstParts(pp.utc);
-  return Solar.fromYmdHms(y, mo, d, pp.hasTime ? h : 12, pp.hasTime ? mi : 0, 0).getLunar().getEightChar();
+  const fp = pillarsAtUtc(pp.utc.getTime(), { hasTime: pp.hasTime, dayDate: pp.hasTime ? undefined : { y: pp.y, mo: pp.mo, d: pp.d } });
+  const dayGan = fp.day[0];
+  const bj = new Date(pp.utc.getTime() + 8 * 3600e3);   // 대운 계산용: lunar-javascript 절기표는 중국 표준시(UTC+8) 기준
+  const lj = Solar.fromYmdHms(bj.getUTCFullYear(), bj.getUTCMonth() + 1, bj.getUTCDate(), bj.getUTCHours(), bj.getUTCMinutes(), 0).getLunar().getEightChar();
+  const e = { getDayGan: () => dayGan, getYun: g => lj.getYun(g), meta: fp };
+  for (const [k, v] of Object.entries({ Year: fp.year, Month: fp.month, Day: fp.day, Time: fp.hour })) {
+    if (!v) continue;
+    const hide = LunarUtil.ZHI_HIDE_GAN[v[1]];
+    e['get' + k] = () => v;
+    e[`get${k}ShiShenGan`] = () => k === 'Day' ? '日主' : shishenOf(dayGan, v[0]);
+    e[`get${k}HideGan`] = () => hide;
+    e[`get${k}ShiShenZhi`] = () => hide.map(g => shishenOf(dayGan, g));
+  }
+  return e;
 }
 
 function saju(pp, now) {
@@ -114,13 +135,12 @@ function saju(pp, now) {
     if (h === 23) L.push('참고: 23시대 출생(야자시). 일주를 당일로 볼지 다음 날로 볼지 학파마다 다름 — 여기서는 당일 일주를 썼음.');
   }
 
-  // 대운·세운
-  const nowL = Solar.fromDate(now).getLunar();
-  const yearGz = nowL.getYearInGanZhiByLiChun(), monthGz = nowL.getMonthInGanZhiExact();
+  // 대운·세운 (지금 시각의 연·월 간지도 절입 순간 기준. 서버 시간대와 무관)
+  const { year: yearGz, month: monthGz } = yearMonthPillars(now.getTime());
   if (pp.gender) {
     const yun = e.getYun(pp.gender === 'M' ? 1 : 0);
     const list = yun.getDaYun().filter(x => x.getGanZhi());
-    const curYear = now.getFullYear();
+    const curYear = kstParts(now)[0];
     const cur = list.filter(x => x.getStartYear() <= curYear).pop();
     L.push(`대운: ${yun.isForward() ? '순행' : '역행'}, 대운수 ${list[0]?.getStartAge()}세 시작. ` + list.slice(0, 9).map(x => `${x.getStartAge()}세(${x.getStartYear()}~) ${gz(x.getGanZhi())}`).join(', '));
     if (cur) {
@@ -151,13 +171,13 @@ export function calculateSajuReading(profile, now) {
   const today = year * 10000 + month * 100 + day;
   if (person.y * 10000 + person.mo * 100 + person.d > today) return null;
   const birth = birthPillars(person);
-  const current = Solar.fromYmdHms(year, month, day, hour, minute, 0).getLunar();
+  const current = yearMonthPillars(now.getTime());   // 올해·이번 달 간지: 절입 순간 기준
   const pillars = [birth.getYear(), birth.getMonth(), birth.getDay()];
   if (person.hasTime) pillars.push(birth.getTime());
   const periods = {
-    day: current.getDayInGanZhi(),
-    month: current.getMonthInGanZhiExact(),
-    year: current.getYearInGanZhiByLiChun(),
+    day: dayPillar(year, month, day),
+    month: current.month,
+    year: current.year,
   };
   return {
     pillars: pillars.map(gz),
