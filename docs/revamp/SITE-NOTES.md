@@ -360,3 +360,31 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 
 ### 도감 OG
 - `node tools/make-ilju-og.mjs --force` 로 실사 60장으로 다시 만들었고 `ilju.js` 의 OG_VERSION 을 3으로 올렸다.
+
+
+## 10차: 결제 알림 메일 + 한양 서생 제거
+
+### 결제 알림 메일 (`src/pages/notify.js`)
+- 언제: 페이앱 결제 통보로 주문 상태가 **바뀐 순간에만** 한 통. 결제 완료(`결제`), 결제 뒤 추가 구매·가족 추가(`추가 구매`), 결제된 주문의 취소(`환불`), 부분 취소. 같은 통보가 여러 번 와도 다시 보내지 않는다. 결제 전 요청·취소, 테스트 주문은 보내지 않는다.
+- 제목: `[핀다AI] 결제 39,800원 · 꽃 아씨 연애운` (묶음은 든 리포트를 모두 적는다).
+- 본문: 시각(KST) · 상품 · 금액 · 주문번호 · 결제수단(페이앱 pay_type 이름) · 손님 이름 첫 글자 · 오늘 누적 건수/금액(한국 시각 오늘, 결제 완료, 테스트 제외, 리포트 주문 기준) · 관리자 화면 주소. **휴대폰 번호·생년월일·재열람 링크는 넣지 않는다.**
+- 결제 처리와 분리: `worker.js` 의 결제 통보 처리에서 `ctx.waitUntil` 로 응답 뒤에 보낸다. `notify.js` 의 함수는 예외를 밖으로 던지지 않는다. 메일이 실패해도 페이앱에는 SUCCESS 로 답하고 주문 상태는 그대로 바뀐다.
+- 기록: D1 `notify_log`(시각·구분·주문번호·제목·성공 여부·실패 원인). 표가 없으면 콘솔 로그(`[notify] …`)만 남는다. 개인정보는 넣지 않는다.
+- 관리자 화면: "알림 메일 시험 보내기" 버튼(`POST /api/admin/notify-test`, 관리자 로그인 필요). 실제로 한 통 보내고 결과·실패 원인 안내·최근 발송 기록을 보여 준다.
+
+### 보내는 길: Cloudflare Email Routing 의 send_email 바인딩
+- `wrangler.toml`: `[[send_email]] name = "NOTIFY_MAIL"`(받는 주소를 바인딩에 고정하지 않음), `NOTIFY_FROM = "noreply@pinda.kr"`, `NOTIFY_TO = "cosmos0302@kakao.com"`.
+- 2026-11-20 에 한 설정(Cloudflare API, wrangler 로그인 토큰): pinda.kr 에 Email Routing 켬(MX 3개 route1~3.mx.cloudflare.net + SPF TXT 가 자동으로 추가됨. 그 전에는 MX·SPF 기록이 없었다), 목적지 주소 cosmos0302@kakao.com 추가(확인 메일 발송, 확인 대기).
+- **받는 사람이 확인 메일의 링크를 눌러야** 메일이 간다. 누르기 전에는 발송이 실패하고(`E_RECIPIENT_NOT_ALLOWED` 등) 기록에 남는다. 결제 처리에는 영향이 없다.
+- 받는 주소를 바꾸려면: Cloudflare 대시보드 → pinda.kr → Email → Email Routing → Destination addresses 에 새 주소를 추가·확인한 뒤 `NOTIFY_TO` 를 바꾸고 배포.
+- 실패 원인 안내(관리자 버튼에 표시): 받는 주소 미확인 / 보내는 도메인 설정 필요 / 바인딩 없음 / 주소 비어 있음.
+- 이 길이 막힐 때의 대안(제안만, 구현하지 않음): Resend(무료 월 3,000통·하루 100통, 도메인 DNS 인증과 API 키 필요), Brevo(무료 하루 300통). MailChannels 는 2024-08 에 Workers 무료 발송을 끝냈다. 어느 쪽이든 `notify.js` 의 `viaBinding` 자리에 HTTP 호출을 넣고 API 키를 secret 으로 둔다.
+
+### 배포할 때
+1. D1(원격): `npx wrangler d1 execute pindaai --remote --file migrations/20261120_notify_log.sql` (안 해도 배포·결제·메일은 되고 발송 기록만 콘솔에 남는다).
+2. 배포 뒤 /admin → "알림 메일 시험 보내기".
+
+### 한양 서생 제거
+- 토정비결은 토정대사 한 명만 둔다. `teachers.js` 의 `REMOVED_PERSONAS` 가 인물 자료에서 걸러 내므로 목록(/t)·홈·묶음·추천·배너·사이트맵에 나오지 않는다(인물 23명 = 유료 22 + 무료 햇살 도령).
+- 옛 주소 `/t/hanyang`(과 "한양 서생" 주소)은 `/tojeong` 으로 301. 상품 id `hanyang` 은 없다(unknown_plan).
+- 인물 자료(personas.json)·카피(cro.json, cro-common.json)에는 항목이 남아 있다(쓰이지 않음). 홈 띠 문구의 "선생님 N명"은 실제 인원으로 바꿔 보여 준다.

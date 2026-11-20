@@ -7,6 +7,7 @@ import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 import { handleRevamp } from './pages/routes.js';
 import { askStore, adminAskTest, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
+import { notifyReportOrder, notifyPlainOrder, adminNotifyTest } from './pages/notify.js';   // 결제 알림 메일(운영자에게): 결제 완료·추가 구매·환불
 import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
@@ -496,6 +497,7 @@ async function handleApi(c, store, req, url) {
     }
     if (m === 'POST' && p === '/api/admin/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', '', 0) });
     if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
+    if (m === 'POST' && p === '/api/admin/notify-test') return json(200, await adminNotifyTest(c.env, c.BASE_URL));   // 알림 메일 시험 보내기(관리자 전용, 실제로 한 통 보냄)
     if (m === 'POST' && p === '/api/admin/ask-test') return json(200, await adminAskTest({ d1: c.env.DB, ai: aiConf(c.env) }));   // 운영 키로 Claude 1문항 실제 호출(관리자 전용)
     if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
       qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 리포트 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
@@ -581,12 +583,15 @@ async function handleApi(c, store, req, url) {
   if (m === 'POST' && p === '/api/pay/feedback') {
     const f = await readBody(req);
     // 리포트 주문(주문번호가 R로 시작)은 따로 처리. 검증(userid·연동 KEY/VALUE·hash·금액)은 같은 함수를 쓴다
-    const rf = await reportFeedback({ env: c.env, f, secret: c.SECRET, verify: (ff, o) => verifyFeedback(c, ff, o) });
+    // 알림 메일은 응답을 보낸 뒤에 따로 돈다(waitUntil). 메일이 실패해도 여기 결제 처리와 페이앱 응답에는 영향이 없다
+    const later = p => { try { const q = Promise.resolve(p).catch(e => console.error('[notify]', e?.message)); c.ctx?.waitUntil ? c.ctx.waitUntil(q) : null; } catch {} };
+    const rf = await reportFeedback({ env: c.env, f, secret: c.SECRET, verify: (ff, o) => verifyFeedback(c, ff, o),
+      notify: (kind, o, ff) => later(notifyReportOrder(c.env, { kind, order: o, payType: ff.pay_type, amount: kind === 'partial' ? Number(ff.price) || o.price : o.price, origin: c.BASE_URL })) });
     if (rf) return text(rf === 'SUCCESS' ? 200 : 400, rf);
     const order = (f.var1 && await store.order(f.var1)) || (f.mul_no && await store.orderByMul(f.mul_no));
     const bad = verifyFeedback(c, f, order);
     if (bad) { console.error('[payapp] feedback 검증 실패:', bad, f.mul_no); return text(400, 'FAIL'); }
-    const state = String(f.pay_state);
+    const state = String(f.pay_state), was = order.state;
     order.mulNo = order.mulNo || f.mul_no; order.payType = f.pay_type; order.lastState = state; order.lastFeedbackAt = new Date().toISOString();
     if (state === '4' && order.state !== 'paid') { order.state = 'paid'; order.paidAt = new Date().toISOString(); order.expiresAt = addMonths(order.paidAt, PAID_VALID_MONTHS); }
     else if (['8', '9', '16', '31', '32', '64'].includes(state)) { order.state = 'canceled'; order.canceledAt = new Date().toISOString(); order.cancelMemo = f.cancelmemo || ''; }
@@ -595,6 +600,8 @@ async function handleApi(c, store, req, url) {
     await store.saveOrder(order);
     const u = await store.user(order.userId);
     if (u) await recomputePass(store, u);
+    const kind = order.state === 'paid' && was !== 'paid' ? 'paid' : order.state === 'canceled' && was === 'paid' ? 'refund' : '';
+    if (kind && order.payType !== 'mock') later(notifyPlainOrder(c.env, { kind, label: order.planName || '질문권', amount: order.price, orderId: order.id, payType: f.pay_type, name: u?.name || '', origin: c.BASE_URL }));
     return text(200, 'SUCCESS');
   }
 
@@ -629,6 +636,7 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <main id="app" hidden><h1>핀다AI 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
 <div class="cards" id="sum"></div>
 <h2>💳 결제 현황 <span class="guest">(테스트 결제 제외, 한국 시간 기준)</span></h2><div class="cards" id="paySum"></div>
+<p style="margin:10px 0"><button class="ghost" id="notifyTest" type="button">알림 메일 시험 보내기</button> <span class="guest" id="notifyOut">결제 완료·추가 구매·환불 때 운영자 메일로 알림이 가요.</span></p><div class="tbl" id="notifyLogW" hidden><table id="notifyLog"></table></div>
 <h2>🧾 최근 결제·주문 <span class="guest">(최근 100건)</span></h2><div class="tbl"><table id="orders"></table></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
 <h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
@@ -673,6 +681,7 @@ function renderVisitors(){
   table($('#visitors'),['사용자','IP','지역','기기','마지막 화면','처음 들어온 시각','마지막 접속'],list.map(x=>'<tr><td>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
 }
 $('#onlyGuest').onchange=renderVisitors;
+$('#notifyTest').onclick=async()=>{const o=$('#notifyOut');o.textContent='보내는 중…';try{const r=await fetch('/api/admin/notify-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('보냈어요 → '+j.to+' (메일함과 스팸함을 확인해 주세요)'):('실패 · '+(j.code||'')+(j.hint?' · '+j.hint:(j.error?' · '+j.error:'')));if(j.recent&&j.recent.length){$('#notifyLogW').hidden=false;table($('#notifyLog'),['시각','구분','주문','제목','결과'],j.recent.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(String(x.order_id||'').slice(0,9))+'</td><td>'+esc(x.subject)+'</td><td>'+(x.ok?'보냄':'실패 '+esc(x.error||''))+'</td></tr>'))}}catch(e){o.textContent='실패 · '+e.message}};
 $('#askTest').onclick=async()=>{const o=$('#askOut');o.textContent='호출 중… (10~40초)';try{const r=await fetch('/api/admin/ask-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('성공 · '+j.model+' · 입력 '+j.inTok+' / 출력 '+j.outTok+' 토큰 · '+(j.ms/1000).toFixed(1)+'초 · '+String(j.answer||'').slice(0,160)+'…'):('실패 · '+(j.error||j.stop||'')+(j.status?' ('+j.status+')':''));load()}catch(e){o.textContent='실패 · '+e.message}};
 $('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
   if(r.ok){$('#pw').value='';load()}else $('#err').textContent=(await r.json().catch(()=>({}))).error||'로그인 실패'};
@@ -739,6 +748,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const c = config(env, url);
+    c.ctx = ctx;   // 응답 뒤에 이어서 할 일(알림 메일 등)을 waitUntil 로 넘길 때 쓴다
     const store = db(env.DB);
     // 옛 도메인에 남아 있는 서비스 워커는 스스로 해제시킴 (리다이렉트하면 교차 출처라 영영 갱신되지 않아 옛 화면이 계속 보임)
     if (!SERVE_HOSTS.includes(url.hostname) && url.pathname === '/sw.js') {

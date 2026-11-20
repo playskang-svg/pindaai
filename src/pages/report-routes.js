@@ -92,7 +92,7 @@ export const payParams = (site, origin, order, key) => ({
   feedbackurl: `${origin}/api/pay/feedback`, returnurl: `${origin}/report/${order.id}?k=${key}`, var1: order.id, var2: key,
   smsuse: 'n', redirectpay: '1', skip_cstpage: 'y', checkretry: 'y',
 });
-export async function reportFeedback({ env, f, verify, secret }) {
+export async function reportFeedback({ env, f, verify, secret, notify = null }) {
   if (!ORDER_ID.test(String(f.var1 || ''))) return null;
   const store = reportStore(env.DB), order = await store.get(f.var1);
   const bad = verify(f, order) || (order.data?.js && !keyOk(secret, order.id, f.var2) ? 'sign' : null);
@@ -105,6 +105,7 @@ export async function reportFeedback({ env, f, verify, secret }) {
     if (state === '4') { order.data.extraPaid = [...new Set([...(order.data.extraPaid || []), mul])]; await store.save(order); console.error('[report] 중복 결제 확인 필요:', order.id, mul); }
     return 'SUCCESS';
   }
+  const was = order.state, wasPartial = !!order.data.partialCancel;   // 알림은 상태가 바뀐 순간에만 한 번(같은 통보가 여러 번 와도 다시 보내지 않는다)
   Object.assign(order.data, { payType: f.pay_type, lastState: state, lastFeedbackAt: now });
   if (state === '4') { if (order.state !== 'paid') { order.state = 'paid'; order.paidAt = now; order.purgeAt = keepUntil(order, now); } order.mulNo = mul || order.mulNo; }
   else if (['8', '9', '16', '31', '32', '64'].includes(state)) {
@@ -115,6 +116,8 @@ export async function reportFeedback({ env, f, verify, secret }) {
   else if (state === '10' && order.state !== 'paid') { order.state = 'pending'; order.mulNo = mul || order.mulNo; }   // 가상계좌 입금 대기
   else if (!order.mulNo) order.mulNo = mul || null;
   await store.save(order);
+  const kind = order.state === 'paid' && was !== 'paid' ? (order.data?.add || order.planId === ADDON.id ? 'add' : 'paid') : order.state === 'canceled' && was === 'paid' ? 'refund' : order.data.partialCancel && !wasPartial ? 'partial' : '';
+  if (kind && notify && !order.test) { try { notify(kind, order, f); } catch (e) { console.error('[notify]', e?.message); } }   // 운영자 알림 메일(notify.js). 실패해도 결제 처리와 무관
   return 'SUCCESS';
 }
 
@@ -285,6 +288,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   if (tm) {
     const test = !!testKey || await site.isAdmin();
     if (tm[1] === PACKAGE.id) return (test ? html : pub)(renderPackagePage({ origin, test, testKey }));
+    if (/^(hanyang|한양\s*서생)$/.test(decodeURIComponent(tm[1]))) return moved('/tojeong', 301);   // 한양 서생은 없앴다(토정비결은 토정대사 한 명). 옛 주소는 토정비결로
     const t = findTeacher(tm[1]);
     if (!t) return msg(origin, '선생님을 찾을 수 없어요', '주소가 바뀌었거나 잘못 입력됐을 수 있어요.', 404);
     if (p !== `/t/${t.id}`) return moved(`/t/${t.id}`, 301);   // 천간 글자·호칭·끝 슬래시 → 대표 주소

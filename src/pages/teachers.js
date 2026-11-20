@@ -63,7 +63,9 @@ export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 1
 /* ---------- 인물 라인업 (content/personas/personas.json → personas.gen.js, docs/revamp/PERSONAS.md) ----------
    기존 선생님 11명(천간 10 + 토정대사)은 지금 상품·주소(/t/love 등)를 그대로 쓰고 문구(띠·제목·배지·궁금증·목차·묶음)만 인물 자료에서 가져온다.
    신규 13명은 인물 id 가 곧 상품 id·주소(/t/dongbaek 등)이고, 장 구성은 product.chapters(ch1 · y27.5 · gh.3 …)를 report-lib.js 가 엔진 장으로 엮는다. */
-const PDATA = JSON.parse(PGEN.json), P_BY = Object.fromEntries(PDATA.personas.map(p => [p.id, p]));
+// 없앤 인물: 한양 서생(토정비결 쉬운 말판). 토정비결은 토정대사 한 명만 둔다(2026-11-20 결정). 인물 자료에 남아 있어도 목록·묶음·추천·사이트맵에서 빠진다. 옛 주소 /t/hanyang 은 /tojeong 으로 보낸다
+export const REMOVED_PERSONAS = new Set(['hanyang']);
+const PDATA = (d => ({ ...d, personas: d.personas.filter(p => !REMOVED_PERSONAS.has(p.id)) }))(JSON.parse(PGEN.json)), P_BY = Object.fromEntries(PDATA.personas.map(p => [p.id, p]));
 export const PERSONA_CATS = PDATA.categories;
 const STEM_ID = { 갑: 'gap', 을: 'eul', 병: 'byeong', 정: 'jeong', 무: 'mu', 기: 'gi', 경: 'gyeong', 신: 'sin', 임: 'im', 계: 'gye' };
 for (const t of [...TEACHERS, TODAY]) t.persona = P_BY[STEM_ID[t.stem]] || null;
@@ -73,11 +75,9 @@ const CAT_PAL = { 연애: ['#b9566f', '#fbe9ec', '#e58fa5'], 궁합: ['#8c4a6e',
 // 본문이 아직 없어 팔지 않는 상품: 자녀 3종(content/blocks/kid.json 이 생길 때까지), 토정비결 쉬운 말판(한양 서생: 괘 글의 쉬운 말판이 따로 없음)
 // 자녀 리포트 조립(report-lib.js 의 buildKidReport)이 들어와 판매를 연다. 글(kid.json)이 모자라면(kidReady 아님) 다시 준비 중으로 보인다
 const KID_COMPOSER = true;
-const NOT_READY = new Set(['hanyang']);
+const NOT_READY = new Set();
 const cleanDesc = d => String(d).replace(/\s*\([^)]*\)/g, '').replace(/\s*\+.*$/, '').trim();   // "궁합 리포트(12장) + …" → "궁합 리포트"
-// 한양 서생(토정비결 쉬운 말판)은 토정대사와 같은 값으로 맞춘다(2026-11-20 지시). 인물 자료의 값이 바뀌면 이 줄은 지운다
-const PRICE_FIX = { hanyang: 19800 };
-export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { const c = CAT_PAL[p.category] || CAT_PAL.평생; return { id: p.id, persona: p, isNew: true, cat: p.category, topic: cleanDesc(p.product.desc), product: cleanDesc(p.product.desc), price: PRICE_FIX[p.id] || p.price, line: p.concept,
+export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { const c = CAT_PAL[p.category] || CAT_PAL.평생; return { id: p.id, persona: p, isNew: true, cat: p.category, topic: cleanDesc(p.product.desc), product: cleanDesc(p.product.desc), price: p.price, line: p.concept,
   base: p.product.base, chapters: p.product.chapters, soon: p.product.base === 'child' ? !(PDATA.kidReady && KID_COMPOSER) : NOT_READY.has(p.id), up: [],
   self: { id: p.id, stem: p.id, title: p.name, img: `/img/p/${p.id}.webp`, thumb: `/img/p/${p.id}.webp`, palette: { main: c[0], sub: c[1], accent: c[2] }, voice: { ending: '', tone: p.voice?.rule || '', samples: p.voice?.samples || [], do: [], dont: [] } } }; });
 /** 인물의 말투 블록(신규 인물: voice-blocks.json). { story, open[], between[], close[] } */

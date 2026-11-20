@@ -31,7 +31,12 @@ binding = "DB"
 database_name = "pindaai"
 database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
 
+[[send_email]]
+name = "NOTIFY_MAIL"
+
 [vars]
+NOTIFY_FROM = "noreply@pinda.kr"
+NOTIFY_TO = "cosmos0302@kakao.com"
 BASE_URL = "https://saju.pinda.kr"
 PAYMENT_ENABLED = "true"
 APP_INSTALL_BONUS = "0"
