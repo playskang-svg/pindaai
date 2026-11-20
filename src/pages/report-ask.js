@@ -5,7 +5,8 @@
    - 선생님에게 넘기는 것은 엔진이 계산한 값과 리포트 요지뿐이다(생년월일 원문은 보내지 않음). */
 import { stems } from '../ilju/data.js';
 import { featuresOf } from '../report/index.js';
-import { PACKAGE, TOJEONG, findTeacher, teacherName } from './teachers.js';
+import { buildReport, SAMPLE } from './report-lib.js';
+import { TOJEONG, findTeacher, teacherName, planIncludes, planPrice } from './teachers.js';
 
 export const ASK_MAX = 300;          // 질문 1개 최대 글자 수
 export const ASK_CONTEXT = 3;        // 이전 문답을 몇 개까지 이어서 보여 줄지
@@ -13,7 +14,16 @@ export const ANSWER_TARGET = 600;    // 답변 분량(자 내외)
 const ANSWER_HARD_MAX = 1100;        // 이보다 길면 문장 끝에서 자른다
 const PENDING_MS = 3 * 60e3;         // 답변 작성 중 표시가 이 시간을 넘기면 실패로 본다
 export const DEFAULT_REPORT_MODEL = 'claude-sonnet-5-5';
-export const askQuota = planId => (planId === PACKAGE.id ? 5 : 3);
+/* 주문 1건당 자유 질문 횟수: 결제 금액(상품 PLANS 의 price)에 따라 정한다. 기준표는 여기 한 곳만 고친다.
+   19,900원 이하 2개(토정비결 19,800·가족 추가 19,800 포함) / 29,800원 3개 / 39,800원 5개 / 49,000~59,900원 7개 / 69,800원 이상(묶음·올인원) 10개 */
+export const ASK_TIERS = [[19900, 2], [29800, 3], [39800, 5], [59900, 7], [Infinity, 10]];
+export const askQuotaByPrice = price => ASK_TIERS.find(([max]) => price <= max)[1];
+const legacyQuota = planId => (planIncludes(planId) ? 5 : 3);   // 금액 기준을 두기 전에 만들어진 주문: 그때 안내한 횟수(단품 3개, 올인원 5개)보다 줄지 않게 한다
+/** planId 또는 주문(order)을 받는다. 주문에 적혀 있으면(data.ask) 그 값, 옛 주문이면 예전 안내 횟수와 새 기준 중 큰 쪽 */
+export const askQuota = x => {
+  if (x && typeof x === 'object') return Number(x.data?.ask) || Math.max(legacyQuota(x.planId), askQuotaByPrice(x.price || planPrice(x.planId)));
+  return askQuotaByPrice(planPrice(x));
+};
 
 /* ---------- 질문 다듬기 ---------- */
 export function cleanQuestion(raw) {
@@ -195,17 +205,36 @@ export const askStore = d1 => ({
   },
 });
 
+/** 관리자 점검용: 운영 키로 Claude 를 실제로 1번 부른다(예시 인물의 2027 리포트 + 짧은 질문 1개).
+    답변 글은 저장하지 않고 호출 기록(모델·토큰)만 test 로 남긴다. /admin 의 "Claude 1문항 점검" 버튼 → POST /api/admin/ask-test */
+export async function adminAskTest({ d1, ai }) {
+  if (!ai?.key) return { ok: false, error: 'ai_off', note: 'ANTHROPIC_API_KEY 가 없습니다' };
+  const now = new Date(), qa = askStore(d1), id = 'ADMIN-TEST', t0 = Date.now();
+  let n = 0;
+  try { n = ((await qa.rows(id)).at(-1)?.n || 0) + 1; await qa.reserve(id, n, 0, null, true, now.toISOString()); } catch (e) { n = 0; }   // 기록 표가 없어도 호출 점검은 한다
+  try {
+    const rep = buildReport({ product: 'y2027', a: SAMPLE.a }, now);
+    const out = await callWithFallback(ai, { system: buildSystem({ rep, f: featuresOf(SAMPLE.a, { now }), now }), messages: buildMessages([], '내년에 특히 신경 쓸 달은 언제인가요?') });
+    const answer = out.stop === 'refusal' ? '' : tidyAnswer(out.text);
+    if (n) await qa[answer ? 'finish' : 'fail'](id, n, { ...out, answer: null }, new Date().toISOString());
+    return { ok: !!answer, model: out.model, wanted: ai.model, inTok: out.inTok, outTok: out.outTok, ms: Date.now() - t0, stop: out.stop, chars: answer.length, answer };
+  } catch (e) {
+    if (n) await qa.fail(id, n, null, new Date().toISOString()).catch(() => {});
+    return { ok: false, error: String(e.message || e).slice(0, 300), status: e.status || 0, wanted: ai.model, ms: Date.now() - t0 };
+  }
+}
+
 /** 리포트 화면에 보여 줄 문답과 남은 횟수. 표(report_qa)가 아직 없으면 null → 화면에서 질문 칸을 숨긴다 */
 export async function askState(d1, order, idx) {
   try {
-    const rows = await askStore(d1).rows(order.id), quota = askQuota(order.planId), used = rows.filter(r => r.state === 'ok').length;
+    const rows = await askStore(d1).rows(order.id), quota = askQuota(order), used = rows.filter(r => r.state === 'ok').length;
     return { quota, left: Math.max(0, quota - used), items: rows.filter(r => r.state === 'ok' && r.idx === idx && r.answer).map(r => ({ n: r.n, question: r.question, answer: r.answer, at: r.answered_at || r.created_at })) };
   } catch (e) { console.error('[ask] 문답을 읽지 못함:', e.message); return null; }
 }
 
 /** 질문 1개 처리. 반환: { status, error } 또는 { status: 200, item, left, quota } */
 export async function askTeacher({ d1, order, list, rep, no, question, ai, now = new Date() }) {
-  const idx = no - 1, r = list[idx], quota = askQuota(order.planId), qa = askStore(d1), iso = now.toISOString();
+  const idx = no - 1, r = list[idx], quota = askQuota(order), qa = askStore(d1), iso = now.toISOString();
   if (!r || !rep) return { status: 409, error: 'not_open' };
   const c = cleanQuestion(question);
   if (c.error) return { status: 400, error: c.error };

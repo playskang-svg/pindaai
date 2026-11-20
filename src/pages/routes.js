@@ -14,7 +14,7 @@ import { myCardHtml, cardData, publicChar } from './card.js';
 import { page, esc, setSite } from './layout.js';
 import { handleReport } from './report-routes.js';
 import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
-import { TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks } from './teachers.js';
+import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName } from './teachers.js';
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const html = (body, status = 200, cache = 'public, max-age=300') => new Response(body, { status, headers: { ...HTML, 'cache-control': cache } });
@@ -69,7 +69,7 @@ ${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px"
 export function sitemapExtra(origin) {
   const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
   const u = (p, freq, pri) => `<url><loc>${origin}${p}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`;
-  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8')), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8')), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
     ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7')),   // 토정비결: 괘 상세는 글이 있는 괘만
     ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
 }
@@ -159,20 +159,39 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
   if (im) {
     const c = findCharacter(im[1]);
     if (!c) return new Response('Not found', { status: 404 });
-    const real = im[2] === 'webp' ? await assetImage(env, url, p).catch(() => null) : null;
+    // 실사(public/img/ilju-photo/<id>.webp)가 있으면 그것을 먼저, 없으면 기존 민화 그림
+    const real = im[2] === 'webp' ? await assetImage(env, url, `/img/ilju-photo/${im[1]}.webp`).catch(() => null) || await assetImage(env, url, p).catch(() => null) : null;
     return real ? cachedImage(real) : placeholder(c);   // 자리표시는 그림이 올라오면 바로 바뀌게 짧게
   }
   // 작은 그림(목록·케미 카드·천간 얼굴): public/img/thumb/… 에 있으면 그것, 없으면 원본 그림, 그것도 없으면 자리표시
+  // 인물 사진·포스터 배경: /img/p/<인물 id>.webp, /img/p-bg/<인물 id>.webp
+  // 실사 사진(기존 11명 public/img/teacher-photo, 신규 public/img/persona-photo)이 있으면 그것, 없으면 기존 선생님 그림이나 자리표시. 배경은 없으면 404(화면은 CSS 그라데이션)
+  const pp = p.match(/^\/img\/(p|p-bg|p-640)\/([a-z0-9-]{2,25})\.webp$/);
+  if (pp) {
+    const id = pp[2], t = teacherByPersona(id);
+    if (!t) return new Response('Not found', { status: 404 });
+    const soft = r => new Response(r.body, { headers: { 'content-type': r.headers.get('content-type') || 'image/webp', 'cache-control': 'public, max-age=600' } });   // 대신 보여 주는 그림은 10분만 기억(사진이 올라오면 곧 바뀌게)
+    if (pp[1] === 'p-bg') { for (const x of [id, t.id]) { const bg = await assetImage(env, url, `/img/poster-bg/${x}.webp`).catch(() => null); if (bg) return cachedImage(bg); } return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=600' } }); }
+    const small = pp[1] === 'p-640' ? [`/img/teacher-photo-640/${id}.webp`, `/img/persona-photo-640/${id}.webp`, `/img/teacher-photo-640/${t.id}.webp`] : [];   // 작은 사진을 먼저, 없으면 큰 사진
+    for (const x of [...small, `/img/teacher-photo/${id}.webp`, `/img/persona-photo/${id}.webp`, `/img/teacher-photo/${t.id}.webp`]) { const ph = await assetImage(env, url, x).catch(() => null); if (ph) return cachedImage(ph); }
+    const old = t.isNew ? null : await assetImage(env, url, id === 'tojeong' ? '/img/teacher/tojeong.webp' : `/img/stem/${id}.webp`).catch(() => null);
+    if (old) return soft(old);
+    const nm = teacherName(t);
+    return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800"><defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2a4486"/><stop offset="1" stop-color="#0b1530"/></radialGradient></defs><rect width="640" height="800" fill="url(#g)"/><circle cx="320" cy="300" r="150" fill="none" stroke="#d9b66a" stroke-width="6"/><text x="320" y="352" text-anchor="middle" font-family="serif" font-size="150" fill="#f6e7bd">${esc(nm.replace(/\s/g, '')[0])}</text><text x="320" y="560" text-anchor="middle" font-family="sans-serif" font-size="44" fill="#f6e7bd">${esc(nm)}</text><text x="320" y="620" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9db0d3">사진 준비 중</text></svg>`,
+      { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
+  }
   const a640 = p.match(/^\/img\/ilju-640\/([a-z0-9-]{2,25})\.webp$/);   // 640 파생 그림(상세·표지·카드의 srcset): 없으면 원본, 그것도 없으면 자리표시
   if (a640) {
-    const real = await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/ilju/${a640[1]}.webp`).catch(() => null);
+    const real = await assetImage(env, url, `/img/ilju-photo-640/${a640[1]}.webp`).catch(() => null) || await assetImage(env, url, `/img/ilju-photo/${a640[1]}.webp`).catch(() => null)
+      || await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/ilju/${a640[1]}.webp`).catch(() => null);
     if (real) return cachedImage(real);
     const c = findCharacter(a640[1]);
     return c ? placeholder(c) : new Response('Not found', { status: 404 });
   }
   const th = p.match(/^\/img\/thumb\/(ilju|stem)\/([a-z0-9-]{2,25})\.webp$/);
   if (th) {
-    const real = await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/${th[1]}/${th[2]}.webp`).catch(() => null);
+    const photo = th[1] === 'ilju' ? (await assetImage(env, url, `/img/thumb/ilju-photo/${th[2]}.webp`).catch(() => null) || await assetImage(env, url, `/img/ilju-photo-640/${th[2]}.webp`).catch(() => null)) : null;   // 실사 작은 그림(없으면 640 실사)
+    const real = photo || await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/${th[1]}/${th[2]}.webp`).catch(() => null);
     if (real) return cachedImage(real);
     const c = th[1] === 'ilju' && findCharacter(th[2]);
     return c ? placeholder(c) : new Response('Not found', { status: 404 });

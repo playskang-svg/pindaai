@@ -1,8 +1,8 @@
 /* 토정비결(토정대사) 화면: /tojeong(2027 무료 보기) · /t/tojeong(선생님 페이지) · /tojeong/<년도> · /tojeong/2027/<띠> · /tojeong/gwae/<코드> · 유료 리포트.
    자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 리포트 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
 import { esc, SITE, AI_NOTE } from './layout.js';
-import { TOJEONG as T, teacherImg, teacherThumb, won } from './teachers.js';
-import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers } from './report-view.js';
+import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, won } from './teachers.js';
+import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar } from './report-view.js';
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
 
@@ -57,23 +57,26 @@ export function tojeongYearHtml(person, year) {
 }
 
 /* ---------- 유료 리포트 화면 (/report/<주문>/1) ---------- */
-export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null, video = false }) {
-  const x = rep.tj, d = gwaeOf(x.code).parts, title = `${rep.meta.name ? esc(rep.meta.name) + '님의 ' : ''}${esc(rep.title)}`, li = v => `<li>${esc(v)}</li>`;
+export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
+  const x = rep.tj, plain = `${rep.meta.name ? rep.meta.name + '님의 ' : ''}${rep.title}`, title = esc(plain), li = v => `<li>${esc(v)}</li>`, say = v => teacherSay(T, v, teacherPhotoS(T));
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
-  const body = `${CSS}${testBanner(test)}<article class="report" style="${tVars(T)}" data-fx-title="${x.year} 토정비결 완독"><header class="cover">${teacherMedia(T, { video, alt: '토정대사 (토정비결 AI 선생님 그림)' })}
+  const body = `${CSS}${testBanner(test)}<div class="bk" data-book style="${tVars(T)}"><header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
+<article class="report" data-fx-title="${x.year} 토정비결 완독">
+${bookPage('표지', plain, `<header class="cover"><img src="${teacherPhoto(T)}" alt="토정대사 (AI로 만든 가상 인물)" width="1024" height="1024">
 <p class="eyebrow">토정대사 · 토정비결 AI 선생님</p><h1>${title}</h1><p class="nick" style="margin:8px 0 0">${x.code}괘 「${esc(x.name)}」<br>${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
-${teacherSay(T, rep.voice.open)}
-${tjBox(x, { who: rep.meta.name ? esc(rep.meta.name) + '님' : '그대', after: x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : '' })}
-<section class="chap" id="c1"><h2><i>총운</i>${x.year}년 한 해의 흐름</h2><div class="sec">${paras(ch('tj-total').sections[0].t)}</div></section>
-${months.length ? `<section class="chap" id="c2"><h2><i>월별</i>열두 달 풀이 <small style="font-size:12px;color:var(--muted);font-weight:400">음력 달 기준</small></h2><div class="tjmonths">${months.map(m => `<div class="sec"><h3>${esc(m.title)}</h3>${paras(m.sections[0].t)}</div>`).join('')}</div></section>` : ''}
-${x.good?.length || x.care?.length ? `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>` : ''}
-${letter ? `<section class="chap" id="c4"><h2><i>편지</i>토정대사의 편지</h2><div class="tjletter">${paras(letter.sections[0].t)}</div></section>` : ''}
-${teacherSay(T, rep.voice.close)}
-<p class="note">${NOTE} ${AI_NOTE} © 핀다AI saju.pinda.kr</p></article>
-<div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
+${say(rep.voice.open)}
+${tjBox(x, { who: rep.meta.name ? esc(rep.meta.name) + '님' : '그대', after: x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : '' })}`)}
+${bookPage('총운', `${x.year}년 한 해의 흐름`, `<section class="chap" id="c1"><h2><i>총운</i>${x.year}년 한 해의 흐름</h2><div class="sec">${paras(ch('tj-total').sections[0].t)}</div></section>`)}
+${months.length ? bookPage('월별', '열두 달 풀이', `<section class="chap" id="c2"><h2><i>월별</i>열두 달 풀이 <small style="font-size:12px;color:var(--muted);font-weight:400">음력 달 기준</small></h2><div class="tjmonths">${months.map(m => `<div class="sec"><h3>${esc(m.title)}</h3>${paras(m.sections[0].t)}</div>`).join('')}</div></section>`) : ''}
+${x.good?.length || x.care?.length ? bookPage('정리', '좋은 일과 조심할 일', `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>`) : ''}
+${bookPage('편지', '토정대사의 편지', `${letter ? `<section class="chap" id="c4"><h2><i>편지</i>토정대사의 편지</h2><div class="tjletter">${paras(letter.sections[0].t)}</div></section>` : ''}${say(rep.voice.close)}
+<p class="note">${NOTE} ${AI_NOTE} © 핀다AI saju.pinda.kr</p>`)}
+</article>
+${bookBar()}</div>
+<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요.</p>
 ${askSection(T, ask)}
-<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div>`;
+<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div></div>`;
   return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: T.self.palette, body, robots: 'noindex, nofollow' });
 }
 
@@ -109,6 +112,15 @@ ${more()}
 <section class="panel"><h2>결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">${NOTE} ${AI_NOTE}</p></section>
 ${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}`;
   return pageOf({ title, description, path, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined, keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'] });
+}
+
+/** 포스터형 /tojeong 에 붙이는 것: 검색용 제목·설명, 그리고 화면 아래 내부 링크(144괘·년도별·띠별) */
+export function tojeongPosterExtra() {
+  const yi = yearInfo(TJ_YEAR), w = W();
+  return { title: `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | 핀다AI`,
+    description: `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인 없이 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`,
+    keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'],
+    html: `${CSS}<div class="pz-links"><section><h2>144괘 찾아보기</h2>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>${more()}</div>` };
 }
 
 /* ---------- /tojeong/<년도> ---------- */
@@ -179,4 +191,4 @@ export function tojeongPage(p, { origin, test = false, testKey = '', video = fal
   return { notFound: true };
 }
 /** 사이트맵에 넣을 주소 (괘 상세는 글이 있는 것만) */
-export const tojeongPaths = () => ['/tojeong', '/t/tojeong', ...TJ_YEARS.map(y => `/tojeong/${y}`), ...TTI.map(t => `/tojeong/${TJ_YEAR}/${t.slug}`), ...writtenCodes().map(c => `/tojeong/gwae/${c}`)];
+export const tojeongPaths = () => ['/tojeong', ...TJ_YEARS.map(y => `/tojeong/${y}`), ...TTI.map(t => `/tojeong/${TJ_YEAR}/${t.slug}`), ...writtenCodes().map(c => `/tojeong/gwae/${c}`)];

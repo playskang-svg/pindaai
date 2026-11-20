@@ -276,3 +276,43 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - `node tools/make-ilju-640.mjs` 가 `public/img/ilju/*.webp`(1024², 평균 390KB)에서 `public/img/ilju-640/<id>.webp`(640², q82, 평균 96KB)를 만든다. **캐릭터 그림을 바꾸면 다시 실행한다**(원본이 더 새것인 파일만 다시 만듦).
 - `layout.js` 의 `artImg(c)` 가 `src=640` + `srcset="640 640w, 원본 1024w"` + `sizes` 를 낸다. 쓰는 곳: 도감 상세(preload 도 `imagesrcset`), 리포트 표지, 내 캐릭터 카드, 궁합 초대 그림. `sizes` 를 실제 폭보다 작게 적어(54vw) 3배율 휴대폰도 640 을 받는다.
 - `/img/ilju-640/<id>.webp` 는 파일이 없으면 원본으로 대신 응답한다(`routes.js`).
+
+
+## 8차: 포스터형 상세 · 결제 판 · 분석 중 · 책장 결과 · 인물 24명 (VIDEO2-FLOW 기준)
+
+### 화면 흐름
+1. `/t/<id>`, `/tojeong` : `src/pages/poster.js` 의 `renderPosterPage`. 남색 포스터(위 띠 문구 → 큰 제목 → 원형 사진 → 월계수 배지 2개) → 입력(이름, 성별 토글, 양력/음력/윤달, 시진 선택 + 모름) → 궁금증 → 목차 → 받는 것 → FAQ → 환불·판매자 고지. 하단 고정 바(상품명·가격·CTA).
+2. 입력 뒤 같은 화면 아래에 결과 조각(`posterPreview`, `POST /api/report/preview` 에 `poster:1`): 요약 카드 → 사주표(시·일·월·년, 오행 색) → 오행 원 5개 → 1장 전체(종이 카드) → 잠긴 장 목록 → 결제 판.
+3. 결제 판(`checkoutSheet`): 단품 1 + 묶음 최대 2(BEST 1개). 묶음은 "따로 사면 합계"와 절약액을 같이 보여 준다. 금액 내역, 휴대폰 번호(필수), 동의 2개, 환불·판매자 고지.
+4. 결제 뒤 "리포트 열람하기" → "사주팔자 분석 중" 화면(4단계, 최소 4초, 열람 요청이 끝나야 넘어감) → 책장 결과.
+5. 결과(`renderReport`, `renderTojeongReport`): 표지 + 장마다 한 쪽 + 맺음. 좌우 넘김(스와이프·◀▶·방향키), 목차 이동, 전체 보기 전환. 읽던 쪽은 브라우저에 기억. 인쇄·PDF 는 전체가 나온다.
+
+### 지켜야 할 것
+- 가짜 정가·카운트다운·감수 문구 금지. 묶음 할인은 `teachers.js` 의 `PACKS` 가 "단품 합계 = 실제 단품 가격의 합"이고 "묶음가 < 합계"일 때만 판다(자료의 합계가 실제와 다르면 그 묶음은 빠진다).
+- 목차와 장 수는 실제 리포트에서 가져온다(`report-lib.js` 의 `tocTitles`). 인물 자료(personas.json)의 목차는 만들 수 없는 상품에만 쓴다.
+- 사이트 화면에는 선생님 영상을 쓰지 않는다(`report-view.js` 의 `SITE_VIDEO = false`, `report-routes.js` 의 `hasVideo` 는 항상 false). 파일(public/video/teacher)은 SNS용으로 그대로 둔다.
+
+### 인물·상품
+- `content/personas/personas.json`, `voice-blocks.json` → `node src/ilju/sync-data.mjs` → `src/pages/personas.gen.js`. 기존 9명 + 토정대사는 주소·상품 id 를 그대로 쓰고(인물 id eul = 상품 love 식으로 연결), 신규 13명은 `/t/<인물 id>`.
+- 자녀 상품(dodam·haesol·onsaemi)과 토정 쉬운 말판(hanyang)은 준비 중으로 보이고 주문은 not_ready. `content/blocks/kid.json` 이 생기면 다시 sync 해서 연다.
+- `/t` 는 카테고리 9개에 인물 카드 24장.
+
+### 사진·배경 파일 이름
+| 쓰임 | 파일 | 없을 때 |
+|---|---|---|
+| 기존 11명 사진 | public/img/teacher-photo/<천간 id 또는 tojeong>.webp | 기존 선생님 그림 |
+| 신규 13명 사진 | public/img/persona-photo/<인물 id>.webp | "사진 준비 중" 자리표시 |
+| 포스터 배경 | public/img/poster-bg/<id>.webp | CSS 그라데이션 |
+| 일주 실사 | public/img/ilju-photo/<id>.webp, ilju-photo-640/<id>.webp | 기존 민화 그림 |
+화면은 `/img/p/<id>.webp`, `/img/p-bg/<id>.webp`, `/img/ilju/<id>.webp` 주소만 쓰고 `routes.js` 가 있는 파일을 골라 준다. 사진을 올리면 코드 수정 없이 바뀐다(대신 보여 주던 그림은 10분 캐시).
+일주 실사가 다 올라오면 `node tools/make-ilju-og.mjs --force` 로 OG 카드를 다시 만들고 `ilju.js` 의 OG_VERSION 을 올린다.
+
+### 휴대폰 번호
+- 결제 판에서 받는다(필수, 테스트 주문 제외). 주문의 `data.phone` 에 숫자만 저장하고 페이앱 `recvphone` 으로 넘긴다(`smsuse=n`). 보관 기간이 지나면 생년월일과 함께 지운다. 개인정보처리방침·결제 동의 문구에 반영.
+
+### 자유 질문 횟수(결제 금액 기준)
+19,900원 이하 2 · 29,800원 3 · 39,800원 5 · 49,000~59,900원 7 · 묶음(69,800~99,800)과 올인원 10 · 가족/커플 추가 2 · 토정비결 2. 주문할 때 `data.ask` 에 저장한다. 그 값이 없는 옛 주문은 예전 횟수(3개·올인원 5개)보다 줄지 않는다.
+- 운영 키 점검: /admin 의 "Claude 1문항 점검" 버튼(`POST /api/admin/ask-test`). 실제로 한 번 호출해 모델·토큰 수를 보여 주고 호출 기록만 남긴다.
+
+### 어두운 바탕
+- `public/css/dark.css` 를 모든 화면이 읽는다(`layout.js` 의 `page()` 가 `<html class="dk">`). 종이 카드(.paper, 리포트 본문) 안은 밝은 색 변수로 되돌린다. 연출(report-fx.js, report-premium.css)은 건드리지 않고 dark.css 에서 위치·크기만 맞춘다.

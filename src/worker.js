@@ -6,7 +6,7 @@ import { consultation } from './reading.js';
 import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 import { handleRevamp } from './pages/routes.js';
-import { askStore, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
+import { askStore, adminAskTest, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
 import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
@@ -16,6 +16,9 @@ const SERVE_HOSTS = ['saju.pinda.kr'];
 // 소셜 로그인 키: 붙여넣을 때 섞인 앞뒤 공백·줄바꿈 때문에 카카오 등이 "Bad client credentials"로 거절하지 않도록 정리
 const LOGIN_KEYS = ['KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
   'APPLE_SERVICES_ID', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'];
+// 결제자 자유 질문의 Claude 설정: 모델은 CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5), 그 모델을 못 쓰면 기존 CLAUDE_MODEL. 키는 ANTHROPIC_API_KEY secret
+const aiConf = env => ({ key: env.ANTHROPIC_API_KEY, model: env.CLAUDE_REPORT_MODEL || DEFAULT_REPORT_MODEL, fallbackModel: env.CLAUDE_MODEL || 'claude-opus-5-5',
+  effort: ['low', 'medium', 'high'].includes(env.CLAUDE_REPORT_EFFORT) ? env.CLAUDE_REPORT_EFFORT : 'low', maxTokens: Number(env.CLAUDE_REPORT_MAX_TOKENS) || 4000 });
 const cleanEnv = env => ({ ...env, ...Object.fromEntries(LOGIN_KEYS.filter(k => typeof env[k] === 'string').map(k => [k, env[k].trim()])) });
 function config(rawEnv, url) {
   const env = cleanEnv(rawEnv);
@@ -493,6 +496,7 @@ async function handleApi(c, store, req, url) {
     }
     if (m === 'POST' && p === '/api/admin/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', '', 0) });
     if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
+    if (m === 'POST' && p === '/api/admin/ask-test') return json(200, await adminAskTest({ d1: c.env.DB, ai: aiConf(c.env) }));   // 운영 키로 Claude 1문항 실제 호출(관리자 전용)
     if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
       qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 리포트 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
     return json(404, { error: 'not_found' });
@@ -629,6 +633,7 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
 <h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
 <h2>🧑‍🏫 리포트 추가 질문 · Claude 사용량 <span class="guest">(호출마다 기록, 테스트 호출 포함, 한국 시간 기준)</span></h2><div class="cards" id="qaSum"></div>
+<p style="margin:10px 0"><button class="ghost" id="askTest" type="button">Claude 1문항 점검 (운영 키로 실제 호출 1회)</button> <span class="guest" id="askOut"></span></p>
 <div class="tbl" style="margin-top:10px"><table id="qaModels"></table></div><div class="tbl" style="margin-top:10px"><table id="qaRecent"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
 <h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
@@ -668,6 +673,7 @@ function renderVisitors(){
   table($('#visitors'),['사용자','IP','지역','기기','마지막 화면','처음 들어온 시각','마지막 접속'],list.map(x=>'<tr><td>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
 }
 $('#onlyGuest').onchange=renderVisitors;
+$('#askTest').onclick=async()=>{const o=$('#askOut');o.textContent='호출 중… (10~40초)';try{const r=await fetch('/api/admin/ask-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('성공 · '+j.model+' · 입력 '+j.inTok+' / 출력 '+j.outTok+' 토큰 · '+(j.ms/1000).toFixed(1)+'초 · '+String(j.answer||'').slice(0,160)+'…'):('실패 · '+(j.error||j.stop||'')+(j.status?' ('+j.status+')':''));load()}catch(e){o.textContent='실패 · '+e.message}};
 $('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
   if(r.ok){$('#pw').value='';load()}else $('#err').textContent=(await r.json().catch(()=>({}))).error||'로그인 실패'};
 $('#out').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});location.reload()};
@@ -751,8 +757,7 @@ export default {
         isAdmin: async () => { try { return !!verify(c, cookies(req).pj_admin)?.admin; } catch { return false; } },
         user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
         // 결제자 자유 질문의 Claude 설정: 모델은 CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5), 그 모델을 못 쓰면 기존 CLAUDE_MODEL
-        ai: { key: env.ANTHROPIC_API_KEY, model: env.CLAUDE_REPORT_MODEL || DEFAULT_REPORT_MODEL, fallbackModel: env.CLAUDE_MODEL || 'claude-opus-5-5',
-          effort: ['low', 'medium', 'high'].includes(env.CLAUDE_REPORT_EFFORT) ? env.CLAUDE_REPORT_EFFORT : 'low', maxTokens: Number(env.CLAUDE_REPORT_MAX_TOKENS) || 4000 } };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
+        ai: aiConf(env) };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
       const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng, site });
       if (revamp) return revamp;
     } catch (e) { console.error('[revamp]', e); }

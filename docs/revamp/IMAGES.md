@@ -120,3 +120,13 @@
 - 후처리: ffmpeg(WinGet Gyan.FFmpeg)로 H.264 + AAC 96k, CRF 26, faststart 재인코딩. 클립당 약 450~660KB로 2MB 이하.
 - 소품 움직임: gap 소나무 잎, eul 꽃잎, byeong 햇빛, jeong 등불, mu 구름, gi 바구니 곡식, gyeong 약초, sin 노리개, im 물결, gye 물방울, tojeong 붓끝·책장.
 - 파일: public/video/teacher/<id>.mp4 (gap, eul, byeong, jeong, mu, gi, gyeong, sin, im, gye, tojeong), 원본 assets-src/video/<id>.mp4 (약 4.5~6.8MB).
+
+
+## 실사 선생님 (2026-11-20)
+- 도구: MonoGPT GPT Image 2.6, High, 1024x1024(포스터는 1024x1536 선택 → 실제 출력 880x1184), 1장씩. 프롬프트에 vertical/portrait 단어가 있으면 크기가 자동 변경되는 확인창이 떠서 뺌.
+- 크레딧: 화면에 장당 크레딧이 표시되지 않음(잔여량 '확인 어려움'). 생성 장수만 기록: 선생님 11 + 포스터 11(+버려진 시험 1) + 신규 인물 13 + 일주 60 = 약 96장. 실패("이전 요청 처리 중")는 재시도.
+- 선생님 11: assets-src/photo/<id>.png → public/img/teacher-photo/<id>.webp(1024,q86), teacher-photo-640/<id>.webp. id: eul jeong sin gi gyeong mu im gye gap byeong tojeong
+- 포스터 배경 11: assets-src/poster/<id>.png → public/img/poster-bg/<id>.webp (인물 없음, 선생님 색별)
+- 신규 인물 13(personas.json look): assets-src/photo/persona/<id>.png → public/img/persona-photo(-640)/<id>.webp
+- 일주 60(characters.json 장면·소품·동물): assets-src/photo/ilju/<id>.png → public/img/ilju-photo(-640)/<id>.webp
+- 전부 눈으로 확인(몽타주), 손·얼굴 이상 없음. 기존 그림 파일은 건드리지 않음.

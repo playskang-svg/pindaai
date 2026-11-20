@@ -1,11 +1,11 @@
 // AI 사주 선생님 화면: /t(목록), /t/<id>(상세·무료 미리보기·결제), /t/today(햇살 도령 무료), /report/<주문>(결제 확인·열람·재열람), 웹 리포트(그래프·대운·달력·인쇄용 CSS)
 import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE, artImg } from './layout.js';
 import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherCard, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
 
-const SCRIPT = '/js/pinda-report.js?v=4';
+const SCRIPT = '/js/pinda-report.js?v=5', POSTER_JS = '/js/pinda-poster.js?v=1';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=1', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -16,8 +16,8 @@ export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 
 <li>리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. 결제 전에 내 사주팔자와 오행, 1장 전체, 나머지 장의 제목과 분량을 무료로 보여 드립니다.</li>
 <li><b>'리포트 열람하기'를 눌러 내용을 열기 전에는 전액 환불</b>됩니다.</li>
 <li><b>열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됩니다.</b> 다만 같은 법 제17조 제3항에 해당하는 경우는 예외입니다.</li></ul></div>`;
-const PAYAPP_JS = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js';   // 페이앱 JS 방식 결제창 (휴대폰 번호는 결제창에서 구매자가 페이앱에 직접 입력)
-const PAY_NOTE = '결제는 페이앱(PayApp) 결제창에서 진행돼요. 결제에 필요한 휴대폰 번호는 결제창에서 페이앱에 직접 입력하며, 핀다AI는 저장하지 않아요.';
+const PAYAPP_JS = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js';   // 페이앱 JS 방식 결제창 (휴대폰 번호는 결제 판에서 받아 recvphone 으로 넘긴다)
+const PAY_NOTE = '결제는 페이앱(PayApp) 결제창에서 진행돼요.';
 
 export const REPORT_CSS = `
 .thero{text-align:center;padding:18px 16px 22px}.thero img{width:min(100%,360px);aspect-ratio:1/1;object-fit:cover;border-radius:18px;margin:0 auto 14px;border:1px solid var(--line)}.thero .lead{margin-top:8px}
@@ -69,14 +69,16 @@ export const REPORT_CSS = `
 main{padding:0}.wrap{max-width:none;padding:0}.chap{break-before:page}.sec,.viz,.inner,.tsay,.pt,.cal table{break-inside:avoid}.cover{break-after:avoid;border:0}.dt{flex-wrap:wrap;overflow:visible}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:inherit;text-decoration:none}}
 `;
-const head = `\n<style>${REPORT_CSS}</style>\n<link rel="stylesheet" href="${FX_CSS}">\n<script>window.PINDA_FX={assets:"/img/fx/",assetsList:"${FX_ASSETS}",assetsV:"${FX_ASSETS_V}"}</script>`;
+const head = `\n<style>${REPORT_CSS}</style>\n<link rel="stylesheet" href="${FX_CSS}">\n<script>window.PINDA_FX={assets:"/img/fx/",assetsList:"${FX_ASSETS}",assetsV:"${FX_ASSETS_V}",gate:"off"}</script>`;
 const testBanner = t => t ? '<p class="banner noprint">🧪 테스트 모드: 결제 없이 전체 흐름을 확인합니다. 일반 방문자에게는 결제 버튼이 보이지 않습니다.</p>' : '';
 const tVars = t => { const p = stemOf(t).palette; return `--t-main:${p.main};--t-sub:${p.sub}`; };
 /** 선생님 그림 또는 영상. 영상(public/video/teacher/<id>.mp4)이 있으면 소리 없이 자동 반복하고, 소리는 버튼으로 켠다(pinda-report.js 가 연출 소리 설정과 함께 움직이게 함). 없으면 그림 */
-export const teacherMedia = (t, { video = false, src = teacherImg(t), alt = '', w = 1024, h = 1024, hi = false } = {}) => (video
+// 사이트에서는 선생님 영상을 쓰지 않는다(영상은 SNS 용). video 를 넘겨도 그림만 낸다. 다시 켜려면 SITE_VIDEO 를 true 로
+const SITE_VIDEO = false;
+export const teacherMedia = (t, { video: wantVideo = false, src = teacherImg(t), alt = '', w = 1024, h = 1024, hi = false, video = SITE_VIDEO && wantVideo } = {}) => (video
   ? `<div class="tvid" data-teacher-video><video muted loop playsinline autoplay preload="metadata" poster="${src}" width="${w}" height="${h}" aria-label="${esc(alt)}"><source src="${teacherVideo(t)}?v=${FX_ASSETS_V}" type="video/mp4"></video><button type="button" class="tvid-snd noprint" data-video-sound aria-pressed="false">🔇 소리 켜기</button></div>`
   : `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}"${hi ? ' fetchpriority="high"' : ''}>`);
-export const teacherSay = (t, text) => !text ? '' : `<div class="tsay" style="${tVars(t)}"><img src="${teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy"><div><b>${esc(teacherName(t))} · AI 사주 선생님</b><p>${esc(text)}</p></div></div>`;
+export const teacherSay = (t, text, img = '') => !text ? '' : `<div class="tsay" style="${tVars(t)}"><img src="${img || teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy"><div><b>${esc(teacherName(t))} · AI 사주 선생님</b><p>${esc(text)}</p></div></div>`;
 
 /* ---------- 입력칸 ---------- */
 function personFields(px, legend, hint = '') {
@@ -136,7 +138,7 @@ export function calendar2027(months) {
 /* ---------- 본문 조각 ---------- */
 const paras = t => String(t || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
 // 손님 일주 캐릭터 말투로 쓴 대목(1장·15장, 한마디)은 "당신 안의 ○○이 하는 말" 상자로 넣는다
-function sectionHtml(s, who) {
+export function sectionHtml(s, who) {
   if (s.v && s.v !== '중립') {
     const st = stems.find(x => x.stem === s.v), mine = who?.char && who.char.stem === s.v;
     const label = mine ? `당신 안의 「${esc(who.char.name)}」${s.q ? '의 한마디' : josa(who.char.name, '이', '가').slice(who.char.name.length) + ' 하는 말'}` : `${esc(st?.title || '캐릭터')}의 한마디`;
@@ -162,31 +164,28 @@ ${ask.on ? `<form class="birth noprint" data-ask-form novalidate${ask.left ? '' 
 <p class="basis noprint" data-ask-done${ask.left ? ' hidden' : ''}>질문 ${ask.quota}개를 모두 사용했어요. 위 문답은 리포트와 함께 다시 볼 수 있어요.</p>` : '<p class="basis noprint">지금은 질문을 받을 수 없어요. 잠시 뒤 다시 열어 주세요.</p>'}
 <p class="note">답변은 AI가 작성하는 참고용 풀이예요. 건강·법률·투자에 관한 판단은 전문가와 상의해 주세요. 답변을 만들기 위해 질문과 사주 계산값(생년월일 원문은 제외)이 AI 서비스 제공사 Anthropic(미국)으로 전송되고, 질문과 답변은 이 주문에 저장되어 재열람 기간 동안 다시 볼 수 있어요.</p></section>`;
 }
+/* 결과 화면을 책처럼: 표지·장·맺음을 한 쪽(.pg)씩 넘겨 본다. 넘김·목차·전체 보기는 pinda-poster.js. 스크립트가 없으면 전부 이어서 보인다 */
+export const bookPage = (no, title, html) => `<section class="pg" data-pg data-no="${esc(no)}" data-title="${esc(title)}">${html}</section>`;
+export const bookBar = () => `<nav class="bk-bar noprint" aria-label="책장 넘기기"><div><button type="button" data-bk-toc>☰ 목차</button><button type="button" data-bk-all aria-pressed="false">전체 보기</button><span class="now" data-bk-now></span><button type="button" class="nav" data-bk-prev aria-label="이전 장">◀</button><span class="pos" data-bk-pos></span><button type="button" class="nav" data-bk-next aria-label="다음 장">▶</button></div></nav>
+<div class="bk-toc noprint" data-bk-list hidden><div><h3>목차</h3></div></div>`;
 export { askSection, pageOf, paras, testBanner, tVars };   // 토정비결 화면(tojeong.js)에서 같이 쓴다
 export const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div></section>`;
-const pageOf = o => page({ inlineHead: head, scripts: [SCRIPT, FX], active: '/t', ...o });
+const pageOf = ({ inlineHeadExtra = '', ...o }) => page({ inlineHead: head + inlineHeadExtra, scripts: [SCRIPT, POSTER_JS, FX], active: '/t', ...o });
 
 /* ---------- /t : 선생님 목록 ---------- */
 export function renderTeacherList({ origin = SITE, test } = {}) {
-  const title = 'AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 | 핀다AI', description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 재회, 궁합, 재물, 직업, 평생 사주, 2027 신년운세, 관계, 진로. 로그인 없이 사주팔자와 오행을 무료로 미리 볼 수 있어요.';
+  const cats = byCategory(), n = cats.reduce((k, [, l]) => k + l.length, 0);
+  const title = 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | 핀다AI', description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 1장 전체를 무료로 미리 볼 수 있어요.';
+  const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(t.persona?.title || t.line || t.topic)}</small><i>${t.free ? '무료' : t.soon ? '준비 중' : won(t.price)}</i></span></a>`;
   const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
-<section class="hero"><p class="eyebrow">AI 사주 선생님</p><h1>어떤 고민으로 오셨나요? 선생님을 골라 보세요</h1>
-<p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 이름과 생년월일을 넣으면 사주팔자와 오행은 무료로 바로 볼 수 있어요.</p>
-<div class="cats">${[...TEACHERS, TOJEONG].map(t => `<a href="/t/${t.id}">${esc(t.cat)}</a>`).join('')}</div></section>
-<section><h2>선생님 고르기</h2><div class="tgrid">${[...TEACHERS, TOJEONG].map(teacherCard).join('')}</div></section>
-<section><h2>무료로 먼저 만나 보기</h2><div class="tgrid">${teacherCard(TODAY)}</div><p class="note" style="margin-top:8px">햇살 도령의 오늘의 운세와 내 일주 캐릭터는 로그인하면 무료예요.</p></section>
+<section class="hero"><p class="eyebrow">AI 사주 선생님 ${n}명</p><h1>어떤 고민으로 오셨나요?</h1>
+<p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 이름과 생년월일을 넣으면 사주팔자와 오행, 1장 전체를 무료로 볼 수 있어요.</p>
+<div class="cats">${cats.map(([c], i) => `<a href="#c${i + 1}">${esc(c)}</a>`).join('')}</div></section>
+${cats.map(([c, list], i) => `<section id="c${i + 1}"><h2>${esc(c)}</h2><div class="pgrid">${list.map(card).join('')}</div></section>`).join('')}
 <section class="panel"><h2>${esc(PACKAGE.name)}</h2><p>산 할배의 평생 사주, 뱃사공 도사의 2027 신년, 은장도 아씨의 궁합 리포트를 한 번에 받는 묶음이에요. ${won(PACKAGE.price)} (세 가지를 따로 구매하면 합계 ${won(PACKAGE.listSum)})</p>
 <a class="btn ghost" href="/t/${PACKAGE.id}">올인원 패키지 보기</a></section>
-<section><h2>이렇게 진행돼요</h2><ol class="steps">
-<li><b>선생님 고르기</b><br><small>지금 가장 궁금한 주제의 선생님을 고릅니다.</small></li>
-<li><b>이름·생년월일 입력</b><br><small>양력·음력 모두 되고, 태어난 시간은 몰라도 됩니다.</small></li>
-<li><b>무료 미리보기</b><br><small>내 사주팔자와 오행, 1장 전체, 나머지 장의 제목을 봅니다.</small></li>
-<li><b>결제 후 바로 열람</b><br><small>웹에서 읽고 PDF로 저장할 수 있고, 재열람 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.</small></li></ol></section>
-<section class="panel"><p>${AI_TEACHER}</p><p>${DISCLAIMER} 의료·법률·투자 조언이 아니며, 중요한 결정은 전문가와 상의해 주세요.</p>${refundNotice()}${sellerInfo()}</section>`;
-  return pageOf({ title, description, path: '/t', origin, body, ads: false,
-    keywords: ['AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세'],
-    ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: origin + '/t', inLanguage: 'ko-KR',
-      mainEntity: { '@type': 'ItemList', itemListElement: TEACHERS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${teacherName(t)} · ${t.product}`, url: `${origin}/t/${t.id}` })) } }, breadcrumbLd(origin, [['홈', '/'], ['사주 선생님', '/t']])] });
+<section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">선생님들은 모두 AI로 만든 가상 인물이고 사진도 AI로 만든 이미지예요. 실제 사람이 아닙니다. ${DISCLAIMER}</p></section>`;
+  return pageOf({ title, description, path: '/t', origin, body, ads: false, robots: test ? 'noindex, nofollow' : undefined });
 }
 
 /* ---------- /t/<id> : 선생님 상세 (그림 → 소개 → 이런 분께 → 목차 → 샘플 1장 → 입력 → 미리보기·결제 → 환불·고지 → 다른 선생님) ---------- */
@@ -248,7 +247,7 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   return pageOf({ title: `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | 핀다AI`, description: `${t.line} 로그인하면 무료로 볼 수 있어요.`, path: '/t/today', origin, palette: st.palette, body,
-    scripts: ['/js/pinda-card.js?v=3', SCRIPT, FX], ogImage: `${origin}/img/stem/${st.id}.webp` });
+    scripts: ['/js/pinda-card.js?v=3', SCRIPT, POSTER_JS, FX], ogImage: `${origin}/img/stem/${st.id}.webp` });
 }
 export const todayFragment = ({ open, close, fortune, cardHtml }) => `${teacherSay(TODAY, open)}
 <section class="panel"><h2>오늘의 운세</h2>${fortune}</section>
@@ -275,8 +274,9 @@ ${pv.meta.noHour ? '<p class="note">※ 태어난 시간을 몰라 시주를 빼
   const total = previews.reduce((n, p) => n + p.chars, 0), chapters = previews.reduce((n, p) => n + p.chapters, 0);
   const payForm = !canBuy ? '<p class="basis">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요. 지금은 무료 미리보기까지 볼 수 있습니다.</p>'
     : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate>
+<label class="f"><span>휴대폰 번호 <small>(결제 확인과, 다시 보기 링크를 잃어버렸을 때 본인 확인에만 써요${test ? ' · 테스트는 비워도 됨' : ''})</small></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"></label>
 <label class="chk agree"><input type="checkbox" name="agreeDigital"> <span>[필수] 리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠이며, <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는 청약철회(환불)가 제한</b>된다는 점을 확인했습니다. 열람 전에는 전액 환불됩니다.</span></label>
-<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별 / 목적: 리포트 제공, 결제·환불 처리 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
+<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별, 휴대폰 번호 / 목적: 리포트 제공, 결제 확인·환불 처리, 본인 확인 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
 <button class="btn" type="submit">${test ? '🧪 테스트 주문 (결제 없이 열람)' : `${won(plan.price)} 결제하고 전체 보기`}</button><p class="err" role="alert" hidden></p>${mode === 'js' ? `<p class="hint">${PAY_NOTE}</p>` : ''}</form>`;
   return `${previews.map(one).join('<hr style="border:0;border-top:2px dashed var(--line);margin:26px 0">')}
 <section class="panel" id="pay"><h2>${parent ? '한 사람 추가하고 리포트 받기' : '잠긴 장까지 전체 리포트 받기'}</h2>
@@ -311,27 +311,32 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
 <div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
 <section class="panel">${refundNotice()}${sellerInfo()}</section>`;
   return pageOf({ title: `${plan?.name || '사주 리포트'} 주문 | 핀다AI`, description: '주문하신 사주 리포트를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow',
-    scripts: pay ? [PAYAPP_JS, SCRIPT, FX] : [SCRIPT, FX] });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
+    scripts: pay ? [PAYAPP_JS, SCRIPT, POSTER_JS, FX] : [SCRIPT, POSTER_JS, FX] });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
 }
 
 /** 웹 리포트 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */
-export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, video = false }) {
-  const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c };
-  const title = `${rep.meta.name ? esc(rep.meta.name) + '님의 ' : ''}${esc(rep.title)}`;
+export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
+  const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c }, name = teacherName(t);
+  const plain = `${rep.meta.name ? rep.meta.name + '님의 ' : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
   const img = x => x ? `<img ${artImg(x, null, '(max-width: 700px) 54vw, 400px')} alt="${esc(x.name)} (${x.ko}일주 캐릭터 그림)" width="1024" height="1024">` : '';
-  const body = `${testBanner(test)}<article class="report"><header class="cover">${cb ? `<div class="duo">${img(c)}${img(cb)}</div>` : img(c)}
-<p class="eyebrow">${esc(teacherName(t))} · AI 사주 선생님</p><h1>${title}</h1>
+  const body = `${testBanner(test)}<div class="bk" data-book style="${tVars(t)}">
+<header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
+<article class="report">
+${bookPage('표지', plain, `<header class="cover">${cb ? `<div class="duo">${img(c)}${img(cb)}</div>` : img(c)}
+<p class="eyebrow">${esc(name)} · AI 사주 선생님</p><h1>${title}</h1>
 <p class="nick" style="margin:8px 0 0">${esc(rep.meta.ilju)}일주 「${esc(rep.meta.character)}」${rep.meta.partner ? ` × ${esc(rep.meta.partner.ilju)}일주 「${esc(rep.meta.partner.character)}」` : ''}<br>모두 ${rep.chapters.length}장 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
-${video ? `<div class="tscene noprint">${teacherMedia(t, { video, alt: `${teacherName(t)} (AI 사주 선생님 영상)` })}</div>` : ''}${teacherSay(t, rep.voice.open)}
+${say(rep.voice.open)}
 <nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
-${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}
-${rep.chapters.map(ch => (rep.voice.between[ch.no] ? teacherSay(t, rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : '')).join('\n')}
-${teacherSay(t, rep.voice.close)}
-<p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(teacherName(t), '은', '는'))} AI 사주 선생님(가상 캐릭터)이고, 이 리포트는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © 핀다AI saju.pinda.kr</p></article>
-<div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
+${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}`)}
+${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''))).join('\n')}
+${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
+<p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(name, '은', '는'))} AI 사주 선생님(가상 인물)이고, 이 리포트는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © 핀다AI saju.pinda.kr</p>`)}
+</article>
+${bookBar()}</div>
+<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요. 휴대폰은 인쇄 미리보기에서 공유 → 파일에 저장.</p>
 ${askSection(t, ask)}
-<div class="noprint" style="margin-top:26px">${otherTeachers(t.up, '다음으로 이런 선생님은 어떠세요')}</div>`;
+${t.up?.length ? `<div class="noprint" style="margin-top:26px">${otherTeachers(t.up, '다음으로 이런 선생님은 어떠세요')}</div>` : ''}</div>`;
   return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: c?.palette, body, robots: 'noindex, nofollow' });
 }
 

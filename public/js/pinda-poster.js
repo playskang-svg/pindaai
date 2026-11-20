@@ -1,0 +1,130 @@
+/* 핀다AI 포스터형 화면 동작 (docs/revamp/VIDEO2-FLOW.md)
+   · 인물 상세(/t/<id>, /tojeong): 하단 고정 바, 태어난 시간(시진) 고르기, 결제 판(상품 고르기·결제 금액·상대 정보)
+   · 주문 화면: "리포트 열람하기" 뒤의 분석 중 화면 (window.PindaAnalyze, pinda-report.js 가 부른다)
+   · 결과: 책장 넘김(◀ ▶·밀어 넘기기·방향키) + 목차 + 전체 보기
+   주문·결제·열람 요청 자체는 pinda-report.js 가 한다. 이 파일이 없어도 글은 전부 보인다. */
+(function () {
+  'use strict';
+  var D = document, R = D.documentElement;
+  var $ = function (s, r) { return (r || D).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || D).querySelectorAll(s)); };
+  var won = function (n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; };
+  function store(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+
+  /* ---------- 태어난 시간: 저장해 둔 시각(HH:MM)을 시진 선택값으로 ---------- */
+  function sijinOf(hhmm) {
+    if (!hhmm) return '';
+    var p = String(hhmm).split(':'), m = (+p[0] || 0) * 60 + (+p[1] || 0);
+    if (m >= 1410) return '23:45';                       // 23:30 이후는 밤 자시
+    var h = Math.floor((m + 30) / 120) * 2;               // 01:30~03:29 → 2(축시) …
+    return (h < 10 ? '0' : '') + h + ':30';
+  }
+  var saved = store('pinda_birth');
+  $$('select[data-sijin]').forEach(function (sel) { sel.value = sel.name === 'a_time' && saved ? sijinOf(saved.time) : ''; if (sel.selectedIndex < 0) sel.selectedIndex = 0; });
+  D.addEventListener('input', function (ev) {   // 휴대폰 번호에 줄표 넣기
+    var el = ev.target; if (!el || el.name !== 'phone') return;
+    var d = el.value.replace(/\D/g, '').slice(0, 11); el.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  });
+
+  /* ---------- 하단 고정 바 + 결제 판 ---------- */
+  var bar = $('[data-pz-bar]');
+  if (bar) {
+    R.classList.add('has-bar');
+    var cta = $('[data-pz-cta]', bar), ck = null;
+    var openCk = function () { if (!ck) return; ck.hidden = false; R.style.overflow = 'hidden'; ck.scrollTop = 0; try { history.pushState({ ck: 1 }, ''); } catch (e) {} };
+    var closeCk = function () { if (!ck || ck.hidden) return; ck.hidden = true; R.style.overflow = ''; };
+    window.addEventListener('popstate', closeCk);
+    cta.addEventListener('click', function () {
+      if (ck) return openCk();
+      var st = $('#start'); if (!st) return;
+      st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var first = $('input[name=a_name]', st); if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 450);
+    });
+    D.addEventListener('click', function (ev) { if (ev.target.closest('[data-ck-close]')) { closeCk(); try { if (history.state && history.state.ck) history.back(); } catch (e) {} } });
+    D.addEventListener('pinda:preview', function () {   // 입력 뒤 결과가 붙었다 → 바의 버튼은 결제 판을 연다
+      var res = $('[data-poster-ready]'); ck = $('#checkout');
+      if (!res || !ck) { ck = null; return; }
+      cta.textContent = res.dataset.buy === '1' ? '전체 리포트 받기' : '전체 보기 안내';
+      $$('select[data-sijin]', ck).forEach(function (sel) { sel.selectedIndex = 0; });
+      var form = $('form[data-report-order]', ck); if (!form) return;
+      var sum = $('[data-ck-sum]', ck), off = $('[data-ck-off]', ck), tot = $('[data-ck-total]', ck), btn = $('[data-ck-btn]', ck), pbox = $('[data-ck-partner]', ck);
+      var sync = function () {
+        var r = $('input[name=plan]:checked', form); if (!r) return;
+        var price = +r.dataset.price, list = +r.dataset.sum;
+        sum.textContent = won(list); off.textContent = '-' + won(list - price); tot.textContent = won(price); if (btn) btn.textContent = won(price);
+        if (pbox) pbox.hidden = r.dataset.partner !== '1';
+      };
+      form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); });
+      sync();
+    });
+  }
+
+  /* ---------- 분석 중: 실제 생성(열람 요청)이 끝나고, 최소 4초가 지나야 넘어간다 ---------- */
+  var STEPS = [['만세력 계산', '태어난 해·달·날·시를 간지로 바꾸고 있어요'], ['오행 분석', '여덟 글자의 오행과 십신 균형을 살피고 있어요'], ['대운 흐름', '10년 단위 대운과 2027년의 흐름을 겹쳐 보고 있어요'], ['리포트 작성', '선생님이 풀이를 한 장씩 엮고 있어요']];
+  window.PindaAnalyze = function (promise) {
+    return new Promise(function (ok, fail) {
+      var done = null, err = null; promise.then(function (j) { done = j; }, function (e) { err = e; });
+      var fx = window.PindaFX, wait0 = fx && fx.calm && !fx.calm() && $('.fx-unseal') ? 2300 : 0;   // 봉인 해제 연출이 떠 있으면 끝난 뒤에
+      setTimeout(function () {
+        var el = D.createElement('div'); el.className = 'anz'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        el.innerHTML = '<div><h2>사주팔자 분석 중…</h2><p data-t></p><div class="anz-bar"><i></i></div><b data-p>0%</b><ol>' + STEPS.map(function (s) { return '<li>' + s[0] + '</li>'; }).join('') + '</ol></div>';
+        D.body.appendChild(el);
+        var txt = $('[data-t]', el), barI = $('.anz-bar i', el), pct = $('[data-p]', el), lis = $$('li', el), t0 = Date.now(), i = 0;
+        var set = function (n, p) { txt.innerHTML = '<b style="color:#fff;font-size:16px">' + STEPS[n][0] + '</b><br>' + STEPS[n][1]; barI.style.width = p + '%'; pct.textContent = p + '%'; lis.forEach(function (li, k) { li.classList.toggle('on', k < n); }); };
+        (function tick() {
+          if (err) { el.remove(); return fail(err); }
+          if (i < 3) { set(i, [12, 38, 62][i]); i++; return setTimeout(tick, 1050); }
+          set(3, done ? 92 : 80);
+          if (done && Date.now() - t0 >= 4000) { barI.style.width = '100%'; pct.textContent = '100%'; lis.forEach(function (li) { li.classList.add('on'); }); if (fx && fx.sound) try { fx.sound('chime'); } catch (e) {} return setTimeout(function () { ok(done); }, 500); }
+          setTimeout(tick, 160);
+        })();
+      }, wait0);
+    });
+  };
+
+  /* ---------- 결과: 책장 넘김 ---------- */
+  var bk = $('[data-book]');
+  if (bk) {
+    var pgs = $$('[data-pg]', bk), last = pgs.length - 1, cur = 0, KEY = 'pinda_bk:' + location.pathname;
+    var noEl = $('[data-bk-no]', bk), ttl = $('[data-bk-title]', bk), pos = $('[data-bk-pos]', bk), nowEl = $('[data-bk-now]', bk), prev = $('[data-bk-prev]', bk), next = $('[data-bk-next]', bk), allBtn = $('[data-bk-all]', bk), list = $('[data-bk-list]', bk);
+    var isAll = function () { return R.classList.contains('bk-all'); };
+    var show = function (i, dir, keep) {
+      i = Math.max(0, Math.min(last, i));
+      pgs.forEach(function (p, k) { p.classList.toggle('is-on', k === i); });
+      pgs[i].style.setProperty('--pgx', (dir < 0 ? -18 : 18) + 'px');
+      cur = i; noEl.textContent = pgs[i].dataset.no; ttl.textContent = pgs[i].dataset.title; pos.textContent = (i + 1) + ' / ' + pgs.length; nowEl.textContent = pgs[i].dataset.no + ' · ' + pgs[i].dataset.title;
+      prev.disabled = i === 0; next.disabled = i === last; R.classList.toggle('bk-last', i === last);
+      try { sessionStorage.setItem(KEY, String(i)); } catch (e) {}
+      if (!keep && !isAll()) window.scrollTo(0, Math.max(0, bk.getBoundingClientRect().top + window.pageYOffset - 64));
+    };
+    var go = function (i, dir) { if (isAll()) { pgs[Math.max(0, Math.min(last, i))].scrollIntoView({ behavior: 'smooth', block: 'start' }); } else show(i, dir); };
+    var pageOf = function (el) { for (var k = 0; k < pgs.length; k++) if (pgs[k].contains(el)) return k; return -1; };
+    R.classList.add('bk-on');
+    list.firstElementChild.insertAdjacentHTML('beforeend', pgs.map(function (p, k) { return '<button type="button" data-i="' + k + '"><small>' + p.dataset.no + '</small>' + p.dataset.title.replace(/</g, '&lt;') + '</button>'; }).join(''));
+    prev.addEventListener('click', function () { show(cur - 1, -1); });
+    next.addEventListener('click', function () { show(cur + 1, 1); });
+    $('[data-bk-toc]', bk).addEventListener('click', function () { $$('button', list).forEach(function (b) { b.classList.toggle('on', +b.dataset.i === cur); }); list.hidden = false; });
+    list.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-i]'); list.hidden = true; if (b) go(+b.dataset.i, 1); });
+    allBtn.addEventListener('click', function () {
+      var on = !isAll(); R.classList.toggle('bk-all', on); allBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); allBtn.textContent = on ? '책장으로 보기' : '전체 보기';
+      try { localStorage.setItem('pinda_bk_mode', on ? 'all' : 'book'); } catch (e) {}
+      if (on) { noEl.textContent = '전체 보기'; ttl.textContent = pgs[0].dataset.title; nowEl.textContent = '전체를 이어서 보는 중'; } else show(cur, 1);
+    });
+    bk.addEventListener('click', function (ev) {   // 본문 안의 장 링크(#c3) → 그 장이 든 쪽으로
+      var a = ev.target.closest('a[href^="#"]'); if (!a) return;
+      var t = D.getElementById(a.getAttribute('href').slice(1)), k = t ? pageOf(t) : -1; if (k < 0) return;
+      if (!isAll()) { ev.preventDefault(); show(k, k < cur ? -1 : 1); }
+    });
+    D.addEventListener('keydown', function (ev) { if (isAll() || /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''))) return; if (ev.key === 'ArrowRight') show(cur + 1, 1); else if (ev.key === 'ArrowLeft') show(cur - 1, -1); });
+    var sx = 0, sy = 0, st = 0;
+    bk.addEventListener('touchstart', function (ev) { var t = ev.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = ev.target.closest('.dt,.tjwrap,.cal,table,textarea,.fx-map') ? 0 : Date.now(); }, { passive: true });
+    bk.addEventListener('touchend', function (ev) {
+      if (!st || isAll()) return; var t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st < 700 && Math.abs(dx) > 70 && Math.abs(dy) < 50) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, { passive: true });
+    var start = 0; try { start = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+    if (location.hash) { var h = D.getElementById(location.hash.slice(1)), hk = h ? pageOf(h) : -1; if (hk >= 0) start = hk; }
+    show(start, 1, true);
+    var mode = null; try { mode = localStorage.getItem('pinda_bk_mode'); } catch (e) {}
+    if (mode === 'all') allBtn.click();
+  }
+})();

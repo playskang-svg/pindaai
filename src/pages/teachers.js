@@ -1,6 +1,7 @@
 // AI 사주 선생님 목록 (docs/revamp/TEACHERS.md). 천간 10 캐릭터의 그림·말투를 선생님으로 쓴다.
 // 선생님은 모두 "AI 사주 선생님(가상 캐릭터)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
 import { stems } from '../ilju/data.js';
+import PGEN from './personas.gen.js';
 import { esc, paletteStyle, stemSrc, IMG_V } from './layout.js';
 
 // compose: 리포트 장 구성. L=평생 리포트의 장 번호, Y=2027 리포트 전체, A=2027 분야별 장에서 한 분야만, G=궁합 리포트 전체
@@ -59,21 +60,74 @@ export const TOJEONG = { id: 'tojeong', cat: '토정비결', topic: '2027 토정
       do: ['괘의 모양을 먼저 일러 주고 흐름을 짚는다', '달(月)과 철에 빗대어 말한다', '할 수 있는 처방 한두 가지로 맺는다'], dont: ['길흉을 단정하거나 겁을 주지 않는다', '실존 인물 토정 이지함 본인이라고 말하지 않는다', '요즘 말투(~해요)를 섞지 않는다'] } } };
 export const PACKAGE = { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 };
 export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 19800 };
+/* ---------- 인물 라인업 (content/personas/personas.json → personas.gen.js, docs/revamp/PERSONAS.md) ----------
+   기존 선생님 11명(천간 10 + 토정대사)은 지금 상품·주소(/t/love 등)를 그대로 쓰고 문구(띠·제목·배지·궁금증·목차·묶음)만 인물 자료에서 가져온다.
+   신규 13명은 인물 id 가 곧 상품 id·주소(/t/dongbaek 등)이고, 장 구성은 product.chapters(ch1 · y27.5 · gh.3 …)를 report-lib.js 가 엔진 장으로 엮는다. */
+const PDATA = JSON.parse(PGEN.json), P_BY = Object.fromEntries(PDATA.personas.map(p => [p.id, p]));
+export const PERSONA_CATS = PDATA.categories;
+const STEM_ID = { 갑: 'gap', 을: 'eul', 병: 'byeong', 정: 'jeong', 무: 'mu', 기: 'gi', 경: 'gyeong', 신: 'sin', 임: 'im', 계: 'gye' };
+for (const t of [...TEACHERS, TODAY]) t.persona = P_BY[STEM_ID[t.stem]] || null;
+TOJEONG.persona = P_BY.tojeong || null;
+const CAT_PAL = { 연애: ['#b9566f', '#fbe9ec', '#e58fa5'], 궁합: ['#8c4a6e', '#f6e6ef', '#c8553d'], 재회: ['#a0522d', '#fbeee0', '#d9824b'], 재물: ['#7a6a2b', '#f4efd9', '#b98a3e'], 직업: ['#3b5f8a', '#e4edf7', '#5b86b8'],
+  평생: ['#5a5146', '#efe9df', '#8a7a66'], '2027 신년': ['#1f5f8f', '#e1eef7', '#3a8bc0'], 토정비결: ['#8A6A3B', '#F6EEDD', '#B5462F'], 자녀: ['#3f8f5f', '#e6f3ea', '#6fb58a'] };
+// 본문이 아직 없어 팔지 않는 상품: 자녀 3종(content/blocks/kid.json 이 생길 때까지), 토정비결 쉬운 말판(한양 서생: 괘 글의 쉬운 말판이 따로 없음)
+// 자녀 글(content/blocks/kid.json)은 도착했지만 리포트 조립(일간·십신·오행·부모와 아이 오행 짝으로 글 고르기, 부모 정보 입력)이 아직 없다. 그 코드가 들어오면 true 로 바꾼다
+const KID_COMPOSER = false;
+const NOT_READY = new Set(['hanyang']);
+const cleanDesc = d => String(d).replace(/\s*\([^)]*\)/g, '').replace(/\s*\+.*$/, '').trim();   // "궁합 리포트(12장) + …" → "궁합 리포트"
+export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { const c = CAT_PAL[p.category] || CAT_PAL.평생; return { id: p.id, persona: p, isNew: true, cat: p.category, topic: cleanDesc(p.product.desc), product: cleanDesc(p.product.desc), price: p.price, line: p.concept,
+  base: p.product.base, chapters: p.product.chapters, soon: p.product.base === 'child' ? !(PDATA.kidReady && KID_COMPOSER) : NOT_READY.has(p.id), up: [],
+  self: { id: p.id, stem: p.id, title: p.name, img: `/img/p/${p.id}.webp`, thumb: `/img/p/${p.id}.webp`, palette: { main: c[0], sub: c[1], accent: c[2] }, voice: { ending: '', tone: p.voice?.rule || '', samples: p.voice?.samples || [], do: [], dont: [] } } }; });
+/** 인물의 말투 블록(신규 인물: voice-blocks.json). { story, open[], between[], close[] } */
+export const personaVoice = id => PDATA.voice[id] || null;
+export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
+export const teacherName = t => stemOf(t).title;
+export const SELLERS = [...TEACHERS, ...NEW_TEACHERS, TOJEONG];   // 유료 단품을 가진 인물 전부(23명)
+export const personaId = t => t.persona?.id || t.id;               // 인물 id (기존 선생님은 천간 id: love → eul)
+const T_BY_PID = Object.fromEntries([...SELLERS, TODAY].map(t => [personaId(t), t]));
+export const teacherByPersona = id => T_BY_PID[id] || null;
+for (const t of NEW_TEACHERS) t.up = [...new Set((t.persona.packages || []).flatMap(k => k.members).filter(m => m !== t.id).map(m => T_BY_PID[m]?.id).filter(Boolean))].slice(0, 2);
+/** 카테고리별 인물 목록(무료 햇살 도령 포함): [[카테고리, [인물…]], …] */
+export const byCategory = () => PERSONA_CATS.map(c => [c, PDATA.personas.filter(p => p.category === c).map(p => T_BY_PID[p.id]).filter(Boolean)]);
+/** 상대(두 번째 사람)의 생년월일이 필요한 상품: 궁합 계열 */
+export const needsPartnerProduct = id => id === 'gunghap' || NEW_TEACHERS.some(t => t.id === id && t.chapters.some(c => c.startsWith('gh.')));
+
+/* ---------- 묶음 상품: 인물 자료의 packages. 값은 단품 합계에서 실제로 깎은 금액이고 화면에는 합계(listSum)를 근거로 보여 준다. 가짜 정가는 없다 ----------
+   구성원이 모두 판매 중이고, 적힌 합계가 실제 단품 합과 같을 때만 상품으로 만든다. 구성이 올인원(평생 + 2027 + 궁합)과 같으면 올인원을 그대로 쓴다. */
+export const shortProduct = id => { const t = SELLERS.find(x => x.id === id); return t === TOJEONG ? '토정비결' : t.product.replace(/\s*리포트.*$/, ''); };
+const setKey = x => [...x].sort().join('-');
+function packPlan(k) {
+  const ts = (k.members || []).map(m => T_BY_PID[m]);
+  if (ts.length < 2 || ts.some(t => !t || t.soon || t.free)) return null;
+  const includes = ts.map(t => t.id), listSum = ts.reduce((n, t) => n + t.price, 0);
+  if (setKey(includes) === setKey(PACKAGE.includes)) return { id: PACKAGE.id, name: PACKAGE.name, price: PACKAGE.price, includes: PACKAGE.includes, listSum: PACKAGE.listSum };
+  if (listSum !== k.listSum || !(k.price < listSum)) return null;
+  return { id: 'pk-' + setKey(includes), name: `${ts.map(teacherName).join(' + ')} 묶음`, price: k.price, includes, listSum };
+}
+/** 그 인물의 결제 화면에 보여 줄 묶음(보통 2개) */
+export const packsOf = t => (t.persona?.packages || []).map(packPlan).filter(Boolean);
+export const PACKS = (() => { const m = new Map(); for (const t of SELLERS) for (const p of packsOf(t)) if (p.id !== PACKAGE.id && !m.has(p.id)) m.set(p.id, p); return [...m.values()]; })();
+/** 묶음 상품에 든 리포트 목록 (묶음이 아니면 null) */
+export const planIncludes = id => (id === PACKAGE.id ? PACKAGE.includes : PACKS.find(p => p.id === id)?.includes || null);
 // worker.js 의 PLANS 에 그대로 들어가는 판매 상품 (kind:'report')
 export const REPORT_PLANS = [
   ...TEACHERS.map(t => ({ id: t.id, kind: 'report', name: t.product, price: t.price, teacher: t.stem })),
   { id: PACKAGE.id, kind: 'report', name: PACKAGE.name, price: PACKAGE.price, includes: PACKAGE.includes, listSum: PACKAGE.listSum },
   { id: ADDON.id, kind: 'report', name: ADDON.name, price: ADDON.price },
   { id: TOJEONG.id, kind: 'report', name: TOJEONG.product, price: TOJEONG.price },
+  ...NEW_TEACHERS.map(t => ({ id: t.id, kind: 'report', name: `${teacherName(t)}의 ${t.product}`, price: t.price, soon: t.soon || undefined })),
+  ...PACKS.map(p => ({ id: p.id, kind: 'report', name: p.name, price: p.price, includes: p.includes, listSum: p.listSum })),
 ];
+export const planPrice = id => REPORT_PLANS.find(p => p.id === id)?.price || 0;
 export const CATEGORIES = [...TEACHERS, TOJEONG].map(t => [t.cat, t.id]);
 
-const ALL = [...TEACHERS, TODAY, TOJEONG];
-export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
-export const teacherName = t => stemOf(t).title;
+const ALL = [...TEACHERS, TODAY, TOJEONG, ...NEW_TEACHERS];
 export const teacherImg = t => (t.self ? `${t.self.img}?v=${IMG_V}` : `/img/stem/${stemOf(t).id}.webp?v=${IMG_V}`);
-// 선생님 영상(소리 포함 5초 반복): public/video/teacher/<천간 id | tojeong>.mp4 가 있을 때만 화면에서 쓴다(있는지는 report-routes.js 가 확인)
-export const teacherVideo = t => `/video/teacher/${stemOf(t).id}.mp4`;
+// 실사 인물 사진·포스터 배경: Worker 가 /img/p/<인물 id>.webp 에서 사진(teacher-photo·persona-photo)을 찾아 주고, 없으면 기존 그림이나 자리표시로 대신한다(routes.js)
+export const teacherPhoto = t => `/img/p/${personaId(t)}.webp?v=${IMG_V}`;
+export const teacherPhotoS = t => `/img/p-640/${personaId(t)}.webp?v=${IMG_V}`;   // 목록 카드·말풍선 얼굴용 640 사진(없으면 큰 사진)
+export const teacherBg = t => `/img/p-bg/${personaId(t)}.webp?v=${IMG_V}`;
+export const teacherVideo = t => `/video/teacher/${personaId(t)}.mp4`;   // 지금은 사이트에서 쓰지 않는다(영상은 SNS 용, report-routes.js 의 SITE_VIDEO)
 export const teacherThumb = t => (t.self ? `${t.self.thumb}?v=${IMG_V}` : stemSrc(stemOf(t)));
 // 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(꽃 아씨) 어느 것으로도 찾음
 export function findTeacher(key) {
@@ -84,7 +138,7 @@ export function findTeacher(key) {
 export const won = n => Number(n).toLocaleString('ko-KR') + '원';
 
 /** 선생님 카드 (홈·목록·업셀·도감 연결에 공통) */
-export const teacherCard = t => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
+export const teacherCard = t => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
 <span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(t.topic)}</small><i>${t.free ? '무료' : won(t.price)}</i></span></a>`;
 /** "관련 선생님" 묶음 (캐릭터 카드·도감·궁합 초대 결과 아래) */
 export const teacherLinks = (ids, title = '더 깊이 보고 싶다면, AI 사주 선생님') => `<div class="tlinks"><h3>${esc(title)}</h3><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div>

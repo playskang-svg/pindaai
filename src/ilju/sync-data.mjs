@@ -154,3 +154,21 @@ if (!process.argv.includes('--no-home')) {
     console.log('[ilju] public/index.html (새 홈 정적 사본) 갱신');
   } catch (e) { console.log('[ilju] public/index.html 은 갱신하지 못함: ' + e.message); }
 }
+
+// 인물 라인업(content/personas/personas.json)과 신규 인물 말투(voice-blocks.json) → src/pages/personas.gen.js
+{
+  const pdir = path.join(ROOT, 'content', 'personas');
+  const pj = JSON.parse(await fs.readFile(path.join(pdir, 'personas.json'), 'utf8'));
+  const voice = {};
+  try {
+    for (const b of JSON.parse(await fs.readFile(path.join(pdir, 'voice-blocks.json'), 'utf8')).blocks || []) {
+      const [, id, kind] = String(b.key || '').split('.'); if (!id || !b.text) continue;
+      const v = (voice[id] ||= { story: '', open: [], between: [], close: [] });
+      if (kind === 'story') v.story = b.text; else if (v[kind]) v[kind].push(b.text);
+    }
+  } catch (e) { console.log('[personas] voice-blocks.json 을 읽지 못함: ' + e.message); }
+  let kid = 0; try { kid = (JSON.parse(await fs.readFile(path.join(ROOT, 'content', 'blocks', 'kid.json'), 'utf8')).blocks || []).length; } catch {}
+  const out = JSON.stringify({ categories: pj.categories, kidReady: kid >= 158, voice, personas: pj.personas.map(({ look, ...p }) => p) });
+  await fs.writeFile(path.join(ROOT, 'src', 'pages', 'personas.gen.js'), '// 자동 생성 파일입니다. content/personas 를 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${pj.personas.length}, json: ${JSON.stringify(out)} };\n`);
+  console.log(`[personas] 인물 ${pj.personas.length}명, 말투 ${Object.keys(voice).length}명, 자녀 블록 ${kid}/158 → src/pages/personas.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
+}

@@ -15,6 +15,8 @@
     login_required: '로그인이 필요해요. 페이지를 새로고침한 뒤 로그인해 주세요.',
     too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
     not_ready: '이 괘의 전체 풀이는 준비 중이에요. 준비되면 바로 볼 수 있어요.',
+    phone_required: '휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)',
+    invalid_partner_birth: '상대의 생년월일을 다시 확인해 주세요.',
     empty: '질문을 적어 주세요.',
     too_long: '질문은 300자까지 쓸 수 있어요. 조금 줄여 주세요.',
     no_left: '이 주문의 질문을 모두 사용했어요.',
@@ -27,7 +29,7 @@
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
 
   /* ---------- 페이앱 결제창 (JS 방식) ----------
-     결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호(recvphone)는 비워 보내고 구매자가 결제창에서 직접 입력한다. */
+     결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호(recvphone)는 결제 판에서 받은 번호를 서버가 넣어 준다. */
   var PAYAPP_SRC = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js', PAY_WIN = 'PayAppWindow', payLoading = null;
   function loadPayApp() {
     if (window.PayApp) return Promise.resolve();
@@ -84,7 +86,7 @@
 
   /* ---------- 무료 미리보기 ---------- */
   document.querySelectorAll('form[data-report-form]').forEach(function (form) {
-    var result = form.parentElement.querySelector('[data-report-result]') || form.nextElementSibling, btn = form.querySelector('button[type=submit]');
+    var result = form.parentElement.querySelector('[data-report-result]') || form.nextElementSibling || document.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
     var hasB = !!form.elements['b_date'], isAddon = !!form.dataset.parent;
     wirePerson(form, 'a_', isAddon ? null : store(KEY)); if (hasB) wirePerson(form, 'b_', null);
     form.addEventListener('submit', async function (ev) {
@@ -94,10 +96,11 @@
       if (bad) return showErr(form, bad);
       var label = btn.textContent; btn.disabled = true; btn.textContent = '만세력 계산 중…';
       try {
-        payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined };
+        payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined, poster: form.dataset.poster || undefined };
         var j = await api('POST', '/api/report/preview', payload);
         if (!isAddon) remember(a);
         result.innerHTML = j.html; result.hidden = false;
+        document.dispatchEvent(new CustomEvent('pinda:preview', { detail: { poster: !!j.poster } }));   // 포스터 화면(pinda-poster.js)이 하단 바·결제 판을 준비한다
         if (result.querySelector('form[data-report-order][data-mode=js]')) loadPayApp().catch(function () {});   // 결제 버튼을 누르기 전에 미리 불러 둠
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) { showErr(form, e.message); }
@@ -110,13 +113,18 @@
     var form = ev.target.closest && ev.target.closest('form[data-report-order]'); if (!form) return;
     ev.preventDefault(); showErr(form, '');
     if (!payload) return showErr(form, '미리보기를 먼저 만들어 주세요.');
+    // 결제 판: 고른 상품(단품·묶음), 휴대폰 번호, 묶음에 궁합이 들어 있으면 상대 정보
+    var sel = form.elements.plan, planId = (sel && sel.value) || payload.plan, phEl = form.elements.phone, phone = phEl ? phEl.value.trim() : '';
+    var pbox = form.querySelector('[data-ck-partner]'), partner = payload.partner;
+    if (pbox && !pbox.hidden) { partner = person(form, 'b_'); var badB = checkDate(partner.date, '상대 '); if (badB) return showErr(form, badB); }
+    if (phEl && (phEl.required || phone) && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) { phEl.focus(); return showErr(form, ERR.phone_required); }
     if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
     var btn = form.querySelector('button[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
     // 결제창은 버튼을 누른 그 순간에 열어야 팝업 차단에 걸리지 않는다. 빈 창을 먼저 열고, 주문이 만들어지면 그 창에 페이앱 결제창을 띄운다.
     var pre = null;
     if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
     try {
-      var body = Object.assign({}, payload, { agreeDigital: true, agreeTerms: true });
+      var body = Object.assign({}, payload, { plan: planId, partner: partner, phone: phone, agreeDigital: true, agreeTerms: true });
       var j = await api('POST', '/api/report/order', body);
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
       if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)
@@ -209,7 +217,7 @@
     if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); toast('링크를 복사했어요'); } catch (e) { prompt('아래 링크를 복사해 보관해 주세요', copy.dataset.copy); } return; }
     if (!open) return;
     var err = open.parentElement.querySelector('.err'); open.disabled = true;
-    try { var j = await api('POST', '/api/report/open', { id: open.dataset.id, k: open.dataset.k }); location.href = j.url; }
+    try { var req = api('POST', '/api/report/open', { id: open.dataset.id, k: open.dataset.k }); var j = window.PindaAnalyze ? await window.PindaAnalyze(req) : await req; location.href = j.url; }   // 분석 중 화면(pinda-poster.js): 실제 생성이 끝나고 최소 4초 뒤에 넘어간다
     catch (e) { if (err) { err.textContent = e.message; err.hidden = false; } open.disabled = false; }
   });
   var wait = document.querySelector('[data-report-wait]');

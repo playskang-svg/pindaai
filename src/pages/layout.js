@@ -9,6 +9,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
+export const DARK_V = 1;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -163,15 +164,15 @@ ${nick ? '<label class="f"><span>별명 <small>(선택, 상대에게 보여요 �
 </form><div data-pinda-result aria-live="polite"></div>`;
 }
 
-export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '' }) {
+export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '', htmlClass = 'dk', themeColor = '#0b1530' }) {
   const url = canonical || origin + (path || '/');
   const img = ogImage || `${origin}/og.png?v=20261023b`;
   return `<!doctype html>
-<html lang="ko">
+<html lang="ko"${htmlClass ? ` class="${htmlClass}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6efe1">
+<meta name="theme-color" content="${themeColor}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">\n` : ''}<meta name="robots" content="${robots || 'index, follow, max-image-preview:large, max-snippet:-1'}">
@@ -193,7 +194,8 @@ ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(img)}">
 ${ld.map(jsonLd).join('\n')}
-<style>${CSS}</style>${inlineHead}
+<style>${CSS}</style>
+<link rel="stylesheet" href="/css/dark.css?v=${DARK_V}">${inlineHead}
 ${ads && ADS ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4030620718116834" crossorigin="anonymous"></script>' : ''}
 </head>
 <body${palette ? ` style="${paletteStyle(palette)}"` : ''}>
