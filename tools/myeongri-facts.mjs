@@ -205,10 +205,11 @@ export function claimsOf(sent, ctx) {
   }
   // B. 본기·여기·중기  (예: 축의 본기는 기토, 본기 己, 계수가 본기로)
   for (const m of sent.matchAll(/(본기|여기|중기)/g)) {
+    if (m[1] === '여기' && /^여기에|여기에 (들어|있어|놓여|더해)|여기에\s[^.]{0,6}(이|가)\s/.test(sent.slice(m.index)) && !/여기에 (해당|놓여 기운)/.test(sent.slice(m.index))) continue;
     if (m[1] === '여기' && !/여기\s?(?:로|는|에|인|이|가|의)?\s?(?:[갑을병정무기경신임계][목화토금수]|[甲乙丙丁戊己庚辛壬癸])|(?:[갑을병정무기경신임계][목화토금수]|[甲乙丙丁戊己庚辛壬癸])[^.]{0,6}여기/.test(sent)) continue; // '여기'(here)와 구분
     const before = sent.slice(Math.max(0, m.index - 30), m.index), after = sent.slice(m.index, m.index + 24);
     const brM = [...before.matchAll(new RegExp(`(${BR_NAMES.join('|')}|[${HANJA_BR}]|(?<![가-힣])[자축인묘진사오미신유술해](?=의|\\s?속|\\(|\\s?안))`, 'g'))].pop();
-    const br = brM && brM[1] !== '신금' ? resolve(brM[1]).find(c => c.kind === 'br')?.ko : (ctx.dayBr || ctx.monthBr);
+    const br = brM && brM[1] !== '신금' ? resolve(brM[1]).find(c => c.kind === 'br')?.ko : /월지|월 지장간|월의 지장간|월령/.test(sent) ? ctx.monthBr : (ctx.dayBr || ctx.monthBr);
     if (!br) continue;
     const want = { 본기: B[br].bongi, 여기: B[br].yeogi, 중기: B[br].junggi }[m[1]];
     const stemAfter = after.match(new RegExp(`^${m[1]}${P}(?:는|은|가|이|인|로|으로|에|에는)?\\s?(?:[^.,]{0,4}?)(${STEM_NAMES.join('|')}|[${HANJA_STEM}])`));
@@ -271,10 +272,23 @@ export function claimsOf(sent, ctx) {
     const s = S[m[1][0]]; if (m[3] !== s.el) continue;
     push('음양', `${m[1]} ${m[2]}${m[3]}`, (m[2] === '양') === s.yang, s.yang ? '양' : '음');
   }
+  // D2. '갑목은 미토에서 묘', '병화는 미에서 쇠의 자리'
+  for (const m of sent.matchAll(new RegExp(`(${STEM_NAMES.join('|')})(?:은|는|이|가)?\\s?(?:[^.,]{0,4}?)(?<![가-힣])([자축인묘진사오미신유술해])(?:[수토목화금])?(?:\\([^)]*\\))?에서\\s?(?:[^.,]{0,4}?)(장생|목욕|관대|건록|제왕|쇠|병|사|묘|절|태|양)(?=[의이으로라자,.\\s]|$)`, 'g'))) {
+    const want = unseong(m[1][0], m[2]); push('12운성', `${m[1]} ${m[2]} ${m[3]}`, want === m[3], want);
+  }
+  // I. 한글-한자 병기  (갑신(甲申), 축토(丑土))
+  for (const m of sent.matchAll(/([가-힣]{2})\(([\u4e00-\u9fff]{2})\)/g)) {
+    const [k, h] = [m[1], m[2]]; let want = null;
+    if (ILJU60.includes(k)) want = S[k[0]].hanja + B[k[1]].hanja;
+    else if (S[k[0]] && S[k[0]].name === k && '甲乙丙丁戊己庚辛壬癸'.includes(h[0])) want = S[k[0]].hanja + '木火土金水'[EL.indexOf(k[1])];
+    else if (B[k[0]] && B[k[0]].name === k && '子丑寅卯辰巳午未申酉戌亥'.includes(h[0])) want = B[k[0]].hanja + '木火土金水'[EL.indexOf(k[1])];
+    if (want) push('한자병기', `${k}(${h})`, want === h, want);
+  }
   // H. 이름-오행 짝 오류  (축수, 계토 같은 틀린 조합)
   for (const m of sent.matchAll(/(?<![가-힣])([갑을병정무기경신임계자축인묘진사오미유술해])(목|화|토|금|수)(?=은|는|이|가|을|를|의|와|과|에|도|로|\(|,|\s|$)/g)) {
     const c = m[1], e = m[2];
     const okStem = S[c] && S[c].el === e, okBr = B[c] && B[c].el === e;
+    if (/^(자금|유수|정수|사수|기수|신수|미수|오목|해수면)/.test(m[0])) continue;
     if (!okStem && !okBr) push('이름오행', m[0], false, [S[c]?.name, B[c]?.name].filter(Boolean).join('/'));
   }
   return out;

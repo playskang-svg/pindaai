@@ -3,6 +3,7 @@
 // 장 구성과 키 규칙은 docs/revamp/REPORT.md 와 아래 SPEC 이 같은 내용이다(SPEC 이 기준).
 import { GAN_KO, ZHI_KO, EL, GROUPS, SIPSIN_LIST, POS_KO, koGan, koZhi, koGZ } from './features.js';
 import { pairFeatures } from './pair.js';
+import { DEEP, FEAT, QUARTERS, QUARTER_TAIL, deepSpecs, sectionVals, quarterTone } from './deep.js';
 
 export const PRODUCTS = {
   lifetime: { id: 'lifetime', name: '평생 사주 리포트', price: 39800, chapters: 15 },
@@ -82,6 +83,8 @@ SPEC.push(
   { product: 'common', ch: 0, pattern: 'conn.neutral.<1~24>', cls: 'conn', voice: '중립', keys: x('conn.neutral', Array.from({ length: 24 }, (_, i) => i + 1)) },
   { product: 'common', ch: 0, pattern: 'conn.<일간10>.<1~4>', cls: 'conn', voice: '중립', keys: x('conn', STEMS, [1, 2, 3, 4]) },
 );
+// 주제별 심화 장(deep): 키는 deep.js 의 정의에서 만든다. 섹션마다 main 500~900자
+SPEC.push(...deepSpecs().map(s => ({ product: 'deep', ch: 0, title: s.title, pattern: s.pattern, cls: 'main', voice: '중립', keys: s.keys })));
 export const requiredKeys = product => SPEC.filter(s => !product || s.product === product).flatMap(s => s.keys);
 
 /* ---------- 블록 라이브러리 ---------- */
@@ -423,3 +426,37 @@ export function assembleGunghap(fa, fb, lib) {
 }
 
 export { koGZ, koZhi };
+
+/* ---------- 주제별 심화 장 ---------- */
+// 상품에 따라 필요한 장만 report-lib.js 가 골라 쓴다(장 id 는 'dp.' + deep.js 의 장 id). 궁합 장(gh1~4)은 상대 특징(partner)이 있어야 만든다.
+export function assembleDeep(f, lib, partner = null) {
+  const c = new Composer(lib, baseVars(f, lib, partner?.name), 'deep|' + Object.values(f.pillars).map(p => p?.ganzhi || '--').join('') + (f.gender || 'X'));
+  const chapters = [], pf = partner ? pairFeatures(f, partner) : null;
+  const mname = m => `${m.ko}월(${m.label})`;
+  for (const [topic, d] of Object.entries(DEEP)) {
+    if (d.pair && !partner) continue;
+    for (const ch of d.chapters) {
+      let sections;
+      if (ch.quarter) {
+        sections = QUARTERS.map(q => {
+          const tone = quarterTone(f, q.no, d.pair ? partner : null), idx = [0, 1, 2].map(i => (q.no - 1) * 3 + i);
+          const score = i => f.months[i].score + (d.pair ? partner.months[i].score : 0), cut = d.pair ? 3 : 2;
+          const good = idx.filter(i => (d.pair ? score(i) >= cut : f.months[i].tone === 'good')).map(i => mname(f.months[i]));
+          const care = idx.filter(i => (d.pair ? score(i) <= -cut : f.months[i].tone === 'care')).map(i => mname(f.months[i]));
+          const days = d.pair ? [] : idx.flatMap(i => f.months[i].luckyDays).slice(0, 2);
+          const tail = `${q.name}(${q.br}) 가운데 ${good.length ? `흐름이 편한 달은 ${good.join(', ')}` : '유독 흐름이 앞서는 달은 따로 없고'}${care.length ? `, 속도를 늦추는 편이 나은 달은 ${care.join(', ')}` : ''}입니다.`
+            + (days.length ? ` 참고로 ${QUARTER_TAIL[topic]}은 ${days.map(x => `${md(x.date)}(${x.ko})`).join(', ')}입니다. 일진으로 계산한 날짜이며 꼭 그날이어야 한다는 뜻은 아닙니다.` : '');
+          const lbl = idx.map(i => f.months[i].tone).join('·');
+          return c.section({ key: `dp.${topic}.q${q.no}.${tone}`, fb: 'fb.generic', tail, basis: `${q.name}(${q.br}) 월운 점수 합 → ${{ good: '힘이 실리는 흐름', even: '평탄한 흐름', care: '속도를 조절할 흐름' }[tone]}${d.pair ? ' (두 사람 점수 합)' : ''} · 달별 ${lbl}` });
+        });
+      } else {
+        sections = ch.sections.map(s => {
+          const [a, b] = sectionVals(s, f, partner, pf);
+          return c.section({ key: `dp.${topic}.${s.id}.${a}.${b}`, fb: 'fb.generic', basis: `${FEAT[s.A].label(f, partner, pf)} · ${FEAT[s.B].label(f, partner, pf)}` });
+        });
+      }
+      chapters.push({ no: chapters.length + 1, id: 'dp.' + ch.id, title: ch.title, sections });
+    }
+  }
+  return finish({ id: 'deep', name: '주제별 심화 장', price: 0 }, f, c, chapters);
+}

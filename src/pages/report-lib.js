@@ -128,8 +128,8 @@ function buildPersonaReport(t, r, now) {
   const toks = t.chapters.map(x => CHAPTER_REMAP[t.id]?.[x] || x), has = p => toks.some(x => x.startsWith(p));
   if (t.soon || toks.some(x => /^(kid|tj)\./.test(x))) return { error: 'not_ready' };
   const run = (kind, partner) => makeReport(kind, r.a, library(), { partner, now });
-  const L = has('ch') ? run('lifetime') : null, Y = has('y27') ? run('y2027') : null, G = has('gh.') ? run('gunghap', r.b) : null;
-  const bad = [L, Y, G].find(x => x?.error);
+  const L = has('ch') ? run('lifetime') : null, Y = has('y27') ? run('y2027') : null, G = has('gh.') ? run('gunghap', r.b) : null, D = has('dp.') ? run('deep', r.b) : null;   // D: 주제별 심화 장(deep-*.json)
+  const bad = [L, Y, G, D].find(x => x?.error);
   if (bad) return { error: bad.error };
   const titleOf = {};
   for (const e of t.persona.toc || []) { const k = String(e.map).split('+')[0]; if (!(k in titleOf)) titleOf[k] = e.title; }
@@ -141,14 +141,15 @@ function buildPersonaReport(t, r, now) {
     else if (/^y27\.\d+$/.test(tok)) {
       const n = +tok.slice(4); ch = Y.chapters.find(c => c.no === n); src = 'y' + n;
       if (ch && n === 5 && area) { const a = Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${area}.`)); if (a.length) { only = a; src = 'y27'; } }
-    } else if (/^gh\.\d+$/.test(tok)) { const n = +tok.slice(3); ch = G.chapters.find(c => c.no === n); src = 'g' + n; if (ch && plain) only = ch.sections.filter(s => !ROMANCE.test(s.text)); }
+    } else if (/^dp\./.test(tok)) ch = D.chapters.find(c => c.id === tok);
+    else if (/^gh\.\d+$/.test(tok)) { const n = +tok.slice(3); ch = G.chapters.find(c => c.no === n); src = 'g' + n; if (ch && plain) only = ch.sections.filter(s => !ROMANCE.test(s.text)); }
     const sections = ch ? (only || ch.sections).filter(s => !usedKeys.has(s.key) && usedKeys.add(s.key)).map(sec) : [];   // 앞 장에 나온 블록은 다시 넣지 않는다(다 빠지면 그 장은 없앤다)
     if (sections.length) chapters.push({ src, title: titleOf[tok] || ch.title, sections });
   }
   if (!chapters.length) return { error: 'not_ready' };
   croTitles(t, chapters);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
-  const m = (L || Y || G).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
+  const m = (L || Y || G || D).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   const pv = personaVoice(t.id) || { open: [], between: [], close: [] }, seed = (m.ilju || '가').charCodeAt(0);
   const vars = { name: m.name || '손님', charName: m.character, ilju: m.ilju, teacher: teacherName(t), product: t.product };
   const pick = (pool, i) => (pool?.length ? fill(pool[(seed + i) % pool.length], vars) : ''), between = {};
@@ -172,6 +173,8 @@ function buildKidReport(t, r, now) {
   if (!String(r.a?.name || '').trim()) return { error: 'name_required' };
   const L = makeReport('lifetime', r.a, kidLibrary(), { now });
   if (L.error) return { error: L.error };
+  const D = t.chapters.some(x => x.startsWith('dp.')) ? makeReport('deep', r.a, kidLibrary(), { now }) : null;   // 아이 계산값으로 만든 심화 장
+  if (D?.error) return { error: D.error };
   const f = featuresOf(r.a, { now }), fp = r.b?.date ? featuresOf(r.b, { now }) : null, lib = library(), k = f.keys;
   const cur = f.daeun?.list?.find(d => d.current) || null, vars = { name: f.name, daeunYear: cur?.startYear, daeunEndYear: cur?.endYear };
   const blk = (key, basis = '', extra = null) => { const b = lib.get(key); return b ? { b: basis, t: fill(b.text, vars), v: '중립', q: 0, fb: 0, ...extra } : null; };
@@ -199,7 +202,7 @@ function buildKidReport(t, r, now) {
   for (const e of t.persona.toc || []) { const key = String(e.map).split('+')[0]; if (!(key in titleOf)) titleOf[key] = e.title; }
   const sec = s => ({ b: s.basis, t: s.text, v: s.voice, q: isQuip(s.key) ? 1 : 0, fb: s.fallback ? 1 : 0 }), chapters = [];
   for (const tok of t.chapters) {
-    const ch = /^ch\d+$/.test(tok) ? L.chapters.find(c => c.no === +tok.slice(2)) : null;
+    const ch = /^ch\d+$/.test(tok) ? L.chapters.find(c => c.no === +tok.slice(2)) : /^dp\./.test(tok) ? D?.chapters.find(c => c.id === tok) : null;
     const sections = (ch ? ch.sections.map(sec) : make[tok] ? make[tok]() : []).filter(Boolean);
     if (sections.length) chapters.push({ src: tok, title: titleOf[tok] || ch?.title || tok, sections });
   }
@@ -227,25 +230,26 @@ export function buildReport(r, now = new Date()) {
   if (!t) return { error: 'unknown_product' };
   const kinds = new Set(t.compose.map(c => c[0]));
   const run = (kind, partner) => makeReport(kind, r.a, library(), { partner, now });
-  const L = kinds.has('L') ? run('lifetime') : null, Y = kinds.has('Y') || kinds.has('A') ? run('y2027') : null, G = kinds.has('G') ? run('gunghap', r.b) : null;
-  const bad = [L, Y, G].find(x => x?.error);
+  const L = kinds.has('L') ? run('lifetime') : null, Y = kinds.has('Y') || kinds.has('A') ? run('y2027') : null, G = kinds.has('G') ? run('gunghap', r.b) : null, D = kinds.has('D') ? run('deep', r.b) : null;
+  const bad = [L, Y, G, D].find(x => x?.error);
   if (bad) return { error: bad.error };
   const sec = s => ({ b: s.basis, t: s.text, v: s.voice, q: isQuip(s.key) ? 1 : 0, fb: s.fallback ? 1 : 0 });
   const chapters = [], push = (src, title, sections) => { if (sections.length) chapters.push({ src, title, sections: sections.map(sec) }); };
   for (const [kind, ...args] of t.compose) {
     if (kind === 'L') for (const n of args) { const ch = L.chapters.find(c => c.no === n); if (ch) push('ch' + n, ch.title, ch.sections); }
     else if (kind === 'Y') for (const ch of Y.chapters) push('y' + ch.no, ch.title, ch.sections);
-    else if (kind === 'G') for (const ch of G.chapters) push('g' + ch.no, ch.title, ch.sections);
+    else if (kind === 'G') for (const ch of G.chapters) { if (!args.length || args.includes(ch.no)) push('g' + ch.no, ch.title, ch.sections); }
+    else if (kind === 'D') for (const id of args) { const ch = D.chapters.find(c => c.id === 'dp.' + id); if (ch) push('dp.' + id, ch.title, ch.sections); }   // 주제별 심화 장
     else if (kind === 'A') push('y27', AREA_TITLE[args[0]], Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${args[0]}.`)));
   }
   croTitles(t, chapters);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
-  const m = (L || Y || G).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
+  const m = (L || Y || G || D).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   // 선생님 말투: 여는 말, 장 사이 한마디(2장부터 장 앞에 한 줄), 닫는 말. 만든 순간 정해 저장해 두므로 다시 열어도 같다
   const tl = teacherLines(t), vars = { name: m.name, charName: m.character, ilju: m.ilju, teacher: teacherName(t), product: t.product }, used = new Set();
   const pick = (pool, seed) => { const free = pool.filter(x => !used.has(x)); const p = free.length ? free : pool; const x = p[seed % p.length]; used.add(x); return x; };
   const between = {};
-  chapters.forEach((ch, i) => { if (i) { const key = ch.src.startsWith('ch') ? ch.src : ch.src.startsWith('g') ? 'gunghap' : 'y27'; const line = pick(tl.map[key]?.length ? tl.map[key] : tl.any, i + m.ilju.charCodeAt(0)); if (line) between[ch.no] = fill(line, vars); } });
+  chapters.forEach((ch, i) => { if (i) { const key = ch.src.startsWith('ch') ? ch.src : ch.src.startsWith('g') ? 'gunghap' : ch.src.startsWith('dp.') ? 'any' : 'y27'; const line = pick(tl.map[key]?.length ? tl.map[key] : tl.any, i + m.ilju.charCodeAt(0)); if (line) between[ch.no] = fill(line, vars); } });
   return {
     v: 2, product: t.id, title: t.product, teacher: t.stem, lib: LIB_VERSION, at: now.toISOString(), chapters,
     voice: { open: fill(tl.open[0], vars), close: fill(tl.close[0], vars), between, written: tl.written },
