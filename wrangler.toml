@@ -35,6 +35,8 @@ database_id = "956eb34b-7c3f-4630-a1bf-096271d02cfc"
 BASE_URL = "https://saju.pinda.kr"
 PAYMENT_ENABLED = "true"
 APP_INSTALL_BONUS = "0"
+# 결제자 자유 질문(리포트 화면 "선생님께 더 물어보기")에 쓰는 Claude 모델. 이 모델을 쓸 수 없으면 기존 CLAUDE_MODEL 로 대체한다. 키는 기존 ANTHROPIC_API_KEY secret
+CLAUDE_REPORT_MODEL = "claude-sonnet-5-5"
 # 판매자 정보 (비밀값 아님. 결제 화면·사이트 하단·이용약관에 표시). 통신판매업 신고번호는 BIZ_MAIL_ORDER_NO 에 값이 있을 때만 "통신판매업 신고번호: …" 로 표시됨(비어 있으면 항목 자체를 표시하지 않음)
 BIZ_TYPE = "business"
 BIZ_NAME = "애드블스"

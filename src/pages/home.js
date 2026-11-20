@@ -2,7 +2,7 @@
 import { characters, stems } from '../ilju/data.js';
 import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
 import { charCard } from './ilju.js';
-import { TEACHERS, TODAY, PACKAGE, teacherCard, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, TOJEONG, teacherCard, won } from './teachers.js';
 
 export const HOME_FAQ = [
   ['AI 사주 선생님은 누구인가요?', '주제마다 다른 가상 캐릭터예요. 실제 인물이 아니고 상담 경력이나 이력도 없습니다. 리포트는 만세력으로 계산한 내 사주에 맞춰 미리 써 둔 글을 엮어 만들고, 장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요.'],
@@ -21,9 +21,9 @@ export function renderHome(opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">AI 사주 선생님</p>
 <h1>어떤 고민으로 오셨나요? 선생님을 골라 보세요</h1>
 <p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.</p>
-<div class="cats">${TEACHERS.map(t => `<a href="/t/${t.id}">${esc(t.cat)}</a>`).join('')}</div></section>
+<div class="cats">${[...TEACHERS, TOJEONG].map(t => `<a href="${t === TOJEONG ? '/tojeong' : '/t/' + t.id}">${esc(t.cat)}</a>`).join('')}</div></section>
 
-<section><h2>선생님 고르기</h2><div class="tgrid">${TEACHERS.map(teacherCard).join('')}</div>
+<section><h2>선생님 고르기</h2><div class="tgrid">${[...TEACHERS, TOJEONG].map(teacherCard).join('')}</div>
 <p class="note" style="margin-top:10px">선생님은 모두 AI 사주 선생님(가상 캐릭터)이에요. <a href="/t">선생님 전체 보기</a> · <a href="/t/${PACKAGE.id}">${esc(PACKAGE.name)} ${won(PACKAGE.price)}</a></p></section>
 
 <section class="panel"><h2>무료로 먼저 만나 보기</h2><div class="tgrid">${teacherCard(TODAY)}</div>

@@ -50,6 +50,13 @@ export const TEACHERS = [
 // 무료 미끼: 햇살 도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
 export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 일주 캐릭터', product: '오늘의 운세', price: 0, free: true,
   line: '오늘의 운세와 내 일주 캐릭터를 무료로 환하게 알려 드려요.', up: ['lifetime', 'love', 'money'] };
+// 토정대사: 토정비결 전담 선생님. 천간 선생님과 달리 일간 캐릭터가 아니라서 그림·색·말투를 self 에 따로 둔다 (docs/revamp/TOJEONG.md)
+export const TOJEONG = { id: 'tojeong', cat: '토정비결', topic: '2027 토정비결·열두 달 운세', product: '2027 토정비결', price: 19800, up: ['y2027', 'lifetime'],
+  line: '태어난 해·달·날로 괘를 뽑아 2027년 한 해의 흐름을 열두 달로 풀어 주네.',
+  self: { id: 'tojeong', stem: '토정', title: '토정대사', img: '/img/teacher/tojeong.webp', hero: '/img/teacher/tojeong-hero.webp', thumb: '/img/thumb/teacher/tojeong.webp', palette: { main: '#8A6A3B', sub: '#F6EEDD', accent: '#B5462F' },
+    voice: { ending: '~하리라 / ~하게 / ~일세', tone: '점잖고 담백한 노선비의 말투. "허나 ~이니" 하고 짚어 준 뒤 처방으로 맺는다',
+      samples: ['서두르지 말게. 물이 차면 배는 절로 뜨는 법일세.', '허나 말이 앞서면 일이 그르치니, 이 달은 귀를 먼저 열어 두게.'],
+      do: ['괘의 모양을 먼저 일러 주고 흐름을 짚는다', '달(月)과 철에 빗대어 말한다', '할 수 있는 처방 한두 가지로 맺는다'], dont: ['길흉을 단정하거나 겁을 주지 않는다', '실존 인물 토정 이지함 본인이라고 말하지 않는다', '요즘 말투(~해요)를 섞지 않는다'] } } };
 export const PACKAGE = { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 };
 export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 19800 };
 // worker.js 의 PLANS 에 그대로 들어가는 판매 상품 (kind:'report')
@@ -57,14 +64,15 @@ export const REPORT_PLANS = [
   ...TEACHERS.map(t => ({ id: t.id, kind: 'report', name: t.product, price: t.price, teacher: t.stem })),
   { id: PACKAGE.id, kind: 'report', name: PACKAGE.name, price: PACKAGE.price, includes: PACKAGE.includes, listSum: PACKAGE.listSum },
   { id: ADDON.id, kind: 'report', name: ADDON.name, price: ADDON.price },
+  { id: TOJEONG.id, kind: 'report', name: TOJEONG.product, price: TOJEONG.price },
 ];
-export const CATEGORIES = TEACHERS.map(t => [t.cat, t.id]);
+export const CATEGORIES = [...TEACHERS, TOJEONG].map(t => [t.cat, t.id]);
 
-const ALL = [...TEACHERS, TODAY];
-export const stemOf = t => stems.find(s => s.stem === t.stem);
+const ALL = [...TEACHERS, TODAY, TOJEONG];
+export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
 export const teacherName = t => stemOf(t).title;
-export const teacherImg = t => `/img/stem/${stemOf(t).id}.webp?v=${IMG_V}`;
-export const teacherThumb = t => stemSrc(stemOf(t));
+export const teacherImg = t => (t.self ? `${t.self.img}?v=${IMG_V}` : `/img/stem/${stemOf(t).id}.webp?v=${IMG_V}`);
+export const teacherThumb = t => (t.self ? `${t.self.thumb}?v=${IMG_V}` : stemSrc(stemOf(t)));
 // 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(꽃 아씨) 어느 것으로도 찾음
 export function findTeacher(key) {
   let k = String(key || '').trim();

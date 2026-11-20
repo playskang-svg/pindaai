@@ -6,7 +6,8 @@ import { Buffer } from 'node:buffer';
 import { makeReport, featuresOf, createLibrary, fill } from '../report/index.js';
 import { characters, stems } from '../ilju/data.js';
 import { cleanBirth } from '../ilju/calc.js';
-import { TEACHERS, PACKAGE, findTeacher, stemOf, teacherName } from './teachers.js';
+import { TEACHERS, PACKAGE, TOJEONG, findTeacher, stemOf, teacherName } from './teachers.js';
+import { buildTojeongReport, tojeongPreview } from './tojeong-lib.js';   // 토정비결(토정대사)은 사주 엔진이 아니라 괘(src/tojeong)로 만든다
 import BLOCKS from './report-blocks.gen.js';
 
 /* ---------- 블록 라이브러리 (번들에 넣은 JSON 을 처음 쓸 때 한 번만 풀어 둠) ---------- */
@@ -77,7 +78,7 @@ export function cleanPerson(p) {   // 이름(선택, 20자) + 생년월일·달�
 }
 
 /* ---------- 주문에 들어 있는 리포트 목록 ---------- */
-export const planProducts = planId => planId === PACKAGE.id ? PACKAGE.includes : TEACHERS.some(t => t.id === planId) ? [planId] : [];
+export const planProducts = planId => planId === PACKAGE.id ? PACKAGE.includes : planId === TOJEONG.id || TEACHERS.some(t => t.id === planId) ? [planId] : [];
 export const needsPartner = planId => planProducts(planId).includes('gunghap');
 // order.people: 일반 주문 [본인, (궁합 상대)], 추가 주문 [추가한 사람]. 추가 주문은 원래 주문(parent)의 리포트를 그 사람 기준으로 한 번 더(궁합은 구매자 × 추가한 사람)
 export function reportsOf(order, parent) {
@@ -100,6 +101,7 @@ const vizOf = f => f && ({
 
 /** 선생님 리포트 한 편을 만들어 화면·저장용으로 간추린다. r: { product(선생님 id), a(본인), b(궁합 상대) }. 실패하면 { error } */
 export function buildReport(r, now = new Date()) {
+  if (r.product === TOJEONG.id) return buildTojeongReport(r, now);
   const t = TEACHERS.find(x => x.id === r.product);
   if (!t) return { error: 'unknown_product' };
   const kinds = new Set(t.compose.map(c => c[0]));
@@ -133,6 +135,7 @@ export function buildReport(r, now = new Date()) {
 
 /** 결제 전 무료 미리보기(시험 사용 제공): 사주팔자·오행 + 1장 전체. 2장부터는 장 제목과 분량만 (본문은 내보내지 않음) */
 export function previewOf(rep) {
+  if (rep.product === TOJEONG.id) return tojeongPreview(rep);
   const first = rep.chapters[0], rest = rep.chapters.slice(1);
   return {
     product: rep.product, title: rep.title, teacher: rep.teacher, open: rep.voice.open,

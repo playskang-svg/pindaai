@@ -217,3 +217,35 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 
 - `wrangler dev --var PAYAPP_USER_ID:localshop --var PAYAPP_LINK_KEY:… --var PAYAPP_LINK_VAL:… --var REPORT_TEST_KEY:… --var SESSION_SECRET:…` 로 띄우면 결제 칸이 JS 방식(`data-mode="js"`)으로 나온다. 키가 없으면 개발용 가짜 결제창(`mockpay`)이다.
 - 실제 페이앱 결제창의 화면 동작(번호 입력 → 결제 → 돌아오기)은 운영 키로만 볼 수 있다.
+
+
+---
+
+# 5차: 결제자 자유 질문 + 토정비결(토정대사) (2026-11-19 밤)
+
+## 선생님께 더 물어보기 (결제자 자유 질문)
+
+- 대상: 결제를 마치고 "리포트 열람하기"를 누른 주문. 리포트 화면 하단에 질문 칸이 나온다. 주문 1건당 3개, 올인원 5개(`report-ask.js` 의 `askQuota`). 올인원은 리포트마다 선생님이 달라도 횟수는 주문 전체로 센다.
+- `POST /api/report/ask` `{ id, k, no(리포트 번호), q }`. 질문은 300자까지. 답은 600자 내외.
+- 답변은 Claude API. 지금 `/api/chat` 은 Claude 를 부르지 않아서(2026-11-14 무료 풀이 전환), 그때 빠진 `chat()` 의 요청 모양(헤더·`output_config.effort`·`fallbacks`)을 `report-ask.js` 의 `callClaude` 로 가져왔다.
+- 모델: `CLAUDE_REPORT_MODEL`(wrangler.toml [vars], 기본 `claude-sonnet-5-5`). 그 모델을 쓸 수 없다는 응답(404 등)이면 기존 `CLAUDE_MODEL` 로 한 번 더 부른다. 키는 기존 `ANTHROPIC_API_KEY`. 선택 변수: `CLAUDE_REPORT_EFFORT`(low·medium·high, 기본 low), `CLAUDE_REPORT_MAX_TOKENS`(기본 4000).
+- 시스템 프롬프트(약 3,400자): 선생님 말투(`content/ilju/stems.json` 의 voice + 리포트를 열며 한 말) + 엔진 계산값(8글자·십신군·강약 점수·용신·조후·대운·2027 세운·월운) + 리포트 장 제목과 요지 + 안전 규칙 8개. 생년월일 원문은 넣지 않는다.
+- 이전 문답은 같은 리포트의 최근 3쌍까지 이어 보낸다. 질문은 `<질문>` 태그 안에만 넣고 질문 속 꺾쇠는 바꿔서 주입을 막는다.
+- 기록: D1 `report_qa`(주문·번호·상태·질문·답·모델·입력/출력 토큰). 답변 성공(`ok`)만 횟수에 넣는다. 실패·거절은 횟수에 넣지 않고 질문 글을 지우되 쓴 토큰은 남긴다. 주문 보관 기간이 지나면 질문·답 글만 지운다.
+- `/admin` 에 "리포트 추가 질문 · Claude 사용량"(오늘·이번 달·누적 호출 수와 입력/출력 토큰, 모델별, 최근 30건). 질문 글은 관리자 화면에 내보내지 않는다.
+- 표가 아직 없으면(마이그레이션 전) 질문 칸만 숨기고 리포트는 그대로 나온다.
+- 개인정보처리방침에 Anthropic(미국) 위탁·국외 이전과 질문·답변 보관을 넣었고, 약관 제6조에 추가 질문 조항을 넣었다.
+
+## 토정비결 (토정대사)
+
+- 계산은 `src/tojeong/calc.js`(다른 에이전트 것, 호출만 함). 사이트 쪽은 `src/pages/tojeong-lib.js`(자료·조립)와 `src/pages/tojeong.js`(화면).
+- 괘 글 `content/tojeong/gwae/<코드>.json` 과 띠별 글 `content/tojeong/tti/<띠>.md`(파일 이름은 rat·ox… 또는 쥐·쥐띠)는 `node src/ilju/sync-data.mjs` 가 `src/pages/tojeong.gen.js` 로 묶는다. **글이 바뀌면 커밋 전에 다시 실행하고 `tojeong.gen.js` 도 함께 커밋한다.**
+- 주소:
+  - `/tojeong` 2027 무료 보기(괘 이름·요약·괘 구성·총운 앞부분 약 40%), `/t/tojeong` 선생님 페이지
+  - `/tojeong/2026·2027·2028` 년도별(그 해 간지·월건표·출생 해별 상괘 표 + 그 해 무료 보기). 2026·2028 은 무료 보기만 있다.
+  - `/tojeong/2027/<띠>` 12개(rat ox tiger rabbit dragon snake horse sheep monkey rooster dog pig). 출생 해별 상괘와 받을 수 있는 괘를 계산해 본문을 만든다. 띠별 글이 있으면 함께 보여 준다.
+  - `/tojeong/gwae/<코드>` 144괘 상세. 글이 있는 괘만 색인·사이트맵에 넣고, 없는 괘는 대체 문구 + noindex.
+- 상품: `tojeong` 19,800원(`teachers.js` 의 `TOJEONG`, PLANS 에 포함). 총운 전체 + 음력 12개월 + 좋은 일/조심할 일 + 토정대사의 편지 + 자유 질문 3개. 주문·결제·열람·재열람·한 사람 추가는 리포트 공통 흐름 그대로다.
+- **괘 글이 아직 없는 괘는 무료 보기(대체 문구)만 되고 결제 칸이 나오지 않는다**(주문 API 는 `not_ready`). 글이 채워지고 sync 를 돌리면 자동으로 팔린다.
+- 토정대사의 추가 질문은 사주 계산값 대신 괘와 풀이(총운·12개월·좋은 일/조심할 일)를 근거로 답한다.
+- 그림은 경로만 참조한다: `/img/teacher/tojeong.webp`, `tojeong-hero.webp`, `/img/thumb/teacher/tojeong.webp`, `/og/tojeong.jpg`. 파일을 바꾸면 `layout.js` 의 `IMG_V` 를 올려야 캐시가 갱신된다.

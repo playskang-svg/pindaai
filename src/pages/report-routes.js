@@ -8,12 +8,15 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, findTeacher, teacherName } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName } from './teachers.js';
+import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, renderTojeongLanding } from './tojeong.js';   // 토정비결(토정대사)
+import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
 import { reportStore, cleanPerson, reportsOf, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
-import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage } from './report-view.js';
+import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage, qaItemHtml } from './report-view.js';
 import { myCardHtml, cardData } from './card.js';
 import { esc } from './layout.js';
 import { fill } from '../report/index.js';
+import { askTeacher, askState, askStore } from './report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기)
 
 const hdr = cache => ({ 'content-type': 'text/html; charset=utf-8', 'cache-control': cache });
 const html = (body, status = 200) => new Response(body, { status, headers: { ...hdr('no-store'), 'x-robots-tag': 'noindex' } });
@@ -88,7 +91,7 @@ export async function reportFeedback({ env, f, verify, secret }) {
 
 export async function handleReport({ req, env, ctx, url, origin, secret, site }) {
   const p = url.pathname, m = req.method;
-  if (!/^\/(t|report)(\/|$)/.test(p) && !p.startsWith('/api/report/') && p !== '/api/teacher/today') return null;
+  if (!/^\/(t|report|tojeong)(\/|$)/.test(p) && !p.startsWith('/api/report/') && p !== '/api/teacher/today') return null;
   const plans = site.plans;
   const keyGiven = v => { const k = String(site.testKey || ''), g = String(v || ''); return k.length >= 8 && g.length === k.length && crypto.timingSafeEqual(Buffer.from(g), Buffer.from(k)); };
   const testOf = async v => keyGiven(v) || !!(await site.isAdmin());
@@ -135,9 +138,30 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       return json(200, { ok: true, url: `/report/${o.id}${list.length === 1 ? '/1' : ''}?k=${b.k}` });
     }
 
+    if (p === '/api/report/ask') {   // 결제자 자유 질문: 결제를 마치고 열람한 주문만, 주문 1건당 3개(올인원 5개)
+      if (!ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
+      const o = await store.get(b.id), no = Number(b.no) || 1;
+      if (!o || o.state !== 'paid' || !o.people || !o.openedAt) return json(409, { error: 'not_open' });
+      const parent = o.parentId ? await store.get(o.parentId) : null, list = reportsOf(o, parent);
+      if (!Number.isInteger(no) || !list[no - 1]) return json(409, { error: 'not_open' });
+      let rep = await store.cacheGet(o.id, no - 1);
+      if (!rep) rep = buildReport(list[no - 1], new Date(o.openedAt));
+      if (!rep || rep.error) return json(409, { error: 'not_open' });
+      let res;
+      try { res = await askTeacher({ d1: env.DB, order: o, list, rep, no, question: b.q, ai: site.ai }); }
+      catch (e) { console.error('[ask] 처리 실패:', e.message); return json(503, { error: 'ai_off' }); }   // report_qa 표가 아직 없을 때 등
+      if (res.status !== 200) return json(res.status, { error: res.error, left: res.left });
+      const st = await askState(env.DB, o, no - 1);
+      return json(200, { ok: true, left: res.left, quota: res.quota, html: qaItemHtml(findTeacher(rep.product), res.item, st?.items.length || 1) });
+    }
+
     const plan = plans.find(x => x.id === b.plan);
     if (!plan) return json(400, { error: 'unknown_plan' });
     const test = await testOf(b.test), canBuy = site.payOn || test;
+    if (plan.id === TOJEONG.id && p === '/api/report/preview' && b.year && +b.year !== TJ_YEAR) {   // 년도별 토정비결(2026·2028)은 무료 보기만 (유료 상품은 2027년)
+      const a = cleanPerson(b.person), h = a && TJ_YEARS.includes(+b.year) ? tojeongYearHtml(a, +b.year) : null;
+      return h ? json(200, { ok: true, html: h }) : json(422, { error: 'invalid_birth' });
+    }
     const who = await peopleOf(store, secret, plan, b);
     if (who.error) return json(422, { error: who.error });
     const now = new Date(), iso = now.toISOString();
@@ -146,16 +170,18 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (!reps.length) return json(422, { error: 'invalid_parent' });
     const failed = reps.find(r => r.error);
     if (failed) return json(422, { error: failed.error });
+    const ready = !reps.some(r => r.tj?.fallback);   // 토정비결: 괘 글이 아직 없는 괘는 무료 보기만 되고 판매하지 않는다
 
     if (p === '/api/report/preview') {   // 무료 미리보기는 판매 스위치와 관계없이 열려 있음 (결제 칸만 달라짐)
-      return json(200, { ok: true, html: previewFragment({ plan, previews: reps.map(previewOf), canBuy, test, parent: !!who.parent, mode: test ? 'test' : site.payapp.enabled ? 'js' : 'mock' }) });
+      return json(200, { ok: true, html: previewFragment({ plan, previews: reps.map(previewOf).map(pv => (pv.tojeong ? { ...pv, html: tojeongPreviewHtml(pv) } : pv)), canBuy: canBuy && ready, test, parent: !!who.parent, mode: test ? 'test' : site.payapp.enabled ? 'js' : 'mock', askOn: !!site.ai?.key }) });
     }
     if (p === '/api/report/order') {
       if (!canBuy) return json(403, { error: 'not_on_sale' });
+      if (!ready) return json(409, { error: 'not_ready' });
       if (!b.agreeDigital || !b.agreeTerms) return json(400, { error: 'agree_required' });
       order.data.agreedAt = iso;   // 휴대폰 번호는 받지도 저장하지도 않는다 (결제에 필요한 번호는 페이앱 결제창에서 구매자가 직접 입력)
       const key = orderKey(secret, order.id), link = `${origin}/report/${order.id}?k=${key}`;
-      if (ctx) ctx.waitUntil(store.purge(iso).catch(e => console.error('[report] purge', e)));
+      if (ctx) ctx.waitUntil(Promise.all([store.purge(iso).catch(e => console.error('[report] purge', e)), askStore(env.DB).purge(iso).catch(e => console.error('[ask] purge', e.message))]));
       if (test) {   // 테스트 모드: 결제 없이 결제 완료 상태로
         Object.assign(order, { state: 'paid', paidAt: iso }); order.data.payType = 'test'; order.purgeAt = keepUntil(order, iso);
         await store.save(order);
@@ -180,6 +206,12 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
 
   if (p === '/t/' || p === '/report' || p === '/report/' || p === '/report/preview') return moved('/t' + (testKey ? '?test=' + encodeURIComponent(testKey) : ''), p === '/t/' ? 301 : 302);
   if (p === '/t') { const test = testKey || await site.isAdmin(); return test ? html(renderTeacherList({ origin, test: true })) : pub(renderTeacherList({ origin })); }
+  if (p === '/tojeong' || p.startsWith('/tojeong/')) {   // 토정비결: 2027 무료 보기, 년도별, 띠별, 144괘 상세
+    const test = !!testKey || await site.isAdmin(), r = tojeongPage(p, { origin, test, testKey });
+    if (r.redirect) return moved(r.redirect, 301);
+    if (r.notFound) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
+    return (test || !r.index ? html : pub)(r.body);
+  }
   const tm = p.match(/^\/t\/([^/]{1,40})\/?$/);
   if (tm) {
     const test = !!testKey || await site.isAdmin();
@@ -187,6 +219,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const t = findTeacher(tm[1]);
     if (!t) return msg(origin, '선생님을 찾을 수 없어요', '주소가 바뀌었거나 잘못 입력됐을 수 있어요.', 404);
     if (p !== `/t/${t.id}`) return moved(`/t/${t.id}`, 301);   // 천간 글자·호칭·끝 슬래시 → 대표 주소
+    if (t.id === TOJEONG.id) return (test ? html : pub)(renderTojeongLanding({ origin, test, testKey, teacher: true }));
     if (t.free) return html(renderTodayPage({ origin, user: await site.user(), providers: site.providers }));
     return (test ? html : pub)(renderTeacherPage({ origin, t, test, testKey }));
   }
@@ -221,7 +254,8 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (rep.error) return msg(origin, '리포트를 만들지 못했어요', '문의 주시면 바로 확인해 드릴게요.', 500);
       await store.cachePut(id, n - 1, rep);
     }
-    return html(renderReport({ origin, rep, back: hub, test: order.test }));
+    const ask = await askState(env.DB, order, n - 1);   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key } }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 리포트 목록·재열람 링크)

@@ -13,7 +13,16 @@
     not_paid: '아직 결제가 확인되지 않았어요.',
     build_failed: '리포트를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.',
     login_required: '로그인이 필요해요. 페이지를 새로고침한 뒤 로그인해 주세요.',
-    too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.'
+    too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
+    not_ready: '이 괘의 전체 풀이는 준비 중이에요. 준비되면 바로 볼 수 있어요.',
+    empty: '질문을 적어 주세요.',
+    too_long: '질문은 300자까지 쓸 수 있어요. 조금 줄여 주세요.',
+    no_left: '이 주문의 질문을 모두 사용했어요.',
+    busy: '앞선 질문의 답을 쓰는 중이에요. 잠시 뒤 화면을 새로고침해 주세요.',
+    not_open: '리포트를 열람한 뒤에 질문할 수 있어요. 화면을 새로고침해 주세요.',
+    ai_off: '지금은 질문을 받을 수 없어요. 잠시 뒤 다시 시도해 주세요. 질문 횟수는 줄지 않았어요.',
+    ai_failed: '답을 만들지 못했어요. 잠시 뒤 다시 보내 주세요. 질문 횟수는 줄지 않았어요.',
+    ai_refused: '이 질문에는 답하기 어려워요. 다른 질문을 보내 주세요. 질문 횟수는 줄지 않았어요.'
   };
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
 
@@ -85,7 +94,7 @@
       if (bad) return showErr(form, bad);
       var label = btn.textContent; btn.disabled = true; btn.textContent = '만세력 계산 중…';
       try {
-        payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined };
+        payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined };
         var j = await api('POST', '/api/report/preview', payload);
         if (!isAddon) remember(a);
         result.innerHTML = j.html; result.hidden = false;
@@ -135,6 +144,32 @@
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) { showErr(form, e.message); }
       btn.disabled = false; btn.textContent = label;
+    });
+  });
+
+  /* ---------- 리포트 화면: 선생님께 더 물어보기 (결제자 자유 질문) ---------- */
+  document.querySelectorAll('[data-ask]').forEach(function (sec) {
+    var form = sec.querySelector('form[data-ask-form]'); if (!form) return;
+    var ta = form.elements.q, btn = form.querySelector('button[type=submit]'), cnt = sec.querySelector('[data-ask-count]'), list = sec.querySelector('[data-ask-list]'), busy = false;
+    ta.addEventListener('input', function () { if (cnt) cnt.textContent = ta.value.length; });
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); if (busy) return; showErr(form, '');
+      var q = ta.value.trim();
+      if (q.length < 2) return showErr(form, ERR.empty);
+      if (q.length > 300) return showErr(form, ERR.too_long);
+      var label = btn.textContent; busy = true; btn.disabled = true; ta.readOnly = true; btn.textContent = '선생님이 답을 쓰는 중… (20~40초)';
+      try {
+        var j = await api('POST', '/api/report/ask', { id: sec.dataset.id, k: sec.dataset.k, no: Number(sec.dataset.no) || 1, q: q });
+        list.insertAdjacentHTML('beforeend', j.html); sec.classList.remove('noprint');
+        ta.value = ''; if (cnt) cnt.textContent = '0';
+        var left = sec.querySelector('[data-ask-left]'); if (left) left.textContent = '남은 질문 ' + j.left + '개';
+        if (!j.left) { form.hidden = true; var done = sec.querySelector('[data-ask-done]'); if (done) done.hidden = false; }
+        var last = list.lastElementChild; if (last) setTimeout(function () { last.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+      } catch (e) {
+        showErr(form, e.message);
+        if (e.code === 'no_left') { form.hidden = true; var d2 = sec.querySelector('[data-ask-done]'); if (d2) d2.hidden = false; }
+      }
+      busy = false; btn.disabled = false; ta.readOnly = false; btn.textContent = label;
     });
   });
 

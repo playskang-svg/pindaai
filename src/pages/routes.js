@@ -13,6 +13,7 @@ import { renderGunghap, renderInvite, renderPair, renderInviteInvalid, pairCard 
 import { myCardHtml, cardData, publicChar } from './card.js';
 import { page, esc, setSite } from './layout.js';
 import { handleReport } from './report-routes.js';
+import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
 import { TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks } from './teachers.js';
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
@@ -69,6 +70,7 @@ export function sitemapExtra(origin) {
   const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
   const u = (p, freq, pri) => `<url><loc>${origin}${p}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`;
   return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8')), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+    ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7')),   // 토정비결: 괘 상세는 글이 있는 괘만
     ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
 }
 

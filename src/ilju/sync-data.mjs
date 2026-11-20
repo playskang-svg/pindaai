@@ -122,6 +122,28 @@ if (warn.length) console.log('[ilju] 확인 필요:\n - ' + warn.join('\n - '));
   console.log(`[report] 선생님 말투(teachers.json): ${teachers ? '있음' : '없음 → 대체 문구 사용'}`);
   console.log(`[report] 문장 블록 ${seen.size}개 (${files.map(f => `${f.file} ${f.blocks.length}`).join(', ') || '파일 없음'}) → src/pages/report-blocks.gen.js (${(json.length / 1024).toFixed(0)}KB, 버전 ${version})`);
   if (bwarn.length) console.log('[report] 확인 필요:\n - ' + bwarn.join('\n - '));
+
+// 토정비결 괘 글(content/tojeong/gwae/<코드>.json)과 띠별 글(content/tojeong/tti/<띠>.md) → src/pages/tojeong.gen.js (없는 괘는 화면에서 대체 문구)
+{
+  const tdir = path.join(ROOT, 'content', 'tojeong'), gwae = {}, tti = {}, twarn = [];
+  const ls = async d => { try { return await fs.readdir(path.join(tdir, d)); } catch { return []; } };
+  for (const f of (await ls('gwae')).filter(x => /^\d{3}\.json$/.test(x)).sort()) {
+    try {
+      const g = JSON.parse(await fs.readFile(path.join(tdir, 'gwae', f), 'utf8')), code = f.slice(0, 3);
+      const months = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, String(g.months?.[i + 1] ?? '').trim()]));
+      if (g.code && String(g.code) !== code) twarn.push(`${f}: code(${g.code})가 파일 이름과 다름`);
+      if (!g.name || !g.summary || !g.total || Object.values(months).some(x => !x)) { twarn.push(`${f}: 이름·요약·총운·12개월 중 빠진 것이 있어 건너뜀`); continue; }
+      gwae[code] = { name: String(g.name).trim(), summary: String(g.summary).trim(), total: String(g.total).trim(), months, good: (g.good || []).map(String), care: (g.care || []).map(String), keywords: (g.keywords || []).map(String) };
+    } catch (e) { twarn.push(`${f}: 읽지 못함 (${e.message})`); }
+  }
+  for (const f of (await ls('tti')).filter(x => x.endsWith('.md'))) tti[f.replace(/\.md$/, '')] = await fs.readFile(path.join(tdir, 'tti', f), 'utf8');
+  const tj = JSON.stringify({ gwae, tti }), { createHash: sha } = await import('node:crypto');
+  const tver = `${Object.keys(gwae).length}-${sha('sha1').update(tj).digest('hex').slice(0, 8)}`;
+  await fs.writeFile(path.join(ROOT, 'src', 'pages', 'tojeong.gen.js'), '// 자동 생성 파일입니다. content/tojeong 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n'
+    + `export default { version: ${JSON.stringify(tver)}, count: ${Object.keys(gwae).length}, json: ${JSON.stringify(tj)} };\n`);
+  console.log(`[tojeong] 괘 글 ${Object.keys(gwae).length}/144, 띠별 글 ${Object.keys(tti).length}/12 → src/pages/tojeong.gen.js (${(tj.length / 1024).toFixed(0)}KB, 버전 ${tver})`);
+  if (twarn.length) console.log('[tojeong] 확인 필요:\n - ' + twarn.join('\n - '));
+}
 }
 
 // 새 홈 화면을 정적 파일로도 떨굼 (not_found_handling 대체 화면용. 실제 "/" 는 Worker 가 그때그때 그려 줌)

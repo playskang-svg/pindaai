@@ -6,6 +6,7 @@ import { consultation } from './reading.js';
 import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd';
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 import { handleRevamp } from './pages/routes.js';
+import { askStore, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
 import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
@@ -492,7 +493,8 @@ async function handleApi(c, store, req, url) {
     }
     if (m === 'POST' && p === '/api/admin/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', '', 0) });
     if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
-    if (m === 'GET' && p === '/api/admin/stats') return json(200, await store.adminStats(Date.now()));
+    if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
+      qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 리포트 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
     return json(404, { error: 'not_found' });
   }
 
@@ -626,6 +628,8 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <h2>🧾 최근 결제·주문 <span class="guest">(최근 100건)</span></h2><div class="tbl"><table id="orders"></table></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
 <h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
+<h2>🧑‍🏫 리포트 추가 질문 · Claude 사용량 <span class="guest">(호출마다 기록, 테스트 호출 포함, 한국 시간 기준)</span></h2><div class="cards" id="qaSum"></div>
+<div class="tbl" style="margin-top:10px"><table id="qaModels"></table></div><div class="tbl" style="margin-top:10px"><table id="qaRecent"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
 <h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
 <script>
@@ -650,6 +654,12 @@ async function load(){
     .map(([k,a,b])=>'<div class="card"><span>'+k+'</span><b>'+a+'</b><span>'+b+'</span></div>').join('');
   const ST={paid:'✅ 완료',canceled:'↩️ 취소',requested:'⏳ 요청',pending:'⏳ 입금 대기'};
   table($('#orders'),['시각','회원','상품','금액','상태','결제수단'],(d.orders||[]).map(x=>'<tr><td>'+kst(x.paid||x.created)+'</td><td>'+esc(x.name||'-')+(x.provider?' <span class="guest">'+(PROV[x.provider]||esc(x.provider))+'</span>':'')+'</td><td>'+esc(x.plan||'-')+'</td><td>'+won(x.price)+'</td><td>'+(ST[x.state]||esc(x.state||'-'))+(x.mock?' <span class="guest">테스트</span>':'')+'</td><td>'+esc(x.pay_type||'-')+'</td></tr>'));
+  const qa=d.qa,q=(qa&&qa.sum)||{},tok=n=>(Number(n)||0).toLocaleString('ko-KR');
+  $('#qaSum').innerHTML=qa?[['오늘 호출',cnt(q.day_calls),'입력 '+tok(q.day_in)+' · 출력 '+tok(q.day_out)+' 토큰'],['이번 달 호출',cnt(q.month_calls),'입력 '+tok(q.month_in)+' · 출력 '+tok(q.month_out)+' 토큰'],['누적 호출',cnt(q.calls),'답변 '+(q.answers||0)+' · 실패 '+(q.failed||0)+' · 테스트 '+(q.test_calls||0)],['누적 입력 토큰',tok(q.in_tok),'주문 '+(q.orders||0)+'건에서 질문'],['누적 출력 토큰',tok(q.out_tok),'생각(thinking) 토큰 포함']]
+    .map(([k,a,b])=>'<div class="card"><span>'+k+'</span><b>'+a+'</b><span>'+b+'</span></div>').join(''):'<div class="card"><span>기록 표(report_qa)가 아직 없어요</span><b>-</b><span>D1 마이그레이션 후 표시</span></div>';
+  table($('#qaModels'),['모델','호출','입력 토큰','출력 토큰'],((qa&&qa.models)||[]).map(x=>'<tr><td>'+esc(x.model)+'</td><td>'+cnt(x.calls)+'</td><td>'+tok(x.in_tok)+'</td><td>'+tok(x.out_tok)+'</td></tr>'));
+  const QS={ok:'✅ 답변',failed:'⚠️ 실패',pending:'⏳ 작성 중'};
+  table($('#qaRecent'),['시각','주문','번호','상태','모델','입력','출력'],((qa&&qa.recent)||[]).map(x=>'<tr><td>'+kst(x.created_at)+'</td><td>'+esc(x.order_id)+(x.test?' <span class="guest">테스트</span>':'')+'</td><td>'+x.n+'</td><td>'+(QS[x.state]||esc(x.state))+'</td><td>'+esc(x.model||'-')+'</td><td>'+tok(x.in_tokens)+'</td><td>'+tok(x.out_tokens)+'</td></tr>'));
   table($('#logins'),['시각','이름','방법','구분','국가'],d.logins.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+(x.kind==='signup'?'가입':'로그인')+'</td><td>'+esc(x.country||'-')+'</td></tr>'));
   table($('#users'),['이름','방법','가입','마지막 로그인','마지막 접속','쓴 질문'],d.users.map(x=>'<tr><td>'+esc(x.name||'-')+'</td><td>'+(PROV[x.provider]||esc(x.provider))+'</td><td>'+kst(x.created)+'</td><td>'+kst(x.last_login)+'</td><td>'+(x.last_seen?ago(x.last_seen):'-')+'</td><td>'+(x.asked||0)+'</td></tr>'));
 }
@@ -739,7 +749,10 @@ export default {
     try {
       const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
         isAdmin: async () => { try { return !!verify(c, cookies(req).pj_admin)?.admin; } catch { return false; } },
-        user: async () => { try { return await currentUser(c, store, req); } catch { return null; } } };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
+        user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
+        // 결제자 자유 질문의 Claude 설정: 모델은 CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5), 그 모델을 못 쓰면 기존 CLAUDE_MODEL
+        ai: { key: env.ANTHROPIC_API_KEY, model: env.CLAUDE_REPORT_MODEL || DEFAULT_REPORT_MODEL, fallbackModel: env.CLAUDE_MODEL || 'claude-opus-5-5',
+          effort: ['low', 'medium', 'high'].includes(env.CLAUDE_REPORT_EFFORT) ? env.CLAUDE_REPORT_EFFORT : 'low', maxTokens: Number(env.CLAUDE_REPORT_MAX_TOKENS) || 4000 } };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
       const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng, site });
       if (revamp) return revamp;
     } catch (e) { console.error('[revamp]', e); }

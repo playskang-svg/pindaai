@@ -89,3 +89,21 @@
 ## 남은 목록
 
 없음. 후속: 마음에 안 드는 장은 id만 알려 주면 해당 imagePrompt로 재생성.
+
+## 토정대사 (2026-11-19, saju.pinda.kr 토정비결 선생님)
+
+- 도구: Google Flow (Nano Banana 2.1, playskang, 이미지 0크레딧). ImageFX·Whisk는 Flow로 통합돼 별도 사용 불가. 영상·유료 크레딧 없음. 같은 프로젝트에서 이어 만들어 인물·화풍 일관성 유지.
+- 프롬프트 요지: 민화 동화책풍(얇은 갈색 윤곽선+수채 플랫, 크림 한지 배경), 가상의 인자한 노도사(삿갓·흰 수염·아이보리 두루마기에 먹청 깃·붓). 글자·무속·공포·부적·실존 인물 닮음 없음.
+- 정면 상반신: 2장 생성 중 연한 황토 삿갓 1장 채택(소나무·구름 배경 소품 포함). 히어로: 한옥 툇마루 서안 앞에서 붓을 들고 펼친 책을 가리키는 장면, 인물 오른쪽·왼쪽 창밖 풍경(글자 얹을 여백), 1장 채택. 책 속 글자 없음(점선 무늬).
+- 워터마크: 오른쪽 아래 반짝이를 크롭 대신 주변 질감 복제로 지움(구도 유지). 정사각은 점 크기라 선 위 8px 보정, 히어로는 서안 위 별 모양 보정. 육안 확인 완료.
+- 히어로 원본은 1376x768이라 1600x900은 약 1.16배 확대본.
+- 파일: public/img/teacher/tojeong.webp(1024), public/img/teacher/tojeong-hero.webp(1600x900), public/img/thumb/teacher/tojeong.webp(384), public/og/tojeong.jpg(1200x630, 히어로 위쪽 기준 cover, 인물 오른쪽), 원본 assets-src/teacher/tojeong.png, assets-src/teacher/tojeong-hero.png
+
+## GPT 재생성 (2026-11-19, MonoGPT)
+
+- 도구: MonoGPT 이미지 스튜디오(monogpt.kr/apps/image), 모델 GPT Image 2.6, 품질 High, 1장씩. 정사각 1024x1024(토정대사 히어로만 1536x1024). 크레딧은 잔액 차이로 쟀을 때 1024 정사각 한 장에 약 140(히어로·FX 가로세로 소재는 약 100~140). 잔액 338,975 → 325,564(전체 작업 합계 약 13,400).
+- 화풍: 고정 문구(밝은 한국 민화·한지 질감·따뜻한 수채·고급 캐릭터 일러스트, 글자·워터마크·로고·무속·공포 없음) 로 11명 한 세트. 선생님은 정면 상반신+전문 소품(꽃 다발, 곡식 바구니, 약초 묶음과 등에 멘 작두(농기구), 등불, 은장도 노리개(칼집 안), 지팡이, 노, 표주박, 장승, 해 모양 부채, 붓과 책).
+- 완료: 선생님 11/11(천간 10 + 토정대사 초상 + 토정대사 히어로), 일주 60/60. 한 장씩 눈으로 확인(목록 시트 + 상세 샘플). 글자·손가락·얼굴 이상으로 재생성한 장은 없음. 가로세로 소재(FX 21종)는 docs/revamp/FX-ASSETS.md 에 완료 표시.
+- 저장: 원본 png assets-src/gpt/stem_<id>.png, teacher_tojeong.png, teacher_tojeong_hero.png, ilju_<id>.png. 기존 Flow 그림은 assets-src/flow-backup/(stem, stem-thumb, teacher, teacher-thumb, ilju, ilju-thumb, ilju-og)에 보관. 후처리 스크립트 assets-src/gpt/process.mjs (webp 1024 q90 + thumb), og.mjs (일주 OG 오른쪽 그림 교체).
+- 덮어쓴 파일: public/img/stem/<id>.webp(10), public/img/thumb/stem/<id>.webp(192), public/img/teacher/tojeong.webp, public/img/thumb/teacher/tojeong.webp(384), public/img/teacher/tojeong-hero.webp(1536x1024), public/og/tojeong.jpg(1200x630), public/img/ilju/<id>.webp(60), public/img/thumb/ilju/<id>.webp(384, 60), public/og/ilju/<id>.jpg(60, 기존 글자 카드 위에 새 그림만 교체).
+- 남은 목록: 없음.
