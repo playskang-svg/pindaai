@@ -796,6 +796,28 @@ export default {
       return redirect('/pay/return');
     }
 
+    // 아이폰 사파리는 영상 부분 요청(Range)에 206이 와야 재생한다. 정적 파일 응답이 200이면 여기서 잘라 206으로 돌려준다.
+    const range = req.headers.get('range');
+    if (range && req.method === 'GET' && url.pathname.startsWith('/video/')) {
+      const full = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET' }));
+      if (full.status === 200) {
+        const buf = await full.arrayBuffer();
+        const size = buf.byteLength;
+        const m = range.match(/bytes=(\d*)-(\d*)/);
+        let start = m && m[1] ? Number(m[1]) : 0;
+        let end = m && m[2] ? Number(m[2]) : size - 1;
+        if (m && !m[1] && m[2]) { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+        if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+        end = Math.min(end, size - 1);
+        const h = new Headers(full.headers);
+        h.set('content-range', `bytes ${start}-${end}/${size}`);
+        h.set('content-length', String(end - start + 1));
+        h.set('accept-ranges', 'bytes');
+        return new Response(buf.slice(start, end + 1), { status: 206, headers: h });
+      }
+      return full;
+    }
+
     // 나머지는 정적 파일 (/welcome 같은 화면 경로는 SPA 설정으로 index.html)
     return env.ASSETS.fetch(req);
   },
