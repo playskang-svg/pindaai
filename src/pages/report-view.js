@@ -5,7 +5,7 @@ import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherN
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
 
-const SCRIPT = '/js/pinda-report.js?v=5', POSTER_JS = '/js/pinda-poster.js?v=1';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=6', POSTER_JS = '/js/pinda-poster.js?v=2';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=1', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -141,7 +141,8 @@ const paras = t => String(t || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace
 export function sectionHtml(s, who) {
   if (s.v && s.v !== '중립') {
     const st = stems.find(x => x.stem === s.v), mine = who?.char && who.char.stem === s.v;
-    const label = mine ? `당신 안의 「${esc(who.char.name)}」${s.q ? '의 한마디' : josa(who.char.name, '이', '가').slice(who.char.name.length) + ' 하는 말'}` : `${esc(st?.title || '캐릭터')}의 한마디`;
+    const nm = who?.char?.name || '', tail = s.q ? '의 한마디' : josa(nm, '이', '가').slice(nm.length) + ' 하는 말';   // 자녀 상품은 "아이 안의 ○○", 편지는 아이 캐릭터 말투로 쓴 글임을 밝힌다
+    const label = mine ? (s.k === 'letter' ? `아이 캐릭터 「${esc(nm)}」의 말투로 쓴 편지` : `${who.kid ? '아이' : '당신'} 안의 「${esc(nm)}」${tail}`) : `${esc(st?.title || '캐릭터')}의 한마디`;
     const img = mine ? thumbSrc(who.char) : st ? stemSrc(st) : '';
     return `<div class="sec">${s.b && !s.q ? `<p class="rb">${esc(s.b)}</p>` : ''}<div class="inner"><b>${img ? `<img src="${img}" alt="" width="64" height="64" loading="lazy">` : ''}${label}</b>${paras(s.t)}</div></div>`;
   }
@@ -173,15 +174,18 @@ export const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><di
 const pageOf = ({ inlineHeadExtra = '', ...o }) => page({ inlineHead: head + inlineHeadExtra, scripts: [SCRIPT, POSTER_JS, FX], active: '/t', ...o });
 
 /* ---------- /t : 선생님 목록 ---------- */
-export function renderTeacherList({ origin = SITE, test } = {}) {
+import { croOf, categoryIntro, soldLine, seasonBanner, endCopy, recCard, quoteLabel, trustBlock } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
+import { NEW_TEACHERS as NEW_T, needsPartnerProduct as needsB, ADDON as ADD_ON } from './teachers.js';
+export function renderTeacherList({ origin = SITE, test, sold = null } = {}) {
   const cats = byCategory(), n = cats.reduce((k, [, l]) => k + l.length, 0);
   const title = 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | 핀다AI', description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 1장 전체를 무료로 미리 볼 수 있어요.';
-  const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(t.persona?.title || t.line || t.topic)}</small><i>${t.free ? '무료' : t.soon ? '준비 중' : won(t.price)}</i></span></a>`;
+  const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(String(croOf(t).hero?.title || t.persona?.title || t.line || t.topic).replace(/\s*\n\s*/g, ' '))}</small>${soldLine(t, sold) ? `<u>${esc(soldLine(t, sold))}</u>` : ''}<i>${t.free ? '무료' : t.soon ? '준비 중' : won(t.price)}</i></span></a>`;
   const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
 <section class="hero"><p class="eyebrow">AI 사주 선생님 ${n}명</p><h1>어떤 고민으로 오셨나요?</h1>
 <p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 이름과 생년월일을 넣으면 사주팔자와 오행, 1장 전체를 무료로 볼 수 있어요.</p>
 <div class="cats">${cats.map(([c], i) => `<a href="#c${i + 1}">${esc(c)}</a>`).join('')}</div></section>
-${cats.map(([c, list], i) => `<section id="c${i + 1}"><h2>${esc(c)}</h2><div class="pgrid">${list.map(card).join('')}</div></section>`).join('')}
+${seasonBanner()}
+${cats.map(([c, list], i) => `<section id="c${i + 1}"><h2>${esc(c)}</h2>${categoryIntro(c).desc ? `<p class="cat-intro">${categoryIntro(c).title ? `<b>${esc(categoryIntro(c).title)}</b> ` : ''}${esc(categoryIntro(c).desc)}</p>` : ''}<div class="pgrid">${list.map(card).join('')}</div></section>`).join('')}
 <section class="panel"><h2>${esc(PACKAGE.name)}</h2><p>산 할배의 평생 사주, 뱃사공 도사의 2027 신년, 은장도 아씨의 궁합 리포트를 한 번에 받는 묶음이에요. ${won(PACKAGE.price)} (세 가지를 따로 구매하면 합계 ${won(PACKAGE.listSum)})</p>
 <a class="btn ghost" href="/t/${PACKAGE.id}">올인원 패키지 보기</a></section>
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">선생님들은 모두 AI로 만든 가상 인물이고 사진도 AI로 만든 이미지예요. 실제 사람이 아닙니다. ${DISCLAIMER}</p></section>`;
@@ -239,20 +243,56 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 서버에 저장하지 않아요.</p>`;
   const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 일주 캐릭터를 바로 보여 드릴게요.</p>
 <form class="birth" data-today-form novalidate>${personFields('a_', '내 정보').replace(/<label class="f"><span>이름[\s\S]*?<\/label>/, '')}
+<label class="chk" style="margin:4px 0 10px"><input type="checkbox" name="hasChild"> <span>자녀가 있어요 <small>(선택 · 아이 리포트 안내를 함께 보여 드려요)</small></span></label>
 <button class="btn" type="submit">오늘의 운세 보기</button><p class="err" role="alert" hidden></p></form><div data-report-result aria-live="polite"></div>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>
 <section class="hero thero">${teacherMedia(t, { video, alt: `${name} (AI 사주 선생님 그림)`, hi: true })}
-<p class="eyebrow">무료 · AI 사주 선생님</p><h1>${esc(name)}의 오늘의 운세</h1><p class="lead">${esc(t.line)}</p></section>
+<p class="eyebrow">${esc(croOf(t).hero?.ribbon || '무료 · AI 사주 선생님')}</p><h1>${croOf(t).hero?.title ? esc(croOf(t).hero.title).replace(/\n/g, '<br>') : `${esc(name)}의 오늘의 운세`}</h1><p class="lead">${esc(croOf(t).hero?.subtitle || t.line)}</p></section>
 <section class="panel" id="start"><h2>${user ? '오늘의 운세 보기' : '로그인하고 무료로 보기'}</h2>${user ? form : login}</section>
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   return pageOf({ title: `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | 핀다AI`, description: `${t.line} 로그인하면 무료로 볼 수 있어요.`, path: '/t/today', origin, palette: st.palette, body,
     scripts: ['/js/pinda-card.js?v=3', SCRIPT, POSTER_JS, FX], ogImage: `${origin}/img/stem/${st.id}.webp` });
 }
-export const todayFragment = ({ open, close, fortune, cardHtml }) => `${teacherSay(TODAY, open)}
+// banners: 그 사람 계산값이 조건에 맞는 유료 리포트 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
+const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');
+export const todayFragment = ({ open, close, fortune, cardHtml, banners = [] }) => `${teacherSay(TODAY, open)}
 <section class="panel"><h2>오늘의 운세</h2>${fortune}</section>
+${baitWrap(banners[0], '오늘 말고, 내 사주에서 눈에 띄는 것')}
 <h2 style="margin:22px 0 0">내 일주 캐릭터</h2>${cardHtml}
-<div style="margin-top:18px">${teacherSay(TODAY, close)}</div>${otherTeachers(TODAY.up, '오늘 운세와 이어지는 선생님')}`;
+${baitWrap(banners[1], '이 캐릭터의 사주를 더 깊이 보면')}
+<div style="margin-top:18px">${teacherSay(TODAY, close)}</div>
+${baitWrap(banners[2], '한 가지 더')}${banners.length ? '' : otherTeachers(TODAY.up, '오늘 운세와 이어지는 선생님')}`;
+
+/* ---------- 결제 뒤 추가 구매(업셀): 주문 화면의 "함께 보면 좋은 리포트". 값은 실제 묶음가 기준이고 마감 시간은 없다 ---------- */
+function upsellSection({ order, key, ups }) {
+  const e = endCopy({ name: order.people?.[0]?.name || '', saving: Math.max(0, ...ups.options.map(q => q.saving || 0)), hit: ups.picks.some(p => p.hit) }), needB = q => (!ups.hasPartner && q.add.some(needsB) ? 1 : 0), first = ups.options[0];
+  const opt = (q, i) => `<label class="ck-opt"><input type="radio" name="plan" value="${esc(q.planId)}"${i === 0 ? ' checked' : ''} data-price="${q.price}" data-partner="${needB(q)}">
+<span class="t">${q.pack && i === 0 ? '<i>BEST</i>' : ''}${esc(q.pack ? q.add.map(id => teacherName(findTeacher(id))).join(' + ') + ' 리포트 함께' : quoteLabel(q))}</span>
+<span class="d">${q.pack ? `묶음가 ${won(q.pack)} − 이미 낸 ${won(q.paid)} = ${won(q.price)} · 따로 사면 합계 ${won(q.listSum)}` : '리포트 1종 · 단품 값 그대로'}</span>
+<span class="p">${won(q.price)}${q.saving ? `<s>${won(q.listSum)}</s>` : ''}</span>${q.saving ? `<em>${won(q.saving)} 절약</em>` : ''}</label>`;
+  return `<section class="ups" id="more"><h2>${esc(e.recTitle)}</h2>
+<p class="ups-lead">${esc(e.recText)}${e.bundle ? ` ${esc(e.bundle)}` : ''}</p>
+<div class="recs">${ups.picks.map(recCard).join('')}</div>
+<form class="ups-form" data-upsell-order data-from="${order.id}" data-fk="${key}" data-mode="${esc(ups.mode)}" novalidate>
+<h3>추가할 리포트 고르기 <small>묶음은 이미 낸 금액을 뺀 차액만 결제해요</small></h3>
+${ups.options.map(opt).join('')}
+<div class="paper" data-ck-partner${needB(first) ? '' : ' hidden'} style="margin-top:12px">${personFields('b_', '상대 정보 (궁합 리포트에 필요해요)')}</div>
+${ups.needPhone ? '<label class="f" style="display:block;margin-top:12px"><span style="color:#dfe7fa">휴대폰 번호 <small>(결제 확인·본인 확인용)</small></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" required></label>' : ''}
+<label class="chk agree"><input type="checkbox" name="agreeDigital"> <span>[필수] 추가하는 리포트도 디지털 콘텐츠이며, <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는 청약철회(환불)가 제한</b>된다는 점을 확인했습니다. 열람 전에는 전액 환불됩니다.</span></label>
+<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (원래 주문에 입력한 이름·생년월일·휴대폰 번호를 그대로 씁니다)</span></label>
+<button class="pz-go" type="submit" style="margin-top:12px">${ups.mode === 'test' ? '🧪 테스트로 추가 (결제 없이)' : `<span data-ck-btn>${won(first.price)}</span> 결제하고 추가하기`}</button><p class="err" role="alert" hidden></p>
+<p class="hint" style="margin-top:8px;color:#9db0d3">마감 시간이나 한정 수량은 없어요. 필요할 때 이 화면에서 언제든 추가할 수 있어요.</p></form></section>`;
+}
+/** 리포트 끝: 이어서 볼 선생님(그 사람 계산값으로 고른 이유) + 가족·연인 추가 + 자녀 리포트 권유. end 가 없으면 예전처럼 다른 선생님 카드만 */
+export function endSection(t, end) {
+  if (!end) return t.up?.length ? `<div class="noprint" style="margin-top:26px">${otherTeachers(t.up, '다음으로 이런 선생님은 어떠세요')}</div>` : '';
+  const e = endCopy({ name: end.name || '', kind: end.kind || (end.kid ? 'child' : ''), hit: !!end.rec?.some(r => r.hit) }), kid = NEW_T.find(x => x.base === 'child' && !x.soon);
+  const rec = end.rec?.length ? `<h2>${esc(e.recTitle)}</h2><p class="ups-lead">${esc(e.recText)}</p><div class="recs">${end.rec.map(recCard).join('')}</div>${end.more ? `<p style="margin:12px 0 0"><a class="btn ghost" href="${esc(end.more)}">묶음가로 추가하기 · 이미 낸 금액은 빼고 계산 →</a></p>` : ''}` : '';
+  const fam = [end.addon ? `<div><b>${esc(e.addTitle)}</b><p>${esc(e.addText)}</p><a class="btn ghost sm" href="${esc(end.addon)}">${esc(e.addCta)}</a></div>` : '',
+    !end.kid && kid ? `<div><b>${esc(e.kidTitle)}</b><p>${esc(e.kidText)}</p><a class="btn ghost sm" href="/t/${kid.id}">${esc(teacherName(kid))} 만나기</a></div>` : ''].filter(Boolean).join('');
+  return rec || fam ? `<div class="noprint endrec">${e.closing ? `<p class="end-close">${esc(e.closing)}</p>` : ''}${rec}${fam ? `<div class="fam">${fam}</div>` : ''}</div>` : '';
+}
 
 /* ---------- 무료 미리보기 + 결제 칸 (API 가 돌려주는 조각) ---------- */
 // mode: 'js'(페이앱 결제창) | 'test'(테스트 모드, 결제 없이) | 'mock'(개발용 가짜 결제창)
@@ -288,7 +328,7 @@ ${payForm}${refundNotice()}${sellerInfo()}</section>`;
 
 /* ---------- /report/<주문> ---------- */
 const STATE_TEXT = { requested: '결제 확인 중', pending: '입금 대기 중', paid: '결제 완료', canceled: '취소·환불된 주문' };
-export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, pay = null, testKey = '' }) {
+export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, pay = null, testKey = '', ups = null }) {
   const link = `${origin}/report/${order.id}?k=${key}`, q = `?k=${key}`, who = order.people?.[0];
   let main;
   if (order.state === 'canceled') main = `<section class="panel"><h2>취소·환불된 주문입니다</h2><p>이 주문은 취소되어 리포트를 볼 수 없어요. 문의는 화면 아래 판매자 정보의 연락처로 부탁드립니다.</p><a class="btn ghost" href="/t">선생님 다시 보러 가기</a></section>`;
@@ -301,7 +341,8 @@ ${pay ? `<button class="btn" type="button" data-pay-open data-pay="${esc(JSON.st
 <p>아래 버튼을 누르면 리포트가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.</p>
 <button class="btn" type="button" data-report-open data-id="${order.id}" data-k="${key}">리포트 열람하기</button><p class="err" role="alert" hidden></p></section>`;
   else main = `<section><h2>내 리포트</h2><div class="rlist">${list.map((r, i) => { const t = findTeacher(r.product); return `<a href="/report/${order.id}/${i + 1}${q}"><img src="${teacherThumb(t)}" alt="" width="192" height="192"><div><b>${esc(teacherName(t))}의 ${esc(t.product)}</b><small>${esc(r.label)}</small></div><span>보기 →</span></a>`; }).join('')}</div></section>
-${children.length ? `<section><h2>추가한 사람</h2><div class="rlist">${children.map(ch => `<a href="/report/${ch.id}?k=${ch.k}"><span></span><div><b>${esc(ch.name || '추가한 사람')}</b><small>가족·연인 추가</small></div><span>보기 →</span></a>`).join('')}</div></section>` : ''}
+${children.length ? `<section><h2>추가로 구매한 것</h2><div class="rlist">${children.map(ch => `<a href="/report/${ch.id}?k=${ch.k}"><span></span><div><b>${esc(ch.add || ch.name || '추가한 사람')}</b><small>${ch.add ? '추가 구매한 리포트' : '가족·연인 추가'}</small></div><span>보기 →</span></a>`).join('')}</div></section>` : ''}
+${ups ? upsellSection({ order, key, ups }) : ''}
 ${addon ? `<section class="panel"><h2>가족·연인 한 사람 추가</h2><p>이 주문에 한 사람을 추가하면, 구매한 리포트를 그 사람 기준으로 한 번 더 만들어 드려요(궁합 리포트는 나와 그 사람). ${won(addon.price)}</p>
 <a class="btn ghost" href="/report/add?parent=${order.id}&pk=${key}${testKey ? '&test=' + encodeURIComponent(testKey) : ''}">한 사람 추가 미리보기</a></section>` : ''}`;
   const body = `${testBanner(order.test)}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 리포트')}</h1>
@@ -315,9 +356,9 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
 }
 
 /** 웹 리포트 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */
-export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
-  const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c }, name = teacherName(t);
-  const plain = `${rep.meta.name ? rep.meta.name + '님의 ' : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
+export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null }) {
+  const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c, kid: !!rep.kid }, name = teacherName(t);
+  const plain = `${rep.meta.name ? rep.meta.name + (rep.kid ? '의 ' : '님의 ') : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
   const img = x => x ? `<img ${artImg(x, null, '(max-width: 700px) 54vw, 400px')} alt="${esc(x.name)} (${x.ko}일주 캐릭터 그림)" width="1024" height="1024">` : '';
   const body = `${testBanner(test)}<div class="bk" data-book style="${tVars(t)}">
 <header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
@@ -336,7 +377,7 @@ ${bookBar()}</div>
 <div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요. 휴대폰은 인쇄 미리보기에서 공유 → 파일에 저장.</p>
 ${askSection(t, ask)}
-${t.up?.length ? `<div class="noprint" style="margin-top:26px">${otherTeachers(t.up, '다음으로 이런 선생님은 어떠세요')}</div>` : ''}</div>`;
+${endSection(t, end)}</div>`;
   return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: c?.palette, body, robots: 'noindex, nofollow' });
 }
 

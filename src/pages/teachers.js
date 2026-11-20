@@ -28,7 +28,7 @@ export const TEACHERS = [
   { id: 'career', stem: '경', cat: '직업', topic: '직업·이직·결단', product: '직업·이직 리포트', price: 39800,
     line: '이직할지 버틸지. 내 사주가 일하는 방식과 지금 대운의 흐름을 단칼에 정리해 드려요.',
     forWhom: ['이직·퇴사를 고민하지만 결정을 못 내리고 있을 때', '나에게 맞는 일의 방식과 자리를 알고 싶을 때', '지금 대운과 2027년 일의 흐름을 참고하고 싶을 때'],
-    compose: [['L', 1, 4, 5, 8, 11, 12], ['A', 'work']], up: ['money', 'study'] },
+    compose: [['L', 1, 4, 5, 8, 11, 12], ['A', 'work'], ['L', 14]], up: ['money', 'study'] },
   { id: 'lifetime', stem: '무', cat: '평생', topic: '평생 사주·대운', product: '평생 사주 리포트', price: 39800,
     line: '타고난 기운부터 대운의 큰 흐름까지, 평생 사주를 열다섯 장으로 느긋하게 풀어 드려요.',
     forWhom: ['내 사주 전체를 한 번 제대로 정리해 보고 싶을 때', '10년 단위 대운의 흐름이 궁금할 때', '성격·연애·재물·직업을 한 번에 보고 싶을 때'],
@@ -46,7 +46,7 @@ export const TEACHERS = [
     line: '공부와 진로, 나에게 맞는 리듬과 일하는 방식을 곧게 짚어 드려요.',
     forWhom: ['어떤 방식으로 공부해야 오래 가는지 알고 싶을 때', '진로를 정하기 전에 내 적성의 큰 줄기를 보고 싶을 때', '준비 기간의 리듬을 어떻게 잡을지 고민될 때'],
     caution: '합격 여부를 점치지 않아요. 나에게 맞는 공부·일의 방식을 살펴봅니다.',
-    compose: [['L', 1, 5, 8, 4, 11]], up: ['career', 'y2027'] },
+    compose: [['L', 1, 5, 8, 4, 11, 14]], up: ['career', 'y2027'] },
 ];
 // 무료 미끼: 햇살 도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
 export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 일주 캐릭터', product: '오늘의 운세', price: 0, free: true,
@@ -71,11 +71,13 @@ TOJEONG.persona = P_BY.tojeong || null;
 const CAT_PAL = { 연애: ['#b9566f', '#fbe9ec', '#e58fa5'], 궁합: ['#8c4a6e', '#f6e6ef', '#c8553d'], 재회: ['#a0522d', '#fbeee0', '#d9824b'], 재물: ['#7a6a2b', '#f4efd9', '#b98a3e'], 직업: ['#3b5f8a', '#e4edf7', '#5b86b8'],
   평생: ['#5a5146', '#efe9df', '#8a7a66'], '2027 신년': ['#1f5f8f', '#e1eef7', '#3a8bc0'], 토정비결: ['#8A6A3B', '#F6EEDD', '#B5462F'], 자녀: ['#3f8f5f', '#e6f3ea', '#6fb58a'] };
 // 본문이 아직 없어 팔지 않는 상품: 자녀 3종(content/blocks/kid.json 이 생길 때까지), 토정비결 쉬운 말판(한양 서생: 괘 글의 쉬운 말판이 따로 없음)
-// 자녀 글(content/blocks/kid.json)은 도착했지만 리포트 조립(일간·십신·오행·부모와 아이 오행 짝으로 글 고르기, 부모 정보 입력)이 아직 없다. 그 코드가 들어오면 true 로 바꾼다
-const KID_COMPOSER = false;
+// 자녀 리포트 조립(report-lib.js 의 buildKidReport)이 들어와 판매를 연다. 글(kid.json)이 모자라면(kidReady 아님) 다시 준비 중으로 보인다
+const KID_COMPOSER = true;
 const NOT_READY = new Set(['hanyang']);
 const cleanDesc = d => String(d).replace(/\s*\([^)]*\)/g, '').replace(/\s*\+.*$/, '').trim();   // "궁합 리포트(12장) + …" → "궁합 리포트"
-export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { const c = CAT_PAL[p.category] || CAT_PAL.평생; return { id: p.id, persona: p, isNew: true, cat: p.category, topic: cleanDesc(p.product.desc), product: cleanDesc(p.product.desc), price: p.price, line: p.concept,
+// 한양 서생(토정비결 쉬운 말판)은 토정대사와 같은 값으로 맞춘다(2026-11-20 지시). 인물 자료의 값이 바뀌면 이 줄은 지운다
+const PRICE_FIX = { hanyang: 19800 };
+export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { const c = CAT_PAL[p.category] || CAT_PAL.평생; return { id: p.id, persona: p, isNew: true, cat: p.category, topic: cleanDesc(p.product.desc), product: cleanDesc(p.product.desc), price: PRICE_FIX[p.id] || p.price, line: p.concept,
   base: p.product.base, chapters: p.product.chapters, soon: p.product.base === 'child' ? !(PDATA.kidReady && KID_COMPOSER) : NOT_READY.has(p.id), up: [],
   self: { id: p.id, stem: p.id, title: p.name, img: `/img/p/${p.id}.webp`, thumb: `/img/p/${p.id}.webp`, palette: { main: c[0], sub: c[1], accent: c[2] }, voice: { ending: '', tone: p.voice?.rule || '', samples: p.voice?.samples || [], do: [], dont: [] } } }; });
 /** 인물의 말투 블록(신규 인물: voice-blocks.json). { story, open[], between[], close[] } */
@@ -138,8 +140,8 @@ export function findTeacher(key) {
 export const won = n => Number(n).toLocaleString('ko-KR') + '원';
 
 /** 선생님 카드 (홈·목록·업셀·도감 연결에 공통) */
-export const teacherCard = t => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
-<span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(t.topic)}</small><i>${t.free ? '무료' : won(t.price)}</i></span></a>`;
+export const teacherCard = (t, line = '') => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
+<span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(line || t.topic)}</small><i>${t.free ? '무료' : won(t.price)}</i></span></a>`;
 /** "관련 선생님" 묶음 (캐릭터 카드·도감·궁합 초대 결과 아래) */
 export const teacherLinks = (ids, title = '더 깊이 보고 싶다면, AI 사주 선생님') => `<div class="tlinks"><h3>${esc(title)}</h3><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div>
 <p class="note">선생님은 AI 사주 선생님(가상 캐릭터)이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;

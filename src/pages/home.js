@@ -2,7 +2,8 @@
 import { characters, stems } from '../ilju/data.js';
 import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
 import { charCard } from './ilju.js';
-import { TEACHERS, TODAY, PACKAGE, TOJEONG, teacherCard, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, won } from './teachers.js';
+import { croOf, seasonBanner, categoryIntro, homeHero } from './cro.js';   // 결제 전환 카피(docs/revamp/CRO.md): 없으면 기존 문구
 
 export const HOME_FAQ = [
   ['AI 사주 선생님은 누구인가요?', '주제마다 다른 가상 캐릭터예요. 실제 인물이 아니고 상담 경력이나 이력도 없습니다. 리포트는 만세력으로 계산한 내 사주에 맞춰 미리 써 둔 글을 엮어 만들고, 장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요.'],
@@ -18,12 +19,18 @@ export function renderHome(opts = {}) {
   const title = '핀다AI - AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 신년운세';
   const description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 이름과 생년월일만 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요. 내 일주 캐릭터 카드, 60갑자 일주 도감, 궁합 초대도 무료입니다.';
   const featured = stems.map(st => characters.find(c => c.si === st.index && !c.provisional) || characters.find(c => c.si === st.index));
-  const body = `<section class="hero"><p class="eyebrow">AI 사주 선생님</p>
-<h1>어떤 고민으로 오셨나요? 선생님을 골라 보세요</h1>
-<p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.</p>
+  // 카드 한 줄: 그 인물이 겨냥하는 간절함을 읽는 사람 말로 옮긴 큰 제목(카피의 hero.title). 카피가 없으면 기존 주제
+  const hh = homeHero(), card = t => teacherCard(t, String(croOf(t).hero?.title || '').replace(/\s*\n\s*/g, ' '));
+  const intros = PERSONA_CATS.map((c, i) => [c, categoryIntro(c), i]).filter(x => x[1].desc);
+  const body = `<section class="hero"><p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
+<h1>${esc(hh.title || '어떤 고민으로 오셨나요? 선생님을 골라 보세요').replace(/\n/g, '<br>')}</h1>
+<p class="lead">${esc(hh.subtitle || '주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.')}</p>${hh.primary ? `
+<p class="hero-cta"><a class="btn" href="/t/lifetime#start">${esc(hh.primary)}</a>${hh.secondary ? `<a class="btn ghost" href="/t">${esc(hh.secondary)}</a>` : ''}</p>` : ''}${hh.trustLine ? `
+<p class="hero-trust">${esc(hh.trustLine)}</p>` : ''}
 <div class="cats">${[...TEACHERS, TOJEONG].map(t => `<a href="${t === TOJEONG ? '/tojeong' : '/t/' + t.id}">${esc(t.cat)}</a>`).join('')}</div></section>
-
-<section><h2>선생님 고르기</h2><div class="tgrid">${[...TEACHERS, TOJEONG].map(teacherCard).join('')}</div>
+${seasonBanner()}
+<section><h2>선생님 고르기</h2><div class="tgrid">${[...TEACHERS, TOJEONG].map(card).join('')}</div>${intros.length ? `
+<ul class="cat-list">${intros.map(([c, x, i]) => `<li><a href="/t#c${i + 1}"><b>${esc(x.title || c)}</b><span>${esc(x.desc)}</span></a></li>`).join('')}</ul>` : ''}
 <p class="note" style="margin-top:10px">선생님은 모두 AI 사주 선생님(가상 캐릭터)이에요. <a href="/t">선생님 전체 보기</a> · <a href="/t/${PACKAGE.id}">${esc(PACKAGE.name)} ${won(PACKAGE.price)}</a></p></section>
 
 <section class="panel"><h2>무료로 먼저 만나 보기</h2><div class="tgrid">${teacherCard(TODAY)}</div>

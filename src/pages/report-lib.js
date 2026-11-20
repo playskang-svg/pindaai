@@ -3,12 +3,13 @@
 // 선생님별 리포트는 엔진이 만든 평생·2027·궁합 리포트에서 TEACHERS.md 표의 장만 골라 엮는다(장 구성은 teachers.js 의 compose).
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
-import { makeReport, featuresOf, createLibrary, fill } from '../report/index.js';
+import { makeReport, featuresOf, createLibrary, fill, splitSentences } from '../report/index.js';
 import { characters, stems } from '../ilju/data.js';
 import { cleanBirth } from '../ilju/calc.js';
 import { TEACHERS, NEW_TEACHERS, PACKAGE, TOJEONG, findTeacher, stemOf, teacherName, planIncludes, needsPartnerProduct, personaVoice } from './teachers.js';
 import { buildTojeongReport, tojeongPreview } from './tojeong-lib.js';   // 토정비결(토정대사)은 사주 엔진이 아니라 괘(src/tojeong)로 만든다
 import BLOCKS from './report-blocks.gen.js';
+import { chapterCopy, mapKeyOf } from './cro.js';   // 장 제목은 카피(cro.json tocTeasers)의 제목이 있으면 그것을 쓴다(상세 화면 목차와 리포트가 같은 제목)
 
 /* ---------- 블록 라이브러리 (번들에 넣은 JSON 을 처음 쓸 때 한 번만 풀어 둠) ---------- */
 let lib = null;
@@ -83,11 +84,23 @@ export const planProducts = planId => planIncludes(planId) || (planId === TOJEON
 export const cleanPhone = p => { const d = String(p || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; };
 export const needsPartner = planId => planProducts(planId).some(needsPartnerProduct);
 // order.people: 일반 주문 [본인, (궁합 상대)], 추가 주문 [추가한 사람]. 추가 주문은 원래 주문(parent)의 리포트를 그 사람 기준으로 한 번 더(궁합은 구매자 × 추가한 사람)
+export const isKidProduct = id => NEW_TEACHERS.some(t => t.id === id && t.base === 'child');
+export const isKidPlan = planId => planProducts(planId).some(isKidProduct);
+/** 부모 정보(자녀 상품, 선택): 생년월일을 넣었으면 사람 한 명, 이름만 넣었으면 { name }, 비었으면 null, 생년월일이 틀리면 { error } */
+export function cleanParent(p) {
+  if (!p || typeof p !== 'object') return null;
+  const name = String(p.name || '').replace(/[<>"'&\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (String(p.date || '').trim()) return cleanPerson(p) || { error: 'invalid_partner_birth' };
+  return name ? { name, date: '' } : null;
+}
+// 두 번째 사람: 궁합 계열은 상대(생년월일 필수), 자녀 상품은 부모(선택, 이름만 있을 수도 있음)
+const secondOf = (product, P) => (needsPartnerProduct(product) ? (P[1]?.date ? P[1] : null) : isKidProduct(product) ? P[1] || null : null);
 export function reportsOf(order, parent) {
   const P = order.people || [];
-  if (order.planId !== 'addon') return planProducts(order.planId).map(product => ({ product, a: P[0], b: needsPartnerProduct(product) ? P[1] : null }));
+  if (order.data?.add) return order.data.add.map(product => ({ product, a: P[0], b: secondOf(product, P) }));   // 추가 구매(결제 뒤 업셀): 새로 산 리포트만
+  if (order.planId !== 'addon') return planProducts(order.planId).map(product => ({ product, a: P[0], b: secondOf(product, P) }));
   const buyer = parent?.people?.[0];
-  return planProducts(parent?.planId).map(product => needsPartnerProduct(product) ? { product, a: buyer, b: P[0] } : { product, a: P[0], b: null }).filter(r => r.a);
+  return planProducts(parent?.planId).map(product => needsPartnerProduct(product) ? { product, a: buyer, b: P[0] } : { product, a: P[0], b: isKidProduct(product) ? parent?.people?.[1] || null : null }).filter(r => r.a);
 }
 
 /* ---------- 리포트 생성 ---------- */
@@ -105,10 +118,14 @@ const vizOf = f => f && ({
 /* 신규 인물 리포트: 인물 자료의 product.chapters(ch1 · y27.5 · gh.3 …)를 엔진이 만든 평생·2027·궁합 리포트의 장으로 엮는다.
    장 제목은 인물의 toc 로 덮어쓰고 본문은 중립 블록 그대로다. 분야별 2027(y27.5)은 상품 주제에 맞는 한 분야만 넣는다(기존 선생님과 같은 규칙).
    동행 도령(관계 궁합)은 연애 표현이 든 대목을 뺀다. 자녀(kid.*)·토정 쉬운 말판(tj.*)은 본문이 없어 만들지 않는다(not_ready). */
+const croTitles = (t, chapters) => { const cc = chapterCopy(t); if (cc.size) for (const ch of chapters) { const x = cc.get(mapKeyOf(ch.src)); if (x?.title) ch.title = x.title; } };
+// 인물 자료의 장 가운데 같은 블록을 두 번 쓰게 되는 것 바로잡기: 양지 도령 6장(ch12)은 4장(y27.2)과 같은 글이라 2027 리포트 3장(원국과 정미년의 합·충)으로 바꾼다
+const CHAPTER_REMAP = { yangji: { ch12: 'y27.3' } };
 const AREA_OF = { love: 'love', reunion: 'love', relation: 'love', wealth: 'money', career: 'work', study: 'work' };
 const ROMANCE = /연인|연애|애정|사랑|결혼|배우자|부부|스킨십|데이트|이성|썸|설레|고백|애인/;
 function buildPersonaReport(t, r, now) {
-  const toks = t.chapters, has = p => toks.some(x => x.startsWith(p));
+  if (t.base === 'child') return buildKidReport(t, r, now);
+  const toks = t.chapters.map(x => CHAPTER_REMAP[t.id]?.[x] || x), has = p => toks.some(x => x.startsWith(p));
   if (t.soon || toks.some(x => /^(kid|tj)\./.test(x))) return { error: 'not_ready' };
   const run = (kind, partner) => makeReport(kind, r.a, library(), { partner, now });
   const L = has('ch') ? run('lifetime') : null, Y = has('y27') ? run('y2027') : null, G = has('gh.') ? run('gunghap', r.b) : null;
@@ -117,7 +134,7 @@ function buildPersonaReport(t, r, now) {
   const titleOf = {};
   for (const e of t.persona.toc || []) { const k = String(e.map).split('+')[0]; if (!(k in titleOf)) titleOf[k] = e.title; }
   const sec = s => ({ b: s.basis, t: s.text, v: s.voice, q: isQuip(s.key) ? 1 : 0, fb: s.fallback ? 1 : 0 });
-  const chapters = [], area = AREA_OF[t.base], plain = t.id === 'donghaeng';
+  const chapters = [], area = AREA_OF[t.base], plain = t.id === 'donghaeng', usedKeys = new Set();
   for (const tok of toks) {
     let ch = null, src = tok, only = null;
     if (/^ch\d+$/.test(tok)) ch = L.chapters.find(c => c.no === +tok.slice(2));
@@ -125,10 +142,11 @@ function buildPersonaReport(t, r, now) {
       const n = +tok.slice(4); ch = Y.chapters.find(c => c.no === n); src = 'y' + n;
       if (ch && n === 5 && area) { const a = Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${area}.`)); if (a.length) { only = a; src = 'y27'; } }
     } else if (/^gh\.\d+$/.test(tok)) { const n = +tok.slice(3); ch = G.chapters.find(c => c.no === n); src = 'g' + n; if (ch && plain) only = ch.sections.filter(s => !ROMANCE.test(s.text)); }
-    const sections = ch ? (only || ch.sections).map(sec) : [];
+    const sections = ch ? (only || ch.sections).filter(s => !usedKeys.has(s.key) && usedKeys.add(s.key)).map(sec) : [];   // 앞 장에 나온 블록은 다시 넣지 않는다(다 빠지면 그 장은 없앤다)
     if (sections.length) chapters.push({ src, title: titleOf[tok] || ch.title, sections });
   }
   if (!chapters.length) return { error: 'not_ready' };
+  croTitles(t, chapters);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
   const m = (L || Y || G).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   const pv = personaVoice(t.id) || { open: [], between: [], close: [] }, seed = (m.ilju || '가').charCodeAt(0);
@@ -141,6 +159,63 @@ function buildPersonaReport(t, r, now) {
     meta: { name: m.name, ilju: m.ilju, character: m.character, chars: chapters.reduce((n, c) => n + c.chars, 0), sections: chapters.reduce((n, c) => n + c.sections.length, 0),
       noHour: m.noHour, noGender: m.noGender, daeun: L?.meta.daeunTimeline || null, partner: G?.meta.partner || null, fallback: chapters.reduce((n, c) => n + c.sections.filter(s => s.fb).length, 0) },
     viz: vizOf(fa), vizB: vizOf(fb),
+  };
+}
+
+/* ---------- 자녀 상품(도담 마님·해솔 훈장·온새미 선생): 아이 사주로 만들고 부모가 읽는다 (docs/revamp/PERSONAS.md 4절·7절) ----------
+   ch1·ch3·ch4·ch5 는 평생 리포트의 장을 쓰되, 어른 전제가 든 블록은 자녀용 대체 블록(kid.<원본 키>)이 있으면 그것으로 바꾼다(엔진에 넘기는 글 창고만 바꿔 끼움).
+   나머지 장은 아이 계산값으로 kid.* 블록을 고른다. 부모 생년월일이 없으면 결 맞추기 장을, 성별이 없거나 대운 전이면 대운 장을 뺀다. */
+let kidLib = null;
+const kidLibrary = () => (kidLib ||= (l => ({ ...l, get: k => (/^ch[345]\./.test(k) && l.get('kid.' + k)) || l.get(k) }))(library()));
+function buildKidReport(t, r, now) {
+  if (t.soon) return { error: 'not_ready' };
+  if (!String(r.a?.name || '').trim()) return { error: 'name_required' };
+  const L = makeReport('lifetime', r.a, kidLibrary(), { now });
+  if (L.error) return { error: L.error };
+  const f = featuresOf(r.a, { now }), fp = r.b?.date ? featuresOf(r.b, { now }) : null, lib = library(), k = f.keys;
+  const cur = f.daeun?.list?.find(d => d.current) || null, vars = { name: f.name, daeunYear: cur?.startYear, daeunEndYear: cur?.endYear };
+  const blk = (key, basis = '', extra = null) => { const b = lib.get(key); return b ? { b: basis, t: fill(b.text, vars), v: '중립', q: 0, fb: 0, ...extra } : null; };
+  const el = Object.entries(f.elements).map(([e, v]) => ({ e, ...v }));
+  const over = el.filter(x => x.level === '과다').sort((a, b) => b.pct - a.pct)[0], under = el.filter(x => x.level === '부족').sort((a, b) => a.pct - b.pct)[0];
+  const energy = over || under ? [over, under].filter(Boolean) : [el.slice().sort((a, b) => b.pct - a.pct)[0]];   // 가장 넘치는 오행과 가장 옅은 오행(둘 다 없으면 가장 많은 오행)
+  const ds = `${f.dayStem.ko}(${f.dayStem.hanja})`;
+  const make = {
+    'kid.open': () => [blk(`kid.open.${k.dayStem}`, `아이 일간 ${ds} · 일주 ${k.ilju}`), f.flags?.noHour && blk('kid.note.nohour'), f.age?.full <= 3 && blk('kid.note.young'), f.flags?.noGender && blk('kid.note.nogender')],
+    'kid.temper': () => [blk(`kid.temper.${k.dominant}`, `주도 십신 ${k.dominant} ${f.dominant.pct}% (십신 점수 1위)`)],
+    'kid.energy': () => energy.map(x => blk(`kid.energy.${x.e}.${x.level}`, `오행 ${x.e} ${x.pct}% · ${x.level}`)),
+    'kid.study': () => [blk(`kid.study.${k.dayStem}`, `아이 일간 ${ds}`)],
+    'kid.season': () => [blk(`kid.season.${k.monthBranch}`, `월지 ${f.monthBranch.ko}(${f.monthBranch.hanja}) · ${f.monthBranch.seasonDetail || f.monthBranch.season}`)],
+    'kid.talk': () => [blk(`kid.talk.${k.dominant}`, `주도 십신 ${k.dominant}`)],
+    'kid.talkavoid': () => [blk(`kid.talkavoid.${f.dominant.group}`, `십신군 ${f.dominant.group} ${f.groups[f.dominant.group]?.pct}%`)],
+    'kid.career': () => [blk(`kid.career.${k.gyeok}`, `격국 ${f.gyeok?.name || k.gyeok}${f.gyeok?.by ? ` (${f.gyeok.by})` : ''}`)],
+    'kid.careerstyle': () => [blk(`kid.careerstyle.${k.dayStem}`, `아이 일간 ${ds}`)],
+    'kid.pair': () => (fp ? [blk(`kid.pair.${fp.dayStem.element}.${f.dayStem.element}`, `부모 일간 ${fp.dayStem.ko}(${fp.dayStem.element}) · 아이 일간 ${f.dayStem.ko}(${f.dayStem.element})`)] : []),
+    'kid.daeun': () => (cur ? [blk(`kid.daeun.${cur.stemSipsin}`, `지금 대운 ${cur.ko}(${cur.startYear}~${cur.endYear}년) · 천간 십신 ${cur.stemSipsin}`)] : []),
+    'kid.y27': () => [blk(`kid.y27.${k.dayStem}`, `2027 정미년 · 아이 일간 ${ds}`), f.seun?.fit && blk(`kid.y27fit.${f.seun.fit}`, `2027 세운 ${f.seun.fitLevel}`)],
+    'kid.letter': () => [blk(`kid.letter.${k.dayStem}`, '', { v: k.dayStem, k: 'letter' })],   // 아이 캐릭터 말투로 쓴 편지(인용 상자로 보여 준다)
+    'kid.tip': () => [blk(`kid.tip.${k.yongElement}`, `아이를 돕는 기운 ${k.yongElement}`)],
+  };
+  const titleOf = {};
+  for (const e of t.persona.toc || []) { const key = String(e.map).split('+')[0]; if (!(key in titleOf)) titleOf[key] = e.title; }
+  const sec = s => ({ b: s.basis, t: s.text, v: s.voice, q: isQuip(s.key) ? 1 : 0, fb: s.fallback ? 1 : 0 }), chapters = [];
+  for (const tok of t.chapters) {
+    const ch = /^ch\d+$/.test(tok) ? L.chapters.find(c => c.no === +tok.slice(2)) : null;
+    const sections = (ch ? ch.sections.map(sec) : make[tok] ? make[tok]() : []).filter(Boolean);
+    if (sections.length) chapters.push({ src: tok, title: titleOf[tok] || ch?.title || tok, sections });
+  }
+  if (chapters.length < 3) return { error: 'not_ready' };
+  croTitles(t, chapters);
+  chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
+  const m = L.meta, pv = personaVoice(t.id) || { open: [], between: [], close: [] }, seed = (m.ilju || '가').charCodeAt(0);
+  const vv = { name: m.name, charName: m.character, ilju: m.ilju, teacher: teacherName(t), product: t.product };   // 말투 문구의 {{name}} 은 아이 이름("○○ 부모님, …")
+  const pick = (pool, i) => (pool?.length ? fill(pool[(seed + i) % pool.length], vv) : ''), between = {};
+  chapters.forEach((ch, i) => { if (i) { const x = pick(pv.between, i); if (x) between[ch.no] = x; } });
+  return {
+    v: 2, product: t.id, title: t.product, teacher: t.id, lib: LIB_VERSION, at: now.toISOString(), chapters, kid: 1,
+    voice: { open: pick(pv.open, 0), close: pick(pv.close, 1), between, written: true },
+    meta: { name: m.name, ilju: m.ilju, character: m.character, chars: chapters.reduce((n, c) => n + c.chars, 0), sections: chapters.reduce((n, c) => n + c.sections.length, 0),
+      noHour: m.noHour, noGender: m.noGender, daeun: null, partner: null, parent: r.b?.name || '', fallback: chapters.reduce((n, c) => n + c.sections.filter(s => s.fb).length, 0) },
+    viz: vizOf(f), vizB: null,
   };
 }
 
@@ -163,6 +238,7 @@ export function buildReport(r, now = new Date()) {
     else if (kind === 'G') for (const ch of G.chapters) push('g' + ch.no, ch.title, ch.sections);
     else if (kind === 'A') push('y27', AREA_TITLE[args[0]], Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${args[0]}.`)));
   }
+  croTitles(t, chapters);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
   const m = (L || Y || G).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   // 선생님 말투: 여는 말, 장 사이 한마디(2장부터 장 앞에 한 줄), 닫는 말. 만든 순간 정해 저장해 두므로 다시 열어도 같다
@@ -183,8 +259,10 @@ export function buildReport(r, now = new Date()) {
 export function previewOf(rep) {
   if (rep.product === TOJEONG.id) return tojeongPreview(rep);
   const first = rep.chapters[0], rest = rep.chapters.slice(1);
+  // 2장 예고: 실제 2장 첫 문단의 첫 두 문장만 내보낸다(그 뒤 본문은 내보내지 않음)
+  const ps = rest[0]?.sections.find(s => !s.q && s.t) || rest[0]?.sections[0], peek = ps ? { no: 2, title: rest[0].title, lines: splitSentences(String(ps.t).split(/\n{2,}/)[0]).slice(0, 2) } : null;
   return {
-    product: rep.product, title: rep.title, teacher: rep.teacher, open: rep.voice.open,
+    product: rep.product, title: rep.title, teacher: rep.teacher, open: rep.voice.open, peek, kid: rep.kid ? 1 : 0, srcs: rep.chapters.map(c => c.src),
     meta: { name: rep.meta.name, ilju: rep.meta.ilju, character: rep.meta.character, partner: rep.meta.partner, noHour: rep.meta.noHour, noGender: rep.meta.noGender },
     chars: rep.meta.chars, chapters: rep.chapters.length, first: { no: first.no, title: first.title, chars: first.chars, sections: first.sections },
     locked: rest.map((ch, i) => ({ no: i + 2, title: ch.title, chars: ch.chars })), lockedChars: rest.reduce((n, ch) => n + ch.chars, 0),
@@ -226,6 +304,8 @@ export const reportStore = d1 => ({
     ON CONFLICT(id) DO UPDATE SET state = excluded.state, mul_no = excluded.mul_no, paid_at = excluded.paid_at, opened_at = excluded.opened_at, purge_at = excluded.purge_at, people = excluded.people, data = excluded.data`)
     .bind(o.id, o.planId, o.state, o.price, o.mulNo || null, o.parentId || null, o.test ? 1 : 0, o.createdAt, o.paidAt || null, o.openedAt || null, o.purgeAt || null,
       o.people ? JSON.stringify(o.people) : null, JSON.stringify(o.data || {})).run(),
+  // 결제 완료(테스트 제외) 건수: 상품·추가 구매 구성별. "리포트를 본 분 N명" 표시에 쓴다(cro.js, 30건 이상일 때만)
+  paidCounts: async () => (await d1.prepare("SELECT plan_id, json_extract(data, '$.add') AS added, COUNT(*) AS n FROM report_orders WHERE state = 'paid' AND test = 0 AND plan_id != 'addon' GROUP BY plan_id, added").all()).results,
   cacheGet: async (id, idx) => parse((await d1.prepare('SELECT body FROM report_cache WHERE order_id = ? AND idx = ?').bind(id, idx).first())?.body, null),
   cachePut: (id, idx, rep) => d1.prepare('INSERT OR REPLACE INTO report_cache (order_id, idx, product, lib, created_at, body) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(id, idx, rep.product, rep.lib, rep.at, JSON.stringify(rep)).run(),
@@ -239,6 +319,18 @@ export const keepUntil = (o, now) => addDays(now, o.test ? KEEP_TEST_DAYS : o.st
 
 const tocCache = new Map();
 /** 그 상품 리포트의 실제 장 제목들(예시 인물로 한 번 만들어 본 것). 상세 화면의 목차·장 수는 이것을 쓴다. 만들 수 없는 상품(토정비결·준비 중)은 null */
+/** 상세 화면 목차용: 장 제목과 예시 인물 기준 분량(자). 만들 수 없는 상품은 null */
+export function tocInfo(productId) {
+  if (!tocInfoCache.has(productId)) {
+    let out = null;
+    try { const rep = buildReport({ product: productId, a: SAMPLE.a, b: SAMPLE.b }, new Date('2026-11-01T03:00:00Z')); if (!rep.error && !rep.tj) out = rep.chapters.map(c => ({ title: c.title, chars: c.chars, src: c.src })); } catch {}
+    tocInfoCache.set(productId, out);
+  }
+  return tocInfoCache.get(productId);
+}
+const tocInfoCache = new Map();
+/** 점검용: 카피를 바꿔 끼운 뒤 목차 캐시를 비운다 */
+export const _resetToc = () => { tocCache.clear(); tocInfoCache.clear(); };
 export function tocTitles(productId) {
   if (!tocCache.has(productId)) {
     let out = null;

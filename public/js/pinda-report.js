@@ -5,7 +5,7 @@
   var KEY = 'pinda_birth', ORDERS = 'pinda_reports';
   var ERR = {
     invalid_birth: '생년월일을 다시 확인해 주세요. 음력 생일이라면 음력을 선택해 주세요.',
-    invalid_partner_birth: '상대의 생년월일을 다시 확인해 주세요.',
+    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.',
     invalid_parent: '원래 주문을 확인할 수 없어요. 주문 화면에서 다시 시도해 주세요.',
     not_on_sale: '결제는 준비 중이에요. 지금은 무료 미리보기까지 볼 수 있어요.',
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
@@ -16,7 +16,7 @@
     too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
     not_ready: '이 괘의 전체 풀이는 준비 중이에요. 준비되면 바로 볼 수 있어요.',
     phone_required: '휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)',
-    invalid_partner_birth: '상대의 생년월일을 다시 확인해 주세요.',
+    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.',
     empty: '질문을 적어 주세요.',
     too_long: '질문은 300자까지 쓸 수 있어요. 조금 줄여 주세요.',
     no_left: '이 주문의 질문을 모두 사용했어요.',
@@ -87,18 +87,20 @@
   /* ---------- 무료 미리보기 ---------- */
   document.querySelectorAll('form[data-report-form]').forEach(function (form) {
     var result = form.parentElement.querySelector('[data-report-result]') || form.nextElementSibling || document.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
-    var hasB = !!form.elements['b_date'], isAddon = !!form.dataset.parent;
-    wirePerson(form, 'a_', isAddon ? null : store(KEY)); if (hasB) wirePerson(form, 'b_', null);
+    var hasB = !!form.elements['b_date'], isAddon = !!form.dataset.parent, isKid = !!form.dataset.kid, optB = !!form.dataset.bOptional;   // 자녀 상품: 아이 이름 필수, 부모 정보는 선택. 내 정보로 기억하지 않는다
+    wirePerson(form, 'a_', isAddon || isKid ? null : store(KEY)); if (hasB) wirePerson(form, 'b_', null);
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var a = person(form, 'a_'), b = hasB ? person(form, 'b_') : null;
-      var bad = checkDate(a.date, hasB ? '내 ' : '') || (b ? checkDate(b.date, '상대 ') : '');
+      if (isKid && !a.name) { try { form.elements.a_name.focus(); } catch (e) {} return showErr(form, '아이 이름을 입력해 주세요.'); }
+      if (optB && b && !b.date) b = b.name ? { name: b.name, date: '' } : null;
+      var bad = checkDate(a.date, isKid ? '아이 ' : hasB ? '내 ' : '') || (b && (b.date || !optB) ? checkDate(b.date, isKid ? '부모 ' : '상대 ') : '');
       if (bad) return showErr(form, bad);
       var label = btn.textContent; btn.disabled = true; btn.textContent = '만세력 계산 중…';
       try {
         payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined, poster: form.dataset.poster || undefined };
         var j = await api('POST', '/api/report/preview', payload);
-        if (!isAddon) remember(a);
+        if (!isAddon && !isKid) remember(a);
         result.innerHTML = j.html; result.hidden = false;
         document.dispatchEvent(new CustomEvent('pinda:preview', { detail: { poster: !!j.poster } }));   // 포스터 화면(pinda-poster.js)이 하단 바·결제 판을 준비한다
         if (result.querySelector('form[data-report-order][data-mode=js]')) loadPayApp().catch(function () {});   // 결제 버튼을 누르기 전에 미리 불러 둠
@@ -136,6 +138,32 @@
     btn.disabled = false; btn.textContent = label;
   });
 
+  /* ---------- 결제 뒤 추가 구매 (주문 화면의 "함께 보면 좋은 리포트"). 값은 서버가 다시 계산한다 ---------- */
+  document.querySelectorAll('form[data-upsell-order]').forEach(function (form) {
+    var pbox = form.querySelector('[data-ck-partner]'), price = form.querySelector('[data-ck-btn]');
+    if (form.elements['b_date']) wirePerson(form, 'b_', null);
+    var sync = function () { var r = form.querySelector('input[name=plan]:checked'); if (!r) return; if (price) price.textContent = Number(r.dataset.price).toLocaleString('ko-KR') + '원'; if (pbox) pbox.hidden = r.dataset.partner !== '1'; };
+    form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); }); sync();
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); showErr(form, '');
+      var r = form.querySelector('input[name=plan]:checked'); if (!r) return;
+      var partner = null;
+      if (pbox && !pbox.hidden) { partner = person(form, 'b_'); var bad = checkDate(partner.date, '상대 '); if (bad) return showErr(form, bad); }
+      var phEl = form.elements.phone, phone = phEl ? phEl.value.trim() : '';
+      if (phEl && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) { phEl.focus(); return showErr(form, ERR.phone_required); }
+      if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
+      var btn = form.querySelector('button[type=submit]'), label = btn.innerHTML; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
+      var pre = null;
+      if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
+      try {
+        var j = await api('POST', '/api/report/order', { plan: r.value, from: form.dataset.from, fk: form.dataset.fk, partner: partner, phone: phone, agreeDigital: true, agreeTerms: true });
+        if (j.pay) { try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} } setTimeout(function () { location.href = j.url; }, 900); return; }
+        location.href = j.url || j.payurl; return;
+      } catch (e) { if (pre) try { pre.close(); } catch (e2) {} showErr(form, e.message); }
+      btn.disabled = false; btn.innerHTML = label;
+    });
+  });
+
   /* ---------- 햇살 도령: 오늘의 운세 (로그인 후) ---------- */
   document.querySelectorAll('form[data-today-form]').forEach(function (form) {
     var result = form.parentElement.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
@@ -146,7 +174,7 @@
       if (bad) return showErr(form, bad);
       var label = btn.textContent; btn.disabled = true; btn.textContent = '오늘의 운세를 보는 중…';
       try {
-        var j = await api('POST', '/api/teacher/today', { person: a });
+        var j = await api('POST', '/api/teacher/today', { person: a, hasChild: !!(form.elements.hasChild && form.elements.hasChild.checked) });
         remember(a); result.innerHTML = j.html; result.setAttribute('data-pinda-result', '');
         window.dispatchEvent(new CustomEvent('pinda:card', { detail: j }));   // 카드 버튼(이미지 저장·공유·궁합 초대)은 pinda-card.js 가 맡음
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);

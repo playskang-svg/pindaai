@@ -15,7 +15,7 @@ function tocLabel(text, ko) {
   const t = text.replace(new RegExp('^' + ko + '\\s*일주\\s*'), '').split(/[,:]/)[0].trim() || text;
   return t.length <= 9 ? t : t.split(/\s+/)[0].replace(/(는|은|의|이|가)$/, '') || t;
 }
-export const OG_VERSION = 2;   // OG 카드 디자인이 바뀌면 올림 (SNS·엣지 캐시를 새로 받게)
+export const OG_VERSION = 3;   // OG 카드 디자인이 바뀌면 올림 (SNS·엣지 캐시를 새로 받게)
 // 블로그 관련 글 (일간 오행에 맞는 글 + 일주 궁합 글)
 const BLOG_BY_EL = { 목: ['saju-ilgan-wood', '갑목·을목 일간 성격'], 화: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'], 토: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'],
   금: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'], 수: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'] };

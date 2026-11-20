@@ -2,7 +2,7 @@
    자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 리포트 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, won } from './teachers.js';
-import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar } from './report-view.js';
+import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar, endSection } from './report-view.js';
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
 
@@ -57,7 +57,7 @@ export function tojeongYearHtml(person, year) {
 }
 
 /* ---------- 유료 리포트 화면 (/report/<주문>/1) ---------- */
-export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
+export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null }) {
   const x = rep.tj, plain = `${rep.meta.name ? rep.meta.name + '님의 ' : ''}${rep.title}`, title = esc(plain), li = v => `<li>${esc(v)}</li>`, say = v => teacherSay(T, v, teacherPhotoS(T));
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
   const body = `${CSS}${testBanner(test)}<div class="bk" data-book style="${tVars(T)}"><header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
@@ -76,7 +76,7 @@ ${bookBar()}</div>
 <div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요.</p>
 ${askSection(T, ask)}
-<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div></div>`;
+${end ? endSection(T, end) : `<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div>`}</div>`;
   return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: T.self.palette, body, robots: 'noindex, nofollow' });
 }
 

@@ -39,11 +39,12 @@
       st.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var first = $('input[name=a_name]', st); if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 450);
     });
-    D.addEventListener('click', function (ev) { if (ev.target.closest('[data-ck-close]')) { closeCk(); try { if (history.state && history.state.ck) history.back(); } catch (e) {} } });
+    D.addEventListener('click', function (ev) { if (ev.target.closest('[data-ck-open]')) { if (ck) openCk(); return; }   // 미리보기 끝의 "이어서 보기"
+      if (ev.target.closest('[data-ck-close]')) { closeCk(); try { if (history.state && history.state.ck) history.back(); } catch (e) {} } });
     D.addEventListener('pinda:preview', function () {   // 입력 뒤 결과가 붙었다 → 바의 버튼은 결제 판을 연다
       var res = $('[data-poster-ready]'); ck = $('#checkout');
       if (!res || !ck) { ck = null; return; }
-      cta.textContent = res.dataset.buy === '1' ? '전체 리포트 받기' : '전체 보기 안내';
+      cta.textContent = res.dataset.buy === '1' ? (bar.dataset.ctaAfter || '전체 리포트 받기') : '전체 보기 안내';
       $$('select[data-sijin]', ck).forEach(function (sel) { sel.selectedIndex = 0; });
       var form = $('form[data-report-order]', ck); if (!form) return;
       var sum = $('[data-ck-sum]', ck), off = $('[data-ck-off]', ck), tot = $('[data-ck-total]', ck), btn = $('[data-ck-btn]', ck), pbox = $('[data-ck-partner]', ck);
@@ -52,6 +53,8 @@
         var price = +r.dataset.price, list = +r.dataset.sum;
         sum.textContent = won(list); off.textContent = '-' + won(list - price); tot.textContent = won(price); if (btn) btn.textContent = won(price);
         if (pbox) pbox.hidden = r.dataset.partner !== '1';
+        var pay = $('[data-ck-pay]', ck);   // 단품·묶음에 따라 결제 버튼 문구를 바꾼다(금액은 고른 상품의 실제 값)
+        if (pay && pay.dataset.single) pay.textContent = r.dataset.pack === '1' ? pay.dataset.bundle.replace('{{price}}', price.toLocaleString('ko-KR')) : pay.dataset.single;
       };
       form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); });
       sync();

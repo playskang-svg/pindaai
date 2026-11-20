@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "updated": "2026-11-19",
+  "note": "전환 카피 공통 자료. 근거: docs/revamp/CRO.md 13원리. 가짜 정가·마감·후기·인원수·실시간 구매·적중률·권위 문구 없음. 모든 선생님은 AI 가상 인물임을 함께 표시한다.",
+  "writingRules": [
+    "페이지 카피(띠·제목·부제·질문·목차 예고·버튼·배너·결제 안내)는 존댓말로 쓴다.",
+    "story 안 따옴표 대사만 인물 말투(하오체·해라체 등)를 허용한다.",
+    "숫자는 계산값(퍼센트·점수·연도·나이)과 실제 가격만 쓴다. 가격은 personas.json 의 price·packages 값과 같아야 한다.",
+    "호기심을 연 문장은 그 장 본문에서 반드시 닫힌다. 예고 문구는 실제 블록 키 내용(docs/revamp/REPORT.md 3장)에 맞춘다.",
+    "임신·질병·투자·합격·사망·이별·재회 확정 표현, 공포 표현을 쓰지 않는다."
+  ],
+  "placeholders": {
+    "name": "이름. 없으면 \"그대\"(assemble.js 규칙)",
+    "partner": "궁합 상대 이름",
+    "age": "f.age (만 나이 아님, features.js age)",
+    "dayBranchKo": "f.dayBranch.ko 일지 한글(예: 오)",
+    "dohwaPos": "\"일지\" 또는 \"연지\" (둘 다면 \"일지와 연지\")",
+    "dohwaBranch": "도화 글자 한자(子·午·卯·酉)",
+    "dohwaBranchKo": "도화 글자 한글(자·오·묘·유)",
+    "wealthPct": "f.groups.재성.pct",
+    "gwanPct": "f.groups.관성.pct",
+    "yongsin": "억부 용신 오행(리포트 빈칸 yongsin 과 같은 값)",
+    "seunFitLevel": "f.seun.fitLevel (용신·희신·중립·기신)",
+    "nextDaeunKo": "f.daeun.list[currentIndex+1].ko",
+    "nextDaeunYear": "f.daeun.list[currentIndex+1].startYear",
+    "nextDaeunAge": "f.daeun.list[currentIndex+1].age",
+    "daysToIpchun": "오늘(KST)부터 2027-02-04 까지 실제 남은 날수. 0 이하이면 쓰지 않음",
+    "listSum": "packages[].listSum (실제 단품 합계)",
+    "price": "packages[].price",
+    "saving": "packages[].saving",
+    "savingPct": "packages[].savingPct",
+    "addonPrice": "19,800원 (teachers.js ADDON.price)",
+    "personaName": "인물 이름(personas.json name)"
+  },
+  "rules": {
+    "always": {
+      "desc": "항상",
+      "expr": "true"
+    },
+    "dohwa": {
+      "desc": "일지 또는 연지에 子·午·卯·酉(도화의 글자)",
+      "expr": "['子','午','卯','酉'].includes(f.pillars.day.ganzhi[1]) || ['子','午','卯','酉'].includes(f.pillars.year.ganzhi[1])"
+    },
+    "wealthOver": {
+      "desc": "재성 30% 이상(과다)",
+      "expr": "f.groups['재성'].level === '과다'"
+    },
+    "wealthUnder": {
+      "desc": "재성 10% 미만(부족)",
+      "expr": "f.groups['재성'].level === '부족'"
+    },
+    "gwanOver": {
+      "desc": "관성 30% 이상(과다)",
+      "expr": "f.groups['관성'].level === '과다'"
+    },
+    "gwanUnder": {
+      "desc": "관성 10% 미만(부족)",
+      "expr": "f.groups['관성'].level === '부족'"
+    },
+    "spouseStarUnder": {
+      "desc": "성별 기준 배우자 별(남 재성·여 관성) 10% 미만. 성별 없으면 거짓",
+      "expr": "f.spouse.level === '부족'"
+    },
+    "palaceChung": {
+      "desc": "일지가 원국 안에서 충을 받음",
+      "expr": "f.spouse.palace === 'chung'"
+    },
+    "palaceHap": {
+      "desc": "일지가 원국 안에서 합을 이룸",
+      "expr": "f.spouse.palace === 'hap'"
+    },
+    "seunUnfit": {
+      "desc": "2027 세운 천간 丁이 억부 용신 기준 기신",
+      "expr": "f.seun && f.seun.fit === 'unfit'"
+    },
+    "seunGood": {
+      "desc": "2027 세운 천간 丁이 용신 또는 희신",
+      "expr": "f.seun && ['용신','희신'].includes(f.seun.fitLevel)"
+    },
+    "daeunSoon": {
+      "desc": "다음 대운 시작이 올해~2년 안(현재 연도 기준 0~2년)",
+      "expr": "f.daeun && f.daeun.list[f.daeun.currentIndex+1] && f.daeun.list[f.daeun.currentIndex+1].startYear - THIS_YEAR <= 2"
+    },
+    "age30plus": {
+      "desc": "나이 30세 이상",
+      "expr": "f.age >= 30"
+    },
+    "hasChild": {
+      "desc": "입력 폼에서 \"자녀가 있어요\"를 선택(선택 항목, 추측 금지)",
+      "expr": "input.hasChild === true"
+    },
+    "childSchoolAge": {
+      "desc": "자녀 리포트에서 아이 나이 8~18세",
+      "expr": "f.age >= 8 && f.age <= 18"
+    }
+  },
+  "homeHero": {
+    "ribbon": "AI 사주 선생님 24명 · 내 사주팔자는 무료로 먼저",
+    "title": "요즘 마음에 걸리는 그 일,\n내 사주로 먼저 읽어 볼까요?",
+    "subtitle": "연애·궁합·재물·직업·자녀·2027 신년까지. 고민에 맞는 AI 선생님을 고르고 이름과 생년월일만 넣으면, 사주팔자와 오행, 리포트 1장 전체를 무료로 바로 보여 드려요.",
+    "cta": {
+      "primary": "무료로 내 사주팔자 보기",
+      "secondary": "고민별 선생님 고르기"
+    },
+    "trustLine": "한국천문연구원 기준 만세력 · 1장 무료 · 열람 전 전액 환불",
+    "aiNote": "선생님은 모두 핀다 도감이 만든 AI 가상 인물이에요. 풀이는 만세력 계산값에 맞춰 미리 써 둔 글을 엮어 만들어요.",
+    "seasonalBanner": {
+      "basis": "사주에서 해가 바뀌는 기준은 입춘이다. 2027 정미년(丁未年)은 2027-02-04 입춘부터 시작한다(src/report/features.js 월운 壬寅~癸丑, 절입일 기준). 실제 시점이라 거짓 마감이 아니다. \"마감·한정·오늘만\" 표현은 쓰지 않는다. 입춘 뒤에도 판매는 계속된다.",
+      "beforeIpchun": {
+        "showUntil": "2027-02-03",
+        "ribbon": "2027 정미년 신년 리포트",
+        "title": "2027년은 입춘(2월 4일)부터,\n한 해 계획은 그 전에",
+        "text": "사주에서 새해는 1월 1일이 아니라 입춘부터 바뀌어요. 2027 정미년의 열두 달 흐름과 실제 날짜로 뽑은 좋은 날 후보를 미리 보고, 첫 달 계획부터 세워 보세요.",
+        "dday": "입춘까지 {{daysToIpchun}}일",
+        "ddayRule": "실제 남은 날수만 표시. 0 이하이면 afterIpchun 문구로 바꾼다.",
+        "links": [
+          {
+            "personaId": "im",
+            "label": "열두 달 항해 지도",
+            "line": "세운·월운·합충·대운까지 10장"
+          },
+          {
+            "personaId": "seolmaji",
+            "label": "달마다 할 일 달력",
+            "line": "좋은 날 후보로 짠 행동 달력"
+          },
+          {
+            "personaId": "yangji",
+            "label": "분야별 한 번에 보기",
+            "line": "일·돈·사랑·컨디션 8장"
+          },
+          {
+            "personaId": "tojeong",
+            "label": "2027 토정비결",
+            "line": "144괘 중 나의 괘와 열두 달"
+          }
+        ],
+        "cta": "2027 신년 리포트 1장 무료로 보기"
+      },
+      "afterIpchun": {
+        "showFrom": "2027-02-04",
+        "showUntil": "2027-04-30",
+        "ribbon": "정미년이 시작됐어요",
+        "title": "정미년 열두 달 가운데\n지금은 어떤 달일까요?",
+        "text": "입춘(2027년 2월 4일)부터 정미년 기운이 시작됐어요. 이번 달 기운과 남은 달의 흐름, 좋은 날 후보를 지금 확인해 보세요.",
+        "links": [
+          "im",
+          "seolmaji",
+          "yangji",
+          "tojeong"
+        ],
+        "cta": "이번 달 흐름 보기"
+      }
+    }
+  },
+  "categories": [
+    {
+      "cat": "연애",
+      "title": "연애·인연",
+      "desc": "썸이 늘 같은 데서 멈추거나, 결혼을 떠올리기 시작했거나, 사람 사이에서 지쳤을 때. 배우자 자리(일지)와 기운의 비율로 내 연애 습관을 읽어요.",
+      "personas": [
+        "eul",
+        "dongbaek",
+        "gye"
+      ]
+    },
+    {
+      "cat": "궁합",
+      "title": "두 사람의 결",
+      "desc": "연인·배우자는 물론 동료·친구·가족 한 사람과도 볼 수 있어요. 두 사주를 나란히 놓고 맞는 점, 부딪히는 지점, 푸는 법을 봐요. 점수로 가르지 않아요.",
+      "personas": [
+        "sin",
+        "wolha",
+        "donghaeng"
+      ]
+    },
+    {
+      "cat": "재회",
+      "title": "멀어진 사람, 그다음",
+      "desc": "그 사람 마음을 맞히기보다 내가 붙잡고 놓는 방식을 비춰요. 연락을 서두를 달과 기다릴 달은 달력으로 고를 수 있어요. 재회 여부는 단정하지 않아요.",
+      "personas": [
+        "jeong",
+        "yeonwol"
+      ]
+    },
+    {
+      "cat": "재물",
+      "title": "돈 그릇과 살림",
+      "desc": "버는데 안 모일 때. 재물의 기운과 재주의 기운 비율, 강약 점수로 돈 그릇의 모양과 새는 곳을 봐요. 돈을 불리는 상품이나 종목은 권하지 않아요.",
+      "personas": [
+        "gi",
+        "geumban"
+      ]
+    },
+    {
+      "cat": "직업",
+      "title": "일·이직·진로",
+      "desc": "옮길지 버틸지, 무엇을 쌓을지, 어떤 공부가 맞는지. 격국과 강약, 대운으로 일하는 방식과 시기의 분위기를 봐요. 시험 결과나 승진은 단정하지 않아요.",
+      "personas": [
+        "gyeong",
+        "gap",
+        "cheongun"
+      ]
+    },
+    {
+      "cat": "평생",
+      "title": "내 사주 전체",
+      "desc": "타고난 계절부터 10년 단위 대운까지 한 권으로. 처음이라면 햇살 도령의 무료 일주 캐릭터부터 가볍게 시작해도 좋아요.",
+      "personas": [
+        "mu",
+        "eunha",
+        "byeong"
+      ]
+    },
+    {
+      "cat": "2027 신년",
+      "title": "2027 정미년 한 해",
+      "desc": "사주의 새해는 입춘(2027년 2월 4일)부터예요. 열두 달 흐름과 실제 날짜로 뽑은 좋은 날 후보로 한 해 계획을 세워요.",
+      "personas": [
+        "im",
+        "seolmaji",
+        "yangji"
+      ]
+    },
+    {
+      "cat": "토정비결",
+      "title": "2027 토정비결",
+      "desc": "음력 생년월일로 상괘·중괘·하괘를 지어 144괘 가운데 나의 괘를 찾아요. 전통 해석을 새 문장으로 풀었고, 쉬운 말 판도 있어요.",
+      "personas": [
+        "tojeong",
+        "hanyang"
+      ]
+    },
+    {
+      "cat": "자녀",
+      "title": "우리 아이 이해하기",
+      "desc": "부모님이 아이 생년월일로 보는 리포트예요. 기질, 통하는 말, 공부 리듬, 진로 성향을 아이를 평가하지 않고 이해하는 쪽으로 풀어요. 건강·성적·시험 결과는 단정하지 않아요.",
+      "personas": [
+        "dodam",
+        "haesol",
+        "onsaemi"
+      ]
+    }
+  ],
+  "freeBait": {
+    "placement": [
+      "결과 화면 섹션 사이 세 자리(오늘의 운세 뒤 · 일주 캐릭터 뒤 · 행운 색 뒤)에 최대 3개를 넣는다.",
+      "아래 banners 를 priority 오름차순으로 검사해 조건이 맞는 것을 고른다. 같은 인물은 한 번만, 같은 group 은 하나만.",
+      "배너마다 근거 줄(basis)을 작은 글씨로 함께 보여 준다. 근거는 그 사람의 실제 계산값이다.",
+      "입춘(2027-02-04) 전에는 seunUnfit·seunGood 을 첫 자리에 둔다(시즌 우선).",
+      "조건 맞는 배너가 3개가 안 되면 fallback 에서 순서대로 채운다.",
+      "배너 문구에 공포·단정·가짜 마감을 넣지 않는다. 버튼은 늘 \"1장 무료로 보기\" 같은 무료 행동으로 시작한다(유료 페이지도 1장은 무료)."
+    ],
+    "banners": [
+      {
+        "id": "child",
+        "priority": 1,
+        "group": "child",
+        "when": "hasChild",
+        "to": {
+          "rule": "아이 나이 입력 시 0~7세 dodam, 8~18세 haesol, 나이 미입력 onsaemi",
+          "default": "onsaemi"
+        },
+        "title": "아이 사주도 같은 방식으로 볼 수 있어요",
+        "text": "아이 생년월일만 있으면, 타고난 기질과 마음이 열리는 말투를 부모님 시선으로 읽는 리포트가 있어요. 1장은 무료로 먼저 열려요.",
+        "basis": "근거: 입력에서 \"자녀가 있어요\"를 선택하셨어요",
+        "button": "아이 리포트 1장 무료로 보기"
+      },
+      {
+        "id": "seunUnfit",
+        "priority": 2,
+        "group": "y2027",
+        "when": "seunUnfit",
+        "to": {
+          "default": "im"
+        },
+        "title": "2027년, 속도를 나눠 쓰면 편한 해예요",
+        "text": "정미년 천간 丁(화)이 {{name}}님을 돕는 기운({{yongsin}})과 다른 쪽이에요. 나쁜 해라는 뜻이 아니라, 힘 줄 달과 쉬어 갈 달을 나눠 두면 한결 편한 해라는 뜻이에요.",
+        "basis": "근거: 2027 세운 丁 = {{name}}님 사주에서 {{seunFitLevel}}",
+        "button": "열두 달 항해 지도 1장 무료로 보기"
+      },
+      {
+        "id": "seunGood",
+        "priority": 2,
+        "group": "y2027",
+        "when": "seunGood",
+        "to": {
+          "default": "yangji"
+        },
+        "title": "2027년, {{name}}님을 돕는 기운이 들어와요",
+        "text": "정미년 천간 丁(화)이 {{name}}님 사주에서 {{seunFitLevel}} 자리예요. 힘이 실리는 해일수록 어디에 쓸지 먼저 정해 두면 좋아요. 일·돈·사랑·컨디션 중 어디에 힘을 줄지 정리해 드려요.",
+        "basis": "근거: 2027 세운 丁 = {{name}}님 사주에서 {{seunFitLevel}}",
+        "button": "2027 분야별 운세 1장 무료로 보기"
+      },
+      {
+        "id": "dohwa",
+        "priority": 3,
+        "group": "love",
+        "when": "dohwa",
+        "to": {
+          "rule": "나이 30세 미만 eul, 30세 이상 dongbaek",
+          "default": "eul"
+        },
+        "title": "{{name}}님 사주에 도화의 글자가 있어요",
+        "text": "{{dohwaPos}}에 {{dohwaBranchKo}}({{dohwaBranch}})가 있어요. 자·오·묘·유는 예부터 사람을 끄는 매력의 글자(도화)로 봐요. 이 매력이 연애에서 어떤 습관으로 나오는지 1장부터 이어서 볼 수 있어요.",
+        "basis": "근거: {{dohwaPos}} {{dohwaBranch}}",
+        "button": "내 연애 패턴 1장 무료로 보기"
+      },
+      {
+        "id": "palaceChung",
+        "priority": 4,
+        "group": "love",
+        "when": "palaceChung",
+        "to": {
+          "default": "sin"
+        },
+        "title": "배우자 자리가 다른 글자와 부딪히는 구조예요",
+        "text": "{{name}}님의 일지({{dayBranchKo}})가 사주 안의 다른 글자와 충을 이뤄요. 가까운 사람과 생활 리듬 차이를 크게 느끼기 쉬운 자리라, 상대 사주와 나란히 놓으면 푸는 순서가 보이기 시작해요.",
+        "basis": "근거: 일지 {{dayBranchKo}} · 원국 안의 충",
+        "button": "두 사람 궁합 1장 무료로 보기"
+      },
+      {
+        "id": "wealthOver",
+        "priority": 5,
+        "group": "money",
+        "when": "wealthOver",
+        "to": {
+          "default": "gi"
+        },
+        "title": "재물의 기운이 {{wealthPct}}%로 많은 편이에요",
+        "text": "기준인 30%를 넘었어요. 기회가 많이 들어오는 대신 새는 곳도 생기기 쉬운 구조라, 돈 그릇의 모양을 알면 모으는 방법을 정하기 쉬워져요.",
+        "basis": "근거: 재성 {{wealthPct}}% (30% 이상 과다)",
+        "button": "내 돈 그릇 1장 무료로 보기"
+      },
+      {
+        "id": "wealthUnder",
+        "priority": 5,
+        "group": "money",
+        "when": "wealthUnder",
+        "to": {
+          "default": "geumban"
+        },
+        "title": "재물의 기운이 {{wealthPct}}%로 옅은 편이에요",
+        "text": "10% 미만이에요. 옅다고 돈과 인연이 없다는 뜻은 아니에요. 버는 방식보다 모으는 리듬을 먼저 잡는 쪽이 맞을 수 있어서, 달별 가계표로 나눠 보는 리포트가 있어요.",
+        "basis": "근거: 재성 {{wealthPct}}% (10% 미만 부족)",
+        "button": "내 가계 리듬 1장 무료로 보기"
+      },
+      {
+        "id": "gwanOver",
+        "priority": 6,
+        "group": "work",
+        "when": "gwanOver",
+        "to": {
+          "default": "gyeong"
+        },
+        "title": "일과 책임의 기운이 {{gwanPct}}%예요",
+        "text": "관성이 30%를 넘는 편이에요. 맡은 일이 많고 압박을 크게 느끼기 쉬운 구조예요. 옮길지 버틸지 고민 중이라면, 결단의 순서를 정리해 드려요.",
+        "basis": "근거: 관성 {{gwanPct}}% (30% 이상 과다)",
+        "button": "직업·이직 리포트 1장 무료로 보기"
+      },
+      {
+        "id": "gwanUnder",
+        "priority": 6,
+        "group": "work",
+        "when": "gwanUnder",
+        "to": {
+          "rule": "나이 28세 미만 gap, 28세 이상 cheongun",
+          "default": "gap"
+        },
+        "title": "관성이 {{gwanPct}}%로 옅은 편이에요",
+        "text": "정해진 틀보다 내 방식으로 일할 때 힘이 나는 구조일 수 있어요. 나에게 맞는 일의 방식(격국)과 성장의 때를 대운으로 짚어 드려요.",
+        "basis": "근거: 관성 {{gwanPct}}% (10% 미만 부족)",
+        "button": "내 일의 방식 1장 무료로 보기"
+      },
+      {
+        "id": "daeunSoon",
+        "priority": 7,
+        "group": "life",
+        "when": "daeunSoon",
+        "to": {
+          "rule": "나이 40세 이상 eunha, 40세 미만 cheongun",
+          "default": "mu"
+        },
+        "title": "{{nextDaeunYear}}년, 10년 흐름이 바뀌어요",
+        "text": "다음 대운({{nextDaeunKo}})이 {{nextDaeunYear}}년, {{nextDaeunAge}}세 무렵에 시작돼요. 10년마다 바뀌는 큰 흐름의 문턱이라, 지금 대운과 다음 대운을 나란히 보면 준비할 것이 분명해져요.",
+        "basis": "근거: 다음 대운 {{nextDaeunKo}} · {{nextDaeunYear}}년 시작",
+        "button": "대운 흐름 1장 무료로 보기"
+      }
+    ],
+    "fallback": [
+      {
+        "to": "mu",
+        "title": "내 사주 전체가 궁금하다면",
+        "text": "방금 계산한 사주팔자로 평생 사주 15장 가운데 1장을 무료로 먼저 볼 수 있어요.",
+        "button": "평생 사주 1장 무료로 보기"
+      },
+      {
+        "to": "im",
+        "title": "2027년은 입춘(2월 4일)부터",
+        "text": "사주의 새해는 입춘부터 바뀌어요. 열두 달 흐름과 좋은 날 후보를 미리 보고 계획을 세워 보세요.",
+        "button": "2027 신년 리포트 1장 무료로 보기",
+        "showUntil": "2027-04-30"
+      },
+      {
+        "to": "eul",
+        "title": "연애가 늘 비슷하게 흘러간다면",
+        "text": "배우자 자리(일지)의 글자로 내가 편안해하는 사람의 모습을 짚어 드려요.",
+        "button": "연애 리포트 1장 무료로 보기"
+      }
+    ]
+  },
+  "payment": {
+    "title": "결제 전에 확인해 주세요",
+    "trust": [
+      {
+        "label": "계산 근거",
+        "text": "한국천문연구원 기준표의 절기 시각과 음력으로 만든 만세력으로 네 기둥을 계산해요. 출생 시각은 한국 표준시와 서머타임을 보정해요."
+      },
+      {
+        "label": "1장 무료",
+        "text": "결제 전에 사주팔자와 오행, 리포트 1장 전체, 나머지 장의 제목과 분량을 먼저 보여 드려요. 토정비결은 괘 이름과 총운 앞부분을 먼저 보여 드려요."
+      },
+      {
+        "label": "열람 전 환불",
+        "text": "\"리포트 열람하기\"를 누르기 전에는 전액 환불돼요. 열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한돼요(같은 법 제17조 제3항 예외)."
+      },
+      {
+        "label": "바로 열림",
+        "text": "미리 써 둔 문장을 계산값으로 골라 엮기 때문에, 결제가 끝나면 바로 열려요. 같은 생년월일이면 언제 다시 열어도 같은 리포트가 나와요."
+      },
+      {
+        "label": "AI 가상 인물",
+        "text": "선생님은 AI로 만든 가상 캐릭터예요. 실제 인물이 아니고 상담 경력이나 이력은 없어요."
+      },
+      {
+        "label": "판매자 정보",
+        "text": "판매자 정보와 환불 안내 전문은 이 화면 아래에 있어요. 결제는 페이앱(PayApp) 결제창에서 진행돼요."
+      }
+    ],
+    "bundle": {
+      "badge": "BEST 묶음",
+      "line": "따로 사면 {{listSum}}원 → 묶음 {{price}}원 ({{saving}}원, {{savingPct}}% 적게)",
+      "rule": "listSum 은 실제 단품 가격의 합만 쓴다(personas.json packages, teachers.js PACKAGE). 지어낸 정가·\"원래 가격\" 표시 금지.",
+      "allinone": "평생 사주 + 2027 신년 + 궁합 · 따로 사면 109,400원 → 올인원 69,800원"
+    },
+    "buttons": {
+      "single": "{{price}}원 결제하고 전체 리포트 보기",
+      "bundle": "묶음 {{price}}원으로 함께 받기"
+    },
+    "reassure": "결제 후 열람 버튼을 누르기 전까지는 언제든 전액 환불할 수 있어요."
+  },
+  "reportEnd": {
+    "closing": "{{name}}님 리포트는 여기까지예요. 마음에 남은 문장 하나만 오늘 해 보셔도 충분해요.",
+    "recommendTitle": "{{name}}님 계산값으로 골라 본 다음 리포트",
+    "recommendLead": "아래 추천은 {{name}}님 사주의 실제 값(기운 비율·세운·대운)을 보고 골랐어요.",
+    "cardTemplate": "{{personaName}} · {{why}}",
+    "bundleAfterPay": {
+      "text": "방금 본 리포트와 묶음으로 계산하면 {{saving}}원 적게 결제돼요. 묶음가 차액 그대로이고, 기한은 없어요.",
+      "rule": "실제 packages 묶음 차액만 적용한다. 서버가 결제 후 차액 할인을 지원할 때만 노출. \"24시간·오늘만\" 같은 기한 문구 금지."
+    },
+    "share": {
+      "title": "내 일주 캐릭터 카드 저장하기",
+      "text": "{{name}}님의 일주 캐릭터 카드를 저장하거나 친구에게 보내 보세요. 친구도 1장은 무료로 볼 수 있어요."
+    },
+    "aiNote": "{{personaName}}은(는) 핀다 도감이 만든 AI 가상 인물이에요. 사진과 장면 연출도 AI로 만들었어요."
+  },
+  "familyAdd": {
+    "price": 19800,
+    "title": "같은 리포트, 가족·연인 한 사람 더",
+    "text": "{{name}}님이 본 리포트를 같은 계산으로 한 사람 더 받아 볼 수 있어요. 부모님, 배우자, 연인, 형제 누구든 생년월일만 있으면 돼요.",
+    "button": "한 사람 더 추가하기 · 19,800원",
+    "variants": {
+      "gunghap": "다른 사람과의 궁합도 같은 방식으로 한 번 더 볼 수 있어요. 추가 1인 19,800원이에요.",
+      "child": "형제자매도 각자의 결로 따로 읽어요. 같은 리포트로 한 아이 더, 19,800원이에요.",
+      "y2027": "부모님의 2027년도 함께 챙겨 보세요. 같은 신년 리포트로 한 사람 더, 19,800원이에요.",
+      "tojeong": "부모님 괘도 같은 방식으로 뽑아 드려요. 한 사람 더, 19,800원이에요."
+    },
+    "rule": "추가 1인 가격은 teachers.js ADDON(19,800원) 기준. 상품별 적용 여부는 판매 화면에서 실제로 지원될 때만 노출한다."
+  },
+  "storyCaption": "{{personaName}}은(는) 핀다 도감이 만든 AI 가상 인물이에요. 장면은 리포트 분위기를 보여 주는 연출이에요."
+}

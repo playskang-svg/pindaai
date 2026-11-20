@@ -172,3 +172,14 @@ if (!process.argv.includes('--no-home')) {
   await fs.writeFile(path.join(ROOT, 'src', 'pages', 'personas.gen.js'), '// 자동 생성 파일입니다. content/personas 를 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${pj.personas.length}, json: ${JSON.stringify(out)} };\n`);
   console.log(`[personas] 인물 ${pj.personas.length}명, 말투 ${Object.keys(voice).length}명, 자녀 블록 ${kid}/158 → src/pages/personas.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
 }
+
+/* ---------- 결제 전환 카피(content/personas/cro.json · cro-common.json) → src/pages/cro.gen.js. 파일이 없으면 빈 값(화면은 기존 문구로 대체) ---------- */
+{
+  const read = async f => { try { return JSON.parse(await fs.readFile(path.join(ROOT, 'content', 'personas', f), 'utf8')); } catch (e) { if (e.code !== 'ENOENT') console.log('[cro] ' + f + ' 을 읽지 못함: ' + e.message); return null; } };
+  const cj = await read('cro.json'), cc = await read('cro-common.json');
+  const rows = !cj ? [] : Array.isArray(cj) ? cj : Array.isArray(cj.personas) ? cj.personas : Object.entries(cj.personas || cj).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v)).map(([id, v]) => ({ id, ...v }));
+  const personas = Object.fromEntries(rows.filter(p => p && (p.id || p.personaId)).map(p => [p.id || p.personaId, p]));
+  const out = JSON.stringify({ personas, common: cc || {} });
+  await fs.writeFile(path.join(ROOT, 'src', 'pages', 'cro.gen.js'), '// 자동 생성 파일입니다. content/personas/cro.json · cro-common.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${Object.keys(personas).length}, json: ${JSON.stringify(out)} };\n`);
+  console.log(`[cro] 인물 카피 ${Object.keys(personas).length}명, 공통 카피 ${cc ? '있음' : '없음(기본 문구)'} → src/pages/cro.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
+}

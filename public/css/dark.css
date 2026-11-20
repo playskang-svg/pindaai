@@ -127,3 +127,53 @@ html.bk-on .acts{position:static}html.bk-on:not(.bk-all) .pg>.chap>h2{display:no
 /* 다듬기 3차 */
 .pz-badge b,.pz-badge li,.pz-lead,.pz-ribbon{text-shadow:0 1px 5px #060c1f,0 0 14px #060c1f}
 html.dk .rfx .fx-hud{transform:scale(.8);transform-origin:top right}
+
+/* 9차: 결제 전환 */
+.sz-strip{margin:0;padding:8px 14px;text-align:center;font-size:13px;color:#f6e7bd;background:linear-gradient(90deg,#1a2a58,#24386f,#1a2a58);border-bottom:1px solid #34497f}.sz-strip a{color:#ffe9a8!important;font-weight:700;text-decoration:underline}
+.pz-sub{margin:8px 18px 0;text-align:center;color:#dfe7fa;font-size:15px;line-height:1.55;text-shadow:0 1px 5px #060c1f,0 0 14px #060c1f}
+.pz-sold{margin:6px 0 0;text-align:center;color:#ffe9a8;font-size:13.5px;font-weight:700}.pz-sold small{color:#9db0d3;font-weight:500;margin-left:4px}
+.pz-story{margin:18px 16px 4px;padding:18px 18px 14px;border:1px solid #34497f;border-radius:18px;background:radial-gradient(120% 90% at 50% 0,#1c2f63,#101c40);text-align:center}
+.pz-story-e{margin:0 0 8px;color:var(--gold2);font:700 13px var(--sans);letter-spacing:.08em}
+.pz-story p{margin:0 0 6px;color:#eef3ff;font:500 16px/1.75 var(--serif)}.pz-story.plain p{font:400 14.5px/1.75 var(--sans);text-align:left;color:#d7e0f5}.pz-story small{display:block;margin-top:8px;color:#8ea1c6;font-size:12px}
+.pz-q li small{display:block;margin-top:4px;color:var(--gold2);font-weight:600;font-size:12.5px}
+.pz-toc li>span{flex:1;min-width:0}.pz-toc li em{display:block;margin-top:2px;font-style:normal;font-weight:400;font-size:13px;color:#a9b9da;line-height:1.5}
+.cliff{position:relative;margin-top:14px;overflow:hidden}.cliff .cl-e{margin:0 0 8px;font:700 13px var(--sans);color:#8a6a2f;letter-spacing:.04em}
+.cliff .cl-t{margin:0;font-size:16.5px;line-height:1.8;color:#2b241c}
+.cl-blur{display:grid;gap:11px;margin:12px 0 4px;filter:blur(3.5px);opacity:.75;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}.cl-blur i{display:block;height:11px;border-radius:6px;background:#8d8271}.cl-blur i:nth-child(2){width:94%}.cl-blur i:nth-child(3){width:88%}.cl-blur i:nth-child(4){width:97%}.cl-blur i:nth-child(5){width:62%}
+.cliff .cl-h{margin:14px 0 4px;font:700 17px/1.55 var(--serif);color:#2b241c;text-align:center}.cliff .cl-s{margin:0 0 4px;text-align:center;color:#5c5142;font-size:14.5px}
+.cliff .pz-go{margin-top:12px;width:100%}.cliff .cl-n{margin:8px 0 0;text-align:center;font-size:12.5px;color:#6b5d48}
+.trust{list-style:none;margin:0;padding:0;display:grid;gap:8px}.trust li{position:relative;padding:11px 12px 11px 38px;border:1px solid #2c3f70;border-radius:12px;background:#14224a}
+.trust li::before{content:"✓";position:absolute;left:12px;top:10px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#3ad6c7;color:#06231f;font-size:12px;font-weight:800}
+.trust b{display:block;color:#fff;font-size:14.5px}.trust span{display:block;color:#a9b9da;font-size:13px;line-height:1.5;margin-top:2px}
+.season{margin:14px 0;padding:16px 18px;border-radius:18px;border:1px solid #6a5a2c;background:linear-gradient(135deg,#2a2140,#1b2a5c 60%,#17244d)}
+.season .sz-e{margin:0;color:var(--gold2);font:700 12.5px var(--sans);letter-spacing:.06em}.season .sz-t{margin:4px 0 4px;color:#fff;font:700 19px/1.4 var(--serif)}.season .sz-d{margin:0;color:#d7e0f5;font-size:14px;line-height:1.6}
+.season .sz-l{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}.season .sz-l a{display:inline-block;padding:8px 13px;border-radius:999px;background:#f6e7bd;color:#231a05!important;font-weight:700;font-size:13.5px;text-decoration:none}
+.cat-intro{margin:-4px 0 12px;color:#b9c7e6;font-size:14.5px;line-height:1.6}
+.cat-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.cat-list a{display:block;padding:11px 13px;border:1px solid #2c3f70;border-radius:12px;background:#14224a;text-decoration:none}.cat-list b{color:var(--gold2);margin-right:8px}.cat-list span{color:#d7e0f5;font-size:14px}
+.pc u{display:block;margin-top:4px;text-decoration:none;color:#ffe9a8;font-size:12px;font-weight:600}
+.bait-w{margin:16px 0}.bait-h{margin:0 0 6px;color:var(--gold2);font:700 13px var(--sans)}
+.bait,.rec{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid #3a4f86;background:linear-gradient(180deg,#1a2c5e,#13224c);text-decoration:none}
+.bait img,.rec img{width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--gold);flex:none}
+.bait span,.rec span{min-width:0;display:block}.bait em,.rec em{display:block;font-style:normal;color:#8fe3da;font-size:12.5px;font-weight:600}
+.bait b,.rec b{display:block;margin:2px 0;color:#fff;font-size:15px;line-height:1.5;font-weight:600}.rec small{display:block;color:#8fe3da;font-size:12.5px}
+.bait i,.rec i{display:block;font-style:normal;color:var(--gold2);font-size:13px;font-weight:700}
+.recs{display:grid;gap:10px}
+.ups{margin:22px 0;padding:18px 16px;border:1px solid #6a5a2c;border-radius:20px;background:linear-gradient(180deg,#16254f,#0f1b3e)}.ups h2{margin:0 0 4px;color:#fff}.ups-lead{margin:0 0 12px;color:#b9c7e6;font-size:14.5px;line-height:1.6}
+.ups-form h3{margin:18px 0 8px;font:700 15.5px var(--sans);color:#fff}.ups-form h3 small{display:block;color:#8ea1c6;font-weight:500;margin-top:2px}
+.ups-form .chk{display:flex;gap:8px;margin-top:10px;color:#c9d5ee;font-size:13.5px;line-height:1.55}.ups-form .chk a{color:#cfe0ff}.ups-form .err{color:#ffb4a8;margin:8px 0 0}
+.ups-form .f input{width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid #33477a;background:#0d1836;color:#fff;font-size:16px}
+.ups-form .pz-go{width:100%}
+.endrec{margin-top:26px}.endrec h2{margin:0 0 4px}.fam{display:grid;gap:10px;margin-top:16px}.fam>div{padding:14px;border:1px solid #2c3f70;border-radius:14px;background:#14224a}.fam b{color:#fff}.fam p{margin:4px 0 10px;color:#b9c7e6;font-size:14px;line-height:1.6}
+@media(min-width:700px){.recs{grid-template-columns:1fr 1fr}.fam{grid-template-columns:1fr 1fr}.trust{grid-template-columns:1fr 1fr}}
+@media print{.ups,.endrec,.season,.sz-strip,.bait-w{display:none!important}}
+
+/* 9차: 카피 형식 맞춤 */
+.bait em{color:#d7e0f5;font-size:13.5px;font-weight:400;line-height:1.55;margin:2px 0}.bait b{margin:0}.bait small{display:block;color:#8fe3da;font-size:12px;margin:2px 0}
+.season[hidden]{display:none}.season .sz-e b{margin-left:6px;padding:2px 8px;border-radius:999px;background:#f6e7bd;color:#231a05;font-size:12px}
+.season .sz-l a small{display:block;font-weight:500;font-size:11.5px;color:#5a4a1e}
+.hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.hero-cta .btn{width:auto}.hero-trust{margin:6px 0 10px;color:#9db0d3;font-size:13px}
+.cat-intro b{color:var(--gold2)}.end-close{margin:0 0 18px;padding:14px;border-radius:14px;background:#14224a;border:1px solid #2c3f70;color:#eef3ff;font:500 15.5px/1.7 var(--serif);text-align:center}
+
+.pz>.sz-strip{margin:-18px -16px 18px}
+.pz-season{margin:12px 0 0;padding:12px 14px;border:1px dashed #6a5a2c;border-radius:12px;background:#1a2550;color:#f6e7bd;font-size:13.5px;line-height:1.65}
+.ck-opt:has(em) .t{padding-right:104px}

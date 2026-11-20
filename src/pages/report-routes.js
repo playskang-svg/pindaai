@@ -8,16 +8,17 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct } from './teachers.js';
 import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, renderTojeongLanding, tojeongPosterExtra } from './tojeong.js';   // 토정비결(토정대사)
 import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
 import { renderPosterPage, posterPreview } from './poster.js';   // 포스터형 인물 상세 + 입력 뒤 결과 + 결제 판
-import { askQuota } from './report-ask.js';
-import { reportStore, cleanPerson, cleanPhone, reportsOf, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
+import { askQuota, askQuotaByPrice } from './report-ask.js';
+import { upsellFor, upgradeQuote, upgradeOptions, baitBanners, baitHtml, soldCounts } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
+import { reportStore, cleanPerson, cleanPhone, cleanParent, reportsOf, planProducts, isKidProduct, isKidPlan, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
 import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage, qaItemHtml } from './report-view.js';
 import { myCardHtml, cardData } from './card.js';
 import { esc } from './layout.js';
-import { fill } from '../report/index.js';
+import { fill, featuresOf } from '../report/index.js';
 import { askTeacher, askState, askStore } from './report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기)
 
 const hdr = cache => ({ 'content-type': 'text/html; charset=utf-8', 'cache-control': cache });
@@ -50,11 +51,25 @@ async function peopleOf(store, secret, plan, b) {
     if (!parent || parent.state !== 'paid' || parent.planId === ADDON.id || !parent.people) return { error: 'invalid_parent' };
     return { people: [a], parent };
   }
+  if (isKidPlan(plan.id)) {   // 자녀 상품: 아이 이름은 필수(글에서 아이를 이름으로 부른다), 부모 정보는 선택(생년월일을 넣으면 결 맞추기 장이 들어감)
+    if (!a.name) return { error: 'name_required' };
+    const par = cleanParent(b.partner);
+    if (par?.error || (par?.date && !feat(par))) return { error: 'invalid_partner_birth' };   // 부모 생년월일을 넣었다면 실제 있는 날짜여야 한다
+    return { people: par ? [a, par] : [a], parent: null };
+  }
   if (!needsPartner(plan.id)) return { people: [a], parent: null };
   const p = cleanPerson(b.partner);
   return p ? { people: [a, p], parent: null } : { error: 'invalid_partner_birth' };
 }
-const labelOf = r => r.b ? `${r.a.name || '나'} × ${r.b?.name || '상대'}` : `${r.a.name ? r.a.name + '님' : '내 사주'}`;
+const labelOf = r => isKidProduct(r.product) ? `${r.a.name || '아이'}${r.b?.name ? ` (부모 ${r.b.name})` : ''}` : r.b ? `${r.a.name || '나'} × ${r.b?.name || '상대'}` : `${r.a.name ? r.a.name + '님' : '내 사주'}`;
+// 결제 뒤 추가 구매의 바탕: 원래 주문(결제·열람을 마친 일반 주문) + 그 뒤에 추가로 산 것들. owned: 이미 가진 리포트, paid: 거기에 실제로 낸 돈
+async function upsellBase(store, id) {
+  const base = await store.get(id);
+  if (!base || base.state !== 'paid' || !base.people || !base.openedAt || base.planId === ADDON.id || base.data?.add) return null;
+  const ups = (await store.children(id)).filter(c => c.data?.add);
+  return { base, owned: [...new Set([...planProducts(base.planId), ...ups.flatMap(c => c.data.add)])], paid: base.price + ups.reduce((n, c) => n + c.price, 0) };
+}
+const feat = person => { try { return person?.date ? featuresOf(person) : null; } catch { return null; } };
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
 
 /** 페이앱 결제 통보 가운데 리포트 주문(var1 이 R…)을 처리. 리포트 주문이 아니면 null */
@@ -122,7 +137,8 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const birth = cleanPerson(b.person || b);
     const fortune = readFortune({ profile: { date: birth.date, calendar: birth.calendar, time: birth.time }, question: '오늘의 운세를 봐줘' });
     const tl = teacherLines(TODAY), vars = { name: user.name || '', charName: r.char.name, ilju: r.char.ko, teacher: teacherName(TODAY), product: TODAY.product };
-    return json(200, { ok: true, card: cardData(r), html: todayFragment({ open: fill(tl.open[0], vars), close: fill(tl.close[0], vars),
+    const banners = baitBanners(feat(birth), { name: user.name || '', hasChild: b.hasChild === true }).map(baitHtml);   // 무료 미끼: 그 사람 계산값이 조건에 맞는 유료 리포트만, 근거와 함께
+    return json(200, { ok: true, card: cardData(r), html: todayFragment({ banners, open: fill(tl.open[0], vars), close: fill(tl.close[0], vars),
       fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r) }) });
   }
   if (p.startsWith('/api/report/')) {
@@ -169,6 +185,51 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       return json(200, { ok: true, left: res.left, quota: res.quota, html: qaItemHtml(findTeacher(rep.product), res.item, st?.items.length || 1) });
     }
 
+    // 주문 저장 → 테스트는 바로 결제 완료, 아니면 결제창에 넘길 값(또는 개발용 가짜 결제창)
+    const place = async (order, test, iso) => {
+      const key = orderKey(secret, order.id), link = `${origin}/report/${order.id}?k=${key}`;
+      if (ctx) ctx.waitUntil(Promise.all([store.purge(iso).catch(e => console.error('[report] purge', e)), askStore(env.DB).purge(iso).catch(e => console.error('[ask] purge', e.message))]));
+      if (test) {   // 테스트 모드: 결제 없이 결제 완료 상태로
+        Object.assign(order, { state: 'paid', paidAt: iso }); order.data.payType = 'test'; order.purgeAt = keepUntil(order, iso);
+        await store.save(order);
+        return json(200, { ok: true, test: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}` });
+      }
+      order.purgeAt = keepUntil(order, iso);
+      if (site.payapp.enabled) {   // 페이앱 JS 방식: 주문은 서버가 만들고(가격은 서버 값), 결제창에 넘길 값도 서버가 정해 내려준다
+        order.data.js = 1;
+        await store.save(order);
+        return json(200, { ok: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}`, pay: payParams(site, origin, order, key) });
+      }
+      order.data.mock = true; order.data.payurl = `/report/${order.id}/mockpay?k=${key}`;   // 결제는 켜졌는데 페이앱 키가 없을 때(개발용)
+      await store.save(order);
+      return json(200, { ok: true, id: order.id, k: key, payurl: order.data.payurl });
+    };
+
+    if (b.from) {   // 결제 뒤 추가 구매(업셀): 사람은 원래 주문 그대로, 값은 서버가 다시 계산한다(단품은 제값, 묶음은 묶음가 − 이미 낸 돈)
+      if (p !== '/api/report/order' || !ORDER_ID.test(String(b.from)) || !keyOk(secret, b.from, b.fk)) return json(404, { error: 'not_found' });
+      const up = await upsellBase(store, b.from);
+      if (!up) return json(409, { error: 'invalid_parent' });
+      const { base } = up, q = upgradeQuote(String(b.plan || ''), up.owned, up.paid), plan = plans.find(x => x.id === b.plan), test = !!base.test;
+      if (!q || !plan) return json(400, { error: 'unknown_plan' });
+      if (!test && !site.payOn) return json(403, { error: 'not_on_sale' });
+      if (!b.agreeDigital || !b.agreeTerms) return json(400, { error: 'agree_required' });
+      const people = [base.people[0]];
+      if (q.add.some(needsPartnerProduct)) {   // 궁합 계열을 더할 때: 원래 주문에 상대가 있으면 그 사람, 없으면 새로 받는다
+        const partner = planProducts(base.planId).some(needsPartnerProduct) && base.people[1]?.date ? base.people[1] : cleanPerson(b.partner);
+        if (!partner) return json(422, { error: 'invalid_partner_birth' });
+        people[1] = partner;
+      } else if (q.add.some(isKidProduct) && isKidPlan(base.planId) && base.people[1]) people[1] = base.people[1];
+      const phone = base.data?.phone || cleanPhone(b.phone);
+      if (!phone && !test) return json(400, { error: 'phone_required' });
+      const now = new Date(), iso = now.toISOString();
+      const order = { id: newOrderId(), planId: plan.id, state: 'requested', price: q.price, test, createdAt: iso, people, parentId: base.id,
+        data: { planName: `${q.add.map(id => findTeacher(id)?.product || id).join(' + ')} (추가 구매)`, add: q.add, from: base.id, pack: q.pack || 0, ask: askQuotaByPrice(q.price), agreedAt: iso, ...(phone ? { phone } : {}) } };
+      const reps = reportsOf(order, base).map(r => buildReport(r, now)), bad = reps.find(r => r.error);
+      if (!reps.length || bad) return json(422, { error: bad?.error || 'build_failed' });
+      if (reps.some(r => r.tj?.fallback)) return json(409, { error: 'not_ready' });
+      return place(order, test, iso);
+    }
+
     const plan = plans.find(x => x.id === b.plan);
     if (!plan) return json(400, { error: 'unknown_plan' });
     const test = await testOf(b.test), canBuy = site.payOn || test;
@@ -200,22 +261,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       const phone = cleanPhone(b.phone);   // 결제 확인·본인 확인용. 주문에 저장하고 보관 기간이 지나면 함께 지운다. 페이앱에는 recvphone 으로 넘긴다
       if (!phone && !test) return json(400, { error: 'phone_required' });
       order.data.agreedAt = iso; if (phone) order.data.phone = phone;
-      const key = orderKey(secret, order.id), link = `${origin}/report/${order.id}?k=${key}`;
-      if (ctx) ctx.waitUntil(Promise.all([store.purge(iso).catch(e => console.error('[report] purge', e)), askStore(env.DB).purge(iso).catch(e => console.error('[ask] purge', e.message))]));
-      if (test) {   // 테스트 모드: 결제 없이 결제 완료 상태로
-        Object.assign(order, { state: 'paid', paidAt: iso }); order.data.payType = 'test'; order.purgeAt = keepUntil(order, iso);
-        await store.save(order);
-        return json(200, { ok: true, test: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}` });
-      }
-      order.purgeAt = keepUntil(order, iso);
-      if (site.payapp.enabled) {   // 페이앱 JS 방식: 주문은 서버가 만들고(가격은 서버 값), 결제창에 넘길 값도 서버가 정해 내려준다
-        order.data.js = 1;
-        await store.save(order);
-        return json(200, { ok: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}`, pay: payParams(site, origin, order, key) });
-      }
-      order.data.mock = true; order.data.payurl = `/report/${order.id}/mockpay?k=${key}`;   // 결제는 켜졌는데 페이앱 키가 없을 때(개발용)
-      await store.save(order);
-      return json(200, { ok: true, id: order.id, k: key, payurl: order.data.payurl });
+      return place(order, test, iso);
     }
     return json(404, { error: 'not_found' });
   }
@@ -225,10 +271,11 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const tk = url.searchParams.get('test'), testKey = keyGiven(tk) ? tk : '';
 
   if (p === '/t/' || p === '/report' || p === '/report/' || p === '/report/preview') return moved('/t' + (testKey ? '?test=' + encodeURIComponent(testKey) : ''), p === '/t/' ? 301 : 302);
-  if (p === '/t') { const test = testKey || await site.isAdmin(); return test ? html(renderTeacherList({ origin, test: true })) : pub(renderTeacherList({ origin })); }
+  const sold = () => soldCounts(store, planProducts);   // 인물별 실제 결제 건수(10분 기억). 30건 이상인 인물에만 보인다
+  if (p === '/t') { const test = testKey || await site.isAdmin(); return test ? html(renderTeacherList({ origin, test: true, sold: await sold() })) : pub(renderTeacherList({ origin, sold: await sold() })); }
   if (p === '/tojeong' || p.startsWith('/tojeong/')) {   // 토정비결: 2027 무료 보기, 년도별, 띠별, 144괘 상세
     const test = !!testKey || await site.isAdmin();
-    if (p === '/tojeong') return (test ? html : pub)(renderPosterPage({ origin, t: TOJEONG, test, testKey, path: '/tojeong', extra: tojeongPosterExtra() }));   // 토정대사 포스터형 상세
+    if (p === '/tojeong') return (test ? html : pub)(renderPosterPage({ origin, t: TOJEONG, test, testKey, path: '/tojeong', extra: tojeongPosterExtra(), sold: await sold() }));   // 토정대사 포스터형 상세
     const r = tojeongPage(p, { origin, test, testKey });
     if (r.redirect) return moved(r.redirect, 301);
     if (r.notFound) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
@@ -243,7 +290,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (p !== `/t/${t.id}`) return moved(`/t/${t.id}`, 301);   // 천간 글자·호칭·끝 슬래시 → 대표 주소
     if (t.id === TOJEONG.id) return moved('/tojeong', 301);
     if (t.free) return html(renderTodayPage({ origin, user: await site.user(), providers: site.providers, video: await hasVideo(env, url, t) }));
-    return (test ? html : pub)(renderPosterPage({ origin, t, test, testKey }));   // 포스터형 상세(기존 9명 + 신규 인물)
+    return (test ? html : pub)(renderPosterPage({ origin, t, test, testKey, sold: await sold() }));   // 포스터형 상세(기존 9명 + 신규 인물)
   }
   if (p === '/report/add') {
     const pid = url.searchParams.get('parent') || '', pk = url.searchParams.get('pk') || '';
@@ -276,16 +323,31 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (rep.error) return msg(origin, '리포트를 만들지 못했어요', '문의 주시면 바로 확인해 드릴게요.', 500);
       await store.cachePut(id, n - 1, rep);
     }
+    // 리포트 끝: 이어서 볼 선생님 2명(그 사람 계산값으로 이유를 고름) + 가족·자녀 추가 권유
+    const tRep = findTeacher(rep.product), baseOrder = order.data?.add ? parent : order.planId === ADDON.id ? null : order;
+    const end = { rec: tRep ? upsellFor(tRep, feat(list[n - 1].a), [...planProducts(order.planId), ...(order.data?.add || []), ...planProducts(parent?.planId || '')], list[n - 1].a?.name) : [],
+      more: baseOrder && (site.payOn || order.test) ? `/report/${baseOrder.id}?k=${orderKey(secret, baseOrder.id)}#more` : '',
+      addon: baseOrder && (site.payOn || order.test) ? `/report/add?parent=${baseOrder.id}&pk=${orderKey(secret, baseOrder.id)}${order.test && site.testKey ? '&test=' + encodeURIComponent(String(site.testKey)) : ''}` : '', kid: !!rep.kid,
+      name: list[n - 1].a?.name || '', kind: rep.kid ? 'child' : rep.product === TOJEONG.id ? 'tojeong' : needsPartnerProduct(rep.product) ? 'gunghap' : /신년/.test(tRep?.cat || '') || rep.product === 'y2027' ? 'y2027' : '' };
     const ask = await askState(env.DB, order, n - 1);   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
-    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 리포트 목록·재열람 링크)
   const items = order.state === 'paid' && order.openedAt ? list.map(r => ({ product: r.product, label: labelOf(r) })) : [];
-  const kids = order.planId === ADDON.id ? [] : (await store.children(id)).map(c => ({ id: c.id, k: orderKey(secret, c.id), name: c.people?.[0]?.name }));
-  const addon = order.state === 'paid' && order.openedAt && order.planId !== ADDON.id && (site.payOn || order.test) ? ADDON : null;
+  const kidsAll = order.planId === ADDON.id ? [] : await store.children(id);
+  const kids = kidsAll.map(c => ({ id: c.id, k: orderKey(secret, c.id), name: c.people?.[0]?.name, add: c.data?.add ? c.data.planName : '' }));
+  const sellable = order.state === 'paid' && order.openedAt && order.people && order.planId !== ADDON.id && !order.data?.add && (site.payOn || order.test);
+  const addon = sellable ? ADDON : null;
+  // 함께 보면 좋은 리포트(추가 구매): 추천 2명 + 실제 묶음가로 올려 사는 길(차액). 값은 주문할 때 서버가 다시 계산한다
+  let ups = null;
+  if (sellable && list[0]) {
+    const mine = kidsAll.filter(c => c.data?.add), owned = [...new Set([...planProducts(order.planId), ...mine.flatMap(c => c.data.add)])], paid = order.price + mine.reduce((n, c) => n + c.price, 0);
+    const t0 = findTeacher(list[0].product), picks = t0 ? upsellFor(t0, feat(order.people[0]), owned, order.people[0].name) : [], options = upgradeOptions(picks, owned, paid);
+    if (picks.length && options.length) ups = { picks, options, paid, hasPartner: planProducts(order.planId).some(needsPartnerProduct) && !!order.people[1]?.date, needPhone: !order.data?.phone && !order.test, mode: order.test ? 'test' : site.payapp.enabled ? 'js' : 'mock' };
+  }
   const pay = ['requested', 'pending'].includes(order.state) && order.data.js && site.payOn && site.payapp.enabled ? payParams(site, origin, order, k) : null;   // 결제창을 (다시) 열 때 쓸 값
-  return html(renderHub({ origin, order, plan, key: k, list: items, children: kids, addon, pay, testKey: order.test ? String(site.testKey || '') : '',
+  return html(renderHub({ origin, order, plan: order.data?.add ? { ...plan, name: order.data.planName } : plan, key: k, list: items, children: kids, addon, pay, ups, testKey: order.test ? String(site.testKey || '') : '',
     parentLink: parent ? `/report/${parent.id}?k=${orderKey(secret, parent.id)}` : '' }));
 }
 export { TEACHERS };
