@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo } from './teachers.js';
 import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, renderTojeongLanding } from './tojeong.js';   // 토정비결(토정대사)
 import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
 import { reportStore, cleanPerson, reportsOf, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
@@ -58,6 +58,17 @@ const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).
 /** 페이앱 결제 통보 가운데 리포트 주문(var1 이 R…)을 처리. 리포트 주문이 아니면 null */
 // 결제창은 페이앱 JS 방식으로 브라우저가 열기 때문에(금액·상품명이 브라우저를 거침), 통보를 받을 때 주문의 금액과 서명(var2)을 서버 값과 다시 대조한다.
 // 맞지 않으면 FAIL → 페이앱은 첫 통보(pay_state=1)에 SUCCESS 를 못 받으면 결제를 진행하지 않는다.
+// 선생님 영상(public/video/teacher/<id>.mp4)이 올라와 있는지: 정적 파일에 물어보고 10분 동안 기억한다. 없는 파일은 홈 화면(text/html)이 대신 오므로 content-type 으로 가린다
+const videoSeen = new Map();
+async function hasVideo(env, url, t) {
+  if (!t || !env.ASSETS) return false;
+  const path = teacherVideo(t), c = videoSeen.get(path), now = Date.now();
+  if (c && now - c.at < 600e3) return c.ok;
+  let ok = false;
+  try { const r = await env.ASSETS.fetch(new Request(new URL(path, url), { method: 'HEAD' })); ok = r.ok && /^video\//.test(r.headers.get('content-type') || ''); } catch {}
+  videoSeen.set(path, { ok, at: now });
+  return ok;
+}
 export const payParams = (site, origin, order, key) => ({
   userid: site.payapp.userId, shopname: '핀다AI', goodname: `핀다AI ${order.data.planName}`, price: String(order.price), recvphone: '',   // 휴대폰 번호는 결제창에서 구매자가 직접 입력
   feedbackurl: `${origin}/api/pay/feedback`, returnurl: `${origin}/report/${order.id}?k=${key}`, var1: order.id, var2: key,
@@ -207,7 +218,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   if (p === '/t/' || p === '/report' || p === '/report/' || p === '/report/preview') return moved('/t' + (testKey ? '?test=' + encodeURIComponent(testKey) : ''), p === '/t/' ? 301 : 302);
   if (p === '/t') { const test = testKey || await site.isAdmin(); return test ? html(renderTeacherList({ origin, test: true })) : pub(renderTeacherList({ origin })); }
   if (p === '/tojeong' || p.startsWith('/tojeong/')) {   // 토정비결: 2027 무료 보기, 년도별, 띠별, 144괘 상세
-    const test = !!testKey || await site.isAdmin(), r = tojeongPage(p, { origin, test, testKey });
+    const test = !!testKey || await site.isAdmin(), r = tojeongPage(p, { origin, test, testKey, video: p === '/tojeong' && await hasVideo(env, url, TOJEONG) });
     if (r.redirect) return moved(r.redirect, 301);
     if (r.notFound) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
     return (test || !r.index ? html : pub)(r.body);
@@ -219,9 +230,9 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const t = findTeacher(tm[1]);
     if (!t) return msg(origin, '선생님을 찾을 수 없어요', '주소가 바뀌었거나 잘못 입력됐을 수 있어요.', 404);
     if (p !== `/t/${t.id}`) return moved(`/t/${t.id}`, 301);   // 천간 글자·호칭·끝 슬래시 → 대표 주소
-    if (t.id === TOJEONG.id) return (test ? html : pub)(renderTojeongLanding({ origin, test, testKey, teacher: true }));
-    if (t.free) return html(renderTodayPage({ origin, user: await site.user(), providers: site.providers }));
-    return (test ? html : pub)(renderTeacherPage({ origin, t, test, testKey }));
+    if (t.id === TOJEONG.id) return (test ? html : pub)(renderTojeongLanding({ origin, test, testKey, teacher: true, video: await hasVideo(env, url, TOJEONG) }));
+    if (t.free) return html(renderTodayPage({ origin, user: await site.user(), providers: site.providers, video: await hasVideo(env, url, t) }));
+    return (test ? html : pub)(renderTeacherPage({ origin, t, test, testKey, video: await hasVideo(env, url, t) }));
   }
   if (p === '/report/add') {
     const pid = url.searchParams.get('parent') || '', pk = url.searchParams.get('pk') || '';
@@ -255,7 +266,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       await store.cachePut(id, n - 1, rep);
     }
     const ask = await askState(env.DB, order, n - 1);   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
-    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key } }));
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 리포트 목록·재열람 링크)

@@ -1,11 +1,15 @@
 // AI 사주 선생님 화면: /t(목록), /t/<id>(상세·무료 미리보기·결제), /t/today(햇살 도령 무료), /report/<주문>(결제 확인·열람·재열람), 웹 리포트(그래프·대운·달력·인쇄용 CSS)
-import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE } from './layout.js';
+import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE, artImg } from './layout.js';
 import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherCard, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherCard, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
 
-const SCRIPT = '/js/pinda-report.js?v=3';
+const SCRIPT = '/js/pinda-report.js?v=4';
+// 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
+// 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
+const FX = '/js/report-fx.js?v=1', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
+const FX_ASSETS = 'badge-frame,card-back,card-frame,card-frame-legend,dialog-frame,gate-left,gate-right,gold-corner,hanji-bg,hwaseonji-bg,ink-wash,lantern-off,lantern-on,map-scroll,pae-1,pae-2,pae-3,santong,seal-broken,seal-stamp,seal-talisman';
 const AI_TEACHER = '선생님은 AI 사주 선생님(가상 캐릭터)입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 리포트는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
 export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;
 export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 전에 꼭 확인해 주세요)</b><ul>
@@ -57,14 +61,21 @@ export const REPORT_CSS = `
 .ask{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 16px}.ask h2{margin:0 0 6px;font-size:20px}.ask .left{display:inline-block;background:var(--c-main);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
 .qa{border-top:1px dashed var(--line);padding:14px 0}.qa .q{font-weight:700;margin:0 0 8px}.qa .q i{font-style:normal;color:var(--c-main);margin-right:6px}.qa .a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.qa .a b{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}.qa .a b img{width:28px;height:28px;border-radius:50%}.qa .a p{margin:0 0 10px;line-height:1.75}.qa .a p:last-child{margin:0}
 .ask textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:500 16px/1.6 var(--sans);background:#fff;color:var(--ink);resize:vertical}.ask textarea:focus{outline:2px solid var(--c-main);outline-offset:1px}.ask form.birth{margin-top:6px}
+.tvid{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--paper)}.tvid video{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+.tvid-snd{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;background:rgba(30,22,14,.74);color:#fff;font:600 13px var(--sans);padding:7px 12px;cursor:pointer}.tvid-snd[aria-pressed=true]{background:var(--c-main,#8A6A3B)}
+.thero .tvid{width:min(100%,360px);margin:0 auto 14px}.cover>.tvid{width:min(100%,400px);margin:0 auto 14px}.tscene{margin:0 0 14px}.tscene .tvid{width:min(100%,420px);margin:0 auto}
 .acts{position:sticky;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0;z-index:5}
 @media print{@page{size:A4;margin:14mm 12mm}html,body{background:#fff!important;background-image:none!important}body{font-size:11.5pt}.top,.noprint,footer.site,.toast,.acts,.crumb{display:none!important}
 main{padding:0}.wrap{max-width:none;padding:0}.chap{break-before:page}.sec,.viz,.inner,.tsay,.pt,.cal table{break-inside:avoid}.cover{break-after:avoid;border:0}.dt{flex-wrap:wrap;overflow:visible}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:inherit;text-decoration:none}}
 `;
-const head = `\n<style>${REPORT_CSS}</style>`;
+const head = `\n<style>${REPORT_CSS}</style>\n<link rel="stylesheet" href="${FX_CSS}">\n<script>window.PINDA_FX={assets:"/img/fx/",assetsList:"${FX_ASSETS}",assetsV:"${FX_ASSETS_V}"}</script>`;
 const testBanner = t => t ? '<p class="banner noprint">🧪 테스트 모드: 결제 없이 전체 흐름을 확인합니다. 일반 방문자에게는 결제 버튼이 보이지 않습니다.</p>' : '';
 const tVars = t => { const p = stemOf(t).palette; return `--t-main:${p.main};--t-sub:${p.sub}`; };
+/** 선생님 그림 또는 영상. 영상(public/video/teacher/<id>.mp4)이 있으면 소리 없이 자동 반복하고, 소리는 버튼으로 켠다(pinda-report.js 가 연출 소리 설정과 함께 움직이게 함). 없으면 그림 */
+export const teacherMedia = (t, { video = false, src = teacherImg(t), alt = '', w = 1024, h = 1024, hi = false } = {}) => (video
+  ? `<div class="tvid" data-teacher-video><video muted loop playsinline autoplay preload="metadata" poster="${src}" width="${w}" height="${h}" aria-label="${esc(alt)}"><source src="${teacherVideo(t)}?v=${FX_ASSETS_V}" type="video/mp4"></video><button type="button" class="tvid-snd noprint" data-video-sound aria-pressed="false">🔇 소리 켜기</button></div>`
+  : `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}"${hi ? ' fetchpriority="high"' : ''}>`);
 export const teacherSay = (t, text) => !text ? '' : `<div class="tsay" style="${tVars(t)}"><img src="${teacherThumb(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy"><div><b>${esc(teacherName(t))} · AI 사주 선생님</b><p>${esc(text)}</p></div></div>`;
 
 /* ---------- 입력칸 ---------- */
@@ -153,7 +164,7 @@ ${ask.on ? `<form class="birth noprint" data-ask-form novalidate${ask.left ? '' 
 }
 export { askSection, pageOf, paras, testBanner, tVars };   // 토정비결 화면(tojeong.js)에서 같이 쓴다
 export const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(teacherCard).join('')}</div></section>`;
-const pageOf = o => page({ inlineHead: head, scripts: SCRIPT, active: '/t', ...o });
+const pageOf = o => page({ inlineHead: head, scripts: [SCRIPT, FX], active: '/t', ...o });
 
 /* ---------- /t : 선생님 목록 ---------- */
 export function renderTeacherList({ origin = SITE, test } = {}) {
@@ -179,11 +190,11 @@ export function renderTeacherList({ origin = SITE, test } = {}) {
 }
 
 /* ---------- /t/<id> : 선생님 상세 (그림 → 소개 → 이런 분께 → 목차 → 샘플 1장 → 입력 → 미리보기·결제 → 환불·고지 → 다른 선생님) ---------- */
-export function renderTeacherPage({ origin = SITE, t, test, testKey = '' }) {
+export function renderTeacherPage({ origin = SITE, t, test, testKey = '', video = false }) {
   const st = stemOf(t), name = teacherName(t), sm = sampleOf(t.id), sc = sm?.chapter, who = sm && { char: characterOf(sm.meta.ilju) };
   const title = `${name}의 ${t.product}: ${t.topic} | 핀다AI`, description = `${t.line} AI 사주 선생님 ${name}. 이름과 생년월일을 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요.`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>${testBanner(test)}
-<section class="hero thero"><img src="${teacherImg(t)}" alt="${esc(name)} (AI 사주 선생님 그림)" width="1024" height="1024" fetchpriority="high">
+<section class="hero thero">${teacherMedia(t, { video, alt: `${name} (AI 사주 선생님 그림)`, hi: true })}
 <p class="eyebrow">${esc(t.cat)} · AI 사주 선생님</p><h1>${esc(name)}의 ${esc(t.product)}</h1><p class="lead">${esc(t.line)}</p>
 <p style="margin:14px 0 0"><a class="btn" href="#start">무료로 사주팔자·오행 미리보기</a></p></section>
 <section><h2>이런 분께 권해요</h2><ul class="list good">${t.forWhom.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${t.caution ? `<p class="note" style="margin-top:10px">※ ${esc(t.caution)}</p>` : ''}</section>
@@ -221,7 +232,7 @@ export function renderAddonPage({ origin = SITE, parent, parentPlan, test, testK
 }
 
 /* ---------- /t/today : 햇살 도령 (로그인 후 무료) ---------- */
-export function renderTodayPage({ origin = SITE, user, providers = {} }) {
+export function renderTodayPage({ origin = SITE, user, providers = {}, video = false }) {
   const t = TODAY, st = stemOf(t), name = teacherName(t), back = encodeURIComponent('/t/today');
   const login = `<p>오늘의 운세는 로그인한 분께 무료로 보여 드려요.</p><div class="row" style="margin-top:6px">
 ${providers.kakao !== false ? `<a class="btn" style="background:#fee500;color:#191600" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
@@ -231,13 +242,13 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <form class="birth" data-today-form novalidate>${personFields('a_', '내 정보').replace(/<label class="f"><span>이름[\s\S]*?<\/label>/, '')}
 <button class="btn" type="submit">오늘의 운세 보기</button><p class="err" role="alert" hidden></p></form><div data-report-result aria-live="polite"></div>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>
-<section class="hero thero"><img src="${teacherImg(t)}" alt="${esc(name)} (AI 사주 선생님 그림)" width="1024" height="1024" fetchpriority="high">
+<section class="hero thero">${teacherMedia(t, { video, alt: `${name} (AI 사주 선생님 그림)`, hi: true })}
 <p class="eyebrow">무료 · AI 사주 선생님</p><h1>${esc(name)}의 오늘의 운세</h1><p class="lead">${esc(t.line)}</p></section>
 <section class="panel" id="start"><h2>${user ? '오늘의 운세 보기' : '로그인하고 무료로 보기'}</h2>${user ? form : login}</section>
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   return pageOf({ title: `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | 핀다AI`, description: `${t.line} 로그인하면 무료로 볼 수 있어요.`, path: '/t/today', origin, palette: st.palette, body,
-    scripts: ['/js/pinda-card.js?v=3', SCRIPT], ogImage: `${origin}/img/stem/${st.id}.webp` });
+    scripts: ['/js/pinda-card.js?v=3', SCRIPT, FX], ogImage: `${origin}/img/stem/${st.id}.webp` });
 }
 export const todayFragment = ({ open, close, fortune, cardHtml }) => `${teacherSay(TODAY, open)}
 <section class="panel"><h2>오늘의 운세</h2>${fortune}</section>
@@ -300,18 +311,18 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
 <div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
 <section class="panel">${refundNotice()}${sellerInfo()}</section>`;
   return pageOf({ title: `${plan?.name || '사주 리포트'} 주문 | 핀다AI`, description: '주문하신 사주 리포트를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow',
-    scripts: pay ? [PAYAPP_JS, SCRIPT] : SCRIPT });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
+    scripts: pay ? [PAYAPP_JS, SCRIPT, FX] : [SCRIPT, FX] });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
 }
 
 /** 웹 리포트 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */
-export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
+export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, video = false }) {
   const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c };
   const title = `${rep.meta.name ? esc(rep.meta.name) + '님의 ' : ''}${esc(rep.title)}`;
-  const img = x => x ? `<img src="${artSrc(x)}" alt="${esc(x.name)} (${x.ko}일주 캐릭터 그림)" width="1024" height="1024">` : '';
+  const img = x => x ? `<img ${artImg(x, null, '(max-width: 700px) 54vw, 400px')} alt="${esc(x.name)} (${x.ko}일주 캐릭터 그림)" width="1024" height="1024">` : '';
   const body = `${testBanner(test)}<article class="report"><header class="cover">${cb ? `<div class="duo">${img(c)}${img(cb)}</div>` : img(c)}
 <p class="eyebrow">${esc(teacherName(t))} · AI 사주 선생님</p><h1>${title}</h1>
 <p class="nick" style="margin:8px 0 0">${esc(rep.meta.ilju)}일주 「${esc(rep.meta.character)}」${rep.meta.partner ? ` × ${esc(rep.meta.partner.ilju)}일주 「${esc(rep.meta.partner.character)}」` : ''}<br>모두 ${rep.chapters.length}장 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
-${teacherSay(t, rep.voice.open)}
+${video ? `<div class="tscene noprint">${teacherMedia(t, { video, alt: `${teacherName(t)} (AI 사주 선생님 영상)` })}</div>` : ''}${teacherSay(t, rep.voice.open)}
 <nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
 ${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}
 ${rep.chapters.map(ch => (rep.voice.between[ch.no] ? teacherSay(t, rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : '')).join('\n')}

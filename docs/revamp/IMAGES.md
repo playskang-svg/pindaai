@@ -107,3 +107,16 @@
 - 저장: 원본 png assets-src/gpt/stem_<id>.png, teacher_tojeong.png, teacher_tojeong_hero.png, ilju_<id>.png. 기존 Flow 그림은 assets-src/flow-backup/(stem, stem-thumb, teacher, teacher-thumb, ilju, ilju-thumb, ilju-og)에 보관. 후처리 스크립트 assets-src/gpt/process.mjs (webp 1024 q90 + thumb), og.mjs (일주 OG 오른쪽 그림 교체).
 - 덮어쓴 파일: public/img/stem/<id>.webp(10), public/img/thumb/stem/<id>.webp(192), public/img/teacher/tojeong.webp, public/img/thumb/teacher/tojeong.webp(384), public/img/teacher/tojeong-hero.webp(1536x1024), public/og/tojeong.jpg(1200x630), public/img/ilju/<id>.webp(60), public/img/thumb/ilju/<id>.webp(384, 60), public/og/ilju/<id>.jpg(60, 기존 글자 카드 위에 새 그림만 교체).
 - 남은 목록: 없음.
+
+
+## 선생님 영상 (2026-11-20, MonoGPT Seedance 2.5)
+
+- 설정: Seedance 2.5, 720p, 5초, 오디오 켜짐, 입력 원문 그대로, 카메라 고정 켜짐. 출력은 960x960(1:1, 원본 비율 자동). 첫 프레임과 끝 프레임을 같은 그림으로 지정해 루프용으로 만들었다. 같은 파일은 사이트가 거부해서, 끝 프레임은 같은 그림을 PNG로 다시 저장한 파일을 썼다.
+- 프롬프트: 공통 "subtle idle animation of the character, gentle breathing, natural soft blink, slight head tilt and warm smile, hanbok sleeves and hair sway gently, <소품 움직임>, camera static, no zoom, seamless loop, no text, no new objects" 뒤에 소리 문구("soft ambient Korean traditional atmosphere, gentle wind chime, light nature sounds, no speech, no music lyrics")를 붙여 한 칸에 넣었다.
+- 순서: 계정당 동시 생성 1개라 gap부터 순서대로 하나씩 생성.
+- 크레딧: 시작 325,564, 끝 294,459, 합계 31,105 차감(성공 11편 + 실패 1회 포함). 첫 클립(gap) 실측 2,637(325,564 → 322,927), 화면 예상 약 2,616. 1개당 6,000 기준 초과 없음.
+- 재생성 1건: tojeong 첫 시도가 제공사 오디오 검사(OutputAudioSensitiveContentDetected)에서 차단돼 같은 설정으로 1회 다시 생성, 성공. 재생성 크레딧은 약 3,366.
+- 이상 확인: 각 영상 중간 프레임(2.5초, gap은 첫·끝 프레임)을 확인했다. 얼굴 변형이나 새로 생긴 글자는 없었다.
+- 후처리: ffmpeg(WinGet Gyan.FFmpeg)로 H.264 + AAC 96k, CRF 26, faststart 재인코딩. 클립당 약 450~660KB로 2MB 이하.
+- 소품 움직임: gap 소나무 잎, eul 꽃잎, byeong 햇빛, jeong 등불, mu 구름, gi 바구니 곡식, gyeong 약초, sin 노리개, im 물결, gye 물방울, tojeong 붓끝·책장.
+- 파일: public/video/teacher/<id>.mp4 (gap, eul, byeong, jeong, mu, gi, gyeong, sin, im, gye, tojeong), 원본 assets-src/video/<id>.mp4 (약 4.5~6.8MB).

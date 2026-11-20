@@ -1,6 +1,6 @@
 // '내 일주 캐릭터 카드' 조각 HTML + API 응답용 데이터 (화면 표시는 서버가 만든 HTML 을 그대로 넣고, 이미지 저장은 data 로 canvas 에 그림)
 import { EL_COLOR } from '../ilju/data.js';
-import { esc, paletteStyle, artSrc, thumbSrc, DISCLAIMER } from './layout.js';
+import { esc, paletteStyle, artSrc, thumbSrc, DISCLAIMER, artImg } from './layout.js';
 
 export const publicChar = c => ({ id: c.id, ko: c.ko, ganji: c.ganji, name: c.name, nickname: c.nickname, oneLiner: c.oneLiner, animal: c.animal,
   palette: c.palette, img: artSrc(c), thumb: thumbSrc(c), url: `/ilju/${c.id}` });
@@ -12,7 +12,7 @@ export function cardData(r) {   // r: readBirth() 결과
 export function myCardHtml(r) {
   const c = r.char, max = Math.max(1, ...r.elements.map(e => e.n));
   return `<article class="mycard" style="${paletteStyle(c.palette)}">
-<div class="art"><img src="${artSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" decoding="async"></div>
+<div class="art"><img ${artImg(c, null, '(max-width: 700px) 54vw, 420px')} alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" decoding="async"></div>
 <div class="body"><p class="ganji">나의 일주 캐릭터 · ${c.ko}일주 ${c.ganji}</p><h3>${esc(c.name)}</h3><p class="nick">${esc(c.nickname)}</p>
 <blockquote class="quote">“${esc(c.oneLiner)}”</blockquote>
 <div class="pillars" aria-label="사주 기둥">${r.pillars.map(p => `<div${p.label === '일주' ? ' class="me"' : ''}>${p.label}<b>${p.hanja}</b>${p.ko}</div>`).join('')}${r.hasTime ? '' : '<div>시주<b>?</b>모름</div>'}</div>

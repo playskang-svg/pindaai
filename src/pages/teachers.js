@@ -72,6 +72,8 @@ const ALL = [...TEACHERS, TODAY, TOJEONG];
 export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
 export const teacherName = t => stemOf(t).title;
 export const teacherImg = t => (t.self ? `${t.self.img}?v=${IMG_V}` : `/img/stem/${stemOf(t).id}.webp?v=${IMG_V}`);
+// 선생님 영상(소리 포함 5초 반복): public/video/teacher/<천간 id | tojeong>.mp4 가 있을 때만 화면에서 쓴다(있는지는 report-routes.js 가 확인)
+export const teacherVideo = t => `/video/teacher/${stemOf(t).id}.mp4`;
 export const teacherThumb = t => (t.self ? `${t.self.thumb}?v=${IMG_V}` : stemSrc(stemOf(t)));
 // 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(꽃 아씨) 어느 것으로도 찾음
 export function findTeacher(key) {

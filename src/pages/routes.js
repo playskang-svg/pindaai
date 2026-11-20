@@ -163,6 +163,13 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     return real ? cachedImage(real) : placeholder(c);   // 자리표시는 그림이 올라오면 바로 바뀌게 짧게
   }
   // 작은 그림(목록·케미 카드·천간 얼굴): public/img/thumb/… 에 있으면 그것, 없으면 원본 그림, 그것도 없으면 자리표시
+  const a640 = p.match(/^\/img\/ilju-640\/([a-z0-9-]{2,25})\.webp$/);   // 640 파생 그림(상세·표지·카드의 srcset): 없으면 원본, 그것도 없으면 자리표시
+  if (a640) {
+    const real = await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/ilju/${a640[1]}.webp`).catch(() => null);
+    if (real) return cachedImage(real);
+    const c = findCharacter(a640[1]);
+    return c ? placeholder(c) : new Response('Not found', { status: 404 });
+  }
   const th = p.match(/^\/img\/thumb\/(ilju|stem)\/([a-z0-9-]{2,25})\.webp$/);
   if (th) {
     const real = await assetImage(env, url, p).catch(() => null) || await assetImage(env, url, `/img/${th[1]}/${th[2]}.webp`).catch(() => null);

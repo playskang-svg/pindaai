@@ -11,6 +11,12 @@ export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-ac
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
+// 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
+// sizes 를 실제 폭보다 작게(54vw) 적어 고해상도 휴대폰도 640 을 받게 한다. 파생 만들기: node tools/make-ilju-640.mjs
+export const ART_SIZES = '(max-width: 700px) 54vw, 320px';   // 도감 상세의 그림 칸은 PC에서 약 300px
+export const art640 = c => `/img/ilju-640/${c.id}.webp?v=${IMG_V}`;
+export const artSet = c => `${art640(c)} 640w, ${artSrc(c)} 1024w`;
+export const artImg = (c, opts, sizes = ART_SIZES) => opts?.inlineArt ? `src="${opts.inlineArt(c)}"` : `src="${art640(c)}" srcset="${artSet(c)}" sizes="${sizes}"`;
 // 목록·케미 카드용 작은 그림(384px). 파일(public/img/thumb/…)이 없으면 Worker 가 원본 그림을 대신 내보냄
 export const thumbSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/thumb/ilju/${c.id}.webp?v=${IMG_V}`;
 export const stemSrc = st => `/img/thumb/stem/${st.id}.webp?v=${IMG_V}`;

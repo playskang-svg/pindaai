@@ -2,7 +2,7 @@
    자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 리포트 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { TOJEONG as T, teacherImg, teacherThumb, won } from './teachers.js';
-import { teacherSay, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers } from './report-view.js';
+import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers } from './report-view.js';
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
 
@@ -16,7 +16,15 @@ const CSS = `<style>.tjhero{display:grid;gap:16px;align-items:center}.tjhero img
 .tjmonths{display:grid;gap:10px}@media(min-width:760px){.tjmonths{grid-template-columns:1fr 1fr}}.tjmonths .sec{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tjmonths h3{margin:0 0 6px;font-size:16px;color:var(--t-main,#8A6A3B)}
 .tjlist{margin:6px 0 12px;padding-left:20px}.tjlist li{margin:4px 0}.tjletter{background:#fffdf6;border:1px solid var(--line);border-radius:16px;padding:18px;font-family:var(--serif)}
 .tjlock{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.tjlock li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600}.tjlock small{font-weight:500;color:var(--muted);margin-left:6px}.tjlock li:after{content:"🔒";float:right}
+.tj-after{text-align:left}.tjhero .tvid video{aspect-ratio:3/2}
+html:not(.rfx) .tj{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0;text-align:center}html:not(.rfx) .tj-pae-row{display:flex;justify-content:center;gap:10px;margin:10px 0}html:not(.rfx) .tj-pae{display:grid;gap:2px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 16px;font-size:13px}html:not(.rfx) .tj-pae b{font:700 24px var(--serif)}html:not(.rfx) .tj-name{font-size:20px;margin:4px 0}
 @media print{.tjmonths{grid-template-columns:1fr 1fr}}</style>`;
+/* 괘 상자: 연출 규격(docs/revamp/PREMIUM-FX.md 4절). 스크립트가 없어도 패 3개와 글이 그대로 보인다. 괘는 서버가 계산한 값이고 연출은 보여 주는 방식만 바꾼다 */
+const tjBox = (x, { who = '그대', label = '', after = '' } = {}) => `<section class="tj" data-fx-tojeong>
+<p class="tj-eyebrow">${x.year} 토정비결 · ${yearInfo(x.year).ko}년${label ? ' · ' + label : ''}</p><h2>토정대사가 뽑은 ${who}의 괘</h2>
+<div class="tj-pae-row"><div class="tj-pae" data-n="${x.upper}"><span>상괘</span><b>${x.upper}</b></div><div class="tj-pae" data-n="${x.middle}"><span>중괘</span><b>${x.middle}</b></div><div class="tj-pae" data-n="${x.lower}"><span>하괘</span><b>${x.lower}</b></div></div>
+<p class="tj-code">괘 번호 <b>${x.code}</b></p><h3 class="tj-name">${esc(x.name)}</h3><p class="tj-sum">${esc(x.summary)}</p>
+<div class="tj-after">${partsList(gwaeOf(x.code).parts)}${after}</div></section>`;
 const W = () => new Set(writtenCodes());
 const partsList = d => `<ul class="tjparts"><li><b>상괘 ${d.upper.n}</b>${esc(d.upper.name)} · ${esc(d.upper.image)}. ${esc(d.upper.memo)}</li><li><b>중괘 ${d.middle.n}</b>${esc(d.middle.name)}. ${esc(d.middle.memo)}</li><li><b>하괘 ${d.lower.n}</b>${esc(d.lower.name)}. ${esc(d.lower.memo)}</li></ul>`;
 const gwaeGrid = (codes, w = W()) => `<div class="tjgrid">${codes.map(c => (w.has(c) ? `<a href="/tojeong/gwae/${c}"><b>${c}</b><small>${esc(gwaeOf(c).name)}</small></a>` : `<span>${c}<small>준비 중</small></span>`)).join('')}</div>`;
@@ -34,9 +42,7 @@ const tjForm = ({ year = TJ_YEAR, testKey = '', cta = `${year} 토정비결 무�
 export function tojeongPreviewHtml(pv, { free = false } = {}) {
   const x = pv.tojeong, d = gwaeOf(x.code).parts, who = pv.meta?.name ? `${esc(pv.meta.name)}님` : '그대', notes = (x.notes || []).filter(n => !/^양력/.test(n));
   return `${CSS}<section style="${tVars(T)}">${teacherSay(T, pv.open)}
-<div class="tjbox"><p class="eyebrow" style="margin:0">${x.year} 토정비결 · 무료 보기</p><h3 style="margin:4px 0 6px;font-size:20px"><span class="code">${x.code}</span>${who}의 괘는 「${esc(x.name)}」</h3>
-<p style="margin:0">${esc(x.summary)}</p>${partsList(d)}
-<p class="note" style="margin:10px 0 0">${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.y}년 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준${notes.length ? ' · ' + notes.map(esc).join(' · ') : ''}</p></div>
+${tjBox(x, { who, label: '무료 보기', after: `<p class="note" style="margin:10px 0 0">${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.y}년 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준${notes.length ? ' · ' + notes.map(esc).join(' · ') : ''}</p>` })}
 <section class="chap"><h2><i>총운</i>${x.fallback ? '괘의 구성' : '앞부분 <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small>'}</h2><div class="sec">${paras(x.head)}</div>
 <p class="lock">${x.fallback ? '이 괘의 자세한 풀이는 준비 중이에요. 준비되면 이 자리에서 바로 볼 수 있어요.' : free ? `${x.year}년 풀이는 여기까지 무료로 보여 드려요.` : '🔒 총운의 나머지와 열두 달 풀이는 결제 후 열람할 수 있어요.'}</p></section>
 ${x.locked?.length ? `<h3 style="margin:0 0 6px">잠긴 내용</h3><ul class="tjlock">${x.locked.map(l => `<li>${esc(l.title)}${l.chars ? `<small>${l.chars.toLocaleString('ko-KR')}자</small>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
@@ -51,13 +57,13 @@ export function tojeongYearHtml(person, year) {
 }
 
 /* ---------- 유료 리포트 화면 (/report/<주문>/1) ---------- */
-export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null }) {
+export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null, video = false }) {
   const x = rep.tj, d = gwaeOf(x.code).parts, title = `${rep.meta.name ? esc(rep.meta.name) + '님의 ' : ''}${esc(rep.title)}`, li = v => `<li>${esc(v)}</li>`;
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
-  const body = `${CSS}${testBanner(test)}<article class="report" style="${tVars(T)}"><header class="cover"><img src="${teacherImg(T)}" alt="토정대사 (토정비결 AI 선생님 그림)" width="1024" height="1024">
+  const body = `${CSS}${testBanner(test)}<article class="report" style="${tVars(T)}" data-fx-title="${x.year} 토정비결 완독"><header class="cover">${teacherMedia(T, { video, alt: '토정대사 (토정비결 AI 선생님 그림)' })}
 <p class="eyebrow">토정대사 · 토정비결 AI 선생님</p><h1>${title}</h1><p class="nick" style="margin:8px 0 0">${x.code}괘 「${esc(x.name)}」<br>${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
 ${teacherSay(T, rep.voice.open)}
-<div class="tjbox"><h3 style="margin:0 0 6px;font-size:20px"><span class="code">${x.code}</span>${esc(x.name)}</h3><p style="margin:0">${esc(x.summary)}</p>${partsList(d)}${x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : ''}</div>
+${tjBox(x, { who: rep.meta.name ? esc(rep.meta.name) + '님' : '그대', after: x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : '' })}
 <section class="chap" id="c1"><h2><i>총운</i>${x.year}년 한 해의 흐름</h2><div class="sec">${paras(ch('tj-total').sections[0].t)}</div></section>
 ${months.length ? `<section class="chap" id="c2"><h2><i>월별</i>열두 달 풀이 <small style="font-size:12px;color:var(--muted);font-weight:400">음력 달 기준</small></h2><div class="tjmonths">${months.map(m => `<div class="sec"><h3>${esc(m.title)}</h3>${paras(m.sections[0].t)}</div>`).join('')}</div></section>` : ''}
 ${x.good?.length || x.care?.length ? `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>` : ''}
@@ -79,7 +85,7 @@ const FAQ = [
   ['무료와 유료는 무엇이 다른가요?', `무료로는 내 괘의 이름과 한 줄 요약, 총운의 앞부분을 봅니다. 유료(${won(T.price)})는 총운 전체, 음력 열두 달의 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지가 들어 있고, 읽은 뒤 토정대사(AI)에게 질문 3개를 더 물어볼 수 있어요.`],
   ['토정비결과 사주는 어떻게 다른가요?', '사주는 태어난 해·달·날·시의 여덟 글자로 타고난 기질과 큰 흐름을 봅니다. 토정비결은 해마다 새로 괘를 뽑아 그 한 해의 열두 달 흐름을 보는 세시 풍속이에요. 그래서 같은 사람도 해가 바뀌면 괘가 달라집니다.'],
 ];
-export function renderTojeongLanding({ origin = SITE, test = false, testKey = '', teacher = false }) {
+export function renderTojeongLanding({ origin = SITE, test = false, testKey = '', teacher = false, video = false }) {
   const yi = yearInfo(TJ_YEAR), w = W(), path = teacher ? '/t/tojeong' : '/tojeong';
   const title = teacher ? `토정대사: ${TJ_YEAR} 토정비결 AI 선생님 | 핀다AI` : `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | 핀다AI`;
   const description = teacher ? `토정비결 전담 AI 선생님 토정대사가 ${TJ_YEAR}년 ${yi.ko}년의 괘를 뽑아 총운과 열두 달을 풀어 드려요. 괘 이름과 총운 앞부분은 로그인 없이 무료입니다.`
@@ -88,7 +94,7 @@ export function renderTojeongLanding({ origin = SITE, test = false, testKey = ''
 <section class="hero tjhero" style="${tVars(T)}"><div><p class="eyebrow">${teacher ? '토정비결 AI 선생님' : `${TJ_YEAR}년 ${yi.ko}년(${yi.ganzhi}年) ${yi.tti.ko}띠 해`}</p>
 <h1>${teacher ? `토정대사 · ${TJ_YEAR} 토정비결` : `${TJ_YEAR} 토정비결 무료 보기`}</h1>
 <p class="lead">${teacher ? '삿갓 쓴 노선비 토정대사가 그대의 괘를 뽑아 한 해의 흐름을 열두 달로 풀어 주네. 괘 이름과 총운 앞부분은 무료일세.' : `생년월일만 넣으면 ${TJ_YEAR}년 내 토정비결 괘와 총운 앞부분을 바로 볼 수 있어요. 로그인도 결제도 필요 없어요.`}</p></div>
-<img src="${T.self.hero}" alt="토정대사: 삿갓을 쓰고 붓과 책을 든 토정비결 AI 선생님" width="1536" height="1024"></section>
+${teacherMedia(T, { video, src: T.self.hero, alt: '토정대사: 삿갓을 쓰고 붓과 책을 든 토정비결 AI 선생님', w: 1536, h: 1024, hi: true })}</section>
 ${teacherSay(T, T.line)}
 <section class="panel" id="start"><h2>내 ${TJ_YEAR} 토정비결 보기</h2><p>이름과 생년월일을 넣으면 괘 이름과 한 줄 요약, 총운 앞부분을 보여 드려요. 입력한 생년월일은 결제 전에는 저장하지 않아요.</p>${tjForm({ testKey })}</section>
 <section><h2>무료로 보는 것과 유료로 더 보는 것</h2><ol class="steps"><li><b>무료</b><br><small>내 괘 번호와 이름, 한 줄 요약, 괘의 구성(상괘·중괘·하괘), 총운 앞부분</small></li>
@@ -159,11 +165,11 @@ ${more()}<p class="note">${NOTE}</p>`;
 
 /* ---------- 주소 → 화면 ---------- */
 /** 반환: { body, index } | { redirect } | { notFound } | null(토정비결 주소가 아님) */
-export function tojeongPage(p, { origin, test = false, testKey = '' }) {
+export function tojeongPage(p, { origin, test = false, testKey = '', video = false }) {
   if (p !== '/tojeong' && !p.startsWith('/tojeong/')) return null;
   const o = { origin, test, testKey }, clean = p.replace(/\/+$/, '');
   if (clean !== p) return { redirect: clean || '/tojeong' };
-  if (p === '/tojeong') return { body: renderTojeongLanding(o), index: true };
+  if (p === '/tojeong') return { body: renderTojeongLanding({ ...o, video }), index: true };
   let m = p.match(/^\/tojeong\/(\d{4})$/);
   if (m) return TJ_YEARS.includes(+m[1]) ? { body: renderTojeongYear({ ...o, year: +m[1] }), index: true } : { notFound: true };
   m = p.match(/^\/tojeong\/(\d{4})\/([a-z]{2,10})$/);

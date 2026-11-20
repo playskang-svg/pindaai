@@ -147,6 +147,23 @@
     });
   });
 
+  /* ---------- 선생님 영상: 소리 없이 자동 반복. 소리는 버튼으로 켜고, 연출(report-fx.js)의 효과음 설정과 함께 움직인다 ----------
+     · 영상 소리를 켜면 꺼져 있던 효과음도 켠다  · 오른쪽 위 스피커 버튼으로 효과음을 끄면 영상 소리도 꺼진다 */
+  function fxSoundOn() { try { return (JSON.parse(localStorage.getItem('pinda_fx') || '{}') || {}).s !== 0; } catch (e) { return true; } }
+  function videoSound(box, on) {
+    var v = box.querySelector('video'), b = box.querySelector('[data-video-sound]'); if (!v) return;
+    v.muted = !on;
+    if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기'; }
+  }
+  document.querySelectorAll('[data-teacher-video]').forEach(function (box) {
+    var v = box.querySelector('video'), src = v && v.querySelector('source'); if (!v) return;
+    (src || v).addEventListener('error', function () {   // 영상을 못 불러오면 그림으로
+      var im = document.createElement('img'); im.src = v.poster; im.alt = v.getAttribute('aria-label') || ''; im.width = v.width; im.height = v.height; box.replaceWith(im);
+    });
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }   // 동작 줄이기 설정이면 멈춘 그림으로 두고, 소리 버튼을 누르면 재생
+  });
+
   /* ---------- 리포트 화면: 선생님께 더 물어보기 (결제자 자유 질문) ---------- */
   document.querySelectorAll('[data-ask]').forEach(function (sec) {
     var form = sec.querySelector('form[data-ask-form]'); if (!form) return;
@@ -176,6 +193,13 @@
   /* ---------- 주문 화면: 열람하기, 결제 확인 대기, 링크 복사, 인쇄 ---------- */
   document.addEventListener('click', async function (ev) {
     var open = ev.target.closest('[data-report-open]'), copy = ev.target.closest('[data-copy]'), print = ev.target.closest('[data-print]'), pay = ev.target.closest('[data-pay-open]');
+    var vs = ev.target.closest('[data-video-sound]');
+    if (vs) {   // 선생님 영상 소리 켜기·끄기
+      var vb = vs.closest('[data-teacher-video]'), vv = vb && vb.querySelector('video');
+      if (vv) { if (vv.muted && !fxSoundOn() && window.PindaFX) window.PindaFX.set('s', 1); videoSound(vb, vv.muted); }
+      return;
+    }
+    if (ev.target.closest('[data-fx-set="s"]')) setTimeout(function () { if (!fxSoundOn()) document.querySelectorAll('[data-teacher-video]').forEach(function (b) { videoSound(b, false); }); }, 30);   // 효과음을 끄면 영상 소리도 끈다
     if (print) return window.print();
     if (pay) {   // 주문 화면의 '결제창 열기' (페이앱 스크립트는 이 화면에서 미리 불러 둠 → 누르는 즉시 열림)
       var pp = null; try { pp = JSON.parse(pay.dataset.pay); } catch (e) {}

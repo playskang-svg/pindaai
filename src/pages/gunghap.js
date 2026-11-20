@@ -1,6 +1,6 @@
 // 궁합 초대: /gunghap (초대 링크 만들기), /g/<token> (초대받은 사람), /g/<token>?with=<token> (두 캐릭터 케미 결과)
 // 초대 링크에는 초대자의 일주·성별·별명만 서명해 담는다. 생년월일은 서버·링크 어디에도 남기지 않는다.
-import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER } from './layout.js';
+import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER, artImg } from './layout.js';
 import { charCard, OG_VERSION } from './ilju.js';
 import { teacherLinks } from './teachers.js';
 
@@ -46,7 +46,7 @@ export function renderInvite(inv, token, opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">💌 궁합 초대가 도착했어요</p>
 <h1>${name}의 캐릭터는 「${esc(c.name)}」</h1>
 <p class="lead">${c.ko}일주 · ${esc(c.nickname)}</p>
-<figure class="figure" style="max-width:340px;margin:14px auto 0"><img src="${artSrc(c, opts)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" decoding="async"><figcaption>AI로 생성한 가상 캐릭터입니다</figcaption></figure></section>
+<figure class="figure" style="max-width:340px;margin:14px auto 0"><img ${artImg(c, opts, '(max-width: 700px) 54vw, 340px')} alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" decoding="async"><figcaption>AI로 생성한 가상 캐릭터입니다</figcaption></figure></section>
 <section class="panel"><h2>내 생년월일을 넣고 케미 카드 받기</h2>
 <p>두 캐릭터의 케미와 내 캐릭터 카드를 함께 보여드려요. ${name}에게 내 생년월일은 전달되지 않아요.</p>
 ${birthForm({ cta: '두 캐릭터 케미 보기', endpoint: '/api/gunghap/match', token, nick: true, idp: 'i' })}</section>

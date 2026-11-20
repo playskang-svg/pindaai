@@ -1,6 +1,6 @@
 // 일주 도감: /ilju (60 목록), /ilju/<id> (캐릭터 상세). 검색엔진이 바로 읽는 완성 HTML.
 import { characters, stems, chemistryOf, siblings, neighbors, meta, STEMS_H, BR_H, josa } from '../ilju/data.js';
-import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER } from './layout.js';
+import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER, artImg, artSet, art640, ART_SIZES } from './layout.js';
 import { renderMd, splitPage } from './md.js';
 import { teacherLinks } from './teachers.js';
 
@@ -88,7 +88,7 @@ export function renderIljuDetail(c, opts = {}) {
 <p>${esc(c.name)}의 가장 큰 강점은 ${esc(c.strengths[0])}${pt(c.strengths[0], '이에요', '예요')}. ${c.strengths.length > 1 ? `여기에 ${esc(c.strengths.slice(1).join(', '))}도 함께 갖춘 편으로 봐요.` : ''} 반대로 ${esc(c.cautions[0])} 같은 점은 미리 살펴 두면 좋아요.</p>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/ilju">일주 도감</a> › ${c.ko}일주</p>
 <section class="hero char">
-<figure class="portrait"><img src="${art}" alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" fetchpriority="high" decoding="async"><figcaption>AI로 생성한 가상 캐릭터 그림입니다</figcaption></figure>
+<figure class="portrait"><img ${artImg(c, opts)} alt="${esc(c.name)} (${c.ko}일주 캐릭터 그림)" width="1024" height="1024" fetchpriority="high" decoding="async"><figcaption>AI로 생성한 가상 캐릭터 그림입니다</figcaption></figure>
 <div class="in"><p class="eyebrow">일주 도감 No.${no(c)} · ${c.ganji} · ${c.yinyang}${c.element} × ${c.branchElement}</p>
 <h1>${c.ko}일주, ${esc(c.name)}</h1>
 <p class="lead">${esc(c.nickname)}</p>
@@ -135,6 +135,6 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
     breadcrumbLd(origin, [['홈', '/'], ['일주 도감', '/ilju'], [`${c.ko}일주`, `/ilju/${c.id}`]]),
   ];
   return page({ title, description, path: `/ilju/${c.id}`, origin, ogImage, ogType: 'article', keywords: c.keywords, palette: c.palette, active: '/ilju', body, ld, ads: !c.provisional,
-    inlineHead: opts.inlineArt ? '' : `\n<link rel="preload" as="image" href="${art}" fetchpriority="high">`,
+    inlineHead: opts.inlineArt ? '' : `\n<link rel="preload" as="image" href="${art640(c)}" imagesrcset="${artSet(c)}" imagesizes="${ART_SIZES}" fetchpriority="high">`,
     robots: c.provisional ? 'noindex, follow' : undefined });   // 임시 캐릭터(데이터 미작성)는 색인하지 않음
 }

@@ -249,3 +249,30 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - **괘 글이 아직 없는 괘는 무료 보기(대체 문구)만 되고 결제 칸이 나오지 않는다**(주문 API 는 `not_ready`). 글이 채워지고 sync 를 돌리면 자동으로 팔린다.
 - 토정대사의 추가 질문은 사주 계산값 대신 괘와 풀이(총운·12개월·좋은 일/조심할 일)를 근거로 답한다.
 - 그림은 경로만 참조한다: `/img/teacher/tojeong.webp`, `tojeong-hero.webp`, `/img/thumb/teacher/tojeong.webp`, `/og/tojeong.jpg`. 파일을 바꾸면 `layout.js` 의 `IMG_V` 를 올려야 캐시가 갱신된다.
+
+
+---
+
+# 6차: 프리미엄 연출 연결 · 선생님 영상 자리 · 640 그림 (2026-11-20)
+
+## 연출 연결 (docs/revamp/PREMIUM-FX.md)
+
+- `report-view.js` 의 `head` 에 `/css/report-premium.css?v=1` 과 `window.PINDA_FX` 설정을, `pageOf()` 의 scripts 에 `/js/report-fx.js?v=1` 을 넣었다. `pageOf` 를 거치는 화면 전부(선생님 페이지와 무료 미리보기, 올인원, 한 사람 추가, 주문 화면, 리포트, 토정비결 화면들)와 오늘의 운세(`/t/today`)에 붙는다. 홈·도감·궁합에는 넣지 않았다.
+- 그림 소재는 켰다: `FX_ASSETS`(report-view.js) 에 `public/img/fx` 의 21종 이름을 적어 그 그림만 찾게 했다(없는 파일 요청 0건). **소재를 더하거나 이름을 바꾸면 `FX_ASSETS` 를 고치고, 같은 이름으로 그림만 바꾸면 `FX_ASSETS_V` 를 올린다.** CSS·JS 를 고치면 `FX`, `FX_CSS` 의 `?v=` 를 올린다.
+- 기존 마크업(`table.pt`, `.viz .hb`, `.chap > h2`, `.tsay`, `nav.tabs`, `ol.toc.lock`, `form[data-report-order]`, `[data-report-open]`, `.dt`, `.cal`)은 그대로 두었다. `<html class="rfx">` 를 서버에서 미리 붙이는 선택 사항은 쓰지 않았다(스크립트가 붙임).
+- 토정비결 괘 상자는 규격대로 바꿨다(`tojeong.js` 의 `tjBox`): `section.tj[data-fx-tojeong]` > `.tj-eyebrow`, `h2`, `.tj-pae-row` > `.tj-pae[data-n]` 3개, `.tj-code`, `.tj-name`, `.tj-sum`, `.tj-after`(괘 구성 설명·세는 나이). 무료 결과·년도별 결과·유료 리포트가 같은 상자를 쓴다. 유료 리포트는 `article.report` + `.chap#c1~c4` 라 여정 지도가 붙고 칭호는 `data-fx-title="2027 토정비결 완독"`.
+- 연출 스크립트가 꺼져 있어도 괘 패가 보이게 `html:not(.rfx)` 용 기본 모양을 `tojeong.js` 의 CSS 에 두었다.
+
+## 선생님 영상 자리
+
+- 파일: `public/video/teacher/<id>.mp4`. 짝: gap 장승 도령(/t/study) · eul 꽃 아씨(/t/love) · byeong 햇살 도령(/t/today) · jeong 등불 아씨(/t/reunion) · mu 산 할배(/t/lifetime) · gi 텃밭 할매(/t/money) · gyeong 작두 도령(/t/career) · sin 은장도 아씨(/t/gunghap) · im 뱃사공 도사(/t/y2027) · gye 샘물 보살(/t/mind) · tojeong 토정대사(/tojeong). (`teachers.js` 의 `teacherVideo`)
+- 파일이 있으면 그 자리가 `<video muted loop playsinline autoplay poster=그림>` + "소리 켜기" 버튼으로 바뀌고, 없으면 지금처럼 그림이다. **파일만 올리면 되고 코드·sync 는 필요 없다**(`report-routes.js` 의 `hasVideo` 가 정적 파일에 물어보고 10분 기억).
+- 자리: `/t/<id>` 첫 화면(선생님 그림 자리), `/t/today`, `/tojeong`·`/t/tojeong` 첫 화면, 리포트 시작 장면(표지 다음·선생님 첫 말 앞, 영상이 있을 때만 생김), 토정비결 리포트 표지.
+- 소리: 처음에는 늘 소리 없이 돈다(브라우저 정책). 버튼을 누르면 영상 소리가 켜지고 꺼져 있던 연출 효과음도 켠다. 오른쪽 위 스피커 버튼으로 효과음을 끄면 영상 소리도 꺼진다. 기기의 "동작 줄이기"가 켜져 있으면 자동 재생하지 않는다. 영상을 못 불러오면 그림으로 바뀐다. (`pinda-report.js`)
+- 영상은 정사각 칸(토정대사 첫 화면은 3:2)에 `object-fit: cover` 로 들어가므로 16:9 영상은 좌우가 잘린다.
+
+## 640 그림
+
+- `node tools/make-ilju-640.mjs` 가 `public/img/ilju/*.webp`(1024², 평균 390KB)에서 `public/img/ilju-640/<id>.webp`(640², q82, 평균 96KB)를 만든다. **캐릭터 그림을 바꾸면 다시 실행한다**(원본이 더 새것인 파일만 다시 만듦).
+- `layout.js` 의 `artImg(c)` 가 `src=640` + `srcset="640 640w, 원본 1024w"` + `sizes` 를 낸다. 쓰는 곳: 도감 상세(preload 도 `imagesrcset`), 리포트 표지, 내 캐릭터 카드, 궁합 초대 그림. `sizes` 를 실제 폭보다 작게 적어(54vw) 3배율 휴대폰도 640 을 받는다.
+- `/img/ilju-640/<id>.webp` 는 파일이 없으면 원본으로 대신 응답한다(`routes.js`).
