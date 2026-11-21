@@ -103,7 +103,7 @@ for (const key of lib.keys()) {
   if (cls === 'main' && (!b.parts || b.parts.length !== 4)) lint.badParts.push(key);
   if (CLS_RANGE[cls] && (len < CLS_RANGE[cls][0] || len > CLS_RANGE[cls][1])) lint.badLen.push(`${key}: ${len}자 (${cls} ${CLS_RANGE[cls].join('~')})`);
   if (required.has(key) && '갑을병정무기경신임계'.includes(b.voice)) {
-    if (b.voice !== '병' && /!/.test(b.text)) lint.voice.push(`${key}: 느낌표(햇살 도령만 씀)`);
+    if (b.voice !== '병' && /!/.test(b.text)) lint.voice.push(`${key}: 느낌표(일월산 일광도령만 씀)`);
     for (const par of b.text.split(/\n{2,}/)) {
       if (b.voice === '무' && (par.match(/허허/g) || []).length > 1) lint.voice.push(`${key}: 한 문단에 '허허' 두 번 이상`);
       if (b.voice === '경' && (par.match(/끝\./g) || []).length > 1) lint.voice.push(`${key}: 한 문단에 '끝.' 두 번 이상`);

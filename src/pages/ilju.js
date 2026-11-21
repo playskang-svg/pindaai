@@ -1,4 +1,5 @@
 // 일주 도감: /ilju (60 목록), /ilju/<id> (캐릭터 상세). 검색엔진이 바로 읽는 완성 HTML.
+import { BRAND, BRAND_EN } from '../brand.js';
 import { characters, stems, chemistryOf, siblings, neighbors, meta, STEMS_H, BR_H, josa } from '../ilju/data.js';
 import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER, artImg, artSet, art640, ART_SIZES } from './layout.js';
 import { renderMd, splitPage } from './md.js';
@@ -6,7 +7,7 @@ import { teacherLinks } from './teachers.js';
 
 const PUBLISHED = '2026-11-19';
 const modified = () => (meta.generatedAt || PUBLISHED).slice(0, 10);
-const ORG = origin => ({ '@type': 'Organization', name: '핀다AI', url: origin + '/about' });
+const ORG = origin => ({ '@type': 'Organization', name: BRAND, url: origin + '/about' });
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 const no = c => String(c.index + 1).padStart(2, '0');
 const pt = (w, a, b) => josa(String(w), a, b).slice(String(w).length);   // 받침에 맞는 조사만
@@ -28,7 +29,7 @@ const stemAvatar = st => `<img class="avatar" src="${stemSrc(st)}" alt="${esc(st
 /* ---------- /ilju ---------- */
 export function renderIljuIndex(opts = {}) {
   const origin = opts.origin || SITE, url = origin + '/ilju';
-  const title = '일주 도감: 60갑자 일주 캐릭터 60명 | 핀다AI';
+  const title = '일주 도감: 60갑자 일주 캐릭터 60명 | ' + BRAND;
   const description = '갑자일주부터 계해일주까지 60갑자 일주를 60명의 설화풍 캐릭터로 풀었어요. 생년월일만 넣으면 내 일주 캐릭터와 성격, 잘 맞는 일주를 무료로 확인할 수 있어요.';
   const groups = stems.map(st => {
     const list = characters.filter(c => c.si === st.index);
@@ -47,7 +48,7 @@ ${groups}
 <p>같은 일주라도 태어난 해·달·시간에 따라 풀이가 달라져요. 도감의 캐릭터는 일주의 대표적인 성향을 알기 쉽게 그린 것이니 가볍게 참고해 주세요. ${DISCLAIMER}</p>
 <p><a href="/blog/gunghap-ilju">일주로 보는 궁합 글 읽기</a> · <a href="/blog/saju-rare-ilju">희귀한 일주 이야기</a> · <a href="/gunghap">궁합 초대 보내기</a> · <a href="/t">AI 사주 선생님 만나기</a></p></section>`;
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, inLanguage: 'ko-KR', dateModified: modified(), isPartOf: { '@type': 'WebSite', name: 'PindaAI', url: origin + '/' },
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, inLanguage: 'ko-KR', dateModified: modified(), isPartOf: { '@type': 'WebSite', name: BRAND_EN, url: origin + '/' },
       mainEntity: { '@type': 'ItemList', numberOfItems: characters.length, itemListElement: characters.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${c.ko}일주 ${c.name}`, url: `${origin}/ilju/${c.id}` })) } },
     breadcrumbLd(origin, [['홈', '/'], ['일주 도감', '/ilju']]),
   ];
@@ -129,7 +130,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: cut(`${c.ko}일주(${c.ganji}) ${c.name}: 성격·강점·궁합`, 100), description, image: [ogImage, `${origin}/img/ilju/${c.id}.webp`],
       datePublished: PUBLISHED, dateModified: modified(), inLanguage: 'ko-KR', author: ORG(origin),
-      publisher: { '@type': 'Organization', name: '핀다AI', logo: { '@type': 'ImageObject', url: origin + '/icons/icon-512.png' } },
+      publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: origin + '/icons/icon-512.png' } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url }, keywords: (c.keywords || []).join(', ') },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     breadcrumbLd(origin, [['홈', '/'], ['일주 도감', '/ilju'], [`${c.ko}일주`, `/ilju/${c.id}`]]),

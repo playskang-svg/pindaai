@@ -3,6 +3,7 @@
 //   API : POST /api/ilju/card  /api/gunghap/invite  /api/gunghap/match   (생년월일은 계산에만 쓰고 저장·기록하지 않음)
 //   기타: /img/ilju/<id>.webp(그림 없으면 팔레트 SVG)  /img/thumb/(ilju|stem)/<id>.webp(작은 그림, 없으면 원본)
 //         /og/ilju/<id>.png(그림 합성 카드)  /sitemap.xml(도감 주소 추가)  /blog/<글>(하단 도감 링크)
+import { BRAND } from '../brand.js';
 import { characters, findCharacter, meta } from '../ilju/data.js';
 import { readBirth, chemistry, makeInvite, readInvite, cleanNick } from '../ilju/calc.js';
 import { iljuArtSvg } from '../ilju/art.js';
@@ -36,7 +37,7 @@ async function body(req) {
 }
 
 function notFound(origin, what = '페이지') {
-  return html(page({ title: `${what}를 찾을 수 없어요 | 핀다AI`, description: '주소를 다시 확인해 주세요.', path: '/ilju', origin, robots: 'noindex, follow', active: '/ilju',
+  return html(page({ title: `${what}를 찾을 수 없어요 | ${BRAND}`, description: '주소를 다시 확인해 주세요.', path: '/ilju', origin, robots: 'noindex, follow', active: '/ilju',
     body: `<section class="hero"><p class="eyebrow">핀다 일주 도감</p><h1>${esc(what)}를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
 <p style="margin-top:14px"><a class="btn" href="/ilju">일주 도감 60명 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">내 캐릭터 카드 보기</a></p></section>` }), 404, 'no-store');
 }

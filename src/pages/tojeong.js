@@ -1,5 +1,6 @@
 /* 토정비결(토정대사) 화면: /tojeong(2027 무료 보기) · /t/tojeong(선생님 페이지) · /tojeong/<년도> · /tojeong/2027/<띠> · /tojeong/gwae/<코드> · 유료 리포트.
    자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 리포트 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
+import { BRAND } from '../brand.js';
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, won } from './teachers.js';
 import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar, endSection } from './report-view.js';
@@ -70,14 +71,14 @@ ${bookPage('총운', `${x.year}년 한 해의 흐름`, `<section class="chap" id
 ${months.length ? bookPage('월별', '열두 달 풀이', `<section class="chap" id="c2"><h2><i>월별</i>열두 달 풀이 <small style="font-size:12px;color:var(--muted);font-weight:400">음력 달 기준</small></h2><div class="tjmonths">${months.map(m => `<div class="sec"><h3>${esc(m.title)}</h3>${paras(m.sections[0].t)}</div>`).join('')}</div></section>`) : ''}
 ${x.good?.length || x.care?.length ? bookPage('정리', '좋은 일과 조심할 일', `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>`) : ''}
 ${bookPage('편지', '토정대사의 편지', `${letter ? `<section class="chap" id="c4"><h2><i>편지</i>토정대사의 편지</h2><div class="tjletter">${paras(letter.sections[0].t)}</div></section>` : ''}${say(rep.voice.close)}
-<p class="note">${NOTE} ${AI_NOTE} © 핀다AI saju.pinda.kr</p>`)}
+<p class="note">${NOTE} ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
 <div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요.</p>
 ${askSection(T, ask)}
 ${end ? endSection(T, end) : `<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div>`}</div>`;
-  return pageOf({ title: `${title} | 핀다AI`, description: rep.title, path: '/report', origin, palette: T.self.palette, body, robots: 'noindex, nofollow' });
+  return pageOf({ title: `${title} | ${BRAND}`, description: rep.title, path: '/report', origin, palette: T.self.palette, body, robots: 'noindex, nofollow' });
 }
 
 /* ---------- /tojeong (2027 무료 보기) · /t/tojeong (선생님 페이지) ---------- */
@@ -90,7 +91,7 @@ const FAQ = [
 ];
 export function renderTojeongLanding({ origin = SITE, test = false, testKey = '', teacher = false, video = false }) {
   const yi = yearInfo(TJ_YEAR), w = W(), path = teacher ? '/t/tojeong' : '/tojeong';
-  const title = teacher ? `토정대사: ${TJ_YEAR} 토정비결 AI 선생님 | 핀다AI` : `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | 핀다AI`;
+  const title = teacher ? `토정대사: ${TJ_YEAR} 토정비결 AI 선생님 | ${BRAND}` : `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | ${BRAND}`;
   const description = teacher ? `토정비결 전담 AI 선생님 토정대사가 ${TJ_YEAR}년 ${yi.ko}년의 괘를 뽑아 총운과 열두 달을 풀어 드려요. 괘 이름과 총운 앞부분은 로그인 없이 무료입니다.`
     : `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인 없이 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`;
   const body = `${CSS}<p class="crumb"><a href="/">홈</a> › ${teacher ? '<a href="/t">사주 선생님</a> › 토정대사' : '토정비결'}</p>${testBanner(test)}
@@ -117,7 +118,7 @@ ${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}`;
 /** 포스터형 /tojeong 에 붙이는 것: 검색용 제목·설명, 그리고 화면 아래 내부 링크(144괘·년도별·띠별) */
 export function tojeongPosterExtra() {
   const yi = yearInfo(TJ_YEAR), w = W();
-  return { title: `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | 핀다AI`,
+  return { title: `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | ${BRAND}`,
     description: `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인 없이 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`,
     keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'],
     html: `${CSS}<div class="pz-links"><section><h2>144괘 찾아보기</h2>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>${more()}</div>` };
@@ -137,7 +138,7 @@ export function renderTojeongYear({ origin = SITE, year, test = false, testKey =
 <div class="tjwrap" style="max-height:420px"><table class="tjt"><tr><th>태어난 해(음력)</th><th>띠</th><th>${year}년 세는 나이</th><th>상괘</th></tr>${rows.join('')}</table></div></section>
 <section><h2>년도별 토정비결</h2>${yearNav(year)}</section><section><h2>${TJ_YEAR}년 띠별 토정비결</h2>${ttiNav()}</section>
 <p class="note">${NOTE}</p>`;
-  return pageOf({ title: `${year}년 토정비결: ${yi.ko}년 내 괘 무료로 보기 | 핀다AI`, description: `${year}년 ${yi.ko}년 토정비결. 생년월일로 내 괘와 총운 앞부분을 무료로 보고, 태어난 해별 상괘와 ${year}년 월건표도 확인하세요.`, path: `/tojeong/${year}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
+  return pageOf({ title: `${year}년 토정비결: ${yi.ko}년 내 괘 무료로 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 토정비결. 생년월일로 내 괘와 총운 앞부분을 무료로 보고, 태어난 해별 상괘와 ${year}년 월건표도 확인하세요.`, path: `/tojeong/${year}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
 }
 
 /* ---------- /tojeong/2027/<띠> : 띠별 안내 (고유 글 content/tojeong/tti/<띠>.md 가 있으면 함께 보여 줌) ---------- */
@@ -154,7 +155,7 @@ ${md ? `<section class="md">${renderMd(md)}</section>` : ''}
 ${list.slice(0, 6).map(r => `<section><h2>${r.b}년생 ${tti.ko}띠가 받을 수 있는 괘 (상괘 ${r.upper})</h2>${gwaeGrid(codesOfUpper(r.upper), w)}</section>`).join('')}
 <section><h2>다른 띠 보기</h2>${ttiNav(tti.slug)}</section><section><h2>년도별 토정비결</h2>${yearNav()}</section>
 <p class="note">${NOTE}</p>`;
-  return pageOf({ title: `${year}년 ${tti.ko}띠 토정비결: 태어난 해별 괘 무료 보기 | 핀다AI`, description: `${year}년 ${yi.ko}년 ${tti.ko}띠 토정비결. ${list.slice(0, 5).map(r => r.b).join('·')}년생 ${tti.ko}띠의 상괘와 받을 수 있는 괘를 확인하고, 생년월일로 내 괘를 무료로 뽑아 보세요.`, path: `/tojeong/${year}/${tti.slug}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
+  return pageOf({ title: `${year}년 ${tti.ko}띠 토정비결: 태어난 해별 괘 무료 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 ${tti.ko}띠 토정비결. ${list.slice(0, 5).map(r => r.b).join('·')}년생 ${tti.ko}띠의 상괘와 받을 수 있는 괘를 확인하고, 생년월일로 내 괘를 무료로 뽑아 보세요.`, path: `/tojeong/${year}/${tti.slug}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
 }
 
 /* ---------- /tojeong/gwae/<코드> : 144괘 상세 (글이 있는 괘만 색인) ---------- */
@@ -171,7 +172,7 @@ ${g.fallback ? '' : '<p class="lock">총운의 나머지와 열두 달 풀이는
 <section class="panel" id="start"><h2>내 ${year}년 괘 확인하기</h2>${tjForm({ testKey })}</section>
 <section><h2>같은 상괘(${d.upper.n} · ${esc(d.upper.name)})의 괘</h2>${gwaeGrid(codesOfUpper(d.upper.n), w)}${near.length ? `<p class="note">이웃한 괘: ${near.map(c => (w.has(c) ? `<a href="/tojeong/gwae/${c}">${c}괘</a>` : `${c}괘`)).join(' · ')}</p>` : ''}</section>
 ${more()}<p class="note">${NOTE}</p>`;
-  return pageOf({ title: `토정비결 ${code}괘 ${g.name}: 풀이와 뜻 | 핀다AI`, description: `토정비결 ${code}괘 「${g.name}」. ${g.summary} 상괘 ${d.upper.name}, 중괘 ${d.middle.name}, 하괘 ${d.lower.name}의 구성과 총운 앞부분을 볼 수 있어요.`.slice(0, 160), path: `/tojeong/gwae/${code}`, origin, palette: T.self.palette, body, ogImage: OG(origin),
+  return pageOf({ title: `토정비결 ${code}괘 ${g.name}: 풀이와 뜻 | ${BRAND}`, description: `토정비결 ${code}괘 「${g.name}」. ${g.summary} 상괘 ${d.upper.name}, 중괘 ${d.middle.name}, 하괘 ${d.lower.name}의 구성과 총운 앞부분을 볼 수 있어요.`.slice(0, 160), path: `/tojeong/gwae/${code}`, origin, palette: T.self.palette, body, ogImage: OG(origin),
     robots: test || g.fallback ? 'noindex, follow' : undefined });
 }
 

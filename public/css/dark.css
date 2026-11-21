@@ -177,3 +177,15 @@ html.dk .rfx .fx-hud{transform:scale(.8);transform-origin:top right}
 .pz>.sz-strip{margin:-18px -16px 18px}
 .pz-season{margin:12px 0 0;padding:12px 14px;border:1px dashed #6a5a2c;border-radius:12px;background:#1a2550;color:#f6e7bd;font-size:13.5px;line-height:1.65}
 .ck-opt:has(em) .t{padding-right:104px}
+
+/* 12차: 일주 캐릭터 표시 — 큰 사진과 말풍선은 선생님(실선·선생님 색), 손님의 일주 캐릭터는 작은 원형(점선·회갈색) + 라벨 */
+.cover>img.tph{object-position:50% 16%}.cover.mini>img.tph{border-radius:50%;object-position:50% 16%;border:2px solid var(--t-main,var(--c-main))}
+.tsay img,.rlist img,.qa .a img{object-fit:cover;object-position:50% 16%}
+.mychar{display:flex;gap:10px;align-items:center;margin:0 0 14px;padding:9px 12px;border:1px dashed #b8a788;border-radius:14px;background:#fbf6ea}
+.mychar .mc-i,.inner>b.mc .mc-i{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px dashed #a89474;padding:2px;background:#fff;box-sizing:border-box}
+.mychar span{min-width:0;display:block}.mychar b{display:block;font:700 14px/1.45 var(--sans);color:#4a4032}.mychar small{display:block;margin-top:1px;font-size:11.5px;line-height:1.45;color:#8a7c66}
+.inner>b.mc{align-items:center;gap:9px}.inner>b.mc .mc-i{width:34px;height:34px}.inner>b.mc span{display:block;min-width:0}.inner>b.mc small{display:block;font-weight:600;font-size:11.5px;color:#8a7c66;letter-spacing:0}
+.pz-sum-t{display:block;width:104px;height:104px;margin:0 auto 6px;border-radius:50%;object-fit:cover;object-position:50% 16%;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(11,21,48,.18)}
+.pz-sum-n{display:block;margin:0 0 8px;font:700 13px var(--sans);color:#8a6a2f}
+@media print{.mychar{break-inside:avoid}}
+.thero img{object-position:50% 16%}

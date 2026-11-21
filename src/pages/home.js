@@ -1,4 +1,5 @@
 // 홈(/): 첫 화면은 AI 사주 선생님 고르기(연애·재회·궁합·재물·직업·평생·2027·관계·진로), 아래에 무료 내 캐릭터 카드·일주 도감·궁합 초대
+import { BRAND, BRAND_EN } from '../brand.js';
 import { characters, stems } from '../ilju/data.js';
 import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
 import { charCard } from './ilju.js';
@@ -7,7 +8,7 @@ import { croOf, seasonBanner, categoryIntro, homeHero } from './cro.js';   // �
 
 export const HOME_FAQ = [
   ['AI 사주 선생님은 누구인가요?', '주제마다 다른 가상 캐릭터예요. 실제 인물이 아니고 상담 경력이나 이력도 없습니다. 리포트는 만세력으로 계산한 내 사주에 맞춰 미리 써 둔 글을 엮어 만들고, 장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요.'],
-  ['무료로 어디까지 볼 수 있나요?', '선생님 페이지에서 이름과 생년월일을 넣으면 로그인 없이 내 사주팔자와 오행, 1장 전체, 나머지 장의 제목을 볼 수 있어요. 내 일주 캐릭터 카드와 일주 도감도 무료이고, 햇살 도령의 오늘의 운세는 로그인하면 무료예요.'],
+  ['무료로 어디까지 볼 수 있나요?', '선생님 페이지에서 이름과 생년월일을 넣으면 로그인 없이 내 사주팔자와 오행, 1장 전체, 나머지 장의 제목을 볼 수 있어요. 내 일주 캐릭터 카드와 일주 도감도 무료이고, 일월산 일광도령의 오늘의 운세는 로그인하면 무료예요.'],
   ['태어난 시간을 몰라도 볼 수 있나요?', '네. 시간을 모르면 시주를 빼고 연·월·일 세 기둥으로 풀이해요. 일주 캐릭터는 태어난 날짜로 정해집니다. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요.'],
   ['입력한 생년월일은 저장되나요?', '무료 미리보기와 캐릭터 카드는 계산에만 쓰고 서버에 저장하지 않아요. 편의를 위해 이 브라우저에만 기억해 두며 언제든 지울 수 있어요. 리포트를 구매하면 다시 볼 수 있도록 재열람 기간 동안만 보관합니다.'],
   ['궁합 초대는 어떻게 하나요?', '내 캐릭터 카드에서 "궁합 초대" 버튼을 누르면 초대 링크가 만들어져요. 링크를 받은 사람이 생년월일을 넣으면 두 캐릭터의 케미 카드를 함께 볼 수 있어요. 초대 링크에는 내 일주와 별명만 담기고 생년월일은 담기지 않아요.'],
@@ -16,7 +17,7 @@ export const HOME_FAQ = [
 
 export function renderHome(opts = {}) {
   const origin = opts.origin || SITE;
-  const title = '핀다AI - AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 신년운세';
+  const title = BRAND + ' - AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 신년운세';
   const description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 이름과 생년월일만 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요. 내 일주 캐릭터 카드, 60갑자 일주 도감, 궁합 초대도 무료입니다.';
   const featured = stems.map(st => characters.find(c => c.si === st.index && !c.provisional) || characters.find(c => c.si === st.index));
   // 카드 한 줄: 그 인물이 겨냥하는 간절함을 읽는 사람 말로 옮긴 큰 제목(카피의 hero.title). 카피가 없으면 기존 주제
@@ -34,7 +35,7 @@ ${seasonBanner()}
 <p class="note" style="margin-top:10px">선생님은 모두 AI 사주 선생님(가상 캐릭터)이에요. <a href="/t">선생님 전체 보기</a> · <a href="/t/${PACKAGE.id}">${esc(PACKAGE.name)} ${won(PACKAGE.price)}</a></p></section>
 
 <section class="panel"><h2>무료로 먼저 만나 보기</h2><div class="tgrid">${teacherCard(TODAY)}</div>
-<p class="note" style="margin-top:8px">햇살 도령의 오늘의 운세와 내 일주 캐릭터는 로그인하면 무료예요.</p></section>
+<p class="note" style="margin-top:8px">일월산 일광도령의 오늘의 운세와 내 일주 캐릭터는 로그인하면 무료예요.</p></section>
 
 <section class="panel" id="me"><h2>무료 · 내 일주 캐릭터 카드</h2>
 <p>태어난 날이 정해 준 60명의 설화 캐릭터 가운데 나는 누구일까요? 가입 없이 바로 카드로 받아 보세요.</p>
@@ -58,10 +59,10 @@ ${birthForm({ auto: true, idp: 'h' })}</section>
 ${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>
 <p class="note">${DISCLAIMER} ${AI_NOTE}</p>`;
   const ld = [{ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', '@id': origin + '/#website', name: 'PindaAI', alternateName: ['핀다AI', '사주핀다', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR' },
-    { '@type': 'WebApplication', name: '핀다AI 사주팔자·일주 캐릭터 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
+    { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR' },
+    { '@type': 'WebApplication', name: BRAND + ' 사주팔자·일주 캐릭터 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
     { '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }];
   return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true,
-    keywords: ['핀다AI', 'AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세', '일주 캐릭터', '무료 사주팔자'] });
+    keywords: [BRAND, 'AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세', '일주 캐릭터', '무료 사주팔자'] });
 }

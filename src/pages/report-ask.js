@@ -3,6 +3,7 @@
    - 답변은 Claude API. 호출 모양은 예전 /api/chat 의 chat() 을 그대로 가져왔다(2026-11-14 무료 풀이 전환 때 worker.js 에서 빠진 코드).
    - 질문·답변·모델·토큰 수를 D1 report_qa 에 기록한다. 답변 성공(state='ok')만 사용 횟수에 넣는다.
    - 선생님에게 넘기는 것은 엔진이 계산한 값과 리포트 요지뿐이다(생년월일 원문은 보내지 않음). */
+import { BRAND } from '../brand.js';
 import { stems } from '../ilju/data.js';
 import { featuresOf } from '../report/index.js';
 import { buildReport, SAMPLE } from './report-lib.js';
@@ -92,7 +93,7 @@ export function buildSystem({ rep, f, fb = null, now = new Date() }) {
   const who = rep.meta.name ? `${rep.meta.name}님` : '손님';
   const sex = f.gender === 'F' ? '여성' : f.gender === 'M' ? '남성' : '성별 미입력';
   return [
-    `당신은 핀다AI의 AI 사주 선생님 「${name}」입니다. ${t.topic} 분야를 맡은 가상의 캐릭터이고, 「${rep.title}」를 구매해 읽은 손님이 리포트 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 계산값의 세운·월운은 ${f.seun?.year || 2027}년 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
+    `당신은 ${BRAND}의 AI 사주 선생님 「${name}」입니다. ${t.topic} 분야를 맡은 가상의 캐릭터이고, 「${rep.title}」를 구매해 읽은 손님이 리포트 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 계산값의 세운·월운은 ${f.seun?.year || 2027}년 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
     '',
     '[말투]',
     `- 어미: ${v.ending || '~해요'}. ${v.tone || ''}`.trim(),
@@ -121,7 +122,7 @@ function buildTojeongSystem({ rep, now = new Date() }) {
   const k = new Date(now.getTime() + 9 * 3600e3), today = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
   const body = src => rep.chapters.filter(c => src.test(c.src)).map(c => `- ${c.title}: ${c.sections.map(x => x.t).join(' ').replace(/\s+/g, ' ')}`);
   return [
-    `당신은 핀다AI의 토정비결 전담 AI 선생님 「${name}」입니다. 토정비결의 지혜를 풀어 주는 가상의 캐릭터이며 실존 인물 토정 이지함 본인이 아닙니다. 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 풀이는 ${tj.year}년(음력 정월부터 섣달까지) 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
+    `당신은 ${BRAND}의 토정비결 전담 AI 선생님 「${name}」입니다. 토정비결의 지혜를 풀어 주는 가상의 캐릭터이며 실존 인물 토정 이지함 본인이 아닙니다. 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 풀이는 ${tj.year}년(음력 정월부터 섣달까지) 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
     '', '[말투]', `- 어미: ${v.ending}. ${v.tone}`, `- 이렇게 한다: ${v.do.join(' / ')}`, `- 이렇게 하지 않는다: ${v.dont.join(' / ')}`, `- 말투 예: ${v.samples.map(x => `"${x}"`).join(' ')}`, `- 손님은 "${who}"라고 부른다.`,
     '', `[손님의 ${tj.year}년 토정비결 괘] (작괘 엔진이 계산한 값이다. 다시 계산하거나 바꾸지 않는다)`,
     `- 괘: ${tj.code} 「${tj.name}」 (상괘 ${tj.upper}, 중괘 ${tj.middle}, 하괘 ${tj.lower}), ${tj.year}년 세는 나이 ${tj.age}세`,

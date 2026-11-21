@@ -75,28 +75,48 @@ export function chapterCopy(t) {
   for (const x of list(croOf(t).tocTeasers)) if (x?.map && !m.has(x.map)) m.set(x.map, { no: x.no, title: x.title || '', teaser: x.teaser || '' });
   return m;
 }
+/* 카피(cro.json)에 적힌 장 번호와 장 수는 심화 장(dp.*)을 끼워 넣기 전 차례다(예: 연애 7장 → 지금 11장, "5장과 6장에 2027" → 지금 7장과 8장).
+   글을 고치지 않고 여기서 지금 차례로 옮긴다: 옛 번호 → 그 장의 키 → 실제 리포트(keys, 없으면 인물 자료 차례)에서 몇 번째인지.
+   "N장 모두 보기 / N장으로 정리" 처럼 전체 장 수를 말하는 곳은 실제 장 수로 바꾼다. 가리킨 장이 실제 리포트에 없으면 그 문구는 쓰지 않는다('') */
+const isDeep = k => /^dp\./.test(k);
+export function chapterMapper(t, keys = null, c = croOf(t)) {
+  const now = list(t?.persona?.product?.chapters), old = now.filter(k => !isDeep(k)), real = keys && keys.length ? keys : now;
+  // 카피가 옛 차례로 적혔는지는 카피가 말하는 전체 장 수로 가린다: 결제 문구(없으면 부제)의 "N장"이 심화 장을 뺀 수와 같으면 옛 차례. 담당자가 새 번호로 고쳐 적으면(N = 지금 장 수) 옮기지 않는다
+  const said = +((String((typeof c?.cta === 'object' && c.cta?.pay) || '').match(/(\d+)장/) || String(c?.hero?.subtitle || '').match(/(\d+)장으로/) || [])[1] || 0);
+  return { shifted: old.length !== now.length && said === old.length, oldTotal: old.length, total: real.length, at: n => { const k = old[n - 1]; return k ? real.indexOf(k) + 1 : 0; } };
+}
+export function renumber(text, M) {
+  if (!text || !M?.shifted) return text || '';
+  let bad = false;
+  const out = String(text).replace(/(\d+)(?=((?:\s*[~·]\s*\d+)*)\s*장(으로| 모두|짜리|이면| 가운데| 정독| 분량)?)/g, (m, num, more, count) => {
+    if (!more && count && +num === M.oldTotal) return String(M.total);
+    const p = M.at(+num); if (!p) bad = true; return String(p || num);
+  });
+  return bad ? '' : out;
+}
 /** 상세 화면용 카피. chapters: 실제 리포트의 장 [{ src, title, chars }] (없으면 카피의 목차를 그대로 쓴다: 토정비결) */
 export function posterCopy(t, { voice = null, chapters = null, price = t?.price } = {}) {
   const c = croOf(t), p = t.persona || {}, h = c.hero || {}, cc = chapterCopy(t), toc = list(c.tocTeasers);
   const keys = chapters ? chapters.map(ch => mapKeyOf(ch.src)) : null;
   // 질문 카드의 장 번호: 카피의 번호(no) → map → 실제 리포트에서 그 장이 몇 번째인지. 실제 리포트에 없는 장이면 번호를 붙이지 않는다
-  const chOf = n => { if (!n) return 0; if (!keys) return n <= Math.max(toc.length, 15) ? n : 0; const map = toc.find(x => x.no === n)?.map; return map ? keys.indexOf(map) + 1 : 0; };
+  const M = chapterMapper(t, keys, c), rn = x => renumber(x, M);
+  const chOf = n => { if (!n) return 0; if (M.shifted) return M.at(n); if (!keys) return n <= Math.max(toc.length, 15) ? n : 0; const map = toc.find(x => x.no === n)?.map; return map ? keys.indexOf(map) + 1 : 0; };   // 심화 장이 낀 인물은 카피 번호가 옛 차례라 M 으로 옮긴다
   const curious = list(c.curious).map(x => (typeof x === 'string' ? { q: x, ch: 0 } : { q: x.q || '', ch: chOf(+x.ch || 0) })).filter(x => x.q);
   const story = list(c.story).flatMap(x => String(x).split(/\n+/)).map(x => x.trim()).filter(Boolean);
-  const pay = typeof c.cta === 'object' ? c.cta?.pay || '' : '', n = (pay.match(/(\d+)장/) || [])[1];
+  const pay = rn(typeof c.cta === 'object' ? c.cta?.pay || '' : ''), n = (pay.match(/(\d+)장/) || [])[1];
   const payOk = pay && pay.includes(won(price)) && (!n || (chapters && +n === chapters.length));   // 결제 버튼 문구는 가격과 장 수가 실제와 같을 때만 쓴다
   return {
-    ribbon: h.ribbon || '', title: h.title || '', subtitle: h.subtitle || '', desire: c.desire || '', target: c.target || '',
+    ribbon: rn(h.ribbon || ''), title: h.title || '', subtitle: rn(h.subtitle || ''), desire: c.desire || '', target: c.target || '',
     story, storyFallback: !story.length && voice?.story ? voice.story : '', storyCaption: story.length ? fixJosa(String(C.storyCaption || '').replace(/\{\{personaName\}\}/g, teacherName(t))) : '',
     curious: curious.length ? curious : (p.questions || []).map(q => ({ q, ch: 0 })),
     teaserOf: src => cc.get(mapKeyOf(src))?.teaser || '', tocFallback: toc.map(x => ({ title: x.title, teaser: x.teaser })),
-    cliff: keys && c.secondChapter && keys[1] === c.secondChapter ? list(c.cliffhanger).filter(x => typeof x === 'string' && x).slice(0, 2) : [],   // 예고 문구는 실제 2장이 카피가 가리킨 장일 때만
-    ctaBar: (typeof c.cta === 'object' ? c.cta?.bar : c.cta) || '', ctaPay: payOk ? pay : '', seasonal: typeof c.seasonal === 'string' ? c.seasonal : '',
+    cliff: keys && c.secondChapter && keys[1] === c.secondChapter ? list(c.cliffhanger).filter(x => typeof x === 'string' && x).map(rn).filter(Boolean).slice(0, 2) : [],   // 예고 문구는 실제 2장이 카피가 가리킨 장일 때만
+    ctaBar: rn((typeof c.cta === 'object' ? c.cta?.bar : c.cta) || ''), ctaPay: payOk ? pay : '', seasonal: typeof c.seasonal === 'string' ? rn(c.seasonal) : '',
   };
 }
 
 /* ---------- 홈·목록: 히어로, 신년 배너, 카테고리 소개 ---------- */
-// 띠 문구의 "선생님 N명"은 지금 실제 인원(유료 인물 + 무료 햇살 도령)으로 맞춘다
+// 띠 문구의 "선생님 N명"은 지금 실제 인원(유료 인물 + 무료 일월산 일광도령)으로 맞춘다
 export const homeHero = () => { const h = C.homeHero || {}; return { ribbon: String(h.ribbon || '').replace(/(AI 사주 선생님) \d+명/, `$1 ${SELLERS.length + (TODAY ? 1 : 0)}명`), title: h.title || '', subtitle: h.subtitle || '', primary: h.cta?.primary || '', secondary: h.cta?.secondary || '', trustLine: h.trustLine || '', aiNote: h.aiNote || '' }; };
 export function categoryIntro(cat) { const v = list(C.categories).find(x => x && x.cat === cat); return v ? { title: v.title || '', desc: v.desc || '' } : { title: '', desc: '' }; }
 const hrefOf = id => { const t = teacherByPersona(id) || findTeacher(id); return t && !t.soon ? (t.id === 'tojeong' ? '/tojeong' : '/t/' + t.id) : ''; };
@@ -128,7 +148,7 @@ export function trustBlock() {
 /** 결제 버튼 문구 틀({{price}} 자리에 금액 숫자). 단품은 인물 카피(cta.pay)가 실제와 맞으면 그것 */
 export const payCopy = () => ({ single: C.payment?.buttons?.single || '{{price}}원 결제하기', bundle: C.payment?.buttons?.bundle || '묶음 {{price}}원 결제하기', reassure: C.payment?.reassure || '', badge: C.payment?.bundle?.badge || 'BEST' });
 
-/* ---------- 무료 미끼(햇살 도령) 배너: 그 사람 계산값이 규칙에 맞을 때만, 근거와 함께. 결과 사이 세 자리에 최대 3개 ---------- */
+/* ---------- 무료 미끼(일월산 일광도령) 배너: 그 사람 계산값이 규칙에 맞을 때만, 근거와 함께. 결과 사이 세 자리에 최대 3개 ---------- */
 // 배너가 보낼 인물(카피의 to.rule 은 글로 적혀 있어 여기서 코드로 옮긴다. 없는 것은 to.default)
 const BAIT_TO = { dohwa: f => (f.age?.full < 30 ? 'eul' : 'dongbaek'), gwanUnder: f => (f.age?.full < 28 ? 'gap' : 'cheongun'), daeunSoon: f => (f.age?.full >= 40 ? 'eunha' : 'cheongun') };
 const BAIT_DEFAULT = { banners: [], fallback: [{ to: 'mu', title: '내 사주 전체가 궁금하다면', text: '방금 계산한 사주팔자로 평생 사주 가운데 1장을 무료로 먼저 볼 수 있어요.', button: '평생 사주 1장 무료로 보기' },

@@ -1,6 +1,7 @@
 // 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 캐릭터 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
 export const SITE = 'https://saju.pinda.kr';
-export const BRAND = '핀다AI';
+import { BRAND, BRAND_EN } from '../brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
+export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
 export const AI_NOTE = '핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
 const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
@@ -9,7 +10,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 2;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 3;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -182,7 +183,7 @@ ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <meta property="og:type" content="${ogType}">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="PindaAI (핀다AI)">
+<meta property="og:site_name" content="${BRAND_EN} (${BRAND})">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">

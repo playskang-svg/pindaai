@@ -48,7 +48,7 @@ export const TEACHERS = [
     caution: '합격 여부를 점치지 않아요. 나에게 맞는 공부·일의 방식을 살펴봅니다.',
     compose: [['L', 1, 5, 8], ['D', 'sd1', 'sd2'], ['L', 4, 11], ['D', 'sd3'], ['L', 14]], up: ['career', 'y2027'] },
 ];
-// 무료 미끼: 햇살 도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
+// 무료 미끼: 일월산 일광도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
 export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 일주 캐릭터', product: '오늘의 운세', price: 0, free: true,
   line: '오늘의 운세와 내 일주 캐릭터를 무료로 환하게 알려 드려요.', up: ['lifetime', 'love', 'money'] };
 // 토정대사: 토정비결 전담 선생님. 천간 선생님과 달리 일간 캐릭터가 아니라서 그림·색·말투를 self 에 따로 둔다 (docs/revamp/TOJEONG.md)
@@ -83,13 +83,15 @@ export const NEW_TEACHERS = PDATA.personas.filter(p => !p.existing).map(p => { c
 /** 인물의 말투 블록(신규 인물: voice-blocks.json). { story, open[], between[], close[] } */
 export const personaVoice = id => PDATA.voice[id] || null;
 export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
-export const teacherName = t => stemOf(t).title;
+// 선생님 표시 이름은 인물 자료(content/personas/personas.json 의 name, 이름표는 docs/revamp/NAMES.md)에서 온다.
+// 천간 호칭(stems.json 의 title: "꽃 아씨" 등)은 도감 일주 캐릭터 이름(「…의 꽃 아씨」)에만 쓰고, 선생님 이름으로는 쓰지 않는다
+export const teacherName = t => t?.persona?.name || stemOf(t).title;
 export const SELLERS = [...TEACHERS, ...NEW_TEACHERS, TOJEONG];   // 유료 단품을 가진 인물 전부(23명)
 export const personaId = t => t.persona?.id || t.id;               // 인물 id (기존 선생님은 천간 id: love → eul)
 const T_BY_PID = Object.fromEntries([...SELLERS, TODAY].map(t => [personaId(t), t]));
 export const teacherByPersona = id => T_BY_PID[id] || null;
 for (const t of NEW_TEACHERS) t.up = [...new Set((t.persona.packages || []).flatMap(k => k.members).filter(m => m !== t.id).map(m => T_BY_PID[m]?.id).filter(Boolean))].slice(0, 2);
-/** 카테고리별 인물 목록(무료 햇살 도령 포함): [[카테고리, [인물…]], …] */
+/** 카테고리별 인물 목록(무료 일월산 일광도령 포함): [[카테고리, [인물…]], …] */
 export const byCategory = () => PERSONA_CATS.map(c => [c, PDATA.personas.filter(p => p.category === c).map(p => T_BY_PID[p.id]).filter(Boolean)]);
 /** 상대(두 번째 사람)의 생년월일이 필요한 상품: 궁합 계열 */
 export const needsPartnerProduct = id => id === 'gunghap' || NEW_TEACHERS.some(t => t.id === id && t.chapters.some(c => c.startsWith('gh.')));
@@ -131,11 +133,12 @@ export const teacherPhotoS = t => `/img/p-640/${personaId(t)}.webp?v=${IMG_V}`; 
 export const teacherBg = t => `/img/p-bg/${personaId(t)}.webp?v=${IMG_V}`;
 export const teacherVideo = t => `/video/teacher/${personaId(t)}.mp4`;   // 지금은 사이트에서 쓰지 않는다(영상은 SNS 용, report-routes.js 의 SITE_VIDEO)
 export const teacherThumb = t => (t.self ? `${t.self.thumb}?v=${IMG_V}` : stemSrc(stemOf(t)));
-// 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(꽃 아씨) 어느 것으로도 찾음
+// 주소의 id, 천간 로마자(eul), 천간 글자(을), 호칭(지리산 연화보살) 어느 것으로도 찾음
 export function findTeacher(key) {
   let k = String(key || '').trim();
   try { k = decodeURIComponent(k); } catch {}
-  return ALL.find(t => t.id === k.toLowerCase()) || ALL.find(t => { const s = stemOf(t); return s.id === k.toLowerCase() || s.stem === k || s.title === k || s.title.replace(/\s/g, '') === k; }) || null;
+  const flat = x => String(x || '').replace(/\s/g, '');   // 새 이름(지리산 연화보살)·옛 호칭(꽃 아씨) 어느 쪽 주소로 와도 찾는다
+  return ALL.find(t => t.id === k.toLowerCase()) || ALL.find(t => { const s = stemOf(t); return s.id === k.toLowerCase() || s.stem === k || flat(s.title) === flat(k) || (t.persona && (t.persona.id === k.toLowerCase() || flat(t.persona.name) === flat(k))); }) || null;
 }
 export const won = n => Number(n).toLocaleString('ko-KR') + '원';
 

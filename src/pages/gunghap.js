@@ -1,5 +1,6 @@
 // 궁합 초대: /gunghap (초대 링크 만들기), /g/<token> (초대받은 사람), /g/<token>?with=<token> (두 캐릭터 케미 결과)
 // 초대 링크에는 초대자의 일주·성별·별명만 서명해 담는다. 생년월일은 서버·링크 어디에도 남기지 않는다.
+import { BRAND } from '../brand.js';
 import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER, artImg } from './layout.js';
 import { charCard, OG_VERSION } from './ilju.js';
 import { teacherLinks } from './teachers.js';
@@ -18,7 +19,7 @@ export const pairCard = (a, b, chem) => `<article class="mycard" data-pair style
 
 export function renderGunghap(opts = {}) {
   const origin = opts.origin || SITE;
-  const title = '궁합 초대: 두 일주 캐릭터의 케미 카드 | 핀다AI';
+  const title = '궁합 초대: 두 일주 캐릭터의 케미 카드 | ' + BRAND;
   const description = '초대 링크를 보내면 상대가 생년월일을 넣고 두 일주 캐릭터의 케미 카드를 함께 받아요. 천간합·지지합·충을 근거로 보여드리고, 링크에는 생년월일이 담기지 않아요.';
   const body = `<p class="crumb"><a href="/">홈</a> › 궁합 초대</p>
 <section class="hero" style="--c-main:#b8402d;--c-sub:#fbe9e2;--c-accent:#2f6b4f"><p class="eyebrow">궁합 초대</p><h1>두 캐릭터의 케미, 궁합 초대 보내기</h1>
@@ -41,7 +42,7 @@ ${teacherLinks(['gunghap', 'love'], '두 사람의 사주 전체를 비교하고
 export function renderInvite(inv, token, opts = {}) {
   const origin = opts.origin || SITE, c = inv.char;
   const name = who(inv, '친구');
-  const title = `${inv.nick ? inv.nick + '님이' : '친구가'} 궁합 초대를 보냈어요 | 핀다AI`;
+  const title = `${inv.nick ? inv.nick + '님이' : '친구가'} 궁합 초대를 보냈어요 | ${BRAND}`;
   const description = `${c.ko}일주 「${c.name}」와 나의 케미는? 생년월일만 넣으면 두 캐릭터의 케미 카드와 내 일주 캐릭터 카드를 바로 받아요.`;
   const body = `<section class="hero"><p class="eyebrow">💌 궁합 초대가 도착했어요</p>
 <h1>${name}의 캐릭터는 「${esc(c.name)}」</h1>
@@ -58,7 +59,7 @@ ${birthForm({ cta: '두 캐릭터 케미 보기', endpoint: '/api/gunghap/match'
 // 두 사람 결과 화면 (초대한 사람에게 결과를 돌려보낼 때 쓰는 주소)
 export function renderPair(a, b, chem, opts = {}) {
   const origin = opts.origin || SITE;
-  const title = `${a.char.ko}일주 × ${b.char.ko}일주 케미: ${chem.title} | 핀다AI`;
+  const title = `${a.char.ko}일주 × ${b.char.ko}일주 케미: ${chem.title} | ${BRAND}`;
   const description = `「${a.char.name}」와 「${b.char.name}」의 케미 카드. ${chem.text}`;
   const body = `<section class="hero"><p class="eyebrow">두 캐릭터의 케미 카드</p>
 <h1>${who(a, a.char.ko + '일주')} × ${who(b, b.char.ko + '일주')}</h1><p class="lead">${esc(a.char.name)} · ${esc(b.char.name)}</p></section>
@@ -73,5 +74,5 @@ export function renderInviteInvalid(opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">궁합 초대</p><h1>초대 링크를 확인할 수 없어요</h1>
 <p class="lead">링크가 잘렸거나 잘못 복사됐을 수 있어요. 보낸 분께 링크를 다시 받아 보거나, 아래에서 내 캐릭터부터 확인해 보세요.</p>
 <p style="margin-top:14px"><a class="btn" href="/">내 캐릭터 카드 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/gunghap">궁합 초대 링크 만들기</a></p></section>`;
-  return page({ title: '초대 링크를 확인할 수 없어요 | 핀다AI', description: '궁합 초대 링크를 다시 확인해 주세요.', path: '/gunghap', origin: opts.origin || SITE, active: '/gunghap', body, robots: 'noindex, nofollow' });
+  return page({ title: '초대 링크를 확인할 수 없어요 | ' + BRAND, description: '궁합 초대 링크를 다시 확인해 주세요.', path: '/gunghap', origin: opts.origin || SITE, active: '/gunghap', body, robots: 'noindex, nofollow' });
 }

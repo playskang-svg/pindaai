@@ -5,6 +5,7 @@
 //             ② 손님 정보는 이름 첫 글자만 넣는다. 휴대폰 번호·생년월일·재열람 링크는 넣지 않는다
 //             ③ 테스트 주문은 보내지 않는다
 //   기록: D1 notify_log 표(없으면 콘솔 로그만). 관리자 화면의 "알림 메일 시험 보내기"로 한 통 보내 볼 수 있다.
+import { BRAND } from '../brand.js';
 import { ADDON, SELLERS, PACKAGE, planIncludes, findTeacher, teacherName, shortProduct, won } from './teachers.js';
 
 export const PAY_TYPES = { 1: '신용카드', 2: '휴대전화', 4: '대면결제', 6: '계좌이체', 7: '가상계좌', 15: '카카오페이', 16: '네이버페이', 17: '등록결제', 21: '스마일페이', 22: '위챗페이', 23: '애플페이', 24: '내통장결제', 25: '토스페이', 26: '나나결제', test: '테스트', mock: '개발용 가짜 결제' };
@@ -18,7 +19,7 @@ export function kstDay(now = new Date()) { const d = kstParts(now).slice(0, 10),
 export const initialOf = name => { const s = [...String(name || '').trim()]; return s.length ? s[0] + '○○' : '이름 없음'; };
 const mask = e => String(e || '').replace(/^(.{3}).*(@.*)$/, '$1***$2');
 
-/* ---------- 상품 이름: "꽃 아씨 연애운" · 묶음은 "꽃 아씨 연애운 + 은장도 아씨 궁합 + …" ---------- */
+/* ---------- 상품 이름: "지리산 연화보살 연애운" · 묶음은 "지리산 연화보살 연애운 + 속리산 은월보살 궁합 + …" ---------- */
 const one = id => { const t = SELLERS.find(x => x.id === id) || findTeacher(id); return t ? `${teacherName(t)} ${shortProduct(t.id)}` : String(id); };
 export function productLabel(order, parent = null) {
   if (!order) return '';
@@ -42,8 +43,8 @@ export async function todayTotals(d1, now = new Date()) {
 /** info: { kind: 'paid'|'add'|'refund'|'partial', label, amount, orderId, payType, name, at, totals:{n,sum}|null, origin } */
 export function notifyContent(info) {
   const [short, long] = KIND[info.kind] || KIND.paid, t = info.totals;
-  const subject = `[핀다AI] ${short} ${won(info.amount)} · ${info.label}`.replace(/[\r\n]+/g, ' ').slice(0, 180);
-  const text = [`[핀다AI] ${long}`, '',
+  const subject = `[${BRAND}] ${short} ${won(info.amount)} · ${info.label}`.replace(/[\r\n]+/g, ' ').slice(0, 180);
+  const text = [`[${BRAND}] ${long}`, '',
     `시각: ${kstStamp(info.at || new Date())} (KST)`,
     `상품: ${info.label}`,
     `금액: ${won(info.amount)}${info.kind === 'refund' ? ' (환불)' : info.kind === 'partial' ? ' (부분 취소)' : ''}`,
@@ -69,12 +70,12 @@ const HINT = {
 const rawMime = (from, to, subject, text) => {   // 옛 방식(EmailMessage)용 원문. 제목·본문은 UTF-8 base64
   const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
   const body = (b64(text).match(/.{1,76}/g) || []).join('\r\n');
-  return [`From: =?UTF-8?B?${b64('핀다AI 알림')}?= <${from}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Message-ID: <${crypto.randomUUID()}@${from.split('@')[1]}>`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
+  return [`From: =?UTF-8?B?${b64(BRAND + ' 알림')}?= <${from}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Message-ID: <${crypto.randomUUID()}@${from.split('@')[1]}>`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
     'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, ''].join('\r\n');
 };
 /** 바인딩으로 한 통 보낸다. 먼저 새 방식(글자 그대로 넘김), 그 방식을 모르는 실행 환경이면 옛 방식(EmailMessage)으로 한 번 더 */
 async function viaBinding(binding, { from, to, subject, text }) {
-  try { const r = await binding.send({ from: { email: from, name: '핀다AI 알림' }, to, subject, text }); return r?.messageId || ''; }
+  try { const r = await binding.send({ from: { email: from, name: BRAND + ' 알림' }, to, subject, text }); return r?.messageId || ''; }
   catch (e) {
     if (e?.code || !(e instanceof TypeError)) throw e;   // 메일 서비스가 돌려준 오류는 그대로(다시 보내지 않는다)
     const { EmailMessage } = await import('cloudflare:email');
@@ -125,7 +126,7 @@ export async function notifyPlainOrder(env, o) {
 export async function adminNotifyTest(env, origin, mailer) {
   const totals = await todayTotals(env.DB);
   const msg = notifyContent({ kind: 'paid', label: '시험 메일 (실제 결제 아님)', amount: 0, orderId: 'TEST-' + Date.now().toString(36).toUpperCase(), payType: 'test', name: '시험', at: new Date(), totals, origin });
-  msg.subject = '[핀다AI] 알림 메일 시험'; msg.text = msg.text.replace('[핀다AI] 결제 완료', '[핀다AI] 알림 메일 시험 (실제 결제가 아니에요)');
+  msg.subject = '[' + BRAND + '] 알림 메일 시험'; msg.text = msg.text.replace('[' + BRAND + '] 결제 완료', '[' + BRAND + '] 알림 메일 시험 (실제 결제가 아니에요)');
   const res = await sendNotify(env, msg, { kind: 'test', orderId: 'ADMIN-TEST', mailer });
   return { ...res, from: String(env?.NOTIFY_FROM || ''), totals, recent: await recentNotify(env.DB) };
 }

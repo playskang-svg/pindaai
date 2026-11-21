@@ -4,7 +4,7 @@
  "keyPattern": "kid.<종류>.<키>",
  "cls": "mixed",
  "voice": "중립",
- "note": "자녀 상품(도담 마님·해솔 훈장·온새미 선생). main=parts 4단, sub=text. 아이 이름 {{name}}. 중립 존댓말.",
+ "note": "자녀 상품(팔공산 도담보살·청량산 해솔선생·주왕산 온새미보살). main=parts 4단, sub=text. 아이 이름 {{name}}. 중립 존댓말.",
  "blocks": [
   {
    "key": "kid.open.갑",

@@ -2,11 +2,12 @@
    문구(띠·큰 제목·월계관 배지·궁금증·목차·자주 묻는 질문·묶음)는 인물 자료(content/personas/personas.json)에서 온다.
    설계: docs/revamp/VIDEO2-FLOW.md, PERSONAS.md. 모양: public/css/dark.css, 동작: public/js/pinda-poster.js + pinda-report.js
    지키는 것: 가짜 정가·카운트다운 없음(묶음은 단품 합계를 근거로 실제 할인만), 근거 없는 권위 문구 없음, "AI로 만든 가상 인물" 표기. */
+import { BRAND } from '../brand.js';
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { EL_COLOR, ELEMENTS, josa } from '../ilju/data.js';
 import { TOJEONG, teacherName, teacherPhoto, teacherPhotoS, teacherBg, packsOf, needsPartnerProduct, personaVoice, won } from './teachers.js';
 import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy } from './cro.js';   // 결제 전환 카피·기능(docs/revamp/CRO.md)
-import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml } from './report-view.js';
+import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, charChips } from './report-view.js';
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
 import { askQuota } from './report-ask.js';
 
@@ -36,7 +37,7 @@ export function renderPosterPage({ origin = SITE, t, test = false, testKey = '',
   const cp = posterCopy(t, { voice: personaVoice(t.id), chapters: info });
   const big = cp.title || p.title || t.product, ribbon = cp.ribbon || p.ribbon || `${name}${josa(name, '이', '가').slice(name.length)} 풀어 주는`;
   const toc = info ? info.map(c => ({ title: c.title, chars: c.chars, teaser: cp.teaserOf(c.src) })) : cp.tocFallback.length ? cp.tocFallback : (p.toc || []).map(x => ({ title: x.title })), faq = p.faq || [];
-  const title = extra?.title || `${one(big)} | ${name}의 ${t.product} - 핀다AI`, description = extra?.description || one(fixJosa(cp.subtitle || p.concept || t.line)).slice(0, 150);
+  const title = extra?.title || `${one(big)} | ${name}의 ${t.product} - ${BRAND}`, description = extra?.description || one(fixJosa(cp.subtitle || p.concept || t.line)).slice(0, 150);
   const go = tj ? '내 2027 괘 뽑아 보기' : kid ? '무료로 아이 사주 보기' : '무료로 내 사주 보기';   // 첫 행동은 늘 무료 보기
   const lab = (x, top = false) => `<p class="pz-lab" style="color:var(--gold2);margin:${top ? '6px 0 0;padding-top:12px;border-top:1px dashed #33477a' : '0'}">${x}</p>`;
   const form = t.soon ? `<p class="hint" style="font-size:15px;color:#c9d5ee">이 리포트는 지금 글을 쓰고 있어요. 준비되면 이 자리에서 바로 볼 수 있어요.</p>`
@@ -81,11 +82,12 @@ const el5 = el => `<div class="el5">${ELEMENTS.map((e, i) => `<div${el[e].pct ? 
 function summaryCard(t, person, pv) {
   const [y, m, d] = String(person.date).split('-'), age = new Date(Date.now() + 9 * 3600e3).getUTCFullYear() - +y, hour = pv.pillars?.hour?.gz?.[1];
   const who = person.name ? `${esc(person.name)}님` : '손님';
-  return `<section class="paper pz-sum">${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
+  // 결과 맨 위의 사진은 이 상품의 선생님(손님의 일주 캐릭터 그림은 1장 안의 작은 표시로만 나온다)
+  return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
 }
 /** t: 인물, pv: previewOf 결과(사주 상품) 또는 토정 미리보기(pv.html 이 들어 있음), person: 입력한 본인 */
 export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test = false, mode = 'js', askOn = true }) {
-  const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
+  const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid, name: person.name, partner: pv.meta?.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
   // 미리보기 끝 예고(클리프행어): 실제 2장 첫 두 문장만 보여 주고, 그 아래는 글자가 없는 흐린 줄(본문을 내려보내지 않음) + 이어서 보기
   const cp = posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })), price: plan.price }), nm = person.name || '';
   const cliff = pv.peek?.lines?.length && pv.locked?.length ? `<div class="paper cliff"><p class="cl-e">이어서 · 2장 ${esc(pv.peek.title)}</p>
@@ -100,7 +102,7 @@ export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test 
 <p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 캐릭터 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
 <h2 class="pz-h">${my}의 오행은?</h2><div class="paper">${el5(pv.elements)}${elementBars(pv.elements)}</div>
 <h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>1장 전체를 무료로 보여 드려요</small></h2>
-<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개 · 전체 ${pv.first.chars.toLocaleString('ko-KR')}자</small></h2>${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
+<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개 · 전체 ${pv.first.chars.toLocaleString('ko-KR')}자</small></h2>${charChips(who)}${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
 <p class="lock">✅ 1장은 여기까지 전체예요. 🔒 2장부터는 결제 후 열람할 수 있어요.</p></section></div>
 ${cliff}
 ${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">잠긴 장 ${pv.locked.length}개 (2장~${pv.locked.length + 1}장) · 본문 약 ${pv.lockedChars.toLocaleString('ko-KR')}자</h3>

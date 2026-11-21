@@ -1,5 +1,6 @@
 // Cloudflare Workers 버전 PindaAI 서버 (server.js와 같은 API, 저장소는 D1)
 // 비밀값은 `wrangler secret put` 으로, 공개 설정은 wrangler.toml [vars] 로 넣습니다.
+import { BRAND } from './brand.js';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { consultation } from './reading.js';
@@ -316,8 +317,8 @@ async function payappRequest(c, order, user, o = {}) {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
     body: new URLSearchParams({
       cmd: 'payrequest', userid: c.PAYAPP.userId,
-      goodname: `핀다AI ${order.planName}`, price: String(order.price), recvphone: order.phone,
-      memo: o.memo || `핀다AI 질문권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
+      goodname: `${BRAND} ${order.planName}`, price: String(order.price), recvphone: order.phone,
+      memo: o.memo || `${BRAND} 질문권 (${user.name || user.loginId || user.email || user.id.slice(0, 8)})`,
       smsuse: 'n',
       feedbackurl: `${c.BASE_URL}/api/pay/feedback`,
       returnurl: o.returnUrl || `${c.BASE_URL}/pay/return`,
@@ -615,7 +616,7 @@ async function handleApi(c, store, req, url) {
 
 /* ---------- 관리자 화면 (/admin): 비밀번호 로그인 → 현재 접속자·로그인 기록·회원 목록 ---------- */
 const ADMIN_PAGE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>핀다AI 관리자</title><style>
+<meta name="robots" content="noindex,nofollow"><title>${BRAND} 관리자</title><style>
 :root{--bg:#f6f5fa;--card:#fff;--text:#27272a;--muted:#71717b;--line:#e4e4e7;--brand:#7c3aed}
 @media (prefers-color-scheme:dark){:root{--bg:#141019;--card:#1e1826;--text:#ece8f3;--muted:#a19aae;--line:#332b3e}}
 *{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
@@ -632,8 +633,8 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 #err{color:#dc2626;font-size:13px;min-height:18px}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);height:32px;font-size:13px}
 [hidden]{display:none!important}
 </style></head><body>
-<form id="login" hidden><b>핀다AI 관리자</b><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" autofocus><button>로그인</button><div id="err"></div></form>
-<main id="app" hidden><h1>핀다AI 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
+<form id="login" hidden><b>${BRAND} 관리자</b><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" autofocus><button>로그인</button><div id="err"></div></form>
+<main id="app" hidden><h1>${BRAND} 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
 <div class="cards" id="sum"></div>
 <h2>💳 결제 현황 <span class="guest">(테스트 결제 제외, 한국 시간 기준)</span></h2><div class="cards" id="paySum"></div>
 <p style="margin:10px 0"><button class="ghost" id="notifyTest" type="button">알림 메일 시험 보내기</button> <span class="guest" id="notifyOut">결제 완료·추가 구매·환불 때 운영자 메일로 알림이 가요.</span></p><div class="tbl" id="notifyLogW" hidden><table id="notifyLog"></table></div>
@@ -732,7 +733,7 @@ async function sharePage(req, env, url, id) {
   // 썸네일: 공유할 때 브라우저가 그려 올린 카드 → (유료 플랜이면) 서버 즉석 생성 → 기본 카드
   const img = await db(env.DB).hasShareImage(id).catch(() => false) ? `${url.origin}/og/s/${id}.jpg`
     : env.OG_DYNAMIC === 'true' ? `${url.origin}/og/s/${id}.png?v=3` : `${url.origin}/og/share-default-v2.png`;
-  const title = `🔮 ${s.q.slice(0, 40)} | 핀다AI 상담 결과`, desc = teaser(s.a, 90);   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
+  const title = `🔮 ${s.q.slice(0, 40)} | ${BRAND} 상담 결과`, desc = teaser(s.a, 90);   // 동적 카드는 CPU가 많이 들어 무료 플랜에선 503 → OG_DYNAMIC=true(유료 플랜)일 때만   // 카드 디자인을 바꾸면 v를 올려 SNS·엣지 캐시를 새로 받게 함
   const set = v => ({ element: e => e.setAttribute('content', v) });
   return new HTMLRewriter()
     .on('title', { element: e => e.setInnerContent(title) })

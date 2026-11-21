@@ -10,7 +10,7 @@ const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'public', 'blog');
 const SITE = 'https://saju.pinda.kr';
-const BRAND = '핀다AI';
+import { BRAND } from '../src/brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
 /* ---------- 읽기 ---------- */
@@ -294,7 +294,7 @@ footer.site a{color:var(--muted);margin:0 7px}
 
 function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
   // 따로 지정한 썸네일이 없으면 페이지 제목·설명으로 카드형 썸네일을 만듦
-  image = image || ogImage({ title: title.replace(/\s*[-|]\s*핀다AI.*$/, ''), excerpt: desc, badge: url.includes('/blog/') ? '블로그' : '핀다AI' });
+  image = image || ogImage({ title: title.replace(new RegExp('\\s*[-|]\\s*' + BRAND + '.*$'), ''), excerpt: desc, badge: url.includes('/blog/') ? '블로그' : BRAND });
   const ads = ADSENSE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : '';
   return `<!doctype html>
 <html lang="ko">
@@ -326,7 +326,7 @@ ${ads}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a href="/" class="logo" aria-label="핀다AI 메인으로">핀다AI</a>
+  <a href="/" class="logo" aria-label="${BRAND} 메인으로">${BRAND}</a>
   <nav class="site">
     <a href="/blog/">블로그</a>
     <a href="/guide">이용안내</a>
@@ -367,12 +367,12 @@ const shareBlock = (url, title, sns) => `<div class="share"><b>이 글이 도움
 })();
 </script>`;
 
-const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 핀다AI가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.', href = '/', label = '🔮 무료로 운세 보기') =>
+const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 ' + BRAND + '가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.', href = '/', label = '🔮 무료로 운세 보기') =>
   `<div class="cta"><b>${esc(text)}</b><p>${esc(sub)}</p><a href="${esc(href)}">${esc(label)}</a></div>`;
 // 글에 ask가 있으면 앱으로 그 질문을 들고 감 (/?ask=...&rel=...). 결과는 대화 공유 링크로 상대에게 보낼 수 있음
 const postCta = (p) => p.ask
   ? ctaBlock(p.rel ? '우리 둘, 실제로는 어떤 사이일까요?' : '내 사주로 직접 확인해 보세요',
-      p.rel ? '두 사람 생년월일만 넣으면 핀다AI가 바로 풀이해요. 결과는 링크로 상대에게 보낼 수 있어요.' : '생년월일만 넣으면 핀다AI가 바로 풀이해요. 가입 없이 무료로 시작할 수 있어요.',
+      p.rel ? '두 사람 생년월일만 넣으면 ' + BRAND + '가 바로 풀이해요. 결과는 링크로 상대에게 보낼 수 있어요.' : '생년월일만 넣으면 ' + BRAND + '가 바로 풀이해요. 가입 없이 무료로 시작할 수 있어요.',
       '/?' + new URLSearchParams({ ask: p.ask, ...(p.rel ? { rel: p.rel } : {}) }), p.cta || '🔮 지금 바로 보기')
   : ctaBlock();
 
@@ -449,7 +449,7 @@ async function build() {
     body: `<div class="hero"><h1>운세를 제대로 읽는 법</h1>
       <p>사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 상담 사례로 깊이 있게 풀어냅니다.</p></div>
       ${catNav(null)}<div class="cards">${posts.map(cardOf).join('')}</div>
-      ${ctaBlock('글을 읽었다면, 이제 내 운세를 볼 차례예요', '생년월일만 넣으면 핀다AI가 사주·타로·점성술을 종합해 바로 풀이해 드립니다.')}`,
+      ${ctaBlock('글을 읽었다면, 이제 내 운세를 볼 차례예요', '생년월일만 넣으면 ' + BRAND + '가 사주·타로·점성술을 종합해 바로 풀이해 드립니다.')}`,
   }));
 
   // 카테고리
@@ -497,10 +497,10 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
 
   await pub('guide.html', layout({
     title: `이용안내 - 무료 운세 보는 법 | ${BRAND}`,
-    desc: '핀다AI 이용안내. 무료 질문 횟수, 프로필 등록, 궁합 보는 법, 질문권 구매와 환불까지 처음 쓰는 분을 위해 정리했습니다.',
+    desc: BRAND + ' 이용안내. 무료 질문 횟수, 프로필 등록, 궁합 보는 법, 질문권 구매와 환불까지 처음 쓰는 분을 위해 정리했습니다.',
     url: `${SITE}/guide`,
     jsonld: [{
-      '@context': 'https://schema.org', '@type': 'HowTo', name: '핀다AI로 무료 운세 보는 법', inLanguage: 'ko-KR',
+      '@context': 'https://schema.org', '@type': 'HowTo', name: BRAND + '로 무료 운세 보는 법', inLanguage: 'ko-KR',
       step: [
         { '@type': 'HowToStep', name: '질문 입력', text: '화면 아래 입력창에 궁금한 것을 자유롭게 적고 보내면 바로 풀이가 나옵니다. 가입하지 않아도 3회까지 무료입니다.' },
         { '@type': 'HowToStep', name: '프로필 등록', text: '로그인한 뒤 생년월일과 양력·음력, 태어난 시간, 성별을 한 번 저장해 두면 매번 다시 적지 않아도 됩니다.' },
@@ -509,7 +509,7 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
       ],
     }],
     body: `<h1>이용안내</h1>
-<p class="lede">핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 가입하지 않아도 바로 쓸 수 있고, 처음 3회는 무료입니다.</p>
+<p class="lede">${BRAND}는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 가입하지 않아도 바로 쓸 수 있고, 처음 3회는 무료입니다.</p>
 
 <h2>1. 질문부터 해보세요</h2>
 <p>복잡한 설정 없이 화면 아래 입력창에 궁금한 것을 그대로 적으면 됩니다. "올해 연애운 어때?", "이직해도 될까?"처럼 평소 말투로 물어보셔도 좋습니다. 무엇을 물어야 할지 모르겠다면 화면에 떠 있는 추천 질문 말풍선을 눌러보세요.</p>
@@ -553,32 +553,32 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
 <h3>어떤 AI가 답하나요?</h3>
 <p>Anthropic의 Claude 모델을 사용합니다. 입력하신 질문과 프로필 정보는 답변 생성을 위해서만 전달되며, 자세한 내용은 <a href="/privacy">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
 <h3>해석이 정확한가요?</h3>
-<p>핀다AI의 풀이는 전통 명리·점성 이론에 기반한 해석이며 미래를 확정하는 예언이 아닙니다. 생각을 정리하고 다른 관점을 얻는 참고 자료로 활용해 주세요.</p>
+<p>${BRAND}의 풀이는 전통 명리·점성 이론에 기반한 해석이며 미래를 확정하는 예언이 아닙니다. 생각을 정리하고 다른 관점을 얻는 참고 자료로 활용해 주세요.</p>
 
 ${ctaBlock('이제 직접 물어볼 차례예요', '가입 없이 3회, 로그인하면 7회까지 무료입니다.')}`,
   }));
 
   await pub('about.html', layout({
-    title: `소개 - 핀다AI는 어떤 서비스인가요 | ${BRAND}`,
-    desc: '핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 만든 이유와 운영 원칙, 한계를 솔직하게 밝힙니다.',
+    title: `소개 - ${BRAND}는 어떤 서비스인가요 | ${BRAND}`,
+    desc: BRAND + '는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 만든 이유와 운영 원칙, 한계를 솔직하게 밝힙니다.',
     url: `${SITE}/about`,
     jsonld: [{
       '@context': 'https://schema.org', '@type': 'AboutPage', inLanguage: 'ko-KR',
       mainEntity: { '@type': 'Organization', name: BRAND, url: SITE, description: 'AI 운세 상담 서비스', founder: { '@type': 'Organization', name: '애드블스' } },
     }],
-    body: `<h1>핀다AI 소개</h1>
-<p class="lede">핀다AI는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 운명의 첫번째 검색창을 목표로 합니다.</p>
+    body: `<h1>${BRAND} 소개</h1>
+<p class="lede">${BRAND}는 사주·타로·점성술·자미두수·궁합을 한 번에 물어볼 수 있는 AI 운세 상담 서비스입니다. 운명의 첫번째 검색창을 목표로 합니다.</p>
 
 <h2>왜 만들었나요</h2>
 <p>운세를 보고 싶을 때 선택지는 대개 둘 중 하나였습니다. 수만 원을 내고 상담소를 예약하거나, 생년월일을 넣으면 누구에게나 같은 말을 돌려주는 자동 사이트를 보는 것이었습니다. 앞은 부담스럽고 뒤는 공허합니다.</p>
-<p>핀다AI는 그 사이를 메우려고 만들었습니다. 내 생년월일과 지금의 고민을 함께 읽고, 되묻고, 이어서 대화할 수 있는 상담. 그러면서도 부담 없이 시작할 수 있는 상담을 목표로 합니다.</p>
+<p>${BRAND}는 그 사이를 메우려고 만들었습니다. 내 생년월일과 지금의 고민을 함께 읽고, 되묻고, 이어서 대화할 수 있는 상담. 그러면서도 부담 없이 시작할 수 있는 상담을 목표로 합니다.</p>
 
 <h2>어떻게 답하나요</h2>
-<p>핀다AI는 Anthropic의 Claude 모델을 사용합니다. 사주명리, 서양 점성술, 자미두수, 타로, 주역 등 전통 이론의 체계를 바탕으로 질문자의 정보와 질문 맥락을 함께 고려해 답합니다. 같은 생년월일이라도 무엇을 묻는지에 따라 다른 답이 나오는 이유입니다.</p>
+<p>${BRAND}는 Anthropic의 Claude 모델을 사용합니다. 사주명리, 서양 점성술, 자미두수, 타로, 주역 등 전통 이론의 체계를 바탕으로 질문자의 정보와 질문 맥락을 함께 고려해 답합니다. 같은 생년월일이라도 무엇을 묻는지에 따라 다른 답이 나오는 이유입니다.</p>
 <p>원하는 해석 도구를 직접 고를 수 있고, 여러 개를 함께 켜면 여러 관점을 종합합니다. 답변 말투도 차분한 쪽과 친근한 쪽 중에서 선택할 수 있습니다.</p>
 
 <h2>블로그를 함께 운영합니다</h2>
-<p>운세는 결과만 받아보는 것보다 원리를 알고 볼 때 훨씬 쓸모가 있습니다. <a href="/blog/">핀다AI 블로그</a>에서는 십신과 대운을 읽는 법, 타로 카드의 상징, 꿈해몽의 전통과 심리학적 해석, 궁합의 오해까지 이론과 유래, 실제 사례를 곁들여 정리하고 있습니다. 모두 무료로 읽으실 수 있습니다.</p>
+<p>운세는 결과만 받아보는 것보다 원리를 알고 볼 때 훨씬 쓸모가 있습니다. <a href="/blog/">${BRAND} 블로그</a>에서는 십신과 대운을 읽는 법, 타로 카드의 상징, 꿈해몽의 전통과 심리학적 해석, 궁합의 오해까지 이론과 유래, 실제 사례를 곁들여 정리하고 있습니다. 모두 무료로 읽으실 수 있습니다.</p>
 ${topPosts(4)}
 
 <h2>지키려는 원칙</h2>
@@ -590,11 +590,11 @@ ${topPosts(4)}
 </ul>
 
 <h2>분명히 해두고 싶은 것</h2>
-<p>핀다AI의 해석은 <b>참고용</b>입니다. 의료·법률·투자·진로에 관한 전문적 판단을 대신할 수 없습니다. 건강 문제는 의사와, 법적 문제는 변호사와 상의하세요. 핀다AI는 생각을 정리하고 다른 각도에서 자신을 바라보는 데 도움을 주는 도구입니다.</p>
+<p>${BRAND}의 해석은 <b>참고용</b>입니다. 의료·법률·투자·진로에 관한 전문적 판단을 대신할 수 없습니다. 건강 문제는 의사와, 법적 문제는 변호사와 상의하세요. ${BRAND}는 생각을 정리하고 다른 각도에서 자신을 바라보는 데 도움을 주는 도구입니다.</p>
 
 <h2>운영 정보</h2>
 <table><tbody>
-<tr><th>서비스명</th><td>핀다AI (saju.pinda.kr)</td></tr>
+<tr><th>서비스명</th><td>${BRAND} (saju.pinda.kr)</td></tr>
 <tr><th>운영</th><td>애드블스</td></tr>
 <tr><th>문의</th><td>카카오톡 ID newtr</td></tr>
 <tr><th>이메일</th><td>playskang@gmail.com</td></tr>
@@ -605,13 +605,13 @@ ${ctaBlock()}`,
 
   await pub('terms.html', layout({
     title: `이용약관 | ${BRAND}`,
-    desc: '핀다AI 서비스 이용약관입니다. 서비스 이용 조건, 리포트·질문권의 결제와 환불, 이용자와 회사의 권리·의무를 안내합니다.',
+    desc: BRAND + ' 서비스 이용약관입니다. 서비스 이용 조건, 리포트·질문권의 결제와 환불, 이용자와 회사의 권리·의무를 안내합니다.',
     url: `${SITE}/terms`,
     body: `<h1>이용약관</h1>
 <p class="lede">시행일: 2026년 10월 24일</p>
 
 <h2>제1조 (목적)</h2>
-<p>이 약관은 애드블스(이하 "회사")가 제공하는 핀다AI 서비스(https://saju.pinda.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
+<p>이 약관은 애드블스(이하 "회사")가 제공하는 ${BRAND} 서비스(https://saju.pinda.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
 
 <h2>제2조 (정의)</h2>
 <ul>

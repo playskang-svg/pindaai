@@ -1,9 +1,10 @@
 // AI 사주 선생님·유료 리포트 라우트. worker.js 의 handleRevamp 가 부르고, 해당 없는 주소면 null.
-//   화면: /t  /t/<선생님>  /t/today(햇살 도령 무료)  /t/allinone  /report/add(한 사람 추가)  /report/<주문>  /report/<주문>/<번호>
+//   화면: /t  /t/<선생님>  /t/today(일월산 일광도령 무료)  /t/allinone  /report/add(한 사람 추가)  /report/<주문>  /report/<주문>/<번호>
 //   API : POST /api/report/preview · /api/report/order · /api/report/open · /api/teacher/today,  GET /api/report/status
 //   결제 통보(/api/pay/feedback)는 worker.js 가 받아 reportFeedback() 으로 넘긴다.
 // 판매 스위치: 선생님 페이지와 무료 미리보기는 늘 열려 있고, 결제는 PAYMENT_ENABLED 가 "true" 일 때만 된다.
 //   꺼져 있을 때는 테스트 모드(관리자 로그인 또는 ?test=<REPORT_TEST_KEY>)로만 결제 없이 전 흐름을 확인한다.
+import { BRAND } from '../brand.js';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
@@ -88,7 +89,7 @@ async function hasVideo(env, url, t) {
   return ok;
 }
 export const payParams = (site, origin, order, key) => ({
-  userid: site.payapp.userId, shopname: '핀다AI', goodname: `핀다AI ${order.data.planName}`, price: String(order.price), recvphone: order.data.phone || '',   // 결제 화면에서 받은 휴대폰 번호(문자는 보내지 않음: smsuse=n)
+  userid: site.payapp.userId, shopname: BRAND, goodname: `${BRAND} ${order.data.planName}`, price: String(order.price), recvphone: order.data.phone || '',   // 결제 화면에서 받은 휴대폰 번호(문자는 보내지 않음: smsuse=n)
   feedbackurl: `${origin}/api/pay/feedback`, returnurl: `${origin}/report/${order.id}?k=${key}`, var1: order.id, var2: key,
   smsuse: 'n', redirectpay: '1', skip_cstpage: 'y', checkretry: 'y',
 });
@@ -130,7 +131,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const store = env.DB ? reportStore(env.DB) : null;
 
   /* ----- API ----- */
-  if (p === '/api/teacher/today') {   // 햇살 도령 무료: 로그인한 사람에게 오늘의 운세 + 내 일주 캐릭터
+  if (p === '/api/teacher/today') {   // 일월산 일광도령 무료: 로그인한 사람에게 오늘의 운세 + 내 일주 캐릭터
     if (m !== 'POST') return json(404, { error: 'not_found' });
     if (limited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: 'too_many' });
     const user = await site.user();
@@ -284,7 +285,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (r.notFound) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
     return (test || !r.index ? html : pub)(r.body);
   }
-  const tm = p.match(/^\/t\/([^/]{1,40})\/?$/);
+  const tm = p.match(/^\/t\/([^/]{1,120})\/?$/);   // 한글 이름 주소(/t/지리산 연화보살)는 인코딩하면 60자를 넘는다
   if (tm) {
     const test = !!testKey || await site.isAdmin();
     if (tm[1] === PACKAGE.id) return (test ? html : pub)(renderPackagePage({ origin, test, testKey }));
