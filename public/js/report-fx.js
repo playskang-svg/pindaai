@@ -36,7 +36,7 @@
 
   /* ---------- 소리: Web Audio 합성 ---------- */
   var Snd = (function () {
-    var ac = null, out = null, noiseBuf = null, live = false, last = {}, bgm = null;
+    var ac = null, out = null, noiseBuf = null, live = false, last = {}, bgm = null, waiters = [], voiceOn = false;
     var GAP = { type: 70, paper: 60, stamp: 90, page: 260, wood: 60, chime: 400, bell: 200, crack: 200 };
     function init() {
       if (ac) return true;
@@ -48,10 +48,32 @@
       for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       return true;
     }
+    function goLive() { if (!live) { live = true; if (cfg.b) startBgm(); } waiters.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
     function unlock() {   // 브라우저 자동재생 정책: 첫 터치·키 입력 뒤에만 소리
       if (!init()) return;
       if (ac.state === 'suspended' && ac.resume) ac.resume();
-      if (!live) { live = true; if (cfg.b) startBgm(); }
+      goLive();
+    }
+    /* 목소리(mp3): 같은 출력 장치로 재생한다. 소리가 아직 안 풀렸으면 첫 터치 뒤에 fn 을 부른다.
+       같은 사이트에서 눌러서 넘어온 화면은 터치 없이도 소리가 허용되는 브라우저가 있어 한 번 시도해 본다 */
+    function whenLive(fn) {
+      if (!init()) return;
+      if (live && ac.state === 'running') return fn();
+      waiters.push(fn);
+      if (ac.state === 'running') return goLive();
+      if (ac.resume) { var p = ac.resume(); if (p && p.then) p.then(function () { if (ac.state === 'running') goLive(); }, function () {}); }
+    }
+    function decode(ab, cb) {
+      if (!init()) return cb(null);
+      try { var p = ac.decodeAudioData(ab, function (b) { cb(b); cb = function () {}; }, function () { cb(null); cb = function () {}; }); if (p && p.catch) p.catch(function () {}); } catch (e) { cb(null); }
+    }
+    function speak(buf, onend) {   // 돌려주는 값: 멈추는 함수
+      var s = ac.createBufferSource(), g = ac.createGain(), ended = false;
+      function end() { if (ended) return; ended = true; voiceOn = false; if (bgm) { try { bgm.bus.gain.setTargetAtTime(0.2, ac.currentTime, 0.4); } catch (e) {} } if (onend) onend(); }
+      s.buffer = buf; g.gain.value = (RM && RM.matches) ? 0.6 : 0.9; s.connect(g); g.connect(ac.destination); s.onended = end;
+      voiceOn = true; if (bgm) { try { bgm.bus.gain.setTargetAtTime(0.05, ac.currentTime, 0.15); } catch (e) {} }
+      s.start(ac.currentTime + 0.04);
+      return function () { if (ended) return; try { g.gain.setTargetAtTime(0, ac.currentTime, 0.05); s.stop(ac.currentTime + 0.25); } catch (e) {} end(); };
     }
     ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { D.addEventListener(ev, unlock, { capture: true, passive: true }); });
     D.addEventListener('visibilitychange', function () { if (!ac) return; try { if (D.hidden) ac.suspend(); else if (live) ac.resume(); } catch (e) {} });
@@ -85,6 +107,7 @@
     function play(name, opt) {
       if (!live || !cfg.s || !ac || D.hidden || !S[name]) return;
       var rm = calm(); if (rm && (name === 'type' || name === 'page')) return;   // 효과 줄이기에서는 잔소리 끔
+      if (voiceOn && name === 'type') return;                                     // 선생님 목소리가 나오는 동안에는 타자 소리를 내지 않는다
       var now = Date.now(); if (now - (last[name] || 0) < (GAP[name] || 50)) return; last[name] = now;
       try { S[name](ac.currentTime + 0.005, (rm ? 0.5 : 1) * ((opt && opt.v) || 1)); } catch (e) {}
     }
@@ -128,7 +151,39 @@
       if (!bgm) return; var b = bgm; bgm = null; clearTimeout(b.timer);
       try { b.bus.gain.cancelScheduledValues(ac.currentTime); b.bus.gain.setValueAtTime(b.bus.gain.value, ac.currentTime); b.bus.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.8); b.dr.forEach(function (o) { o.stop(ac.currentTime + 0.9); }); } catch (e) {}
     }
-    return { play: play, unlock: unlock, bgm: function (on) { if (on) { unlock(); startBgm(); } else stopBgm(); }, live: function () { return live; } };
+    return { play: play, unlock: unlock, bgm: function (on) { if (on) { unlock(); startBgm(); } else stopBgm(); }, live: function () { return live; }, whenLive: whenLive, decode: decode, speak: speak };
+  })();
+
+  /* ---------- 선생님 목소리: 리포트를 열 때 첫 대사와 함께 /audio/teacher/<인물 id>-open.mp3 (있을 때만) ----------
+     효과음 설정을 따른다(효과음 꺼짐·효과 줄이기면 목소리도 안 낸다). 첫 터치 뒤에만 난다.
+     window.PINDA_VOICE = { base, list: 'gi-hello,gi-open', off: true } 로 바꿀 수 있다(히어로의 인사 버튼 hero-fx.js 와 같은 설정·같은 기억 칸). */
+  var Voice = (function () {
+    var VO = W.PINDA_VOICE || {}, base = VO.base || '/audio/teacher/', CK = 'pinda_voice', bufs = {}, stopCur = null;
+    function vget() { var c = null; try { c = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {} return c && c.ok && c.no ? c : { ok: {}, no: {} }; }
+    function vput(name, ok) { var c = vget(); if (ok) { c.ok[name] = 1; delete c.no[name]; } else { c.no[name] = Date.now(); delete c.ok[name]; } try { localStorage.setItem(CK, JSON.stringify(c)); } catch (e) {} }
+    function isAudio(r) { return r.ok && /^audio\//i.test(r.headers.get('content-type') || ''); }   // 없는 파일은 앱 화면(html)이 대신 오므로 종류까지 본다
+    function load(name) {   // Promise<ArrayBuffer | null>
+      if (bufs[name]) return bufs[name];
+      if (VO.off || location.protocol === 'file:' || !W.fetch || !W.Promise) return Promise.resolve(null);
+      if (VO.list && (',' + String(VO.list).replace(/\s/g, '') + ',').indexOf(',' + name + ',') < 0) return Promise.resolve(null);
+      var c = vget(), url = base + name + '.mp3';
+      if (!VO.list && !c.ok[name] && c.no[name] && Date.now() - c.no[name] < 36e5) return Promise.resolve(null);   // 없던 파일은 1시간 동안 다시 묻지 않는다
+      var known = VO.list || c.ok[name] ? Promise.resolve(true) : fetch(url, { method: 'HEAD' }).then(isAudio, function () { return false; });
+      return (bufs[name] = known.then(function (ok) { if (!ok) { vput(name, false); return null; } return fetch(url).then(function (r) { var a = isAudio(r); vput(name, a); return a ? r.arrayBuffer() : null; }); }).catch(function () { return null; }));
+    }
+    function stop() { if (stopCur) { var s = stopCur; stopCur = null; s(); } }
+    /** name: 'gi-open'. valid(): 아직 그 대사가 화면에 있는지(터치를 기다리는 사이 지나갔으면 재생하지 않는다) */
+    function play(name, valid) {
+      if (!name || !cfg.s || calm()) return;
+      load(name).then(function (ab) {
+        if (!ab || !cfg.s || (valid && !valid())) return;
+        Snd.decode(ab.slice(0), function (buf) {
+          if (!buf) return;
+          Snd.whenLive(function () { if (!cfg.s || D.hidden || (valid && !valid())) return; stop(); stopCur = Snd.speak(buf, function () { stopCur = null; }); });
+        });
+      });
+    }
+    return { warm: function (name) { if (name && cfg.s && !calm()) load(name); }, play: play, stop: stop, on: function () { return !!stopCur; } };
   })();
 
   /* ---------- 그림 소재: /img/fx/<이름>.webp 가 있으면 쓰고, 없으면 CSS 그림 그대로 ---------- */
@@ -401,7 +456,7 @@
 
   /* ---------- 4. 선생님 대화: 화면 아래 RPG 대화창(연출) + 본문 말풍선(기록) ---------- */
   var Dock = (function () {
-    var box, face, nameEl, textEl, nextEl, cur = null, pages = [], pi = 0, typer = null, timer = 0, emo = 0;
+    var box, face, nameEl, textEl, nextEl, cur = null, pages = [], pi = 0, typer = null, timer = 0, emo = 0, held = 0;
     function build() {
       if (box) return;
       box = mk('div', 'fx-dock', '<div class="fx-dock-box"><button type="button" class="fx-dock-skip" tabindex="-1">건너뛰기 ✕</button><div class="fx-dock-face"><img alt="" width="88" height="108"></div><b class="fx-dock-name"></b><p class="fx-dock-text"></p><i class="fx-dock-next"></i></div>');
@@ -420,7 +475,11 @@
     function show() {
       clearTimeout(timer); textEl.textContent = pages[pi]; nextEl.classList.remove('fx-on'); nextEl.textContent = pi < pages.length - 1 ? '다음 ▼' : '닫기 ▼';
       box.classList.remove('fx-emo-a', 'fx-emo-b', 'fx-emo-c'); void box.offsetWidth; box.classList.add('fx-emo-' + 'abc'.charAt(emo++ % 3));   // 초상 반응(끄덕·다가옴·갸웃)
-      typer = typeInto(textEl, { sound: 1, cps: 34, max: 2.6, tap: false, done: function () { typer = null; nextEl.classList.add('fx-on'); timer = later(next, Math.max(1900, pages[pi].length * 62)); } });
+      typer = typeInto(textEl, { sound: 1, cps: 34, max: 2.6, tap: false, done: function () { typer = null; nextEl.classList.add('fx-on'); timer = later(auto, Math.max(1900, pages[pi].length * 62)); } });
+    }
+    function auto() {   // 스스로 넘김. 마지막 쪽은 선생님 목소리가 끝날 때까지 기다렸다 닫는다(길어도 15초)
+      if (cur && cur.voice && pi >= pages.length - 1 && Voice.on() && held < 15000) { held += 300; timer = later(auto, 300); return; }
+      next();
     }
     function tap() { if (typer) typer.finish(); else next(); }
     function next() { clearTimeout(timer); if (!cur) return; if (++pi < pages.length) show(); else close(); }
@@ -428,12 +487,13 @@
       clearTimeout(timer); var o = cur; cur = null;
       if (typer) { var t = typer; typer = null; t.finish(); }
       if (box) box.classList.remove('fx-show');
+      if (o && o.voice) Voice.stop();
       if (o && o.done) { try { o.done(); } catch (e) {} }
     }
     function say(o) {   // o: { img, name, text, src, done }
       if (calm() || !o || !o.text) { if (o && o.done) o.done(); return; }
       build(); if (cur) close();
-      cur = o; pages = pagesOf(o.text); pi = 0; nameEl.textContent = o.name || ''; if (o.img) face.src = o.img; face.parentNode.style.display = o.img ? '' : 'none';
+      cur = o; pages = pagesOf(o.text); pi = 0; held = 0; nameEl.textContent = o.name || ''; if (o.img) face.src = o.img; face.parentNode.style.display = o.img ? '' : 'none';
       box.classList.add('fx-show'); show();
     }
     return { say: say, close: close, src: function () { return cur && cur.src; } };
@@ -447,8 +507,9 @@
       function said() { o.p.classList.remove('fx-hold'); ts.classList.remove('fx-talk'); }
       if (calm()) return said();
       ts.classList.add('fx-talk');
+      if (o.voice) Voice.play(o.voice, function () { return ts.classList.contains('fx-talk'); });   // 리포트 첫 대사: 선생님 목소리(파일이 있을 때만)
       if (o.mode === 'inline') { o.p.classList.remove('fx-hold'); typeInto(o.p, { sound: 1, max: 2.6, done: said }); }
-      else Dock.say({ img: o.img, name: o.name, text: o.text, src: ts, done: said });
+      else Dock.say({ img: o.img, name: o.name, text: o.text, src: ts, voice: o.voice, done: said });
     });
   }, { threshold: [0, 0.6] }) : null;
   function says(root) {
@@ -456,7 +517,13 @@
       if (ts._fx) return; ts._fx = 1;
       var p = $('p', ts), img = $('img', ts), host = ts.closest('[data-fx-dialog]'), mode = host ? host.getAttribute('data-fx-dialog') : attr('data-fx-dialog', 'dock');
       if (!p || !sayIO || calm() || mode === 'off') return;
-      ts._fxSay = { p: p, img: img ? (img.currentSrc || img.src) : '', name: txt($('b', ts)).split('·')[0].trim(), text: txt(p), mode: mode };
+      ts._fxSay = { p: p, img: img ? (img.currentSrc || img.src) : '', name: txt($('b', ts)).split('·')[0].trim(), text: txt(p), mode: mode, voice: '' };
+      // 리포트(article.report)의 첫 대사면 여는 목소리를 미리 받아 둔다. 인물 id 는 data-fx-voice 또는 사진 주소(/img/p-640/<id>.webp)에서 읽는다
+      var rep = ts.closest('article.report, [data-fx-voice]');
+      if (rep && $('.tsay', rep) === ts) {
+        var vid = rep.getAttribute('data-fx-voice') || ((img && (img.getAttribute('src') || '').match(/\/img\/p(?:-640)?\/([a-z0-9-]{2,25})\.webp/)) || [])[1] || '';
+        if (vid && vid !== 'off') { ts._fxSay.voice = vid + '-open'; Voice.warm(ts._fxSay.voice); }
+      }
       p.classList.add('fx-hold'); sayIO.observe(ts);
       used('say');
     });
@@ -686,7 +753,7 @@
   function used(name) { if (!usedSet.hud) { usedSet.hud = 1; hud(); Assets.need(GROUP.base); } if (usedSet[name]) return; usedSet[name] = 1; if (GROUP[name]) Assets.need(GROUP[name]); }
   function settle() {   // 효과 줄이기로 바꿨을 때: 기다리던 것 전부 바로 보여 주기
     pending.splice(0).forEach(function (el) { var fn = el._fxr; if (!fn) return; el._fxr = null; if (IO) IO.unobserve(el); try { fn(el, true); } catch (e) {} });
-    typers.slice().forEach(function (t) { t.finish(); }); Dock.close();
+    typers.slice().forEach(function (t) { t.finish(); }); Dock.close(); Voice.stop();
     $$('.fx-wait').forEach(free); $$('.fx-hold').forEach(function (e) { e.classList.remove('fx-hold'); });
     $$('.fx-card').forEach(function (c) { c.classList.add('fx-dealt', 'fx-open', 'fx-done'); });
     $$('.tj-pae').forEach(function (p) { p.classList.add('fx-open'); p.style.opacity = ''; }); $$('.tj.fx-ready').forEach(function (t) { t.classList.remove('fx-ready', 'fx-idle'); t.classList.add('fx-done'); });
@@ -695,6 +762,7 @@
   function set(k, v) {
     if (!(k in cfg)) return; cfg[k] = v ? 1 : 0; save();
     if (k === 's' && v) { Snd.unlock(); later(function () { Snd.play('bell', { v: 0.6 }); }, 30); }
+    if (k === 's' && !v) Voice.stop();   // 효과음을 끄면 나오던 선생님 목소리도 멈춘다
     if (k === 'b') Snd.bgm(!!v);
     if (k === 'm') { applyMode(); if (calm()) settle(); }
     paintHud();
@@ -718,6 +786,6 @@
     W.addEventListener('beforeprint', function () { settle(); $$('details.fx-pt-more').forEach(function (d) { d._fxo = d.open; d.open = true; }); });
     W.addEventListener('afterprint', function () { $$('details.fx-pt-more').forEach(function (d) { d.open = !!d._fxo; }); });
   }
-  W.PindaFX = { scan: scan, say: Dock.say, unseal: unseal, award: award, sound: Snd.play, set: set, calm: calm, type: typeInto, version: '1.0.0' };
+  W.PindaFX = { scan: scan, say: Dock.say, unseal: unseal, award: award, sound: Snd.play, voice: Voice.play, set: set, calm: calm, type: typeInto, version: '1.1.0' };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();

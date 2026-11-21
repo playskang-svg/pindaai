@@ -814,7 +814,7 @@ export default {
 
     // 아이폰 사파리는 영상 부분 요청(Range)에 206이 와야 재생한다. 정적 파일 응답이 200이면 여기서 잘라 206으로 돌려준다.
     const range = req.headers.get('range');
-    if (range && req.method === 'GET' && url.pathname.startsWith('/video/')) {
+    if (range && req.method === 'GET' && (url.pathname.startsWith('/video/') || url.pathname.startsWith('/audio/'))) {
       const full = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET' }));
       if (full.status === 200) {
         const buf = await full.arrayBuffer();

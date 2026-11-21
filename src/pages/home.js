@@ -3,7 +3,8 @@ import { BRAND, BRAND_EN } from '../brand.js';
 import { characters, stems } from '../ilju/data.js';
 import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
 import { charCard } from './ilju.js';
-import { TEACHERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, teacherName, teacherPhotoS, won } from './teachers.js';
+import { HERO_HEAD, heroSky, heroTitle, heroOrbit } from './hero.js';   // 히어로 v2: 진입 연출·선생님 회전목마(docs/revamp/HERO-FX.md)
 import { croOf, seasonBanner, categoryIntro, homeHero } from './cro.js';   // 결제 전환 카피(docs/revamp/CRO.md): 없으면 기존 문구
 
 export const HOME_FAQ = [
@@ -23,8 +24,12 @@ export function renderHome(opts = {}) {
   // 카드 한 줄: 그 인물이 겨냥하는 간절함을 읽는 사람 말로 옮긴 큰 제목(카피의 hero.title). 카피가 없으면 기존 주제
   const hh = homeHero(), card = t => teacherCard(t, String(croOf(t).hero?.title || '').replace(/\s*\n\s*/g, ' '));
   const intros = PERSONA_CATS.map((c, i) => [c, categoryIntro(c), i]).filter(x => x[1].desc);
-  const body = `<section class="hero"><p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
-<h1>${esc(hh.title || '어떤 고민으로 오셨나요? 선생님을 골라 보세요').replace(/\n/g, '<br>')}</h1>
+  // 히어로 v2: 제목은 한 글자씩, 그 아래 선생님 사진 회전목마(주제별 대표 선생님 + 토정대사)
+  const ht = heroTitle(hh.title || '어떤 고민으로 오셨나요? 선생님을 골라 보세요');
+  const orbit = heroOrbit([...TEACHERS, TOJEONG].map(t => ({ href: t === TOJEONG ? '/tojeong' : '/t/' + t.id, img: teacherPhotoS(t), name: teacherName(t), cat: t.cat })));
+  const body = `<section class="hero hv hv-home" data-hero style="${ht.vars}">${heroSky()}<p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
+<h1 aria-label="${esc(ht.label)}">${ht.html}</h1>
+${orbit}
 <p class="lead">${esc(hh.subtitle || '주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.')}</p>${hh.primary ? `
 <p class="hero-cta"><a class="btn" href="/t/lifetime#start">${esc(hh.primary)}</a>${hh.secondary ? `<a class="btn ghost" href="/t">${esc(hh.secondary)}</a>` : ''}</p>` : ''}${hh.trustLine ? `
 <p class="hero-trust">${esc(hh.trustLine)}</p>` : ''}
@@ -63,6 +68,6 @@ ${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p
     { '@type': 'WebApplication', name: BRAND + ' 사주팔자·일주 캐릭터 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
     { '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }];
-  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true,
+  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true, inlineHead: HERO_HEAD,
     keywords: [BRAND, 'AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세', '일주 캐릭터', '무료 사주팔자'] });
 }

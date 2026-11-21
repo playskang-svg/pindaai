@@ -5,8 +5,9 @@
 import { BRAND } from '../brand.js';
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { EL_COLOR, ELEMENTS, josa } from '../ilju/data.js';
-import { TOJEONG, teacherName, teacherPhoto, teacherPhotoS, teacherBg, packsOf, needsPartnerProduct, personaVoice, won } from './teachers.js';
-import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy } from './cro.js';   // 결제 전환 카피·기능(docs/revamp/CRO.md)
+import { TOJEONG, teacherName, teacherPhoto, teacherPhotoS, teacherBg, packsOf, needsPartnerProduct, personaVoice, personaId, won } from './teachers.js';
+import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy, croOf } from './cro.js';   // 결제 전환 카피·기능(docs/revamp/CRO.md)
+import { HERO_HEAD, heroSky, heroTitle, heroFree, heroStage } from './hero.js';   // 히어로 v2: 진입 연출·무료 칩·사진 무대(docs/revamp/HERO-FX.md)
 import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, charChips } from './report-view.js';
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
 import { askQuota } from './report-ask.js';
@@ -49,12 +50,14 @@ ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:
   const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI로 만든 가상 인물 ${name}의 연출이에요.`)}</small></section>`
     : cp.storyFallback ? `<section class="pz-story plain"><p class="pz-story-e">${esc(name)}의 이야기</p><p>${esc(fixJosa(cp.storyFallback))}</p></section>` : '';
   const soldText = soldLine(t, sold);
+  // 히어로 v2: 제목은 한 글자씩(강조 구절은 카피의 hero.em, 없으면 물음표 줄), 무료 칩은 실제로 결제 없이 보여 주는 것만(준비 중 상품은 빼 둔다)
+  const ht = heroTitle(big, croOf(t).hero?.em || ''), free = t.soon ? '' : heroFree(tj ? ['내 괘 이름', '한 줄 요약', '총운 앞부분'] : [kid ? '아이 사주팔자' : '사주팔자', '오행 분포', '1장 전체']);
   const body = `${testBanner(test)}<div class="pz" style="${tVars(t)}">${seasonStrip(t, cp)}
-<section class="pz-hero" style="--pz-bg:url('${teacherBg(t)}')">
-<p class="pz-ribbon">${esc(ribbon)}</p>
-<h1 class="pz-title">${br(big)}</h1>${cp.subtitle ? `
+<section class="pz-hero hv" data-hero="${esc(personaId(t))}" data-hero-name="${esc(name)}" style="--pz-bg:url('${teacherBg(t)}');${ht.vars}">
+${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
+<h1 class="pz-title" aria-label="${esc(ht.label)}">${ht.html}</h1>${cp.subtitle ? `
 <p class="pz-sub">${esc(cp.subtitle)}</p>` : ''}
-<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024" fetchpriority="high"></div>
+${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024" fetchpriority="high"></div>`)}
 <p class="pz-ai">${esc(name)} · AI로 만든 가상 인물이에요</p>${soldText ? `
 <p class="pz-sold">${esc(soldText)} <small>결제 완료 기준</small></p>` : ''}
 ${p.badges?.length ? `<div class="pz-badges">${p.badges.slice(0, 2).map(b => `<div class="pz-badge"><b>${esc(b.title)}</b><ul>${(b.items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
@@ -74,7 +77,7 @@ ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
 <div class="pz-bar noprint" data-pz-bar${cp.ctaBar && cp.ctaBar.length <= 20 ? ` data-cta-after="${esc(cp.ctaBar)}"` : ''}><div><p><b>${esc(name)} · ${esc(t.product)}</b><span>${won(t.price)}</span></p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
   return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: tj ? `${origin}/og/tojeong.jpg` : `${origin}${teacherPhoto(t).split('?')[0]}`, robots: test ? 'noindex, nofollow' : undefined, keywords: extra?.keywords,
-    inlineHeadExtra: `\n<link rel="preload" as="image" href="${teacherPhoto(t)}" fetchpriority="high">` });
+    inlineHeadExtra: `\n<link rel="preload" as="image" href="${teacherPhoto(t)}" fetchpriority="high">${HERO_HEAD}` });
 }
 
 /* ---------- 입력 뒤 결과 조각 (POST /api/report/preview, poster:1) ---------- */

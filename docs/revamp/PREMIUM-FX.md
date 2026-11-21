@@ -131,6 +131,7 @@ const pageOf = o => page({ inlineHead: head, scripts: [SCRIPT, FX], active: '/t'
 - 오른쪽 위 스피커 버튼 = 효과음 켜기/끄기. 옆 버튼 = 배경음(가야금·대금 느낌 합성음), 효과 줄이기. 설정은 `localStorage` 의 `pinda_fx` 에 저장(`{ s, b, m }`).
 - 효과 줄이기 또는 기기의 "동작 줄이기"에서는 음량을 절반으로 낮추고 타자·장 넘김 소리는 내지 않습니다.
 - 타자 소리는 글자마다가 아니라 네 글자쯤마다 아주 작게 납니다.
+- **선생님 목소리 (2026-11-22 추가, report-fx.js v1.1)**: 리포트 화면(`article.report`)의 첫 대사에 `public/audio/teacher/<인물 id>-open.mp3` 가 있으면 대화창과 함께 재생합니다. 효과음 설정을 따르고(꺼짐·효과 줄이기면 안 남), 첫 터치 뒤에만 납니다. 인물 id 는 첫 대사 사진 주소(`/img/p-640/<id>.webp`)에서 읽고, `article.report` 의 `data-fx-voice="<id>"`(끄려면 `"off"`)로 바꿀 수 있습니다. 설정·자세한 동작은 `HERO-FX.md` 3절(`window.PINDA_VOICE`). 직접 부르기: `PindaFX.voice('gi-open')`.
 
 ## 7. 접근성 · 성능 · 인쇄
 
