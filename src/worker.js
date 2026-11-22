@@ -748,6 +748,11 @@ async function sharePage(req, env, url, id) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // http 로 들어오면 https 로 (모바일에서 '안전하지 않음' 표시 방지). 결제 통보는 그대로 받는다
+    if (url.protocol === 'http:' && !url.pathname.startsWith('/api/pay/feedback')) {
+      url.protocol = 'https:';
+      return new Response(null, { status: 301, headers: { location: url.toString(), 'strict-transport-security': 'max-age=31536000' } });
+    }
     const c = config(env, url);
     c.ctx = ctx;   // 응답 뒤에 이어서 할 일(알림 메일 등)을 waitUntil 로 넘길 때 쓴다
     const store = db(env.DB);
