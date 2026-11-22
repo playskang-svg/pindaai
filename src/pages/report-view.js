@@ -8,7 +8,7 @@ import { ASK_MAX, askQuota } from './report-ask.js';
 import { posterCopy } from './cro.js';   // 잠긴 풀이 옆 한 줄 소개(카피의 tocTeasers)
 import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
-const SCRIPT = '/js/pinda-report.js?v=6', POSTER_JS = '/js/pinda-poster.js?v=2';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=6', POSTER_JS = '/js/pinda-poster.js?v=3';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=2', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -51,7 +51,7 @@ export const REPORT_CSS = `
 .gauge{position:relative;height:18px;border-radius:999px;background:linear-gradient(90deg,#9fb8cf 0 34%,#d9cfb4 34% 47%,#d9a08a 47% 100%);margin:26px 0 6px}
 .gauge i{position:absolute;top:-7px;width:4px;height:32px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}.gauge b{position:absolute;top:-27px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
 .gl{display:grid;grid-template-columns:34% 13% 53%;font-size:11.5px;color:var(--muted);text-align:center}
-.dt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.dt div{flex:none;width:88px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;font-size:11.5px;color:var(--muted)}
+.dt{overscroll-behavior-x:contain;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.dt div{flex:none;width:88px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;font-size:11.5px;color:var(--muted)}
 .dt b{display:block;font:700 21px var(--serif);color:var(--ink)}.dt .cur{border:2px solid var(--c-main);background:var(--c-sub)}.dt em{display:inline-block;font-style:normal;font-size:11px;border-radius:999px;padding:0 7px;margin-top:3px}
 .f-용신{background:#d7ead9;color:#245c36}.f-희신{background:#e6efd8;color:#4a6a25}.f-중립{background:#eee8da;color:#6a5f52}.f-기신{background:#f3dfd6;color:#8a4a34}
 .cal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.cal{grid-template-columns:repeat(3,1fr)}}
@@ -60,7 +60,7 @@ export const REPORT_CSS = `
 .legend{font-size:12px;color:var(--muted);margin:8px 0 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin:0 4px 0 10px}
 .rlist{display:grid;gap:10px}.rlist a{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1.5px solid var(--c-main);border-radius:16px;padding:10px 14px 10px 10px;text-decoration:none;color:var(--ink)}
 .rlist img{width:64px;height:64px;border-radius:50%;object-fit:cover}.rlist b{font:700 16.5px var(--serif)}.rlist small{display:block}.rlist span{font-weight:700;color:var(--c-main)}
-.linkbox{display:grid;grid-template-columns:1fr auto;gap:8px}.linkbox input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:500 13px var(--sans);background:#fff;min-width:0}
+.linkbox{display:grid;grid-template-columns:1fr auto;gap:8px}.linkbox input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px var(--sans);background:#fff;min-width:0}
 .ask{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 16px}.ask h2{margin:0 0 6px;font-size:20px}.ask .left{display:inline-block;background:var(--c-main);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
 .qa{border-top:1px dashed var(--line);padding:14px 0}.qa .q{font-weight:700;margin:0 0 8px}.qa .q i{font-style:normal;color:var(--c-main);margin-right:6px}.qa .a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.qa .a b{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}.qa .a b img{width:28px;height:28px;border-radius:50%}.qa .a p{margin:0 0 10px;line-height:1.75}.qa .a p:last-child{margin:0}
 .ask textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:500 16px/1.6 var(--sans);background:#fff;color:var(--ink);resize:vertical}.ask textarea:focus{outline:2px solid var(--c-main);outline-offset:1px}.ask form.birth{margin-top:6px}

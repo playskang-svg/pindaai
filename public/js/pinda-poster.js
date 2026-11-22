@@ -93,7 +93,7 @@
     var show = function (i, dir, keep) {
       i = Math.max(0, Math.min(last, i));
       pgs.forEach(function (p, k) { p.classList.toggle('is-on', k === i); });
-      pgs[i].style.setProperty('--pgx', (dir < 0 ? -18 : 18) + 'px');
+      pgs[i].style.setProperty('--pgx', (dir < 0 ? -12 : 12) + 'px');   // 화면 옆 여백(16px)보다 짧게: 넘기는 동안 책장이 화면 밖으로 나가지 않는다(17차)
       cur = i; noEl.textContent = pgs[i].dataset.no; ttl.textContent = pgs[i].dataset.title; pos.textContent = (i + 1) + ' / ' + pgs.length; nowEl.textContent = pgs[i].dataset.no + ' · ' + pgs[i].dataset.title;
       prev.disabled = i === 0; next.disabled = i === last; R.classList.toggle('bk-last', i === last);
       try { sessionStorage.setItem(KEY, String(i)); } catch (e) {}

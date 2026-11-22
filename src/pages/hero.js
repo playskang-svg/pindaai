@@ -4,7 +4,7 @@
    · 스크립트가 없거나 '동작 줄이기' 설정이면 모든 글과 사진이 바로 보인다. */
 import { esc } from './layout.js';
 
-export const HERO_V = 2;   // public/js/hero-fx.js 를 고치면 올림
+export const HERO_V = 3;   // public/js/hero-fx.js 를 고치면 올림
 // <head> 에 넣는다: 화면이 그려지기 전에 html.hvx 를 붙이고(아래쪽 요소의 등장 대기 상태), 스크립트가 4초 안에 안 뜨면 다시 떼어 전부 보이게 한다
 export const HERO_HEAD = `\n<script>(function(d){d.classList.add('hvx');setTimeout(function(){if(!window.PindaHero)d.classList.remove('hvx')},4000)})(document.documentElement)</script>\n<script src="/js/hero-fx.js?v=${HERO_V}" defer></script>`;
 

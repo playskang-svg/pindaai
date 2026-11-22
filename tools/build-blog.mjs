@@ -11,6 +11,7 @@ const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'public', 'blog');
 const SITE = 'https://saju.pinda.kr';
 import { BRAND } from '../src/brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
+import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript } from '../src/pages/menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
 /* ---------- 읽기 ---------- */
@@ -290,7 +291,7 @@ footer.site a{color:var(--muted);margin:0 7px}
   background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px #d03d8c59}
 .fab:hover{text-decoration:none;transform:translateY(-2px)}
 @media (max-width:420px){.fab{right:12px;bottom:12px;height:46px;padding:0 17px;font-size:14px}}
-`;
+${GUARD_CSS}${MENU_CSS}${MENU_CSS_BLOG}`;
 
 function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
   // 따로 지정한 썸네일이 없으면 페이지 제목·설명으로 카드형 썸네일을 만듦
@@ -333,7 +334,7 @@ ${ads}
     <a href="/guide">이용안내</a>
     <a href="/about">소개</a>
     <a href="/" class="cta">무료 운세 보기</a>
-  </nav>
+  </nav><!--smn:btn-->${menuButton()}<!--/smn:btn-->
 </div></header>
 <main><div class="wrap">${body}</div></main>
 <footer class="site"><div class="wrap">
@@ -342,6 +343,7 @@ ${ads}
   <p style="margin:10px 0 0;font-size:12.5px">애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p>
 </div></footer>
 <a class="fab" href="/">🔮 무료로 운세 보기</a>
+<!--smn:panel-->${menuPanel(/\/blog(\/|$)/.test(url) ? '/blog/' : /\/guide$/.test(url) ? '/guide' : '')}${menuScript()}<!--/smn:panel-->
 </body></html>`;
 }
 
@@ -708,3 +710,5 @@ ${ctaBlock()}`,
 }
 
 await build();
+// 손으로 고친 정적 페이지(guide·about·privacy·ask)의 햄버거 메뉴·좌우 고정 규칙도 지금 내용으로 맞춘다(17차)
+await import('./apply-menu.mjs');

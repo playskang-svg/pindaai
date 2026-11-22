@@ -1,6 +1,7 @@
 // 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 캐릭터 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
 export const SITE = 'https://saju.pinda.kr';
 import { BRAND, BRAND_EN } from '../brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
+import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
 export const AI_NOTE = '핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
@@ -10,7 +11,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 6;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 7;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -38,10 +39,11 @@ p{margin:0 0 12px}ul{margin:0;padding-left:20px}small{color:var(--muted)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:4px;padding:0 12px}
 .logo{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .logo i{width:20px;height:20px;flex:none;border-radius:50%;background:var(--red);display:inline-block;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 1.5px var(--red)}
-.top nav{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top nav::-webkit-scrollbar{display:none}.top nav a{flex:none;padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
+.top nav{display:flex;gap:2px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top nav::-webkit-scrollbar{display:none}.top nav a{flex:none;padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
 /* 좁은 화면: 로고·글자·간격을 줄여 메뉴 네 개가 한 줄에 들어오게(390px 기준). 그래도 넘치는 폭(380px 미만)은 가로로 밀어 보고, 더 있다는 표시로 오른쪽 끝을 흐리게 */
-@media (max-width:430px){.top .wrap{padding:0 10px;gap:6px}.logo{font-size:16px;gap:5px}.logo i{width:17px;height:17px;box-shadow:inset 0 0 0 2.5px var(--paper),0 0 0 1.5px var(--red)}.top nav{gap:0}.top nav a{padding:7px 6px;font-size:13px;letter-spacing:-.035em}}
-@media (max-width:379px){.top nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.top nav::after{content:"";flex:0 0 22px}}
+/* 768px 이하: 가로 메뉴 대신 로고 + 오른쪽 ☰ 버튼(판은 menu.js). 가로로 미는 메뉴는 쓰지 않는다(17차) */
+@media (max-width:768px){.top nav{display:none}.top .wrap{padding:0 14px}}
+@media (max-width:430px){.logo{font-size:17px;gap:6px}.logo i{width:18px;height:18px;box-shadow:inset 0 0 0 2.5px var(--paper),0 0 0 1.5px var(--red)}}
 .top nav a[aria-current],.top nav a:hover{background:var(--c-sub);color:var(--c-main)}
 main{padding:18px 0 40px}section{margin:0 0 28px}
 .crumb{font-size:13px;color:var(--muted);margin:0 0 12px}.crumb a{color:var(--muted)}
@@ -124,7 +126,7 @@ footer.site{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;
 footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.site p{margin:0 0 8px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2420;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:88vw;text-align:center}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-`;
+${GUARD_CSS}${MENU_CSS}`;
 
 const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그']];
 // 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
@@ -140,7 +142,7 @@ export function sellerText() {
 }
 export function header(active) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
-<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></header>`;
+<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${menuButton()}</div></header>`;
 }
 export function footer() {
   return `<footer class="site"><div class="wrap">
@@ -209,7 +211,8 @@ ${header(active)}
 ${body}
 </div></main>
 ${footer()}
-${scripts === true ? '<script src="/js/pinda-card.js?v=3" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}
+${menuPanel(active)}
+${scripts === true ? '<script src="/js/pinda-card.js?v=3" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${menuScript()}
 </body></html>`;
 }
 

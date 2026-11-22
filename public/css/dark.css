@@ -104,7 +104,7 @@ html.has-bar .acts{bottom:86px}
 .bk-head h2{margin:2px 0 0;font:700 22px/1.3 var(--serif);color:#fff!important}
 .pg{padding:16px 14px;margin:0 0 16px}.pg>.cover:first-child{margin-top:0}
 html.bk-on .pg:not(.is-on){display:none}html.bk-on.bk-all .pg{display:block}html.bk-on:not(.bk-all):not(.bk-last) .bk-after{display:none}
-html.bk-on .pg.is-on{animation:pgin .32s ease}@keyframes pgin{from{opacity:0;transform:translateX(var(--pgx,18px))}to{opacity:1;transform:none}}
+html.bk-on .pg.is-on{animation:pgin .32s ease}@keyframes pgin{from{opacity:0;transform:translateX(var(--pgx,12px))}to{opacity:1;transform:none}}
 html.bk-on body{padding-bottom:74px}
 .bk-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,rgba(13,24,54,.96),#081026);border-top:1px solid #22335c;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .bk-bar>div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px}.bk-bar .now{flex:1;min-width:0;font-size:13px;color:#c9d5ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -403,3 +403,13 @@ ul.tjlock li small{display:block;margin:3px 0 0;font-weight:400;font-size:13px;l
 [data-report-result] .fx-map-pct{display:none}
 .rfx .ck .fx-gate:not(.fx-open) .fx-gate-cap,.rfx #pay .fx-gate:not(.fx-open) .fx-gate-cap{font-size:0}
 .rfx .ck .fx-gate:not(.fx-open) .fx-gate-cap::after,.rfx #pay .fx-gate:not(.fx-open) .fx-gate-cap::after{content:"봉인됨";font-size:12px}
+/* ==========================================================================
+   17차 — 모바일 좌우 고정 + 햄버거 메뉴(판·버튼 모양은 src/pages/menu.js)
+   · 화면 전체의 안전망(html,body overflow-x:clip · touch-action:pan-y)은 layout.js 의 CSS 에 들어 있다(menu.js GUARD_CSS)
+   · 가로 스크롤이 필요한 상자(대운 타임라인·여정 지도·도감 탭·토정 표)는 자기 안에서만 움직이고, 끝에 닿아도 바깥 화면으로 이어지지 않는다
+   · 히어로의 구름·후광·원판·금가루·회전목마는 히어로 구역(overflow:hidden)이 잘라 준다. 손가락·기기 기울기에 따른 좌우 움직임은 hero-fx.js 에서 뺐다
+   · 책장 넘김(pgin)은 12px 만 움직인다. 18px 이던 때는 화면 옆 여백(16px)을 2px 넘어 넘기는 순간마다 문서 폭이 늘었다
+   ========================================================================== */
+.tabs,.dt,.tjwrap,.fx-map-scroll,.rfx .fx-map-scroll,.rfx .dt{overscroll-behavior-x:contain}
+.top .smn-btn{color:#e9eefb}
+main section[id]{scroll-margin-top:66px}   /* 바로가기(#c4 등)로 내려갔을 때 고정된 상단에 제목이 가리지 않게 */

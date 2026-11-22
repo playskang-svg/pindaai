@@ -74,13 +74,15 @@
     return box;
   }
 
-  /* ---------- 패럴랙스: 포인터·기울기(깊이감) + 스크롤(배경이 느리게) ---------- */
+  /* ---------- 패럴랙스: 마우스(깊이감) + 스크롤(배경이 느리게) ----------
+     17차: 터치 화면에서는 손가락 위치나 기기 기울기에 반응하지 않는다. 원판·후광·사진·회전목마가 좌우로 따라 움직여 화면이 흔들려 보였다.
+     터치에서는 스크롤에 따른 세로 움직임만 남는다(가로 이동 값 cx 는 늘 0). 마우스(PC)는 그대로 */
   var canTranslate = !!(W.CSS && CSS.supports && CSS.supports('translate', '1px 2px'));
   function parallax(hero, dust) {
     if (calm() || !canTranslate || !W.requestAnimationFrame) return { on: function () {} };
     var q = function (s) { return hero.querySelector(s); };
     var stage = q('.hv-stage'), bgi = q('.hv-bgi'), st = q('.hv-st'), wa = q('.hv-wh.a'), wb = q('.hv-wh.b'), halo = q('.hv-halo'), por = stage && stage.querySelector('.pz-portrait'), orbit = q('.hv-orbit');
-    var tx = 0, ty = 0, cx = 0, cy = 0, sy = 0, raf = 0, active = true, touching = false, rect = null;
+    var tx = 0, ty = 0, cx = 0, cy = 0, sy = 0, raf = 0, active = true, rect = null;
     function px(v) { return v.toFixed(1) + 'px'; }
     function apply() {
       if (bgi) bgi.style.translate = px(-cx * 8) + ' ' + px(sy * 0.22 - cy * 6);
@@ -103,22 +105,12 @@
       tx = clamp(((e.clientX - rect.left) / rect.width - 0.5) * (stage ? 1.1 : 2), -1, 1); ty = clamp(((e.clientY - rect.top) / rect.height - 0.5) * (stage ? 1.1 : 2), -1, 1);
       if (stage) stage.classList.add('hv-tilt'); kick();
     }
-    function rest() { tx = 0; ty = 0; touching = false; if (stage) stage.classList.remove('hv-tilt'); kick(); }
-    hero.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') touching = true; aim(e); }, { passive: true });
-    hero.addEventListener('pointerdown', function (e) { rect = null; if (e.pointerType !== 'mouse') { touching = true; aim(e); } }, { passive: true });
+    function rest() { tx = 0; ty = 0; if (stage) stage.classList.remove('hv-tilt'); kick(); }
+    hero.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e); }, { passive: true });
+    hero.addEventListener('pointerdown', function () { rect = null; }, { passive: true });
     ['pointerleave', 'pointercancel', 'pointerup'].forEach(function (ev) { hero.addEventListener(ev, function (e) { if (ev !== 'pointerup' || e.pointerType !== 'mouse') rest(); }, { passive: true }); });
     function onScroll() { rect = null; var y = W.pageYOffset || 0, h = hero.offsetHeight + hero.offsetTop; var v = clamp(y, 0, h); if (v !== sy) { sy = v; kick(); } }
     W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', function () { rect = null; }, { passive: true });
-    // 안드로이드: 폰을 기울이면 깊이감(아이폰은 권한 창이 떠서 쓰지 않는다). 기준 각도는 천천히 따라가 손에 든 자세가 가운데가 된다
-    if (W.DeviceOrientationEvent && typeof W.DeviceOrientationEvent.requestPermission !== 'function' && W.matchMedia && W.matchMedia('(pointer:coarse)').matches) {
-      var g0 = null;
-      W.addEventListener('deviceorientation', function (e) {
-        if (e.gamma == null || e.beta == null || !active || touching) return;
-        if (!g0) g0 = { b: e.beta, g: e.gamma };
-        g0.b += (e.beta - g0.b) * 0.02; g0.g += (e.gamma - g0.g) * 0.02;
-        tx = clamp((e.gamma - g0.g) / 14, -1, 1); ty = clamp((e.beta - g0.b) / 14, -1, 1); kick();
-      }, { passive: true });
-    }
     onScroll();
     return { on: function (v) { active = v; if (v) kick(); } };
   }
@@ -200,5 +192,5 @@
   });
   [].forEach.call(D.querySelectorAll('.hv-home + .season-w .season'), reveal);
   if (heroes.length) hints();
-  W.PindaHero = { version: '1.1.0', calm: calm, hasVoice: hasVoice };
+  W.PindaHero = { version: '1.2.0', calm: calm, hasVoice: hasVoice };
 })();

@@ -223,7 +223,7 @@ body.chatting .hero{display:none}body.chatting .msgs{display:flex}body.chatting 
 /* composer */
 .composer{margin:8px 16px 4px;padding:12px 14px;background:var(--surface);border-radius:20px;box-shadow:0 4px 20px #0000001a;border:1px solid var(--border)}
 .profile{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:var(--sunken);font-size:13px;font-weight:500;color:var(--text2)}
-textarea{width:100%;border:0;outline:0;resize:none;background:none;font:inherit;font-size:15px;color:var(--text);min-height:48px;max-height:140px;margin:8px 0}
+textarea{width:100%;border:0;outline:0;resize:none;background:none;font:inherit;font-size:16px;color:var(--text);min-height:48px;max-height:140px;margin:8px 0}
 textarea::placeholder{color:var(--disabled)}
 .row{display:flex;align-items:center;gap:14px}
 .opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text2)}
@@ -279,7 +279,7 @@ body.shared .composer,body.shared .chips{display:none}
 .card b{display:flex;align-items:center;gap:6px;font-size:14px}.card b i{width:10px;height:10px;border-radius:50%}
 .card span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text2)}
-.field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;background:var(--input);color:var(--text)}
+.field input,.field select{height:42px;border-radius:10px;border:1px solid var(--border-strong);padding:0 12px;font:inherit;font-size:16px;background:var(--input);color:var(--text)}
 .field input.birth-text{letter-spacing:.5px}.field input.birth-text.bad{border-color:#e0245e}
 .birth-err{font-size:12px;color:#e0245e;line-height:1.3}.birth-err:empty{display:none}
 .primary{width:100%;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;margin-top:6px}
@@ -378,18 +378,79 @@ body.shared .composer,body.shared .chips{display:none}
 }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4030620718116834" crossorigin="anonymous"></script>
+<!--smn:css--><style>
+html,body{max-width:100%}body{overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+html,body{touch-action:pan-y pinch-zoom}
+
+.smn-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;place-items:center;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.smn-btn span,.smn-btn span::before,.smn-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
+.smn-btn span{position:relative}.smn-btn span::before,.smn-btn span::after{content:"";position:absolute;left:0}.smn-btn span::before{top:-7px}.smn-btn span::after{top:7px}
+.smn-btn:focus-visible,.smn-x:focus-visible,.smn-list a:focus-visible{outline:2px solid #e8cf8f;outline-offset:2px}
+.smn{position:fixed;inset:0;z-index:100;overflow:hidden;visibility:hidden;pointer-events:none;transition:visibility 0s linear .3s}
+.smn.on,.smn:target{visibility:visible;pointer-events:auto;transition-delay:0s}
+.smn-dim{position:absolute;inset:0;background:rgba(3,7,20,.68);opacity:0;transition:opacity .24s ease;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:default}
+.smn.on .smn-dim,.smn:target .smn-dim{opacity:1}
+.smn-panel{position:absolute;top:0;right:0;bottom:0;width:min(86%,340px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) 16px;background:linear-gradient(180deg,#101d44,#0a132e 70%);border-left:1px solid rgba(217,182,106,.4);box-shadow:-20px 0 44px rgba(0,0,0,.5);
+color:#e9eefb;font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;transform:translate3d(103%,0,0);transition:transform .28s cubic-bezier(.22,.8,.24,1);outline:0}
+.smn.on .smn-panel,.smn:target .smn-panel{transform:none}
+.smn-head{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 -6px 4px 0;padding-bottom:6px;border-bottom:1px solid rgba(217,182,106,.28)}
+.smn-head b{display:flex;align-items:center;gap:8px;font:700 18px "Gowun Batang","Nanum Myeongjo","Noto Serif KR",serif;color:#f3e3b5;letter-spacing:-.01em}
+.smn-head b i{width:18px;height:18px;border-radius:50%;background:#b8402d;box-shadow:inset 0 0 0 2.5px #0d1838,0 0 0 1.5px #b8402d}
+.smn-x{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:#e9eefb;font-size:20px;line-height:1;text-decoration:none}
+.smn-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}.smn-list li{margin:0;padding:0}
+.smn-list a,.smn-list a:hover,.smn-head a,.smn-head a:hover,a.smn-btn:hover,a.smn-dim:hover{text-decoration:none}.smn-list a{color:var(--smn-ink,#eef3ff);-webkit-tap-highlight-color:transparent}
+.smn-a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 10px;border-radius:12px;font-weight:700;font-size:16.5px;letter-spacing:-.01em}
+.smn-a::after{content:"";flex:none;width:8px;height:8px;border-top:2px solid var(--smn-gold,#d9b66a);border-right:2px solid var(--smn-gold,#d9b66a);transform:rotate(45deg);opacity:.85;margin-right:4px}
+.smn-a small{display:block;margin-top:1px;font-weight:400;font-size:12.5px;color:var(--smn-sub,#9db0d3)}
+.smn-a em{font-style:normal;font-size:11.5px;font-weight:800;color:#1a1405;background:var(--smn-gold,#d9b66a);border-radius:999px;padding:1px 8px;margin-left:7px;vertical-align:1.5px}
+.smn-a[aria-current],.smn-a:active,.smn-two a:active,.smn-cats a:active{background:var(--smn-on,rgba(217,182,106,.16))}.smn-a[aria-current]{color:var(--smn-gold2,#f3e3b5)}
+.smn-cats{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px 12px 10px}
+.smn-cats a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--smn-line,#2f4273);background:var(--smn-chip,rgba(255,255,255,.05));font-size:13.5px;font-weight:600;color:var(--smn-ink2,#dfe8fb)}
+.smn-list .smn-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 6px 10px 10px;border-top:1px solid var(--smn-line2,rgba(217,182,106,.2));border-bottom:1px solid var(--smn-line2,rgba(217,182,106,.2));margin:2px 0 6px}
+.smn-two a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:4px 8px;border-radius:12px;border:1px solid var(--smn-gold,#d9b66a);background:var(--smn-on,rgba(217,182,106,.1));color:var(--smn-gold2,#f3e3b5);font-weight:700;font-size:14.5px;text-align:center;line-height:1.3}
+html.smn-lock,html.smn-lock body{overflow:hidden!important}
+@media (max-width:768px){.smn-btn{display:inline-grid}}
+@media (min-width:769px){.smn{display:none}}
+@media (prefers-reduced-motion:reduce){.smn,.smn-dim,.smn-panel{transition:none}}
+@media print{.smn,.smn-btn{display:none!important}}
+
+#menuBtn{width:44px;height:44px;margin-right:-6px;flex:none}
+.drawer .smn-head{display:none}.drawer nav{display:block}.drawer .smn-list{margin:4px 0}
+@media (max-width:480px){header .pill.blog{display:none}}
+@media (max-width:1023px){
+.scrim{background:rgba(3,7,20,.68);touch-action:none}
+.drawer{left:auto;right:0;width:min(86%,340px);transform:translate3d(103%,0,0);transition:transform .28s cubic-bezier(.22,.8,.24,1);gap:4px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) 16px;background:linear-gradient(180deg,#101d44,#0a132e 70%);border-left:1px solid rgba(217,182,106,.4);box-shadow:-20px 0 44px rgba(0,0,0,.5);color:#e9eefb;
+--text:#eef3ff;--text2:#dfe8fb;--muted:#9db0d3;--disabled:#7f92bb;--sunken:rgba(255,255,255,.08);--surface:#0f1c42;--border:#2f4273;--border-strong:#3a4f86;--brand:#d9b66a;--brand-emph:#f3e3b5;--brand-soft:rgba(217,182,106,.16);--input:rgba(255,255,255,.06)}
+.drawer.on{transform:none}
+.drawer .smn-head{display:flex;flex:none}.drawer>h3{display:none}
+.drawer .it,.drawer a.it{flex:none;display:flex;align-items:center;min-height:46px;padding:8px 10px;font-weight:600}
+.drawer .hist{color:#d9b66a;margin-top:10px}
+#hist{flex:none;overflow:visible}#account{flex:none}
+}
+@media (min-width:600px) and (max-width:1023px){.drawer{width:340px}}
+@media (min-width:1024px){
+.drawer{overflow-y:auto;--smn-ink:var(--text);--smn-ink2:var(--text2);--smn-sub:var(--muted);--smn-line:var(--border-strong);--smn-line2:var(--border);--smn-chip:var(--sunken);--smn-gold:var(--brand);--smn-gold2:var(--brand-emph);--smn-on:var(--brand-soft)}
+.drawer .smn-cats,.drawer .smn-a small{display:none}
+.drawer .smn-a{min-height:42px;padding:6px 12px;font-size:15px;font-weight:600}.drawer .smn-two{padding:6px 0 8px}.drawer .smn-two a{min-height:40px;font-size:13.5px}
+#hist{min-height:72px}
+}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style><!--/smn:css-->
 </head>
 <body>
 <div class="app" id="app">
   <header>
     <div class="l">
-      <button class="icon" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <h1><a href="/" class="homeLink" aria-label="핀다AI 메인으로"><span class="brand">핀다AI</span></a></h1>
     </div>
     <div class="r">
       <a class="pill blog" href="/blog/">📖 블로그</a>
       <button class="pill coupon" id="couponBtn0">🎟️ <span>무료</span>쿠폰</button>
       <button class="icon" id="shareBtn" aria-label="이 대화 공유하기"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
+      <button class="icon" id="menuBtn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
   </header>
 
@@ -429,16 +490,14 @@ body.shared .composer,body.shared .chips{display:none}
 
 
   <div class="scrim" id="scrim"></div>
-  <aside class="drawer" id="drawer">
+  <aside class="drawer" id="drawer" aria-label="메뉴">
+    <div class="smn-head"><b><i></i>핀다AI</b><button type="button" class="smn-x" id="drawerX" aria-label="메뉴 닫기"><span aria-hidden="true">✕</span></button></div>
     <h3><span class="brand">핀다AI</span></h3>
     <button class="it" id="newChat">＋ 새 대화</button>
     <button class="it" data-open="profile">👤 내 프로필</button>
     <a class="it appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 안드로이드 앱 다운로드</a>
     <a class="it" href="/">🎴 내 일주 캐릭터 카드</a>
-    <a class="it" href="/ilju">📚 일주 도감</a>
-    <a class="it" href="/gunghap">💌 궁합 초대</a>
-    <a class="it" href="/blog/">📖 블로그</a>
-    <a class="it" href="/guide">💡 이용안내</a>
+    <!--smn:list--><nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li class="smn-two"><a href="/t/y2027">2027 신년 리포트</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/"><span>블로그</span></a></li><li><a class="smn-a" href="/ask" aria-current="page"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav><!--/smn:list-->
     <div class="hist">최근 대화</div>
     <div id="hist"></div>
     <div id="account"></div>
@@ -1090,5 +1149,21 @@ $('#qSave').onclick=()=>{
 syncProfile();renderHist();applyAuth();loadMe();
 {const m=location.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/);if(m)openShared(m[1])}
 </script>
+<!--smn:ask--><script>(function(){var D=document,W=window,dr=D.getElementById('drawer'),btn=D.getElementById('menuBtn'),scrim=D.getElementById('scrim'),x=D.getElementById('drawerX');if(!dr||!btn||!scrim)return;
+var wide=W.matchMedia?W.matchMedia('(min-width:1024px)'):{matches:false},open=false,pushed=false,last=null,viaPop=false,go=null;
+function shut(){if(dr.classList.contains('on'))scrim.click()}
+function items(){return [].slice.call(dr.querySelectorAll('a[href],button:not([disabled])')).filter(function(e){return e.getClientRects().length>0})}
+function sync(){var on=dr.classList.contains('on')&&!wide.matches;if(on===open)return;open=on;btn.setAttribute('aria-expanded',on?'true':'false');btn.setAttribute('aria-label',on?'메뉴 닫기':'메뉴 열기');
+if(on){last=D.activeElement;dr.scrollTop=0;try{history.pushState({smn:1},'');pushed=true}catch(e){pushed=false}setTimeout(function(){if(x&&open)x.focus()},40)}
+else{var st=null;try{st=W.history.state}catch(e){}var need=pushed&&!viaPop&&st&&st.smn===1,to=go;pushed=false;go=null;
+if(need){var done=false,fin=function(){if(done)return;done=true;W.removeEventListener('popstate',fin);if(to)W.location.href=to};W.addEventListener('popstate',fin);try{history.back()}catch(e){fin()}setTimeout(fin,400)}else if(to)W.location.href=to;
+if(!to&&!D.querySelector('.sheet.on,.modal.on')&&last&&last.focus)last.focus()}}
+new MutationObserver(sync).observe(dr,{attributes:true,attributeFilter:['class']});
+if(x)x.addEventListener('click',shut);
+dr.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('.smn-list a[href]'):null;if(!a||!open||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();go=(a.pathname===W.location.pathname&&!a.hash)?null:a.href;shut();sync()});
+D.addEventListener('keydown',function(e){if(!open)return;if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();shut();sync();return}if(e.key!=='Tab')return;var f=items();if(!f.length)return;var a=f[0],z=f[f.length-1],c=D.activeElement;
+if(!dr.contains(c)){e.preventDefault();a.focus()}else if(e.shiftKey&&c===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&c===z){e.preventDefault();a.focus()}});
+W.addEventListener('popstate',function(){if(open){viaPop=true;shut();sync();viaPop=false}},true);
+if(wide.addEventListener)wide.addEventListener('change',sync);})();</script><!--/smn:ask-->
 </body>
 </html>
