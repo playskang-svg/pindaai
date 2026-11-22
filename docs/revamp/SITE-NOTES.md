@@ -445,3 +445,67 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - 옮길지 판단: 결제 문구(없으면 부제)의 "N장"이 심화 장을 뺀 수와 같을 때만 옛 차례로 본다. **카피 담당이 나중에 새 번호로 고쳐 쓰면 결제 문구의 장 수도 지금 장 수로 적어야 하고, 그러면 코드는 옮기지 않는다**(한 인물 안에서 옛 번호와 새 번호를 섞어 쓰면 안 됨).
 - 심화 장이 없는 인물(평생·신년·은하 등)과 토정비결은 그대로. personas.json 의 "15장"(평생 사주 기준)은 실제와 같아 손대지 않았다. `product.desc` 의 "(12장)" 등 괄호 안 숫자는 화면에 나오지 않는다(`cleanDesc`).
 - 확인(`test-v13`): 21명 모두 결제 문구·부제의 장 수 = 실제 장 수, 시즌 문구가 가리키는 장 제목이 2027 장, 질문 카드 번호가 실제 장 안.
+
+
+---
+
+## 14차: 검색 최적화(네이버·구글) + 모바일 상단 메뉴
+
+### 한 번에 돌리는 순서
+1. 글을 고친다: 검색용 제목·설명·본문은 `content/seo/teachers.json`.
+2. `node src/ilju/sync-data.mjs` — 기존 동기화에 더해 `seo.gen.js`(검색용 글)를 만들고, 맨 끝에 `tools/build-seo.mjs` 를 새 프로세스로 돌려 `seo-feed.gen.js`(변경일·RSS 목록)와 `content/seo/lastmod.json`(본문 지문·날짜), 정적 홈 사본을 만든다.
+3. 이름·큰 제목·사진이 바뀌었으면 `node tools/make-teacher-og.mjs --force` 후 `src/pages/seo.js` 의 `OG_T_V` 를 올린다.
+4. 블로그 글을 고쳤으면 `node tools/build-blog.mjs`(아래 "생성기 주의" 참고).
+
+### 모바일 상단 메뉴 (`layout.js` CSS)
+- 430px 이하: 로고 16px, 메뉴 글자 13px·좌우 6px → 390px·375px 에서 네 메뉴가 한 줄에 다 보인다(390px 기준 마지막 메뉴 오른쪽 380px).
+- 380px 미만(360px 등): 가로로 밀어 보기 + 오른쪽 22px 흐림(`mask-image`). 끝에 22px 빈칸을 둬서 끝까지 밀면 마지막 메뉴가 흐림 밖에 다 보인다.
+
+### h1 (`hero.js` `heroTitle`, `public/js/hero-fx.js` `splitTitle`, `dark.css`)
+- 서버 HTML: `<h1 class="pz-title" data-hv-title>버는 만큼<br><em>왜 안 모일까요?</em></h1>` — 평문. 글자 조각(span)·aria-label 은 서버가 만들지 않는다.
+- 실행 시점: `hero-fx.js` 가 글자마다 `.hv-c` 로 감싸고 `aria-label` + 안쪽 `aria-hidden` 을 붙인다(붓글씨 연출은 그대로). 늦게 뜨거나 '동작 줄이기'면 평문 유지.
+- 스크립트가 없으면 `html.hvx` 가 붙지 않아 평문 제목이 바로 보인다. 스크립트가 있을 때만 쪼개기를 기다리며 잠깐 숨기고, 1.2초 안에 안 오면 평문이 나타난다.
+- 전 페이지 h1 은 1개. `public/ask.html` 은 로그인 화면 머리의 두 번째 h1 을 `div.h1` 으로 바꿨다.
+- 판 번호: `HERO_V = 2`, `DARK_V = 5`.
+
+### 제목·설명 (`content/seo/teachers.json` → `seo.js`)
+- 선생님 상세: `핵심 키워드 | 한 줄 훅 - 사이트 이름`(예: "재물운 사주 보는 법 | 버는 만큼 왜 안 모일까요? - 핀다AI"). 설명은 80~150자, 페이지마다 다르게 직접 썼다.
+- 홈·목록·묶음 제목도 같은 파일(`home`·`list`·`allinone`). 도감 상세는 소개 글이 짧으면 한 줄을 덧붙여 80자를 넘긴다. 토정 연도 페이지 설명 보강.
+- 색인 대상 323쪽(서버 247 + 정적 76) 모두 제목 25~48자·설명 80~150자·중복 없음. 예외 1건: 블로그 글 `gunghap-contact-style` 제목 51자(글 제목 그대로라 손대지 않음).
+- canonical 절대 주소, `<html lang="ko">`, `meta robots index, follow…` 는 전 페이지. `?test`·`/report/*`·`/g/*` 는 noindex.
+
+### 검색용 본문 (`seoSection`, `.pz-seo`)
+- 선생님 상세 23쪽(/t/<id> 22 + /tojeong, 오늘의 운세 포함) 하단, 자주 묻는 질문 아래·결제 안내 위. 접지 않고 기본 노출. 소제목(h2) + 3문단, 644~694자.
+- 내용: 그 주제를 사주에서 무엇으로 보는지(개념) → 이 리포트가 어떻게 풀어 주는지(실제 장 구성) → 무엇을 하지 않는지·무료 범위. 결과 단정·가짜 경력·수치 없음.
+- 다른 선생님 이름은 `{{t:인물id}}`, 자기 이름은 `{{name}}` 으로 적어 이름이 바뀌어도 따라간다. 조사는 `은(는)`·`이(가)` 로 적으면 받침에 맞춘다.
+- 점검(`seo-text-check.mjs`): 600~900자, 3문단, 페이지끼리 같은 문장 없음, 기존 카피(cro·인물 소개·FAQ 답)와 같은 문장 없음, 글투(연결어미 뒤 쉼표·같은 종결 4연속·"A가 아니라 B" 반복·긴 문장 없음).
+
+### 공유 그림 (`tools/make-teacher-og.mjs`)
+- `public/og/t/<주소 id>.jpg` 25장(선생님 23명: 유료 21 + 토정대사 + 오늘의 운세, 목록 `index`, 묶음 `allinone`) + `public/og/home.jpg`, 모두 1200×630 JPG(장당 약 80~110KB). 짙은 남색, 왼쪽 주제·큰 제목·이름·사이트 이름, 오른쪽 실사 사진, "사진은 AI로 만든 가상 인물이에요" 표기.
+- `og:image:width/height`, `twitter:card summary_large_image` 는 `page()` 가 전 페이지에 넣는다. 토정 하위 페이지(연도·띠·괘)는 기존 `/og/tojeong.jpg`.
+
+### 구조화 데이터 (`seo.js`)
+- /t/<id>·/tojeong: `WebPage` + `BreadcrumbList` + `Organization` + `Service`(이름·`offers.price`·KRW) + `FAQPage`. FAQ 는 화면에 그린 글 그대로만 넣고, 화면에 FAQ 가 없는 오늘의 운세에는 넣지 않는다. `Product`·평점·후기는 없다.
+- 홈: `Organization`(name·url·logo `/icons/icon-512.png`·sameAs 인스타그램) 추가. `WebSite` 에 SearchAction 없음.
+- /t: `CollectionPage` + `ItemList` 23명. /t/allinone: `Service`(묶음 가격).
+
+### 사이트맵·RSS·robots (`routes.js`, `tools/build-seo.mjs`)
+- `<lastmod>` 는 본문이 실제로 바뀐 날. `build-seo.mjs` 가 색인 대상 페이지를 그려 `<main>` 글자의 지문을 뜨고, 지난번과 다를 때만 날짜를 오늘로 바꾼다. 틀·`<head>` 만 바뀐 것은 변경으로 치지 않는다. 처음 등록할 때는 그 글 파일의 마지막 커밋 날짜에서 시작한다.
+- 그림 사이트맵 태그: 선생님 사진·도감 그림 83개. 정적 `sitemap.xml` 의 고정 페이지 날짜도 Worker 가 실제 변경일로 바꿔 내보낸다.
+- `/rss.xml`: 최근 갱신순 50개. 후보는 홈·목록·선생님 23·묶음·토정(연도·띠)·도감 60·궁합(103쪽) + 블로그 글(정적 `/blog/rss.xml` 을 읽어 합침). 지금은 11월에 바뀐 페이지가 50개를 넘어 블로그 글(최근 10월 26일)은 들어가지 않는다. 새 글이 올라오면 맨 위에 온다.
+- `robots.txt`: `User-agent: Yeti / Allow: /` 추가(파일과 `build-blog.mjs` 둘 다).
+
+### 정적 페이지
+- 블로그 글 62편·목록·카테고리 8쪽: `meta robots` 추가, 관련 글 카드 그림 alt 를 글 제목으로. 글 본문은 그대로.
+- 카테고리 제목·설명 보강, `/blog/` 설명 보강, 약관 제목·설명, 개인정보처리방침 제목·설명·robots·공유 정보, 이용안내·소개 제목·설명, `/ask` 설명.
+
+### 생성기 주의 (`tools/build-blog.mjs`)
+- 운영 중인 `public/guide.html`·`about.html` 은 손으로 고친 판이고 생성기 안의 글은 옛 판이다. 그대로 돌리면 두 페이지 내용이 되돌아간다. 그래서 기본 실행은 두 파일을 덮어쓰지 않게 했다(`--fixed-pages` 를 줄 때만 씀).
+
+### 그 밖에 고친 것
+- 상세 화면의 자주 묻는 질문이 남색 바탕에 어두운 글자로 나와 거의 안 보였다(`main details` 가 종이용 색을 받는데 종이 상자 밖에 있었음). `.pz>section>details` 를 남색 카드 + 밝은 글자로.
+
+### 알아 둘 것
+- 로컬 확인: `http → https` 301 때문에 `wrangler dev` 는 `--upstream-protocol https` 를 붙여야 한다(안 붙이면 로컬에서 301 이 되풀이된다).
+- `.gitignore` 의 `data/` 가 `src/report/data/joohu.json` 까지 가려 저장소에 없다. 새로 받은 저장소·GitHub Actions 에서는 빌드가 안 된다(엔진 담당 확인 필요).
+- 궁합 리포트 목차에 같은 제목 "함께 쓰는 처방"이 15·16장에 두 번 나온다(글 담당 확인 필요).

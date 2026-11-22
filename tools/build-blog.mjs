@@ -303,6 +303,7 @@ function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 ${keywords.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">` : ''}
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="${url.includes('/blog/') && !url.endsWith('/blog/') ? 'article' : 'website'}">
@@ -388,7 +389,7 @@ async function build() {
   for (const p of posts) p.thumb = await artFile(`${p.slug}-cover`, p.slug + '#cover' + p.title, cat(p.category).hue, 1200, 675);
 
   const cardOf = (p) => `<a class="card" href="/blog/${p.slug}">
-    <img src="${p.thumb}" alt="" width="1200" height="675" loading="lazy" decoding="async">
+    <img src="${p.thumb}" alt="${esc(p.title)}" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">${cat(p.category).emoji} ${esc(p.category)}</span>
     <h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></a>`;
 
@@ -444,7 +445,7 @@ async function build() {
   };
   await fs.writeFile(path.join(OUT, 'index.html'), layout({
     title: `블로그 - 사주·타로·꿈해몽·궁합 | ${BRAND}`,
-    desc: '사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 사례로 깊이 있게 풀어냅니다. 어디서도 보기 힘든 운세 고급 해설을 무료로 읽어보세요.',
+    desc: '사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 사례로 깊이 있게 풀어냅니다. 어디서도 보기 힘든 운세 고급 해설을 무료로 읽어보세요. 주제별 글 모음에서 궁금한 글을 바로 찾을 수 있어요.',
     url: `${SITE}/blog/`, jsonld: [listJsonLd],
     body: `<div class="hero"><h1>운세를 제대로 읽는 법</h1>
       <p>사주·타로·점성술·꿈해몽·궁합을 이론과 유래, 실제 상담 사례로 깊이 있게 풀어냅니다.</p></div>
@@ -457,8 +458,9 @@ async function build() {
   for (const c of usedCats) {
     const list = posts.filter((p) => p.category === c);
     await fs.writeFile(path.join(OUT, 'category', `${cat(c).slug}.html`), layout({
-      title: `${c} 글 모음 (${list.length}편) | ${BRAND} 블로그`,
-      desc: `${cat(c).desc || c + ' 관련 글 모음'} ${BRAND} 블로그의 ${c} 카테고리 글 ${list.length}편을 모았습니다.`,
+      title: `${c} 글 모음 ${list.length}편: 읽기 쉬운 ${c} 해설 | ${BRAND} 블로그`,
+      // 검색 설명 80~150자: 카테고리 소개 + 편수 + 최근 글 제목(카테고리마다 다른 글이 되게)
+      desc: ((s) => (s.length > 150 ? s.slice(0, 149).replace(/\s+\S*$/, '') + '…' : s))(`${cat(c).desc || c + ' 관련 글 모음'} ${BRAND} 블로그의 ${c} 카테고리 글 ${list.length}편을 모았습니다. 최근 글: ${list.slice(0, 2).map((p) => p.title).join(' · ')}`),
       url: `${SITE}/blog/category/${cat(c).slug}`,
       body: `<div class="hero"><h1>${cat(c).emoji} ${esc(c)}</h1><p>${esc(cat(c).desc)}</p></div>
         ${catNav(c)}<div class="cards">${list.map(cardOf).join('')}</div>${ctaBlock()}`,
@@ -466,21 +468,24 @@ async function build() {
   }
 
   // 사이트맵 · RSS · robots
+  // <lastmod> 는 실제로 바뀐 날: 고정 페이지는 tools/build-seo.mjs 가 본문 지문으로 추적한 날짜(src/pages/seo-feed.gen.js), 블로그 목록·카테고리는 가장 최근 글의 날짜
+  let seoDay = {}; try { seoDay = (await import('../src/pages/seo-feed.gen.js')).default.lastmod || {}; } catch {}
+  const newest = (list) => list.map((p) => p.date).sort().pop();
   const urls = [
-    { loc: `${SITE}/`, pri: '1.0', freq: 'daily' },
-    { loc: `${SITE}/blog/`, pri: '0.9', freq: 'daily' },
-    { loc: `${SITE}/guide`, pri: '0.6', freq: 'monthly' },
-    { loc: `${SITE}/about`, pri: '0.6', freq: 'monthly' },
-    { loc: `${SITE}/terms`, pri: '0.3', freq: 'yearly' },
-    { loc: `${SITE}/privacy`, pri: '0.3', freq: 'yearly' },
-    ...usedCats.map((c) => ({ loc: `${SITE}/blog/category/${cat(c).slug}`, pri: '0.7', freq: 'weekly' })),
+    { loc: `${SITE}/`, pri: '1.0', freq: 'daily', last: seoDay['/'] },
+    { loc: `${SITE}/blog/`, pri: '0.9', freq: 'daily', last: newest(posts) },
+    { loc: `${SITE}/guide`, pri: '0.6', freq: 'monthly', last: seoDay['/guide'] },
+    { loc: `${SITE}/about`, pri: '0.6', freq: 'monthly', last: seoDay['/about'] },
+    { loc: `${SITE}/terms`, pri: '0.3', freq: 'yearly', last: seoDay['/terms'] },
+    { loc: `${SITE}/privacy`, pri: '0.3', freq: 'yearly', last: seoDay['/privacy'] },
+    ...usedCats.map((c) => ({ loc: `${SITE}/blog/category/${cat(c).slug}`, pri: '0.7', freq: 'weekly', last: newest(posts.filter((p) => p.category === c)) })),
     ...posts.map((p) => ({ loc: `${SITE}/blog/${p.slug}`, pri: '0.8', freq: 'monthly', last: p.date })),
   ];
   await fs.writeFile(path.join(ROOT, 'public', 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
       urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.last || today}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}\n</urlset>\n`);
   await fs.writeFile(path.join(ROOT, 'public', 'robots.txt'),
-    `User-agent: *\nAllow: /\n\n# AI 검색 크롤러 허용\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+    `User-agent: *\nAllow: /\n\n# 네이버 검색 로봇(Yeti) 명시 허용\nUser-agent: Yeti\nAllow: /\n\n# AI 검색 크롤러 허용\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const rssDate = (d) => new Date(d + 'T09:00:00+09:00').toUTCString();
   await fs.writeFile(path.join(OUT, 'rss.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>
@@ -492,7 +497,10 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
 </channel></rss>\n`);
 
   // 고정 페이지 (이용안내·소개·약관)
-  const pub = (name, html) => fs.writeFile(path.join(ROOT, 'public', name), html);
+  // 이용안내(guide.html)·소개(about.html)는 public 에 있는 파일이 기준이다(서비스 개편 때 손으로 고친 판. 아래 글은 옛 판이라 그대로 쓰면 내용이 되돌아간다).
+  // 그래서 기본 실행에서는 두 파일을 덮어쓰지 않는다. 아래 글을 지금 내용으로 맞춘 뒤에만 --fixed-pages 를 붙여 실행한다
+  const KEEP_HAND_EDITED = !process.argv.includes('--fixed-pages');
+  const pub = async (name, html) => { const f = path.join(ROOT, 'public', name); if (KEEP_HAND_EDITED && /^(guide|about)\.html$/.test(name) && await fs.access(f).then(() => true, () => false)) return; await fs.writeFile(f, html); };
   const topPosts = (n) => `<div class="cards">${posts.slice(0, n).map(cardOf).join('')}</div>`;
 
   await pub('guide.html', layout({
@@ -604,8 +612,8 @@ ${ctaBlock()}`,
   }));
 
   await pub('terms.html', layout({
-    title: `이용약관 | ${BRAND}`,
-    desc: BRAND + ' 서비스 이용약관입니다. 서비스 이용 조건, 리포트·질문권의 결제와 환불, 이용자와 회사의 권리·의무를 안내합니다.',
+    title: `이용약관: 결제·환불·서비스 이용 조건 | ${BRAND}`,
+    desc: BRAND + ' 서비스 이용약관입니다. 서비스 이용 조건, 리포트·질문권의 결제와 환불, 이용자와 회사의 권리·의무를 안내합니다. 유료 리포트의 청약철회 기준도 여기에서 확인할 수 있어요.',
     url: `${SITE}/terms`,
     body: `<h1>이용약관</h1>
 <p class="lede">시행일: 2026년 10월 24일</p>

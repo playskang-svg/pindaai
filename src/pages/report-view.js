@@ -5,6 +5,7 @@ import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js'
 import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
+import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
 const SCRIPT = '/js/pinda-report.js?v=6', POSTER_JS = '/js/pinda-poster.js?v=2';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
@@ -188,7 +189,7 @@ import { croOf, categoryIntro, soldLine, seasonBanner, endCopy, recCard, quoteLa
 import { NEW_TEACHERS as NEW_T, needsPartnerProduct as needsB, ADDON as ADD_ON } from './teachers.js';
 export function renderTeacherList({ origin = SITE, test, sold = null } = {}) {
   const cats = byCategory(), n = cats.reduce((k, [, l]) => k + l.length, 0);
-  const title = 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | ' + BRAND, description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 1장 전체를 무료로 미리 볼 수 있어요.';
+  const title = seoTitle('list', { n }) || 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | ' + BRAND, description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 1장 전체를 무료로 미리 볼 수 있어요.';
   const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(String(croOf(t).hero?.title || t.persona?.title || t.line || t.topic).replace(/\s*\n\s*/g, ' '))}</small>${soldLine(t, sold) ? `<u>${esc(soldLine(t, sold))}</u>` : ''}<i>${t.free ? '무료' : t.soon ? '준비 중' : won(t.price)}</i></span></a>`;
   const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
 <section class="hero"><p class="eyebrow">AI 사주 선생님 ${n}명</p><h1>어떤 고민으로 오셨나요?</h1>
@@ -199,7 +200,8 @@ ${cats.map(([c, list], i) => `<section id="c${i + 1}"><h2>${esc(c)}</h2>${catego
 <section class="panel"><h2>${esc(PACKAGE.name)}</h2><p>계룡산 백운도인의 평생 사주, 칠갑산 청파도사의 2027 신년, 속리산 은월보살의 궁합 리포트를 한 번에 받는 묶음이에요. ${won(PACKAGE.price)} (세 가지를 따로 구매하면 합계 ${won(PACKAGE.listSum)})</p>
 <a class="btn ghost" href="/t/${PACKAGE.id}">올인원 패키지 보기</a></section>
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">선생님들은 모두 AI로 만든 가상 인물이고 사진도 AI로 만든 이미지예요. 실제 사람이 아닙니다. ${DISCLAIMER}</p></section>`;
-  return pageOf({ title, description, path: '/t', origin, body, ads: false, robots: test ? 'noindex, nofollow' : undefined });
+  return pageOf({ title, description, path: '/t', origin, body, ads: false, robots: test ? 'noindex, nofollow' : undefined, ogImage: ogT(origin, 'index'),
+    ld: listLd({ origin, title, description, image: ogT(origin, 'index'), items: cats.flatMap(([, list]) => list).map(t => ({ name: `${teacherName(t)} · ${t.product}`, path: t === TOJEONG ? '/tojeong' : `/t/${t.id}` })) }) });
 }
 
 /* ---------- /t/<id> : 선생님 상세 (그림 → 소개 → 이런 분께 → 목차 → 샘플 1장 → 입력 → 미리보기·결제 → 환불·고지 → 다른 선생님) ---------- */
@@ -234,7 +236,9 @@ export function renderPackagePage({ origin = SITE, test, testKey = '' }) {
 <section><h2>함께 받는 리포트</h2><div class="tgrid">${ts.map(teacherCard).join('')}</div></section>
 <section class="panel" id="start"><h2>내 사주로 무료 미리보기</h2><p>내 정보와 궁합 상대의 생년월일을 넣으면 세 리포트의 미리보기를 한 번에 보여 드려요.</p>${reportForm({ plan: PACKAGE.id, partner: true, testKey })}</section>
 <section class="panel"><p>${AI_TEACHER}</p>${refundNotice()}${sellerInfo()}</section>`;
-  return pageOf({ title: `${PACKAGE.name}: 평생 사주 + 2027 신년 + 궁합 | ${BRAND}`, description: `평생 사주, 2027 신년, 궁합 리포트를 한 번에. ${won(PACKAGE.price)} (따로 구매하면 합계 ${won(PACKAGE.listSum)})`, path: `/t/${PACKAGE.id}`, origin, body, robots: test ? 'noindex, nofollow' : undefined });
+  const title = seoTitle('allinone') || `${PACKAGE.name}: 평생 사주 + 2027 신년 + 궁합 | ${BRAND}`, path = `/t/${PACKAGE.id}`, og = ogT(origin, PACKAGE.id);
+  const description = `평생 사주·2027 신년운세·궁합 리포트를 한 번에 받는 ${PACKAGE.name}예요. 묶음 ${won(PACKAGE.price)}, 따로 구매하면 합계 ${won(PACKAGE.listSum)}이에요. 내 정보와 상대 생년월일을 넣으면 세 리포트의 미리보기를 무료로 볼 수 있어요.`;
+  return pageOf({ title, description, path, origin, body, robots: test ? 'noindex, nofollow' : undefined, ogImage: og, ld: packageLd({ origin, path, title, description, image: og, name: PACKAGE.name, price: PACKAGE.price }) });
 }
 export function renderAddonPage({ origin = SITE, parent, parentPlan, test, testKey = '' }) {
   const body = `${testBanner(test)}<section class="hero"><p class="eyebrow">${esc(ADDON.name)} · ${won(ADDON.price)}</p><h1>가족·연인 한 사람 추가</h1>
@@ -260,9 +264,11 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <p class="eyebrow">${esc(croOf(t).hero?.ribbon || '무료 · AI 사주 선생님')}</p><h1>${croOf(t).hero?.title ? esc(croOf(t).hero.title).replace(/\n/g, '<br>') : `${esc(name)}의 오늘의 운세`}</h1><p class="lead">${esc(croOf(t).hero?.subtitle || t.line)}</p></section>
 <section class="panel" id="start"><h2>${user ? '오늘의 운세 보기' : '로그인하고 무료로 보기'}</h2>${user ? form : login}</section>
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
+${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
-  return pageOf({ title: `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | ${BRAND}`, description: `${t.line} 로그인하면 무료로 볼 수 있어요.`, path: '/t/today', origin, palette: st.palette, body,
-    scripts: ['/js/pinda-card.js?v=3', SCRIPT, POSTER_JS, FX], ogImage: `${origin}/img/stem/${st.id}.webp` });
+  const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
+  return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body,
+    scripts: ['/js/pinda-card.js?v=3', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
 // banners: 그 사람 계산값이 조건에 맞는 유료 리포트 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
 const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');

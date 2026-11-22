@@ -10,7 +10,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 4;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 5;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -38,7 +38,10 @@ p{margin:0 0 12px}ul{margin:0;padding-left:20px}small{color:var(--muted)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:4px;padding:0 12px}
 .logo{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .logo i{width:20px;height:20px;flex:none;border-radius:50%;background:var(--red);display:inline-block;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 1.5px var(--red)}
-.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.top nav a{padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
+.top nav{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top nav::-webkit-scrollbar{display:none}.top nav a{flex:none;padding:7px 8px;font-size:14px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-radius:999px;white-space:nowrap}
+/* 좁은 화면: 로고·글자·간격을 줄여 메뉴 네 개가 한 줄에 들어오게(390px 기준). 그래도 넘치는 폭(380px 미만)은 가로로 밀어 보고, 더 있다는 표시로 오른쪽 끝을 흐리게 */
+@media (max-width:430px){.top .wrap{padding:0 10px;gap:6px}.logo{font-size:16px;gap:5px}.logo i{width:17px;height:17px;box-shadow:inset 0 0 0 2.5px var(--paper),0 0 0 1.5px var(--red)}.top nav{gap:0}.top nav a{padding:7px 6px;font-size:13px;letter-spacing:-.035em}}
+@media (max-width:379px){.top nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.top nav::after{content:"";flex:0 0 22px}}
 .top nav a[aria-current],.top nav a:hover{background:var(--c-sub);color:var(--c-main)}
 main{padding:18px 0 40px}section{margin:0 0 28px}
 .crumb{font-size:13px;color:var(--muted);margin:0 0 12px}.crumb a{color:var(--muted)}
@@ -180,6 +183,7 @@ ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}
 <link rel="canonical" href="${esc(url)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23b8402d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fffaf0' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="${BRAND} 새 글" href="/rss.xml">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <meta property="og:type" content="${ogType}">
 <meta property="og:locale" content="ko_KR">

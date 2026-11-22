@@ -2,7 +2,7 @@
 //   화면: /  /ilju  /ilju/<id>  /gunghap  /g/<token>  (/welcome 은 옮겨 간 채팅 화면 /ask 로)
 //   API : POST /api/ilju/card  /api/gunghap/invite  /api/gunghap/match   (생년월일은 계산에만 쓰고 저장·기록하지 않음)
 //   기타: /img/ilju/<id>.webp(그림 없으면 팔레트 SVG)  /img/thumb/(ilju|stem)/<id>.webp(작은 그림, 없으면 원본)
-//         /og/ilju/<id>.png(그림 합성 카드)  /sitemap.xml(도감 주소 추가)  /blog/<글>(하단 도감 링크)
+//         /og/ilju/<id>.png(그림 합성 카드)  /sitemap.xml(도감 주소 추가·실제 변경일)  /rss.xml(최근 갱신순 50개)  /blog/<글>(하단 도감 링크)
 import { BRAND } from '../brand.js';
 import { characters, findCharacter, meta } from '../ilju/data.js';
 import { readBirth, chemistry, makeInvite, readInvite, cleanNick } from '../ilju/calc.js';
@@ -15,7 +15,8 @@ import { myCardHtml, cardData, publicChar } from './card.js';
 import { page, esc, setSite } from './layout.js';
 import { handleReport } from './report-routes.js';
 import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
-import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName } from './teachers.js';
+import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName, personaId } from './teachers.js';
+import { lastmodOf, lastmodMap, feedItems } from './seo.js';   // 실제 변경일·RSS 목록(tools/build-seo.mjs 가 만든다)
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const html = (body, status = 200, cache = 'public, max-age=300') => new Response(body, { status, headers: { ...HTML, 'cache-control': cache } });
@@ -66,13 +67,37 @@ ${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px"
 </aside>`;
 }
 
-/* ---------- 사이트맵: 정적 sitemap.xml(블로그 빌드가 만듦)에 도감 주소를 덧붙임 ---------- */
+/* ---------- 사이트맵: 정적 sitemap.xml(블로그 빌드가 만듦)에 선생님·토정비결·도감 주소를 덧붙임 ----------
+   <lastmod> 는 그 페이지 본문이 실제로 바뀐 날(tools/build-seo.mjs 가 본문 지문으로 추적). 선생님·도감 페이지에는 대표 그림을 그림 사이트맵 태그로 함께 적는다 */
 export function sitemapExtra(origin) {
   const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
-  const u = (p, freq, pri) => `<url><loc>${origin}${p}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`;
-  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8')), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
-    ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7')),   // 토정비결: 괘 상세는 글이 있는 괘만
-    ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8'))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
+  const u = (p, freq, pri, img = '') => `<url><loc>${origin}${p}</loc><lastmod>${lastmodOf(p) || day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority>${img ? `<image:image><image:loc>${origin}${img}</image:loc></image:image>` : ''}</url>`;
+  const photo = t => (t.persona || t.self ? `/img/p/${personaId(t)}.webp` : '');
+  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8', photo(t))), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+    ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7', x === '/tojeong' ? '/img/p/tojeong.webp' : '')),   // 토정비결: 괘 상세는 글이 있는 괘만
+    ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8', `/img/ilju/${c.id}.webp`))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
+}
+/** 정적 사이트맵 + 덧붙임. 정적 쪽 고정 페이지(/·/guide 등)에 적힌 빌드 날짜는 실제 변경일로 바꾸고, 그림 사이트맵 이름공간을 단다 */
+export function sitemapXml(xml, origin) {
+  const known = lastmodMap();
+  let out = xml.replace(/<url><loc>([^<]+)<\/loc><lastmod>[^<]*<\/lastmod>/g, (m, loc) => { const p = loc.replace(/^https?:\/\/[^/]+/, '') || '/'; return known[p] ? `<url><loc>${loc}</loc><lastmod>${known[p]}</lastmod>` : m; });
+  if (!out.includes('xmlns:image=')) out = out.replace('<urlset ', '<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ');
+  return out.replace('</urlset>', sitemapExtra(origin) + '</urlset>');
+}
+
+/* ---------- RSS(/rss.xml): 최근 갱신순 50개. 선생님·토정비결(연도·띠)·도감·홈 + 블로그 글(정적 /blog/rss.xml 에서 읽음) ----------
+   네이버 서치어드바이저에 RSS 로 제출해 새 문서·바뀐 문서를 알린다. 날짜는 사이트맵과 같은 실제 변경일 */
+const xesc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const rssDate = d => new Date(d + 'T09:00:00+09:00').toUTCString();
+export function siteRss(origin, blogXml = '', max = 50) {
+  const own = feedItems().map(x => ({ d: x.d, xml: `<item><title>${xesc(x.title)}</title><link>${origin}${x.p}</link>\n<guid isPermaLink="true">${origin}${x.p}</guid><pubDate>${rssDate(x.d)}</pubDate>\n<description>${xesc(x.desc)}</description></item>` }));
+  const blog = [...String(blogXml).matchAll(/<item>[\s\S]*?<\/item>/g)].map(m => { const t = Date.parse((m[0].match(/<pubDate>([^<]*)<\/pubDate>/) || [])[1] || ''); return Number.isFinite(t) ? { d: new Date(t + 9 * 3600e3).toISOString().slice(0, 10), xml: m[0] } : null; }).filter(Boolean);
+  const items = [...own, ...blog].map((x, i) => ({ ...x, i })).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i)).slice(0, max);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${xesc(BRAND)} 새 글</title><link>${origin}/</link><atom:link href="${origin}/rss.xml" rel="self" type="application/rss+xml"/>
+<description>AI 사주 선생님, 2027 토정비결, 60갑자 일주 도감, 블로그의 새 글과 바뀐 글</description><language>ko</language>${items[0] ? `<lastBuildDate>${rssDate(items[0].d)}</lastBuildDate>` : ''}
+${items.map(x => x.xml).join('\n')}
+</channel></rss>\n`;
 }
 
 // 정적 그림 파일이 있으면 그 응답을, 없으면(SPA 대체 화면이 오면) null
@@ -219,7 +244,12 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     const r = await env.ASSETS.fetch(req);
     const xml = await r.text();
     if (!r.ok || !xml.includes('</urlset>')) return new Response(xml, r);
-    return new Response(xml.replace('</urlset>', sitemapExtra(origin) + '</urlset>'), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    return new Response(sitemapXml(xml, origin), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  }
+  if (p === '/rss.xml') {
+    let blog = '';
+    try { const r = env.ASSETS && await env.ASSETS.fetch(new Request(new URL('/blog/rss.xml', url))); if (r && r.ok && /xml/.test(r.headers.get('content-type') || '')) blog = await r.text(); } catch {}
+    return new Response(siteRss(origin, blog), { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
   }
   const bl = p.match(/^\/blog\/([a-z0-9-]+)\/?$/);
   if (bl && bl[1] !== 'index' && env.ASSETS && typeof HTMLRewriter !== 'undefined') {

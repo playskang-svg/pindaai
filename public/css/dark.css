@@ -230,6 +230,8 @@ html.dk .rfx .fx-hud{transform:scale(.8);transform-origin:top right}
 }
 @keyframes hv-sweep{0%{background-position:100% 0}34%,100%{background-position:0 0}}
 /* ----- 큰 제목: 한 글자씩 붓으로 쓰이듯 + 핵심 구절 금색 ----- */
+/* 서버 HTML 의 제목은 평문. html.hvx(스크립트 있음)일 때만 hero-fx.js 가 글자를 감쌀 때까지 잠깐 숨기고, 1.2초 안에 안 오면 평문 그대로 나타난다 */
+html.hvx .hv [data-hv-title]:not(.hv-split):not(.hv-plain){animation:hv-fade .45s ease 1.2s both}
 .hv-w{display:inline-block;white-space:nowrap}
 .hv-c{display:inline-block;animation:hv-brush .52s cubic-bezier(.3,.7,.2,1) calc(.35s + var(--i)*var(--hv-st,55ms)) both}
 @keyframes hv-brush{0%{opacity:0;clip-path:inset(-.3em 100% -.3em -.2em);transform:translate3d(-.16em,.08em,0) rotate(-7deg) scale(1.16)}40%{opacity:1}100%{clip-path:inset(-.7em -.7em -.7em -.7em)}}
@@ -367,3 +369,17 @@ html.fx-calm .hv *,html.fx-calm .hv *::before,html.fx-calm .hv *::after,html.fx-
 html.fx-calm.hvx .hv .pz-badges,html.fx-calm.hvx .hv .pz-lead,html.fx-calm.hvx .hv-home+.season-w .season{opacity:1!important}
 html.fx-calm .hv-dust,html.fx-calm .hv-tap,html.fx-calm .hv-scroll{display:none!important}
 @media print{.hv-sky,.hv-wh,.hv-halo,.hv-cl,.hv-voice,.hv-rings,.hv-tap,.hv-scroll,.hv-orbit{display:none!important}.hv *{animation:none!important}}
+/* ==========================================================================
+   14차 — 검색용 본문(인물 상세 하단, 기본 노출): 화면 맨 아래에 차분하게
+   ========================================================================== */
+.pz-seo{margin:30px 0 6px;padding:20px 4px 2px;border-top:1px solid #22335c}
+.pz-seo h2{margin:0 0 12px;font-size:18px;letter-spacing:-.02em;color:#d8c48f}
+.pz-seo p{margin:0 0 12px;font-size:15px;line-height:1.85;color:#aebcda;word-break:keep-all}
+@media print{.pz-seo{display:none}}
+/* 상세 화면의 자주 묻는 질문: 종이 상자 밖(남색 바탕)에 놓여 글자가 어둡게 묻히던 것을 남색 카드 + 밝은 글자로 */
+.pz>section>details{--ink:#e9eefb;--muted:#9db0d3;--line:#2a3b66;margin:0 0 8px;padding:0 14px;border:1px solid #2a3b66;border-radius:14px;background:rgba(22,37,74,.78);color:#e9eefb}
+.pz>section>details>summary{display:flex;justify-content:space-between;gap:10px;padding:13px 0;font-weight:700;color:#f6e7bd;cursor:pointer;list-style:none}
+.pz>section>details>summary::-webkit-details-marker{display:none}
+.pz>section>details>summary::after{content:"＋";flex:none;color:var(--gold)}
+.pz>section>details[open]>summary::after{content:"－"}
+.pz>section>details>p{margin:0;padding:0 0 13px;font-size:15px;line-height:1.75;color:#cfd9ee}

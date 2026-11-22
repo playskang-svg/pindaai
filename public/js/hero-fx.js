@@ -1,6 +1,8 @@
 /* 핀다AI 히어로 v2 동작 (포스터형 상세 /t/<id>·/tojeong 과 홈의 첫 화면). 의존성 없음.
    모양: public/css/dark.css 끝의 'hero v2' 묶음 · 마크업: src/pages/hero.js · 설명: docs/revamp/HERO-FX.md
-   진입 연출(밤하늘·구름 걷힘·사진 떠오름·제목 붓글씨·무료 칩)은 CSS 만으로 돈다. 이 파일은 그 위에 얹는 것만 맡는다:
+   진입 연출(밤하늘·구름 걷힘·사진 떠오름·무료 칩)은 CSS 만으로 돈다. 이 파일은 그 위에 얹는 것만 맡는다:
+   · 제목 붓글씨: 서버 HTML 의 <h1 data-hv-title> 은 평문이다(검색 로봇·스크립트 없는 환경용). 여기서 글자마다 <span class="hv-c"> 로 감싸 한 글자씩 나오게 하고,
+     화면낭독기가 한 문장으로 읽도록 aria-label 을 붙인다. 이 파일이 늦게 뜨면(첫 화면이 그려지고 1초 뒤) 쪼개지 않고 평문 그대로 둔다
    · 금가루·반짝이는 별(작은 점 몇십 개, transform·opacity 만)
    · 사진 패럴랙스: 마우스·손가락·(안드로이드) 기울기에 따라 원판·후광·사진이 서로 다른 깊이로 움직이고, 스크롤하면 배경이 사진보다 느리게 흐른다
    · 화면에 들어올 때 등장(월계관 배지·맡겨 보세요·홈 신년 배너), 화면 밖이면 애니메이션 멈춤
@@ -23,6 +25,36 @@
   /* ---------- 화면에 들어올 때 등장 ---------- */
   var seen = IO ? new IO(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('hv-in'); seen.unobserve(e.target); } }); }, { rootMargin: '0px 0px -9% 0px', threshold: 0.12 }) : null;
   function reveal(el) { if (!el) return; if (!seen || calm()) el.classList.add('hv-in'); else seen.observe(el); }
+
+  /* ---------- 제목: 평문 h1 을 글자마다 감싸 붓글씨 연출로 ---------- */
+  function fcp() { try { var e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? e.startTime : 0; } catch (x) { return 0; } }
+  function splitTitle(hero) {
+    var h = hero.querySelector('[data-hv-title]');
+    if (!h || h.classList.contains('hv-split') || h.classList.contains('hv-plain')) return;
+    var painted = fcp(), late = painted && W.performance ? performance.now() - painted : 0;
+    if (calm() || late > 1000) { h.classList.add('hv-plain'); return; }   // 동작 줄이기이거나 이미 평문 제목이 보인 뒤면 그대로 둔다(다시 사라졌다 나오지 않게)
+    var n = 0, label = [], box = mk('span');
+    box.setAttribute('aria-hidden', 'true');
+    function word(w) {
+      var s = mk('span', 'hv-w'), cs = w.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || [];
+      cs.forEach(function (c) { var e = mk('span', 'hv-c'); e.style.setProperty('--i', n++); e.textContent = c; s.appendChild(e); });
+      return s;
+    }
+    function walk(src, dst) {
+      [].slice.call(src.childNodes).forEach(function (nd) {
+        if (nd.nodeType === 3) { label.push(nd.nodeValue); nd.nodeValue.split(/(\s+)/).forEach(function (x) { if (x) dst.appendChild(x.trim() ? word(x) : D.createTextNode(' ')); }); }
+        else if (nd.nodeType === 1) { if (nd.tagName === 'BR') { label.push(' '); dst.appendChild(D.createElement('br')); } else { var c = nd.cloneNode(false); walk(nd, c); dst.appendChild(c); } }
+      });
+    }
+    walk(h, box);
+    if (!n) { h.classList.add('hv-plain'); return; }
+    h.setAttribute('aria-label', label.join('').replace(/\s+/g, ' ').trim());
+    h.textContent = ''; h.appendChild(box); h.classList.add('hv-split');
+    if (late > 60) {   // 늦게 쪼갰으면 그만큼 부제·칩의 등장도 늦춘다(제목이 다 쓰인 뒤에 나오게)
+      var te = parseFloat(getComputedStyle(hero).getPropertyValue('--hv-te')) || 1.4;
+      hero.style.setProperty('--hv-te', (te + late / 1000).toFixed(2) + 's');
+    }
+  }
 
   /* ---------- 금가루 + 반짝이는 별 ---------- */
   function particles(hero) {
@@ -160,6 +192,7 @@
 
   /* ---------- 시작 ---------- */
   heroes.forEach(function (hero) {
+    splitTitle(hero);
     var dust = particles(hero), plx = parallax(hero, dust);
     reveal(hero.querySelector('.pz-badges')); reveal(hero.querySelector('.pz-lead'));
     if (IO) new IO(function (es) { var on = es[0].isIntersecting; hero.classList.toggle('hv-off', !on); plx.on(on); }, { rootMargin: '80px 0px 80px 0px' }).observe(hero);
@@ -167,5 +200,5 @@
   });
   [].forEach.call(D.querySelectorAll('.hv-home + .season-w .season'), reveal);
   if (heroes.length) hints();
-  W.PindaHero = { version: '1.0.0', calm: calm, hasVoice: hasVoice };
+  W.PindaHero = { version: '1.1.0', calm: calm, hasVoice: hasVoice };
 })();

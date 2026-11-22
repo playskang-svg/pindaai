@@ -5,3 +5,6 @@ tools/cloudflared.exe
 data/*.log
 .wrangler/
 android-signing/
+
+!src/report/data/
+!src/report/data/**

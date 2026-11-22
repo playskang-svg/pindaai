@@ -37,7 +37,7 @@
 <section class="pz-hero hv" data-hero="gi" data-hero-name="모악산 금곡보살" style="--pz-bg:url(...);--hv-st:58ms;--hv-te:1.24s">
   <div class="hv-sky" aria-hidden="true"><i class="hv-bgi"></i><i class="hv-st"></i></div>      <!-- heroSky() -->
   <p class="pz-ribbon">…</p>
-  <h1 class="pz-title" aria-label="버는 만큼 왜 안 모일까요?"><span aria-hidden="true">…글자마다 .hv-c…<em>…</em></span></h1>   <!-- heroTitle() -->
+  <h1 class="pz-title" data-hv-title>버는 만큼<br><em>왜 안 모일까요?</em></h1>   <!-- heroTitle(): 서버 HTML 은 평문(14차, 검색 로봇용). hero-fx.js 가 실행될 때 글자마다 .hv-c 로 감싸고 aria-label 을 붙인다 -->
   <p class="pz-sub">…</p>
   <div class="hv-free"><p>지금 무료로 확인할 수 있어요</p><ul><li>사주팔자</li>…</ul></div>      <!-- heroFree() -->
   <div class="hv-stage"><i class="hv-wh a"></i><i class="hv-wh b"></i><i class="hv-halo"></i>
@@ -93,7 +93,7 @@
 - 합성 전용(transform·opacity)이 아닌 것: 사진 흐림 풀림(1.4초, 한 번), 제목 글자 드러남(clip-path, 글자당 0.5초), 금박 빛 지나감(작은 영역의 background-position). 스크롤·포인터 패럴랙스는 값이 바뀔 때만 requestAnimationFrame 으로 돈다.
 - 별은 한 겹(정지), 반짝이는 별과 금가루는 작은 점 23개(모바일)·38개(PC).
 - 홈 회전목마는 선생님 640 사진 10장을 첫 화면에서 받는다(아래 "선생님 고르기" 카드와 같은 파일).
-- 제목은 글자마다 `<span>` 이지만 `<h1 aria-label="…">` + 안쪽 `aria-hidden` 이라 화면낭독기는 한 문장으로 읽는다. 장식 요소는 모두 `aria-hidden`. 회전목마의 사진은 실제 링크이고 `aria-label`(주제 · 선생님 이름)이 있다. 마우스를 올리거나 포커스가 가면 회전이 멈춘다.
+- 제목은 서버 HTML 에서는 평문 `<h1 data-hv-title>` 이다(14차: 네이버 Yeti 처럼 스크립트를 돌리지 않는 로봇이 제목을 그대로 읽게). `hero-fx.js` 의 `splitTitle()` 이 실행될 때 글자마다 `<span class="hv-c">` 로 감싸고 `<h1 aria-label="…">` + 안쪽 `aria-hidden` 을 붙여 화면낭독기는 한 문장으로 읽는다. 스크립트가 없으면 평문이 바로 보이고, 스크립트가 있으면(`html.hvx`) 쪼개기를 기다리느라 잠깐 숨기되 1.2초 안에 안 오면 평문이 그대로 나타난다. 스크립트가 첫 화면이 그려진 뒤 1초 넘게 늦거나 '동작 줄이기'면 쪼개지 않는다(`.hv-plain`). 장식 요소는 모두 `aria-hidden`. 회전목마의 사진은 실제 링크이고 `aria-label`(주제 · 선생님 이름)이 있다. 마우스를 올리거나 포커스가 가면 회전이 멈춘다.
 - 큰 사진이 0.75초 뒤에 떠오르므로 LCP 는 그만큼 늦게 잡힌다(약 1~2초대).
 
 ## 6. 확인 방법

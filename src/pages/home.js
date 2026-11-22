@@ -5,7 +5,8 @@ import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
 import { charCard } from './ilju.js';
 import { TEACHERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, teacherName, teacherPhotoS, won } from './teachers.js';
 import { HERO_HEAD, heroSky, heroTitle, heroOrbit } from './hero.js';   // 히어로 v2: 진입 연출·선생님 회전목마(docs/revamp/HERO-FX.md)
-import { croOf, seasonBanner, categoryIntro, homeHero } from './cro.js';   // 결제 전환 카피(docs/revamp/CRO.md): 없으면 기존 문구
+import { croOf, seasonBanner, categoryIntro, homeHero } from './cro.js';
+import { seoTitle, orgLd, ogHome } from './seo.js';   // 검색용 제목·조직 정보(Organization)·공유 그림   // 결제 전환 카피(docs/revamp/CRO.md): 없으면 기존 문구
 
 export const HOME_FAQ = [
   ['AI 사주 선생님은 누구인가요?', '주제마다 다른 가상 캐릭터예요. 실제 인물이 아니고 상담 경력이나 이력도 없습니다. 리포트는 만세력으로 계산한 내 사주에 맞춰 미리 써 둔 글을 엮어 만들고, 장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요.'],
@@ -18,7 +19,7 @@ export const HOME_FAQ = [
 
 export function renderHome(opts = {}) {
   const origin = opts.origin || SITE;
-  const title = BRAND + ' - AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 신년운세';
+  const title = seoTitle('home') || BRAND + ' - AI 사주 선생님: 연애·재회·궁합·재물·직업·평생·2027 신년운세';   // 핵심 키워드를 앞에(content/seo/teachers.json)
   const description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 이름과 생년월일만 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요. 내 일주 캐릭터 카드, 60갑자 일주 도감, 궁합 초대도 무료입니다.';
   const featured = stems.map(st => characters.find(c => c.si === st.index && !c.provisional) || characters.find(c => c.si === st.index));
   // 카드 한 줄: 그 인물이 겨냥하는 간절함을 읽는 사람 말로 옮긴 큰 제목(카피의 hero.title). 카피가 없으면 기존 주제
@@ -28,7 +29,7 @@ export function renderHome(opts = {}) {
   const ht = heroTitle(hh.title || '어떤 고민으로 오셨나요? 선생님을 골라 보세요');
   const orbit = heroOrbit([...TEACHERS, TOJEONG].map(t => ({ href: t === TOJEONG ? '/tojeong' : '/t/' + t.id, img: teacherPhotoS(t), name: teacherName(t), cat: t.cat })));
   const body = `<section class="hero hv hv-home" data-hero style="${ht.vars}">${heroSky()}<p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
-<h1 aria-label="${esc(ht.label)}">${ht.html}</h1>
+<h1 data-hv-title>${ht.html}</h1>
 ${orbit}
 <p class="lead">${esc(hh.subtitle || '주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.')}</p>${hh.primary ? `
 <p class="hero-cta"><a class="btn" href="/t/lifetime#start">${esc(hh.primary)}</a>${hh.secondary ? `<a class="btn ghost" href="/t">${esc(hh.secondary)}</a>` : ''}</p>` : ''}${hh.trustLine ? `
@@ -64,10 +65,11 @@ ${birthForm({ auto: true, idp: 'h' })}</section>
 ${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>
 <p class="note">${DISCLAIMER} ${AI_NOTE}</p>`;
   const ld = [{ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR' },
+    orgLd(origin),   // Organization: 이름·주소·로고·인스타그램
+    { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR', publisher: { '@id': origin + '/#organization' } },
     { '@type': 'WebApplication', name: BRAND + ' 사주팔자·일주 캐릭터 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
     { '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }];
-  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true, inlineHead: HERO_HEAD,
+  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true, inlineHead: HERO_HEAD, ogImage: ogHome(origin),
     keywords: [BRAND, 'AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세', '일주 캐릭터', '무료 사주팔자'] });
 }

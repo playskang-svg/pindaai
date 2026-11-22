@@ -80,8 +80,10 @@ export function renderIljuDetail(c, opts = {}) {
   const toc = [];
   const prose = doc.body ? renderMd(doc.body, { toc }) : '';
   const title = `${c.ko}일주(${c.ganji}) 성격·연애·궁합 | ${c.name} - 핀다 일주 도감`;
-  const description = doc.intro.length > 40 ? cut(doc.intro, 155)
-    : cut(`${c.ko}일주(${c.ganji})는 ${c.nickname}. 강점은 ${c.strengths.slice(0, 2).join(', ')}. 잘 맞는 일주와 살필 점, 내 일주 캐릭터 확인까지 한 번에 보세요.`, 155);
+  const desc0 = doc.intro.length > 40 ? cut(doc.intro, 150)
+    : cut(`${c.ko}일주(${c.ganji})는 ${c.nickname}. 강점은 ${c.strengths.slice(0, 2).join(', ')}. 잘 맞는 일주와 살필 점, 내 일주 캐릭터 확인까지 한 번에 보세요.`, 150);
+  // 검색 설명은 80~150자: 소개 글이 짧은 일주는 무엇을 볼 수 있는지 한 줄을 덧붙인다
+  const description = [...desc0].length >= 80 ? desc0 : cut(`${desc0} ${c.ko}일주(${c.ganji})의 성격과 연애, 잘 맞는 일주까지 도감에서 한 번에 보세요.`, 150);
   const ogImage = `${origin}/og/ilju/${c.id}.jpg?v=${OG_VERSION}`;   // 그림 합성 카드(정적 파일). 파일이 없으면 Worker 가 글자 카드를 대신 내보냄
   const art = artSrc(c, opts);
   const says = [...(st.voice.samples || [])].slice(0, 3);

@@ -11,6 +11,7 @@ import { HERO_HEAD, heroSky, heroTitle, heroFree, heroStage } from './hero.js'; 
 import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, charChips } from './report-view.js';
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
 import { askQuota } from './report-ask.js';
+import { seoOf, seoSection, teacherLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림(docs/revamp/SITE-NOTES.md 14차)
 
 // 태어난 시간: 시진으로 고른다. 값은 그 시진 한가운데 시각(엔진에는 HH:MM 으로 넘어감). 밤 11시 30분 이후는 따로 둔다
 const SIJIN = [['00:30', '子시 · 자시 (00:00~01:29)'], ['02:30', '丑시 · 축시 (01:30~03:29)'], ['04:30', '寅시 · 인시 (03:30~05:29)'], ['06:30', '卯시 · 묘시 (05:30~07:29)'], ['08:30', '辰시 · 진시 (07:30~09:29)'], ['10:30', '巳시 · 사시 (09:30~11:29)'],
@@ -38,7 +39,9 @@ export function renderPosterPage({ origin = SITE, t, test = false, testKey = '',
   const cp = posterCopy(t, { voice: personaVoice(t.id), chapters: info });
   const big = cp.title || p.title || t.product, ribbon = cp.ribbon || p.ribbon || `${name}${josa(name, '이', '가').slice(name.length)} 풀어 주는`;
   const toc = info ? info.map(c => ({ title: c.title, chars: c.chars, teaser: cp.teaserOf(c.src) })) : cp.tocFallback.length ? cp.tocFallback : (p.toc || []).map(x => ({ title: x.title })), faq = p.faq || [];
-  const title = extra?.title || `${one(big)} | ${name}의 ${t.product} - ${BRAND}`, description = extra?.description || one(fixJosa(cp.subtitle || p.concept || t.line)).slice(0, 150);
+  // 검색용 제목(핵심 키워드를 앞에, 40자 안팎)과 설명(80~150자)은 content/seo/teachers.json 에서. 없으면 기존 방식(큰 제목 | 이름의 상품)
+  const seo = seoOf(t), faqShown = faq.map(f => ({ q: f.q, a: fixJosa(f.a) }));   // 화면에 그리는 FAQ 그대로를 구조화 데이터에도 쓴다
+  const title = extra?.title || seo?.title || `${one(big)} | ${name}의 ${t.product} - ${BRAND}`, description = extra?.description || seo?.desc || one(fixJosa(cp.subtitle || p.concept || t.line)).slice(0, 150);
   const go = tj ? '내 2027 괘 뽑아 보기' : kid ? '무료로 아이 사주 보기' : '무료로 내 사주 보기';   // 첫 행동은 늘 무료 보기
   const lab = (x, top = false) => `<p class="pz-lab" style="color:var(--gold2);margin:${top ? '6px 0 0;padding-top:12px;border-top:1px dashed #33477a' : '0'}">${x}</p>`;
   const form = t.soon ? `<p class="hint" style="font-size:15px;color:#c9d5ee">이 리포트는 지금 글을 쓰고 있어요. 준비되면 이 자리에서 바로 볼 수 있어요.</p>`
@@ -55,7 +58,7 @@ ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:
   const body = `${testBanner(test)}<div class="pz" style="${tVars(t)}">${seasonStrip(t, cp)}
 <section class="pz-hero hv" data-hero="${esc(personaId(t))}" data-hero-name="${esc(name)}" style="--pz-bg:url('${teacherBg(t)}');${ht.vars}">
 ${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
-<h1 class="pz-title" aria-label="${esc(ht.label)}">${ht.html}</h1>${cp.subtitle ? `
+<h1 class="pz-title" data-hv-title>${ht.html}</h1>${cp.subtitle ? `
 <p class="pz-sub">${esc(cp.subtitle)}</p>` : ''}
 ${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024" fetchpriority="high"></div>`)}
 <p class="pz-ai">${esc(name)} · AI로 만든 가상 인물이에요</p>${soldText ? `
@@ -69,14 +72,16 @@ ${story}
 ${cp.curious.length ? `<section><h2 class="pz-h">이런 게 궁금하지 않으세요?</h2><ul class="pz-q">${cp.curious.map(q => `<li>${esc(q.q)}${q.ch ? `<small>${q.ch}장에서 풀어 드려요</small>` : ''}</li>`).join('')}</ul></section>` : ''}
 ${toc.length ? `<section><h2 class="pz-h">${esc(name)}의 ${esc(t.product)} 목차<small>${real ? `모두 ${toc.length}장 · ` : ''}${tj ? '괘 이름과 총운 앞부분' : '1장 전체'}은 무료로 볼 수 있어요</small></h2><ol class="pz-toc">${toc.map((c, i) => `<li><span>${esc(c.title)}${c.teaser ? `<em>${esc(c.teaser)}</em>` : ''}</span><small>${i === 0 ? '무료' : '🔒'}${c.chars ? ` · 약 ${(Math.round(c.chars / 100) * 100).toLocaleString('ko-KR')}자` : ''}</small></li>`).join('')}</ol>${real ? '<p class="hint" style="margin:8px 4px 0;color:#8ea1c6">분량은 예시 사주 기준이에요. 사주에 따라 조금 달라져요.</p>' : ''}${cp.seasonal && beforeIpchun() ? `<p class="pz-season">🗓 ${esc(cp.seasonal)}</p>` : ''}</section>` : ''}
 <section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 리포트${real ? ` ${toc.length}장` : ''}</b>책처럼 한 장씩 넘겨 봐요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>링크로 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
-${faq.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(fixJosa(f.a))}</p></details>`).join('')}</section>` : ''}
+${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqShown.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
+${seoSection(t)}
 ${extra?.html || ''}
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}
 <p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님(가상 인물)이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 가상 인물이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
 <div class="pz-bar noprint" data-pz-bar${cp.ctaBar && cp.ctaBar.length <= 20 ? ` data-cta-after="${esc(cp.ctaBar)}"` : ''}><div><p><b>${esc(name)} · ${esc(t.product)}</b><span>${won(t.price)}</span></p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
-  return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: tj ? `${origin}/og/tojeong.jpg` : `${origin}${teacherPhoto(t).split('?')[0]}`, robots: test ? 'noindex, nofollow' : undefined, keywords: extra?.keywords,
+  return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: ogT(origin, t.id), robots: test ? 'noindex, nofollow' : undefined, keywords: extra?.keywords,
+    ld: teacherLd({ origin, t, path, title, description, faq: faqShown, image: ogT(origin, t.id), crumbs: tj ? [['홈', '/'], ['토정비결', '/tojeong']] : null }),
     inlineHeadExtra: `\n<link rel="preload" as="image" href="${teacherPhoto(t)}" fetchpriority="high">${HERO_HEAD}` });
 }
 

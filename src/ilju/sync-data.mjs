@@ -146,6 +146,18 @@ if (warn.length) console.log('[ilju] 확인 필요:\n - ' + warn.join('\n - '));
 }
 }
 
+// 검색용 제목·설명·본문(content/seo/teachers.json) → src/pages/seo.gen.js. 변경일·RSS 목록(seo-feed.gen.js)은 맨 끝에서 tools/build-seo.mjs 가 만든다
+{
+  let seo = {};
+  try { const j = JSON.parse((await fs.readFile(path.join(ROOT, 'content', 'seo', 'teachers.json'), 'utf8')).replace(/^\uFEFF/, '')); delete j._note; seo = j; }
+  catch (e) { console.log('[seo] content/seo/teachers.json 을 읽지 못함(검색용 본문 없이 진행): ' + e.message); }
+  const sj = JSON.stringify(seo);
+  await fs.writeFile(path.join(ROOT, 'src', 'pages', 'seo.gen.js'), '// 자동 생성 파일입니다. content/seo/teachers.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${Object.keys(seo.pages || {}).length}, json: ${JSON.stringify(sj)} };\n`);
+  const feed = path.join(ROOT, 'src', 'pages', 'seo-feed.gen.js');
+  try { await fs.access(feed); } catch { await fs.writeFile(feed, '// 자동 생성 파일입니다(tools/build-seo.mjs).\nexport default { day: "", lastmod: {}, feed: [] };\n'); }
+  console.log(`[seo] 검색용 본문 ${Object.keys(seo.pages || {}).length}쪽 → src/pages/seo.gen.js (${(sj.length / 1024).toFixed(0)}KB)`);
+}
+
 // 새 홈 화면을 정적 파일로도 떨굼 (not_found_handling 대체 화면용. 실제 "/" 는 Worker 가 그때그때 그려 줌)
 if (!process.argv.includes('--no-home')) {
   try {
@@ -182,4 +194,12 @@ if (!process.argv.includes('--no-home')) {
   const out = JSON.stringify({ personas, common: cc || {} });
   await fs.writeFile(path.join(ROOT, 'src', 'pages', 'cro.gen.js'), '// 자동 생성 파일입니다. content/personas/cro.json · cro-common.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${Object.keys(personas).length}, json: ${JSON.stringify(out)} };\n`);
   console.log(`[cro] 인물 카피 ${Object.keys(personas).length}명, 공통 카피 ${cc ? '있음' : '없음(기본 문구)'} → src/pages/cro.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
+}
+
+// 맨 끝: 방금 만든 자료로 색인 대상 페이지를 실제로 그려 보고 변경일(lastmod)·RSS 목록·정적 홈 사본을 만든다.
+// 위에서 이미 불러온 모듈은 옛 자료를 쥐고 있으므로 새 프로세스에서 돌린다
+if (!process.argv.includes('--no-seo')) {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['--no-warnings', path.join(ROOT, 'tools', 'build-seo.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  process.stdout.write(r.stdout || ''); if (r.status !== 0) console.log('[seo] 변경일·RSS 목록을 만들지 못함: ' + String(r.stderr || '').split('\n').slice(0, 3).join(' '));
 }

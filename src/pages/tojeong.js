@@ -138,7 +138,7 @@ export function renderTojeongYear({ origin = SITE, year, test = false, testKey =
 <div class="tjwrap" style="max-height:420px"><table class="tjt"><tr><th>태어난 해(음력)</th><th>띠</th><th>${year}년 세는 나이</th><th>상괘</th></tr>${rows.join('')}</table></div></section>
 <section><h2>년도별 토정비결</h2>${yearNav(year)}</section><section><h2>${TJ_YEAR}년 띠별 토정비결</h2>${ttiNav()}</section>
 <p class="note">${NOTE}</p>`;
-  return pageOf({ title: `${year}년 토정비결: ${yi.ko}년 내 괘 무료로 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 토정비결. 생년월일로 내 괘와 총운 앞부분을 무료로 보고, 태어난 해별 상괘와 ${year}년 월건표도 확인하세요.`, path: `/tojeong/${year}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
+  return pageOf({ title: `${year}년 토정비결: ${yi.ko}년 내 괘 무료로 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 토정비결을 무료로 보세요. 생년월일을 넣으면 내 괘 이름과 총운 앞부분을 바로 볼 수 있고, 태어난 해별 상괘 표와 ${year}년 월건표, 띠별 토정비결도 함께 확인할 수 있어요.`, path: `/tojeong/${year}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
 }
 
 /* ---------- /tojeong/2027/<띠> : 띠별 안내 (고유 글 content/tojeong/tti/<띠>.md 가 있으면 함께 보여 줌) ---------- */
