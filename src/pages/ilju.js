@@ -16,7 +16,7 @@ function tocLabel(text, ko) {
   const t = text.replace(new RegExp('^' + ko + '\\s*일주\\s*'), '').split(/[,:]/)[0].trim() || text;
   return t.length <= 9 ? t : t.split(/\s+/)[0].replace(/(는|은|의|이|가)$/, '') || t;
 }
-export const OG_VERSION = 3;   // OG 카드 디자인이 바뀌면 올림 (SNS·엣지 캐시를 새로 받게)
+export const OG_VERSION = 4;   // OG 카드 디자인이 바뀌면 올림 (SNS·엣지 캐시를 새로 받게)
 // 블로그 관련 글 (일간 오행에 맞는 글 + 일주 궁합 글)
 const BLOG_BY_EL = { 목: ['saju-ilgan-wood', '갑목·을목 일간 성격'], 화: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'], 토: ['saju-ilgan-fire-earth', '병화·정화·무토·기토 일간 성격'],
   금: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'], 수: ['saju-ilgan-metal-water', '경금·신금·임수·계수 일간 성격'] };
@@ -38,8 +38,8 @@ export function renderIljuIndex(opts = {}) {
 <div class="grid">${list.map(c => charCard(c, c.provisional ? '준비 중' : '', opts)).join('')}</div></section>`;
   }).join('\n');
   const body = `<p class="crumb"><a href="/">홈</a> › 일주 도감</p>
-<section class="hero"><p class="eyebrow">핀다 일주 도감</p><h1>일주 도감: 60갑자 캐릭터 60명</h1>
-<p class="lead">태어난 날의 간지를 일주라고 해요. 일주는 모두 60가지이고, 핀다 도감은 일주마다 다른 설화풍 캐릭터 한 명씩을 붙였어요. 천간 10가지가 호칭과 말투를, 지지 12가지가 시간과 동물·배경을 정해요.</p></section>
+<section class="hero"><p class="eyebrow">사주핀다 일주 도감</p><h1>일주 도감: 60갑자 캐릭터 60명</h1>
+<p class="lead">태어난 날의 간지를 일주라고 해요. 일주는 모두 60가지이고, 사주핀다 도감은 일주마다 다른 설화풍 캐릭터 한 명씩을 붙였어요. 천간 10가지가 호칭과 말투를, 지지 12가지가 시간과 동물·배경을 정해요.</p></section>
 <section class="panel" id="me"><h2>내 일주 캐릭터 확인</h2><p>생년월일을 넣으면 60명 중 내 캐릭터를 바로 찾아 드려요.</p>${birthForm({ idp: 'l', compact: true })}</section>
 <nav class="tabs" aria-label="천간별 바로가기">${stems.map(st => `<a href="#${st.hanja}">${st.stem} ${esc(st.title)}</a>`).join('')}</nav>
 ${groups}
@@ -62,7 +62,7 @@ export function iljuFaq(c, written = []) {
   const chem = chemistryOf(c);
   const bestNames = chem.best.map(x => `${x.ko}일주(${x.name})`).join(', ');
   const base = [
-    [`${c.ko}일주는 어떤 성격인가요?`, `전통 명리에서 ${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${c.yinyang}${c.element})이 일지 ${c.branch}(${c.branchElement}) 위에 앉은 일주예요. 핀다 일주 도감에서는 ${c.strengths.join(', ')} 같은 면을 강점으로 풀이해요. 같은 일주라도 태어난 해·달·시간에 따라 달라질 수 있어요.`],
+    [`${c.ko}일주는 어떤 성격인가요?`, `전통 명리에서 ${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${c.yinyang}${c.element})이 일지 ${c.branch}(${c.branchElement}) 위에 앉은 일주예요. 사주핀다 일주 도감에서는 ${c.strengths.join(', ')} 같은 면을 강점으로 풀이해요. 같은 일주라도 태어난 해·달·시간에 따라 달라질 수 있어요.`],
     [`${c.ko}일주가 살피면 좋은 점은 무엇인가요?`, `${c.cautions.join(', ')} 같은 점을 살피면 좋다고 봐요. 단점이라기보다 강점이 지나칠 때 나타나는 모습으로 이해하면 돼요.`],
     ...(bestNames ? [[`${c.ko}일주와 잘 맞는 일주는 무엇인가요?`, `${bestNames}와 호흡이 잘 맞는 편으로 봐요. ${chem.why} 궁합은 일주 하나로 정해지지 않으니 참고로만 봐 주세요.`]] : []),
     [`내 일주가 ${c.ko}인지 어떻게 확인하나요?`, '이 페이지 위쪽 입력창에 생년월일을 넣으면 만세력으로 일주를 계산해 캐릭터 카드를 보여드려요. 태어난 시간을 몰라도 일주는 확인할 수 있어요. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요.'],
@@ -79,7 +79,7 @@ export function renderIljuDetail(c, opts = {}) {
   const faq = iljuFaq(c, doc.faqs);
   const toc = [];
   const prose = doc.body ? renderMd(doc.body, { toc }) : '';
-  const title = `${c.ko}일주(${c.ganji}) 성격·연애·궁합 | ${c.name} - 핀다 일주 도감`;
+  const t0 = `${c.ko}일주(${c.ganji}) 성격·연애·궁합 | ${c.name}`, title = [...t0].length + 13 <= 48 ? `${t0} - 사주핀다 일주 도감` : `${t0} - 사주핀다 도감`;   // 검색 제목은 48자 이내(캐릭터 이름이 길면 짧은 꼬리)
   const desc0 = doc.intro.length > 40 ? cut(doc.intro, 150)
     : cut(`${c.ko}일주(${c.ganji})는 ${c.nickname}. 강점은 ${c.strengths.slice(0, 2).join(', ')}. 잘 맞는 일주와 살필 점, 내 일주 캐릭터 확인까지 한 번에 보세요.`, 150);
   // 검색 설명은 80~150자: 소개 글이 짧은 일주는 무엇을 볼 수 있는지 한 줄을 덧붙인다
@@ -87,7 +87,7 @@ export function renderIljuDetail(c, opts = {}) {
   const ogImage = `${origin}/og/ilju/${c.id}.jpg?v=${OG_VERSION}`;   // 그림 합성 카드(정적 파일). 파일이 없으면 Worker 가 글자 카드를 대신 내보냄
   const art = artSrc(c, opts);
   const says = [...(st.voice.samples || [])].slice(0, 3);
-  const defaultBody = `<p>${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${STEMS_H[c.si]}, ${c.yinyang}${c.element})이 일지 ${c.branch}(${BR_H[c.bi]}, ${c.branchElement}) 위에 앉은 일주예요. 핀다 일주 도감은 이 기운을 「${esc(c.name)}」${pt(c.name, '이라는', '라는')} 캐릭터로 그렸어요. ${esc(st.title)}${pt(st.title, '은', '는')} ${esc(st.motif || st.element)}의 기운을 닮았고, ${esc(c.branchInfo.time)}의 ${esc(c.animal)}${pt(c.animal, '이', '가')} 곁을 지켜요.</p>
+  const defaultBody = `<p>${c.ko}일주(${c.ganji})는 일간 ${c.stem}(${STEMS_H[c.si]}, ${c.yinyang}${c.element})이 일지 ${c.branch}(${BR_H[c.bi]}, ${c.branchElement}) 위에 앉은 일주예요. 사주핀다 일주 도감은 이 기운을 「${esc(c.name)}」${pt(c.name, '이라는', '라는')} 캐릭터로 그렸어요. ${esc(st.title)}${pt(st.title, '은', '는')} ${esc(st.motif || st.element)}의 기운을 닮았고, ${esc(c.branchInfo.time)}의 ${esc(c.animal)}${pt(c.animal, '이', '가')} 곁을 지켜요.</p>
 <p>${esc(c.name)}의 가장 큰 강점은 ${esc(c.strengths[0])}${pt(c.strengths[0], '이에요', '예요')}. ${c.strengths.length > 1 ? `여기에 ${esc(c.strengths.slice(1).join(', '))}도 함께 갖춘 편으로 봐요.` : ''} 반대로 ${esc(c.cautions[0])} 같은 점은 미리 살펴 두면 좋아요.</p>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/ilju">일주 도감</a> › ${c.ko}일주</p>
 <section class="hero char">

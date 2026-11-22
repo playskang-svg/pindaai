@@ -44,7 +44,7 @@
     // 왼쪽: 글자
     var x = 56, maxW = 500;
     g.fillStyle = '#b8402d'; g.beginPath(); g.arc(x + 15, 63, 15, 0, 7); g.fill();
-    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = p.main; g.font = '700 30px ' + SANS; g.fillText('핀다 일주 도감', x + 42, 74);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = p.main; g.font = '700 30px ' + SANS; g.fillText('사주핀다 일주 도감', x + 42, 74);
     var nameSize = c.name.length > 13 ? 56 : 66;
     g.font = '700 ' + nameSize + 'px ' + SANS; var nameLines = wrap(g, c.name, maxW, 3);
     g.font = '400 29px ' + SANS; var nickLines = wrap(g, c.nickname, maxW, 2);

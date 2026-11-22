@@ -1,11 +1,13 @@
 // AI 사주 선생님 화면: /t(목록), /t/<id>(상세·무료 미리보기·결제), /t/today(일월산 일광도령 무료), /report/<주문>(결제 확인·열람·재열람), 웹 리포트(그래프·대운·달력·인쇄용 CSS)
 import { BRAND } from '../brand.js';
-import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE, artImg } from './layout.js';
+import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE, artImg, EL_INK, EL_BIG } from './layout.js';
+import { ink } from './contrast.js';   // 글자 대비(18차)
 import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
 import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
-import { posterCopy } from './cro.js';   // 잠긴 풀이 옆 한 줄 소개(카피의 tocTeasers)
+import { posterCopy } from './cro.js';
+import { shareBar } from './share.js';   // 결과 공유 버튼(18차)   // 잠긴 풀이 옆 한 줄 소개(카피의 tocTeasers)
 import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
 const SCRIPT = '/js/pinda-report.js?v=6', POSTER_JS = '/js/pinda-poster.js?v=3';   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
@@ -74,7 +76,7 @@ main{padding:0}.wrap{max-width:none;padding:0}.chap{break-before:page}.sec,.viz,
 `;
 const head = `\n<style>${REPORT_CSS}</style>\n<link rel="stylesheet" href="${FX_CSS}">\n<script>window.PINDA_FX={assets:"/img/fx/",assetsList:"${FX_ASSETS}",assetsV:"${FX_ASSETS_V}",gate:"off"}</script>`;
 const testBanner = t => t ? '<p class="banner noprint">🧪 테스트 모드: 결제 없이 전체 흐름을 확인합니다. 일반 방문자에게는 결제 버튼이 보이지 않습니다.</p>' : '';
-const tVars = t => { const p = stemOf(t).palette; return `--t-main:${p.main};--t-sub:${p.sub}`; };
+const tVars = t => { const p = stemOf(t).palette; return `--t-main:${ink(p.main)};--t-sub:${p.sub}`; };   // 선생님 색도 종이 위 글자로 쓰이므로 읽히는 값으로(18차)
 /** 선생님 그림 또는 영상. 영상(public/video/teacher/<id>.mp4)이 있으면 소리 없이 자동 반복하고, 소리는 버튼으로 켠다(pinda-report.js 가 연출 소리 설정과 함께 움직이게 함). 없으면 그림 */
 // 사이트에서는 선생님 영상을 쓰지 않는다(영상은 SNS 용). video 를 넘겨도 그림만 낸다. 다시 켜려면 SITE_VIDEO 를 true 로
 const SITE_VIDEO = false;
@@ -107,13 +109,13 @@ export function pillarsTable(pl, title = '사주팔자 (사주 원국)') {
   const cols = [['hour', '시주'], ['day', '일주'], ['month', '월주'], ['year', '연주']];
   const cell = (k, f) => { const v = pl[k]; return `<td${k === 'day' ? ' class="me"' : ''}>${v ? f(v) : '<b>?</b>모름'}</td>`; };
   return `<div class="viz"><h3>${esc(title)}</h3><table class="pt"><thead><tr>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr></thead><tbody>
-<tr>${cols.map(([k]) => cell(k, v => `${k === 'day' ? '일간(나)' : esc(v.ss)}<b style="color:${EL_COLOR[elOfStem(v.gz[0])]}">${v.gz[0]}</b>${v.ko[0]}`)).join('')}</tr>
-<tr class="b">${cols.map(([k]) => cell(k, v => `<b style="color:${EL_COLOR[elOfBranch(v.gz[1])]}">${v.gz[1]}</b>${v.ko[1]} · ${esc(v.bs)}`)).join('')}</tr>
+<tr>${cols.map(([k]) => cell(k, v => `${k === 'day' ? '일간(나)' : esc(v.ss)}<b style="color:${EL_BIG[elOfStem(v.gz[0])]}">${v.gz[0]}</b>${v.ko[0]}`)).join('')}</tr>
+<tr class="b">${cols.map(([k]) => cell(k, v => `<b style="color:${EL_BIG[elOfBranch(v.gz[1])]}">${v.gz[1]}</b>${v.ko[1]} · ${esc(v.bs)}`)).join('')}</tr>
 <tr class="h">${cols.map(([k]) => cell(k, v => `${esc(v.hid.join(' / '))}${v.un ? `<br>12운성 ${esc(v.un)}` : ''}`)).join('')}</tr></tbody></table>
 <p class="note">글자 색은 오행(목·화·토·금·수)입니다. 아랫줄은 지지 속에 든 글자(지장간)와 그 십신입니다.</p></div>`;
 }
 const LEVEL_NOTE = '기준: 30% 이상 과다 · 10% 미만 부족';
-export const elementBars = el => `<div class="viz"><h3>오행 분포</h3>${ELEMENTS.map(e => `<div class="hb"><span style="color:${EL_COLOR[e]}">${e}</span><i><b style="width:${Math.min(100, el[e].pct * 2)}%;background:${EL_COLOR[e]}"></b></i><span>${el[e].pct}%<em>${esc(el[e].level)}</em></span></div>`).join('')}<p class="note">${LEVEL_NOTE} (막대는 50%를 끝으로 그렸어요)</p></div>`;
+export const elementBars = el => `<div class="viz"><h3>오행 분포</h3>${ELEMENTS.map(e => `<div class="hb"><span style="color:${EL_INK[e]}">${e}</span><i><b style="width:${Math.min(100, el[e].pct * 2)}%;background:${EL_COLOR[e]}"></b></i><span>${el[e].pct}%<em>${esc(el[e].level)}</em></span></div>`).join('')}<p class="note">${LEVEL_NOTE} (막대는 50%를 끝으로 그렸어요)</p></div>`;
 export const groupBars = gr => `<div class="viz"><h3>십신군 분포 (일간 제외)</h3>${Object.entries(gr).map(([g, v]) => `<div class="hb"><span>${g}</span><i><b style="width:${Math.min(100, v.pct * 2)}%;background:${EL_COLOR[v.element] || '#999'}"></b></i><span>${v.pct}%<em>${esc(v.level)}</em></span></div>`).join('')}<p class="note">${LEVEL_NOTE}</p></div>`;
 export function strengthGauge(s) {
   const x = Math.max(4, Math.min(96, s.score)), names = ['득령', '득지', '득세'];
@@ -253,7 +255,7 @@ export function renderAddonPage({ origin = SITE, parent, parentPlan, test, testK
 export function renderTodayPage({ origin = SITE, user, providers = {}, video = false }) {
   const t = TODAY, st = stemOf(t), name = teacherName(t), back = encodeURIComponent('/t/today');
   const login = `<p>오늘의 운세는 로그인한 분께 무료로 보여 드려요.</p><div class="row" style="margin-top:6px">
-${providers.kakao !== false ? `<a class="btn" style="background:#fee500;color:#191600" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
+${providers.kakao !== false ? `<a class="btn kakao" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
 ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo=${back}">구글로 로그인</a>` : ''}
 <a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 서버에 저장하지 않아요.</p>`;
   const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 일주 캐릭터를 바로 보여 드릴게요.</p>
@@ -269,12 +271,12 @@ ${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
   return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body,
-    scripts: ['/js/pinda-card.js?v=3', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
+    scripts: ['/js/pinda-card.js?v=4', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
 // banners: 그 사람 계산값이 조건에 맞는 유료 리포트 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
 const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');
-export const todayFragment = ({ open, close, fortune, cardHtml, banners = [] }) => `${teacherSay(TODAY, open)}
-<section class="panel"><h2>오늘의 운세</h2>${fortune}</section>
+export const todayFragment = ({ open, close, fortune, cardHtml, banners = [], share = '' }) => `${teacherSay(TODAY, open)}
+<section class="panel"><h2>오늘의 운세</h2>${fortune}${share}</section>
 ${baitWrap(banners[0], '오늘 말고, 내 사주에서 눈에 띄는 것')}
 <h2 style="margin:22px 0 0">내 일주 캐릭터</h2>${cardHtml}
 ${baitWrap(banners[1], '이 캐릭터의 사주를 더 깊이 보면')}
@@ -327,7 +329,8 @@ ${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사
 ${pv.locked.length ? `<h3 style="margin:0 0 10px">결제하면 이어서 보는 풀이</h3>
 <ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map((ch, i) => { const q = cp ? cp.teaserOf((pv.srcs || [])[i + 1], ch.title) : ''; return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol>` : ''}
 ${pv.meta.noGender && pv.product !== 'gunghap' ? '<p class="note" style="margin-top:10px">※ 성별을 선택하지 않아 대운(10년 단위 흐름)은 계산하지 않았어요. 성별을 넣고 다시 미리보기를 만들면 대운이 채워집니다.</p>' : ''}
-${pv.meta.noHour ? '<p class="note">※ 태어난 시간을 몰라 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p>' : ''}</section>`;
+${pv.meta.noHour ? '<p class="note">※ 태어난 시간을 몰라 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p>' : ''}
+${t && c ? shareBar('preview', { teacher: t, name: pv.kid ? '' : pv.meta.name, ilju: c.id, elements: pv.elements }) : ''}</section>`;
   };
   const payForm = !canBuy ? '<p class="basis">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요. 지금은 무료 미리보기까지 볼 수 있습니다.</p>'
     : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate>
@@ -389,6 +392,7 @@ ${say(rep.voice.open)}
 ${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}`)}
 ${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : '')))).join('\n')}
 ${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
+${c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements }) : ''}
 <p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(name, '은', '는'))} AI 사주 선생님(가상 인물)이고, 이 리포트는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
@@ -407,7 +411,7 @@ export function renderReportMessage({ origin = SITE, title, text }) {
 export const mockPayPage = (order, plan, key) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>테스트 결제</title>
 <body style="font-family:sans-serif;background:#f6efe1;display:grid;place-items:center;height:100vh;margin:0">
 <form method="post" action="/report/${order.id}/mockpay?k=${key}" style="background:#fff;padding:28px;border-radius:16px;width:min(360px,90vw);text-align:center;box-shadow:0 8px 30px #0002">
-<div style="font-size:12px;color:#77695b;margin-bottom:8px">페이앱 키가 없어 표시되는 테스트 결제창</div>
+<div style="font-size:12px;color:#675a4d;margin-bottom:8px">페이앱 키가 없어 표시되는 테스트 결제창</div>
 <h2 style="margin:0 0 6px">${esc(plan.name)}</h2><div style="font-size:22px;font-weight:700;margin-bottom:20px">${won(order.price)}</div>
 <button style="width:100%;height:48px;border:0;border-radius:10px;background:#2f6b4f;color:#fff;font-size:15px;font-weight:600">결제 완료(테스트)</button>
-<a href="/report/${order.id}?k=${key}" style="display:block;margin-top:12px;font-size:13px;color:#77695b">결제하지 않고 돌아가기</a></form>`;
+<a href="/report/${order.id}?k=${key}" style="display:block;margin-top:12px;font-size:13px;color:#675a4d">결제하지 않고 돌아가기</a></form>`;

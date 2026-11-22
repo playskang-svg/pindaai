@@ -1,4 +1,4 @@
-/* 핀다AI 포스터형 화면 동작 (docs/revamp/VIDEO2-FLOW.md)
+/* 사주핀다AI 포스터형 화면 동작 (docs/revamp/VIDEO2-FLOW.md)
    · 인물 상세(/t/<id>, /tojeong): 하단 고정 바, 태어난 시간(시진) 고르기, 결제 판(상품 고르기·결제 금액·상대 정보)
    · 주문 화면: "리포트 열람하기" 뒤의 분석 중 화면 (window.PindaAnalyze, pinda-report.js 가 부른다)
    · 결과: 책장 넘김(◀ ▶·밀어 넘기기·방향키) + 목차 + 전체 보기

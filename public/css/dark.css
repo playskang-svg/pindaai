@@ -1,7 +1,7 @@
-/* 핀다AI 다크 테마 (짙은 남색 동양풍) + 포스터형 상세·결제·분석 중·책장 넘김 결과 화면. docs/revamp/VIDEO2-FLOW.md
+/* 사주핀다AI 다크 테마 (짙은 남색 동양풍) + 포스터형 상세·결제·분석 중·책장 넘김 결과 화면. docs/revamp/VIDEO2-FLOW.md
    · 바탕(페이지·머리·바닥·히어로)은 남색, 내용 상자는 "종이"(.paper 등)로 둔다. 종이 범위 안에서는 색 변수를 예전 밝은 값으로 되돌려 기존 부품이 그대로 읽힌다.
    · layout.js 의 page() 가 모든 화면에 이 파일을 넣는다. 인쇄할 때는 밝은 값으로 돌아간다. */
-:root{--bg:#0b1530;--ink:#e9eefb;--muted:#9db0d3;--line:#2a3b66;--paper:#16254a;--lead:#cfd9ee;--acc:#e3c57c;--nv1:#0b1530;--nv2:#101d3d;--nv3:#16254a;--nv4:#1f3160;--gold:#d9b66a;--gold2:#f6e7bd;--cy:#3ad6c8;--cta1:#2f6fed;--cta2:#35c9d6}
+:root{--bg:#0b1530;--ink:#e9eefb;--muted:#9db0d3;--line:#2a3b66;--paper:#16254a;--lead:#cfd9ee;--acc:#e3c57c;--nv1:#0b1530;--nv2:#101d3d;--nv3:#16254a;--nv4:#1f3160;--gold:#d9b66a;--gold2:#f6e7bd;--cy:#3ad6c8;--cta1:#2a5fd8;--cta2:#0e7a90}
 html{background:var(--nv1)}
 body{background:radial-gradient(1200px 520px at 50% -120px,#1c2f63 0,rgba(28,47,99,0) 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),var(--nv1);background-attachment:fixed;color:var(--ink)}
 html.rfx body::before{background-image:none!important;background:transparent!important}
@@ -16,7 +16,7 @@ main a{color:var(--acc)}main a.btn{color:inherit}main a.tc,main a.ch,main a.pc{c
 .cats a{background:rgba(255,255,255,.06);border-color:#33477a;color:#dfe8fb}.cats a[aria-current],.cats a:hover{background:rgba(217,182,106,.2);color:var(--gold2);border-color:var(--gold)}
 details>summary{color:inherit}
 /* ----- 종이 범위: 밝은 색 값으로 되돌림 ----- */
-.paper,.panel,.mycard,.ch,.tc,.tlinks,.faq details,main details,.steps li,.viz,.cover,.ask,.refund,.seller,.pg,.tjbox,.tjparts li,.tjwrap,.tjmonths .sec,.tjletter,.quote,.say,.basis,.chips li,.chip,.list li,.pillars div,.tabs a,.pager a,.rlist a,.btn.ghost,.portrait figcaption,.figure figcaption,.toc li,.sum,.prose,.linkbox input,.f input,.f select,.seg div,.ask textarea,.qa .a,.rb,.pt td,.dt div,.tsay,.fx-dock,.fx-award,.fx-hud-menu,.fx-unseal,.tj,.banner{--bg:#f6efe1;--ink:#2b2420;--muted:#77695b;--line:#e3d5bb;--paper:#fffaf0;--lead:#4a3f36;--acc:var(--c-main);color:var(--ink)}
+.paper,.panel,.mycard,.ch,.tc,.tlinks,.faq details,main details,.steps li,.viz,.cover,.ask,.refund,.seller,.pg,.tjbox,.tjparts li,.tjwrap,.tjmonths .sec,.tjletter,.quote,.say,.basis,.chips li,.chip,.list li,.pillars div,.tabs a,.pager a,.rlist a,.btn.ghost,.portrait figcaption,.figure figcaption,.toc li,.sum,.prose,.linkbox input,.f input,.f select,.seg div,.ask textarea,.qa .a,.rb,.pt td,.dt div,.tsay,.fx-dock,.fx-award,.fx-hud-menu,.fx-unseal,.tj,.banner{--bg:#f6efe1;--ink:#2b2420;--muted:#675a4d;--line:#e3d5bb;--paper:#fffaf0;--lead:#4a3f36;--acc:var(--c-main);color:var(--ink)}
 .paper,.panel,.pg{background:#fffaf0;border:1px solid #e9dcc0;border-radius:16px;box-shadow:0 18px 40px -24px rgba(0,0,0,.75)}
 .paper{padding:16px}
 :is(.paper,.panel,.mycard,.ch,.tc,.tlinks,main details,.steps li,.viz,.cover,.ask,.pg,.tjbox,.tjletter,.prose,.tj) :is(h1,h2,h3){color:var(--ink)}
@@ -118,7 +118,7 @@ html.bk-on body{padding-bottom:74px}
 html.bk-on .acts{position:static}html.bk-on:not(.bk-all) .pg>.chap>h2{display:none}
 .rfx .fx-dock{z-index:45}
 @media (min-width:760px){.pz-title{font-size:40px}}
-@media print{:root{--bg:#fff;--ink:#2b2420;--muted:#77695b;--line:#e3d5bb;--paper:#fffaf0;--lead:#4a3f36;--acc:#2f6b4f}html,body{background:#fff!important;color:#2b2420}main h1,main h2,main h3{color:#2b2420}
+@media print{:root{--bg:#fff;--ink:#2b2420;--muted:#675a4d;--line:#e3d5bb;--paper:#fffaf0;--lead:#4a3f36;--acc:#2f6b4f}html,body{background:#fff!important;color:#2b2420}main h1,main h2,main h3{color:#2b2420}
   .pz-bar,.bk-bar,.bk-toc,.bk-head,.ck,.anz{display:none!important}html.bk-on .pg:not(.is-on){display:block}.pg,.paper,.panel{box-shadow:none;border:0;padding:0}html.bk-on body{padding-bottom:0}}
 
 /* 포스터형 화면 아래의 내부 링크(144괘·년도·띠) */
@@ -330,15 +330,15 @@ html.hvx .pz-bar button:not(:disabled)::after,.hv-home .hero-cta .btn:first-chil
 .hv-ring{position:absolute;left:50%;top:42%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-9deg);animation:hv-carousel 60s linear infinite}
 @keyframes hv-carousel{from{transform:rotateX(-9deg) rotateY(0deg)}to{transform:rotateX(-9deg) rotateY(-360deg)}}
 .hv-o{position:absolute;left:-34px;top:-40px;width:68px;transform-style:preserve-3d;transform:rotateY(calc(var(--k)*360deg/var(--hv-on,10))) translateZ(var(--hv-r));text-decoration:none;-webkit-tap-highlight-color:transparent}
-.hv-o span{display:block;text-align:center;transform:rotateY(calc(var(--k)*-360deg/var(--hv-on,10)));animation:hv-face 60s linear infinite,hv-depth 60s linear infinite;animation-delay:0s,calc(var(--k)*60s/var(--hv-on,10) - 60s)}
+.hv-o span{display:block;text-align:center;transform:rotateY(calc(var(--k)*-360deg/var(--hv-on,10)));animation:hv-face 60s linear infinite}
 @keyframes hv-face{from{transform:rotateY(calc(var(--k)*-360deg/var(--hv-on,10)))}to{transform:rotateY(calc(var(--k)*-360deg/var(--hv-on,10) + 360deg))}}
 @keyframes hv-depth{0%,100%{opacity:1}50%{opacity:.3}}
-.hv-o img{display:block;width:60px;height:60px;margin:0 auto;padding:2px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:conic-gradient(from 210deg,#f6e7bd,#b98d3c,#f6e7bd,#8d6a26,#f6e7bd);box-shadow:0 10px 18px -8px #000}
+.hv-o img{display:block;width:60px;height:60px;margin:0 auto;padding:2px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:conic-gradient(from 210deg,#f6e7bd,#b98d3c,#f6e7bd,#8d6a26,#f6e7bd);box-shadow:0 10px 18px -8px #000;animation:hv-depth 60s linear infinite;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)}
 .hv-o b{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font:700 11px/1.3 var(--sans);color:#1d1503;white-space:nowrap;background:linear-gradient(180deg,#f6e7bd,#d9b66a);animation:hv-label 60s linear infinite;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)}
-@keyframes hv-label{0%,14%,86%,100%{opacity:1}24%,76%{opacity:0}}
+@keyframes hv-label{0%,18.9%{opacity:1}19%,81%{opacity:0}81.1%,100%{opacity:1}}
 .hv-floor{position:absolute;left:50%;top:60%;width:290px;height:290px;margin:-145px 0 0 -145px;transform:rotateX(74deg);pointer-events:none}
 .hv-floor i{position:absolute;inset:0;border-radius:50%;opacity:.8;background:var(--hv-bagua) center/contain no-repeat,radial-gradient(closest-side,rgba(255,214,120,.3),rgba(255,214,120,.07) 62%,rgba(255,214,120,0) 74%);animation:hv-spin 90s linear infinite reverse}
-.hv-orbit:hover .hv-ring,.hv-orbit:hover .hv-o span,.hv-orbit:hover .hv-o b,.hv-orbit:focus-within .hv-ring,.hv-orbit:focus-within .hv-o span,.hv-orbit:focus-within .hv-o b{animation-play-state:paused}
+.hv-orbit:hover .hv-ring,.hv-orbit:hover .hv-o span,.hv-orbit:hover .hv-o b,.hv-orbit:hover .hv-o img,.hv-orbit:focus-within .hv-ring,.hv-orbit:focus-within .hv-o span,.hv-orbit:focus-within .hv-o b,.hv-orbit:focus-within .hv-o img{animation-play-state:paused}
 .hv-home .hero-cta{position:relative;display:grid;gap:8px;margin:16px 0 6px;animation:hv-up .6s ease calc(var(--hv-te,1.4s) + .3s) both}
 .hv-home .hero-cta .btn{width:100%}
 .hv-home .hero-cta .btn:first-child{position:relative;isolation:isolate;min-height:54px;font-size:17px;color:#1d1503!important;background:linear-gradient(135deg,#b98d3c,#f6e7bd 38%,#e3c57c 62%,#b08632);box-shadow:inset 0 0 0 1px rgba(255,250,225,.7),0 3px 0 #7a5c1f,0 14px 26px -12px rgba(246,214,130,.9)}
@@ -392,7 +392,7 @@ html.fx-calm .hv-dust,html.fx-calm .hv-tap,html.fx-calm .hv-scroll{display:none!
 ol.toc.lock li{padding-right:38px}
 ol.toc.lock li:after{position:absolute;right:12px;top:9px;float:none}
 ol.toc.lock li b{font-weight:600}
-ol.toc.lock li small{display:block;margin:3px 0 0;font-weight:400;font-size:13px;line-height:1.55;color:#77695b}
+ol.toc.lock li small{display:block;margin:3px 0 0;font-weight:400;font-size:13px;line-height:1.55;color:#675a4d}
 .rfx ol.toc.lock li small{display:block;filter:none;color:#6f6152}   /* 연출 스타일은 이 자리를 흐린 글자 수 표시로 다뤘다: 한 줄 소개는 또렷하게, 제목 아래 줄에 */
 ul.tjlock li{position:relative;padding-right:38px}
 ul.tjlock li:after{position:absolute;right:12px;top:9px;float:none}
@@ -413,3 +413,83 @@ ul.tjlock li small{display:block;margin:3px 0 0;font-weight:400;font-size:13px;l
 .tabs,.dt,.tjwrap,.fx-map-scroll,.rfx .fx-map-scroll,.rfx .dt{overscroll-behavior-x:contain}
 .top .smn-btn{color:#e9eefb}
 main section[id]{scroll-margin-top:66px}   /* 바로가기(#c4 등)로 내려갔을 때 고정된 상단에 제목이 가리지 않게 */
+
+/* ===== 18차: 결과 공유 (src/pages/share.js, public/js/pinda-share.js) =====
+   공유 버튼 묶음(.shr)은 어디에 놓여도 읽히도록 제 바탕(짙은 남색)을 갖는다. 공유 화면(.shc)은 요약 카드 한 장 */
+.shr{margin:16px 0 4px;padding:14px 12px;border-radius:16px;background:linear-gradient(180deg,#16254a,#101d3d);border:1px solid rgba(217,182,106,.45);color:#e9eefb;text-align:center}
+.shr h3{margin:0 0 4px;font:700 16px var(--serif);color:#f6e7bd!important}
+.shr .shr-n{margin:0 0 10px;font-size:12.5px;line-height:1.5;color:#c9d5ee}
+.shr-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:8px}
+.shr-row.two{grid-template-columns:1fr 1fr}
+.shr-b{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 6px;border-radius:12px;border:1px solid #4a61a0;background:#1f3160;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shr-b i{font-style:normal}
+.shr-b[data-shr=kakao]{background:#fee500;border-color:#fee500;color:#191600}
+.shr-row.two .shr-b{font-size:13px}
+.shr-b:disabled{opacity:.6}
+.shr-b:focus-visible,.shc-go:focus-visible{outline:2px solid #f6e7bd;outline-offset:2px}
+.shr-s{min-height:1.2em;margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#f6e7bd;word-break:break-all}
+.mycard .actions .shr{margin:0 0 4px}
+.shr-u{display:block;box-sizing:border-box;width:100%;height:42px;margin:8px 0 0;padding:0 10px;border-radius:10px;border:1px solid #4a61a0;background:#0e1838;color:#fff;font-size:16px;text-align:center}
+@media print{.shr{display:none!important}}
+.shc{max-width:460px;margin:8px auto 28px;padding:22px 18px 20px;border-radius:22px;text-align:center;background:linear-gradient(180deg,#16275a,#0e1a40 55%,#0a132e);border:1px solid rgba(217,182,106,.55);box-shadow:0 26px 60px -30px #000;color:#e9eefb}
+.shc-k{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#e3c57c}
+.shc-t{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;text-align:left}
+.shc-t img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 14%;border:2px solid #d9b66a}
+.shc-t span{font-size:12.5px;color:#b9c7e4;line-height:1.35}.shc-t b{display:block;font-size:15px;color:#fff}
+.shc h1{margin:0 0 14px;font:700 21px/1.35 var(--serif);color:#eef3ff}
+.shc-art{display:block;width:min(62%,230px);height:auto;aspect-ratio:1;margin:0 auto;border-radius:50%;object-fit:cover;border:3px solid #d9b66a;background:#16254a}
+.shc-pair{display:flex;align-items:center;justify-content:center;gap:8px}.shc-pair .shc-art{width:40%;margin:0}.shc-pair i{font:700 26px var(--serif);font-style:normal;color:#f6e7bd}
+.shc-names{margin:10px 0 0;font-size:13.5px;color:#c9d5ee;line-height:1.5}
+.shc-title{margin:16px 0 2px;font:700 25px/1.3 var(--serif);color:#f6e7bd}
+.shc-sub{margin:0;font-size:14px;color:#b9c7e4}
+.shc-el{list-style:none;margin:16px auto 0;padding:0;max-width:330px;display:grid;gap:7px}
+.shc-el li{display:grid;grid-template-columns:40px 1fr 44px;align-items:center;gap:8px;font-size:13.5px}
+.shc-el b{display:flex;align-items:center;gap:6px;color:#eef3ff;font-weight:700}.shc-el b:before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.shc-el span{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.shc-el span i{display:block;height:100%;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.shc-el em{font-style:normal;font-weight:700;color:#eef3ff;text-align:right}
+.shc-q{margin:16px 0 0;padding:14px;border-radius:14px;background:rgba(217,182,106,.14);border:1px solid rgba(217,182,106,.6);font:700 16.5px/1.6 var(--serif);color:#f6e7bd}
+.shc-go{display:flex;align-items:center;justify-content:center;min-height:56px;margin:18px 0 10px;padding:0 16px;border-radius:16px;background:linear-gradient(90deg,#2459d6,#0f7a94);color:#fff!important;font-weight:800;font-size:17.5px;text-decoration:none;box-shadow:0 14px 30px -14px rgba(53,201,214,.8)}
+.shc-n{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:#b9c7e4}
+
+/* ===== 18차: 글자 대비(WCAG 2.1 AA) 보정 =====
+   기준: 본문 4.5:1, 큰 글자(24px 이상·굵은 18.66px 이상) 3:1. 점검 도구와 결과는 docs/revamp/SITE-NOTES.md 18차.
+   앞에 .dk 를 붙인 규칙은 화면 안 <style>(report-view.js·tojeong.js)이나 report-premium.css 보다 우선하게 하려는 것 */
+/* (1) 종이 색 글자가 남색 바탕에 그대로 놓이던 곳 → 종이 판으로 */
+.dk .prose{background:#fffaf0;border:1px solid #e9dcc0;border-radius:16px;padding:2px 16px 12px;box-shadow:0 18px 40px -24px rgba(0,0,0,.75)}
+.dk .prose>h2:first-child{margin-top:16px}
+/* (2) 선생님 말풍선의 이름: 남색 바탕에서는 밝은 금색, 종이 위에서는 선생님 색(읽히는 값) */
+.dk .tsay b{color:var(--gold2)}
+.dk :is(.paper,.panel,.pg,.mycard,.viz,.cover,.ask,.tjbox,.prose) .tsay b{color:var(--t-main,var(--c-main))}
+/* (3) 토정 괘 목록 칸: 흰 칸에 밝은 글자가 얹혀 안 보였다 → 남색 칸 + 밝은 글자(종이 안에서는 흰 칸 + 짙은 글자) */
+.dk .tjgrid a,.dk .tjgrid span{background:#14224a;border-color:#2c3f70;color:#e9eefb}
+.dk .tjgrid small{color:#b3c2e0}
+.dk :is(.paper,.panel) .tjgrid a,.dk :is(.paper,.panel) .tjgrid span{background:#fff;border-color:#e3d5bb;color:#2b2420}
+.dk :is(.paper,.panel) .tjgrid small{color:#675a4d}
+/* (4) 사진·그림 위 글자: 짙은 반투명 판을 깐다 */
+.dk .pz-badges{padding:10px 4px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(7,13,34,.55),rgba(7,13,34,.8))}
+/* (5) 연출 카드(report-premium.css) 위의 흐린 글자 */
+.dk.rfx .fx-c-ss,.dk.rfx .fx-c-foot,.dk.rfx .fx-c-foot small{color:#4a3d31}
+.dk.rfx .fx-c-top,.dk.rfx .fx-c-foot u{color:#4f4129}
+.dk.rfx .fx-lv{color:#5a4d40}
+.dk.rfx .fx-seal{opacity:1;color:#fff;background-color:#a8322a!important}
+.dk.rfx .toc.lock li::after{background-color:#a8322a!important;color:#fff}
+.dk.rfx .toc.lock small,.dk.rfx ol.toc.lock li small{color:#5f5245}
+.dk.rfx .fx-node span{color:#4a3f36}.dk.rfx .fx-node.fx-locked span{color:#5f5245}
+.dk.rfx .fx-unknown .fx-han{color:#8a7a62}
+.dk .mychar small,.dk .inner>b.mc small{color:#675a4d}
+.dk .cliff .cl-e{color:#7a5c22}
+.dk .btn.kakao{background:#fee500;color:#191600!important;box-shadow:none}
+/* 움직임을 끈 화면에서도 이름표·사진의 앞뒤 상태는 그 자리 값으로 멈춰 있게(전부 켜지면 뒤쪽 이름표가 흐리게 겹친다) */
+@media (prefers-reduced-motion:reduce){.hv .hv-o b{animation:hv-label 60s linear infinite paused!important;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)!important}.hv .hv-o img{animation:hv-depth 60s linear infinite paused!important;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)!important}}
+html.fx-calm .hv .hv-o b{animation:hv-label 60s linear infinite paused!important;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)!important}html.fx-calm .hv .hv-o img{animation:hv-depth 60s linear infinite paused!important;animation-delay:calc(var(--k)*60s/var(--hv-on,10) - 60s)!important}
+/* (6) 금색 버튼(결제·열람): 테마의 '버튼 글자는 흰색' 규칙이 덮어써 금색 위 흰 글자(1.5:1)가 됐다 → 짙은 글자 */
+.dk.rfx .fx-gold,.dk.rfx [data-report-order] .btn,.dk.rfx .btn[data-pay-open],.dk.rfx .btn[data-report-open]{color:#2b1d08!important;text-shadow:0 1px 0 rgba(255,244,214,.6)}
+/* (7) 잠긴 목록 번호·여정 지도·달력·토정 패 */
+.dk.rfx .toc.lock li::before{color:#54463a}
+.dk.rfx .fx-node span{color:#3a3028;background:rgba(255,250,240,.9);border-radius:6px;padding:1px 4px}
+.dk.rfx .fx-node.fx-locked span{color:#54463a}
+.dk.rfx .cal .rs{color:#5f5245}
+.dk.rfx .tj-eyebrow{color:#5a4416}
+.dk.rfx .tj-face span{opacity:1;color:#2c1a0c;background:rgba(255,243,220,.88);border-radius:4px;padding:2px 6px}
+.dk.rfx .tj-face small{opacity:1;color:#2c1a0c;background:rgba(255,243,220,.88);border-radius:4px;padding:1px 5px}
+.dk .pz-lead{padding:8px 12px 4px;border-radius:14px;background:linear-gradient(180deg,rgba(7,13,34,.5),rgba(7,13,34,.72))}

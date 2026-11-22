@@ -6,6 +6,7 @@ import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, wo
 import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar, endSection } from './report-view.js';
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
+import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 
 const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이며, 풀이는 재미와 참고용입니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님(가상 캐릭터)이고 실존 인물 토정 이지함 본인이 아닙니다.';
 const OG = origin => `${origin}/og/tojeong.jpg`;
@@ -49,7 +50,8 @@ export function tojeongPreviewHtml(pv, { free = false } = {}) {
 ${tjBox(x, { who, label: '무료 보기', after: `<p class="note" style="margin:10px 0 0">${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.y}년 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준${notes.length ? ' · ' + notes.map(esc).join(' · ') : ''}</p>` })}
 <section class="chap"><h2><i>총운</i>${x.fallback ? '괘의 구성' : '앞부분 <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small>'}</h2><div class="sec">${paras(x.head)}</div>
 <p class="lock">${x.fallback ? '이 괘의 자세한 풀이는 준비 중이에요. 준비되면 이 자리에서 바로 볼 수 있어요.' : free ? `${x.year}년 풀이는 여기까지 무료로 보여 드려요.` : '🔒 총운의 나머지와 열두 달 풀이는 결제 후 열람할 수 있어요.'}</p></section>
-${x.locked?.length ? `<h3 style="margin:0 0 6px">결제하면 이어서 보는 풀이</h3><ul class="tjlock">${x.locked.map(l => { const q = TJ_LOCK.find(([k]) => l.title.startsWith(k))?.[1]; return `<li><b>${esc(l.title)}</b>${q ? `<small>${q}</small>` : ''}</li>`; }).join('')}</ul>` : ''}</section>`;
+${x.locked?.length ? `<h3 style="margin:0 0 6px">결제하면 이어서 보는 풀이</h3><ul class="tjlock">${x.locked.map(l => { const q = TJ_LOCK.find(([k]) => l.title.startsWith(k))?.[1]; return `<li><b>${esc(l.title)}</b>${q ? `<small>${q}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
+${shareBar('tojeong', { name: pv.meta?.name, code: x.code, year: x.year })}</section>`;
 }
 /** 2027년이 아닌 해(년도별 페이지)의 무료 보기. 유료 상품은 2027년만 있어 결제 칸 대신 안내를 붙인다 */
 export function tojeongYearHtml(person, year) {
@@ -74,6 +76,7 @@ ${bookPage('총운', `${x.year}년 한 해의 흐름`, `<section class="chap" id
 ${months.length ? bookPage('월별', '열두 달 풀이', `<section class="chap" id="c2"><h2><i>월별</i>열두 달 풀이 <small style="font-size:12px;color:var(--muted);font-weight:400">음력 달 기준</small></h2><div class="tjmonths">${months.map(m => `<div class="sec"><h3>${esc(m.title)}</h3>${paras(m.sections[0].t)}</div>`).join('')}</div></section>`) : ''}
 ${x.good?.length || x.care?.length ? bookPage('정리', '좋은 일과 조심할 일', `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>`) : ''}
 ${bookPage('편지', '토정대사의 편지', `${letter ? `<section class="chap" id="c4"><h2><i>편지</i>토정대사의 편지</h2><div class="tjletter">${paras(letter.sections[0].t)}</div></section>` : ''}${say(rep.voice.close)}
+${shareBar('tojeong', { name: rep.meta.name, code: x.code, year: x.year })}
 <p class="note">${NOTE} ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
@@ -169,7 +172,7 @@ export function renderTojeongGwae({ origin = SITE, code, test = false, testKey =
   const body = `${CSS}<p class="crumb"><a href="/">홈</a> › <a href="/tojeong">토정비결</a> › 144괘 › ${code}</p>${testBanner(test)}
 <section class="hero" style="${tVars(T)}"><p class="eyebrow">토정비결 144괘 · ${code}괘</p><h1>토정비결 ${code}괘: ${esc(g.name)}</h1><p class="lead">${esc(g.summary)}</p></section>
 <div class="tjbox" style="${tVars(T)}"><h2 style="margin:0 0 6px;font-size:18px">${code}괘의 구성</h2>${partsList(d)}${g.keywords.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${g.keywords.map(esc).join(' · ')}</p>` : ''}</div>
-<section class="chap" style="${tVars(T)}"><h2><i>총운</i>${g.fallback ? '풀이 준비 중' : '앞부분'}</h2>${teacherSay(T, g.fallback ? '이 괘의 풀이는 지금 붓을 들어 쓰고 있다네. 조금만 기다려 주게.' : '이 괘를 받은 이에게 내가 먼저 일러 주는 말일세.')}<div class="sec">${paras(g.fallback ? g.total : headOf(g.total))}</div>
+<section class="chap paper" style="${tVars(T)}"><h2><i>총운</i>${g.fallback ? '풀이 준비 중' : '앞부분'}</h2>${teacherSay(T, g.fallback ? '이 괘의 풀이는 지금 붓을 들어 쓰고 있다네. 조금만 기다려 주게.' : '이 괘를 받은 이에게 내가 먼저 일러 주는 말일세.')}<div class="sec">${paras(g.fallback ? g.total : headOf(g.total))}</div>
 ${g.fallback ? '' : '<p class="lock">총운의 나머지와 열두 달 풀이는 내 괘가 이 괘일 때 2027 토정비결에서 볼 수 있어요.</p>'}</section>
 <section><h2>${year}년에 ${code}괘가 나올 수 있는 사람</h2><p>상괘가 ${d.upper.n}(${esc(d.upper.name)})인 사람, 곧 음력으로 ${ages.join('·')}년에 태어난 사람 가운데 생월과 생일이 맞으면 ${year}년에 이 괘를 받습니다. 내 괘가 무엇인지는 생년월일을 넣으면 바로 알 수 있어요.</p></section>
 <section class="panel" id="start"><h2>내 ${year}년 괘 확인하기</h2>${tjForm({ testKey })}</section>

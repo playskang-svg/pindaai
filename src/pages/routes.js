@@ -17,6 +17,7 @@ import { handleReport } from './report-routes.js';
 import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
 import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName, personaId } from './teachers.js';
 import { lastmodOf, lastmodMap, feedItems } from './seo.js';   // 실제 변경일·RSS 목록(tools/build-seo.mjs 가 만든다)
+import { handleShare, setShareEnv } from './share.js';   // 결과 공유(18차): /s/<11자>, /api/share/card, /api/share/hit, /og/s/<11자>.jpg
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const html = (body, status = 200, cache = 'public, max-age=300') => new Response(body, { status, headers: { ...HTML, 'cache-control': cache } });
@@ -39,7 +40,7 @@ async function body(req) {
 
 function notFound(origin, what = '페이지') {
   return html(page({ title: `${what}를 찾을 수 없어요 | ${BRAND}`, description: '주소를 다시 확인해 주세요.', path: '/ilju', origin, robots: 'noindex, follow', active: '/ilju',
-    body: `<section class="hero"><p class="eyebrow">핀다 일주 도감</p><h1>${esc(what)}를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
+    body: `<section class="hero"><p class="eyebrow">사주핀다 일주 도감</p><h1>${esc(what)}를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
 <p style="margin-top:14px"><a class="btn" href="/ilju">일주 도감 60명 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">내 캐릭터 카드 보기</a></p></section>` }), 404, 'no-store');
 }
 
@@ -115,6 +116,8 @@ const NO_SITE = { payOn: false, payapp: { enabled: false }, biz: {}, providers: 
 export async function handleRevamp({ req, env, ctx, url, origin, secret, renderPng, site = NO_SITE }) {
   const p = url.pathname, m = req.method;
   setSite(site);
+  setShareEnv({ secret, kakao: env.KAKAO_JS_KEY });   // 결과 공유(18차): 서명 열쇠, 카카오 JavaScript 키(없으면 카카오톡 버튼을 그리지 않음)
+  if (p.startsWith('/s/') || p.startsWith('/api/share/') || p.startsWith('/og/s/')) { const sh = await handleShare({ req, env, ctx, url, origin }); if (sh) return sh; }
   const rp = await handleReport({ req, env, ctx, url, origin, secret, site });   // /t, /report, /api/report/*, /api/teacher/today
   if (rp) return rp;
   const get = m === 'GET' || m === 'HEAD';
@@ -142,7 +145,7 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
       out.invite = { token, url: `${origin}/g/${token}` };
       if (inv) {
         const chem = chemistry(inv.char, r.char);
-        out.pair = { title: chem.title, text: chem.text, tip: chem.tip, basis: chem.basis, html: pairCard(inv.char, r.char, chem),
+        out.pair = { title: chem.title, text: chem.text, tip: chem.tip, basis: chem.basis, html: pairCard(inv.char, r.char, chem, { a: inv.nick, b: cleanNick(b.nick) }),
           url: `${origin}/g/${b.token}?with=${token}`, a: { ...publicChar(inv.char), nick: inv.nick }, b: { ...publicChar(r.char), nick: cleanNick(b.nick) } };
       }
     }

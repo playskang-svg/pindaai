@@ -20,6 +20,7 @@ import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPag
 import { myCardHtml, cardData } from './card.js';
 import { esc } from './layout.js';
 import { fill, featuresOf } from '../report/index.js';
+import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 import { askTeacher, askState, askStore } from './report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기)
 
 const hdr = cache => ({ 'content-type': 'text/html; charset=utf-8', 'cache-control': cache });
@@ -143,7 +144,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const tl = teacherLines(TODAY), vars = { name: user.name || '', charName: r.char.name, ilju: r.char.ko, teacher: teacherName(TODAY), product: TODAY.product };
     const banners = baitBanners(feat(birth), { name: user.name || '', hasChild: b.hasChild === true }).map(baitHtml);   // 무료 미끼: 그 사람 계산값이 조건에 맞는 유료 리포트만, 근거와 함께
     return json(200, { ok: true, card: cardData(r), html: todayFragment({ banners, open: fill(tl.open[0], vars), close: fill(tl.close[0], vars),
-      fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r) }) });
+      fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r), share: shareBar('today', { ilju: r.char.id, elements: r.elements, name: user.name || '' }) }) });
   }
   if (p.startsWith('/api/report/')) {
     if (m === 'GET' && p === '/api/report/status') {

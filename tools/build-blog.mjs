@@ -216,8 +216,8 @@ function faqJsonLd(body) {
 /* ---------- 공통 레이아웃 ---------- */
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#FAFAFA;--surface:#fff;--sunken:#F4F4F5;--text:#18181b;--text2:#3f3f46;--muted:#71717a;--border:#e4e4e7;--border2:#d4d4d8;--brand:#8b4fa5;--brand2:#d03d8c}
-@media (prefers-color-scheme:dark){:root{--bg:#141217;--surface:#1d1a22;--sunken:#242029;--text:#f4f4f5;--text2:#d4d4d8;--muted:#a1a1aa;--border:#2e2a35;--border2:#3f3a48;--brand:#c79fda;--brand2:#ff8fb8}}
+:root{--bg:#FAFAFA;--surface:#fff;--sunken:#F4F4F5;--text:#18181b;--text2:#3f3f46;--muted:#63636b;--border:#e4e4e7;--border2:#d4d4d8;--brand:#8b4fa5;--brand2:#c4387f;--on-brand:#fff;--lg1:#4a5bc4;--lg2:#7a3fc0;--lg3:#b02a74;--lg4:#c2417f}
+@media (prefers-color-scheme:dark){:root{--bg:#141217;--surface:#1d1a22;--sunken:#242029;--text:#f4f4f5;--text2:#d4d4d8;--muted:#a1a1aa;--border:#2e2a35;--border2:#3f3a48;--brand:#c79fda;--brand2:#ff8fb8;--on-brand:#1d1024;--lg1:#7a8be0;--lg2:#a066e0;--lg3:#e06aa8;--lg4:#ff8fb8}}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.75;font-size:16px;-webkit-text-size-adjust:100%}
 a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
@@ -227,14 +227,14 @@ header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--
 header.site .wrap{display:flex;align-items:center;gap:10px;height:58px;max-width:1040px;padding:0 14px}
 @media (max-width:420px){.logo{font-size:18px}nav.site a{padding:7px 7px;font-size:13px}nav.site a.cta{padding:8px 11px}}
 .logo{font-family:'Black Han Sans',sans-serif;font-size:21px;letter-spacing:.01em;white-space:nowrap;flex:none;
-  background:linear-gradient(100deg,#7a8be0,#a066e0 35%,#d03d8c 65%,#ff8fb8 85%,#7a8be0);background-size:200% auto;
+  background:linear-gradient(100deg,var(--lg1),var(--lg2) 35%,var(--lg3) 65%,var(--lg4) 85%,var(--lg1));background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
 nav.site{display:flex;gap:4px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
 nav.site::-webkit-scrollbar{display:none}
 nav.site a{color:var(--text2);font-size:14px;font-weight:600;padding:7px 10px;border-radius:9px;white-space:nowrap}
 nav.site a:hover{background:var(--sunken);text-decoration:none}
-nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;padding:8px 14px}
+nav.site a.cta{background:linear-gradient(100deg,#8b4fa5,#c4387f);color:#fff;padding:8px 14px}
 main{padding:28px 0 56px}
 footer.site{padding-bottom:84px}  /* 우측 하단 고정 버튼이 마지막 줄을 가리지 않게 */
 h1{font-size:clamp(25px,5.2vw,34px);line-height:1.32;letter-spacing:-.02em;margin-bottom:14px;word-break:keep-all}
@@ -279,7 +279,7 @@ th{background:var(--sunken);font-weight:700;color:var(--text)}td{color:var(--tex
 .card .c{font-size:12px;color:var(--brand);font-weight:700;margin-bottom:5px;display:block}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
 .cats a{padding:8px 15px;border-radius:19px;border:1px solid var(--border2);font-size:14px;font-weight:600;color:var(--text2);background:var(--surface)}
-.cats a.on,.cats a:hover{background:var(--brand);border-color:var(--brand);color:#fff;text-decoration:none}
+.cats a.on,.cats a:hover{background:var(--brand);border-color:var(--brand);color:var(--on-brand);text-decoration:none}
 .hero{text-align:center;padding:10px 0 30px}
 .hero p{font-size:16px;max-width:560px;margin:0 auto}
 .rel{margin-top:40px}.rel h2{margin-top:0}
@@ -288,7 +288,7 @@ footer.site{border-top:1px solid var(--border);padding:26px 0 40px;font-size:13.
 footer.site a{color:var(--muted);margin:0 7px}
 .adslot{margin:28px 0;min-height:1px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 20px;border-radius:25px;
-  background:linear-gradient(100deg,#8b4fa5,#d03d8c);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px #d03d8c59}
+  background:linear-gradient(100deg,#8b4fa5,#c4387f);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px #d03d8c59}
 .fab:hover{text-decoration:none;transform:translateY(-2px)}
 @media (max-width:420px){.fab{right:12px;bottom:12px;height:46px;padding:0 17px;font-size:14px}}
 ${GUARD_CSS}${MENU_CSS}${MENU_CSS_BLOG}`;
@@ -321,7 +321,7 @@ ${image ? `<meta name="twitter:image" content="${image}">` : ''}
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <link rel="alternate" type="application/rss+xml" title="${BRAND} 블로그" href="/blog/rss.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%95%80%EB%8B%A4AI&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent(BRAND)}&display=swap">
 <style>${CSS}</style>
 ${jsonld.filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 ${ads}

@@ -1,17 +1,25 @@
 // 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 캐릭터 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
 export const SITE = 'https://saju.pinda.kr';
-import { BRAND, BRAND_EN } from '../brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
+import { BRAND, BRAND_EN } from '../brand.js';
+import { EL_COLOR } from '../ilju/data.js';
+import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사이트 이름은 src/brand.js 한 곳에서 정한다
 import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
-export const AI_NOTE = '핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
+export const AI_NOTE = '사주핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
 const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
-export const paletteStyle = p => p ? `--c-main:${p.main};--c-sub:${p.sub};--c-accent:${p.accent}` : '';
+export const SHARE_V = 1;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
+export const SHARE_JS = `/js/pinda-share.js?v=${SHARE_V}`;
+// 팔레트 색은 종이 위 글자·흰 글자의 바탕으로 쓰이므로 읽히는 값으로 바꿔 내보낸다(18차 대비 점검). 원래 색은 --c-raw
+export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};--c-accent:${ink(p.accent)};--c-raw:${p.main}` : '';
+export const EL_INK = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, ink(v)]));      // 오행 색: 종이 위 작은 글자용
+export const EL_BIG = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, inkBig(v)]));   // 오행 색: 종이 위 큰 글자(한자)용
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 7;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 8;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const OG_HOME_V = 2;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -25,7 +33,7 @@ export const thumbSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img
 export const stemSrc = st => `/img/thumb/stem/${st.id}.webp?v=${IMG_V}`;
 
 export const CSS = `
-:root{--bg:#f6efe1;--paper:#fffaf0;--ink:#2b2420;--muted:#77695b;--line:#e3d5bb;--red:#b8402d;--c-main:#2f6b4f;--c-sub:#e6efe2;--c-accent:#c8553d;
+:root{--bg:#f6efe1;--paper:#fffaf0;--ink:#2b2420;--muted:#675a4d;--line:#e3d5bb;--red:#b8402d;--c-main:#2f6b4f;--c-sub:#e6efe2;--c-accent:#b8492f;
 --serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo","Batang",serif;--sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);word-break:keep-all;overflow-wrap:anywhere;
@@ -172,7 +180,7 @@ ${nick ? '<label class="f"><span>별명 <small>(선택, 상대에게 보여요 �
 
 export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '', htmlClass = 'dk', themeColor = '#0b1530' }) {
   const url = canonical || origin + (path || '/');
-  const img = ogImage || `${origin}/og.png?v=20261023b`;
+  const img = ogImage || `${origin}/og/home.jpg?v=${OG_HOME_V}`;   // 기본 공유 그림 = 홈 카드(tools/make-teacher-og.mjs). 옛 /og.png 는 이름이 바뀌어 쓰지 않는다
   return `<!doctype html>
 <html lang="ko"${htmlClass ? ` class="${htmlClass}"` : ''}>
 <head>
@@ -212,7 +220,7 @@ ${body}
 </div></main>
 ${footer()}
 ${menuPanel(active)}
-${scripts === true ? '<script src="/js/pinda-card.js?v=3" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${menuScript()}
+${scripts === true ? '<script src="/js/pinda-card.js?v=4" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
 </body></html>`;
 }
 

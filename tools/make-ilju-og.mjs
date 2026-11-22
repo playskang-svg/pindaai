@@ -21,7 +21,7 @@ for (const c of characters.filter(x => !only.length || only.includes(x.id))) {
   // 왼쪽에 그림(630×630), 오른쪽 남색 바탕에 글자. 글꼴은 시스템의 한글 글꼴(맑은 고딕 등)을 쓴다
   const text = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="570" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16254a"/><stop offset="1" stop-color="#0b1530"/></linearGradient></defs>
 <rect width="570" height="630" fill="url(#g)"/><rect x="34" y="34" width="502" height="562" fill="none" stroke="#d9b66a" stroke-opacity=".55" stroke-width="2" rx="18"/>
-<text x="64" y="150" font-family="Malgun Gothic, sans-serif" font-size="30" fill="#d9b66a">핀다 일주 도감 · ${esc(c.ganji || '')}</text>
+<text x="64" y="150" font-family="Malgun Gothic, sans-serif" font-size="30" fill="#d9b66a">사주핀다 일주 도감 · ${esc(c.ganji || '')}</text>
 <text x="64" y="250" font-family="Malgun Gothic, sans-serif" font-size="72" font-weight="700" fill="#ffffff">${esc(c.ko)}일주</text>
 <text x="64" y="330" font-family="Malgun Gothic, sans-serif" font-size="${[...c.name].length > 11 ? 34 : 40}" font-weight="700" fill="#f6e7bd">${esc(c.name)}</text>
 <text x="64" y="520" font-family="Malgun Gothic, sans-serif" font-size="26" fill="#9db0d3">성격 · 연애 · 궁합 · 올해 흐름</text>

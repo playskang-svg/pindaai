@@ -1,4 +1,4 @@
-// PindaAI 앱 설치(PWA)용 서비스 워커: 항상 네트워크 우선, 오프라인일 때만 저장해 둔 첫 화면을 보여줌
+// SajuPindaAI 앱 설치(PWA)용 서비스 워커: 항상 네트워크 우선, 오프라인일 때만 저장해 둔 첫 화면을 보여줌
 const CACHE = 'pindaai-v1';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/icons/icon-192.png'])));

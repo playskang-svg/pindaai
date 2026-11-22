@@ -1,6 +1,6 @@
 {
-  "name": "PindaAI - 사주·타로·점성술 AI 상담",
-  "short_name": "PindaAI",
+  "name": "사주핀다AI - 사주·타로·점성술 AI 상담",
+  "short_name": "사주핀다AI",
   "description": "운명의 첫번째 검색창",
   "id": "/",
   "start_url": "/?source=app",

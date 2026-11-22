@@ -1,4 +1,4 @@
-/* 핀다AI 일주 캐릭터 카드: 생년월일 입력 → 카드 표시 → 이미지 저장(9:16)·공유 → 궁합 초대
+/* 사주핀다AI 일주 캐릭터 카드: 생년월일 입력 → 카드 표시 → 이미지 저장(9:16)·공유 → 궁합 초대
    서버 렌더 페이지(/, /ilju, /ilju/<id>, /gunghap, /g/<token>)의 form[data-pinda-birth] 를 모두 연결한다.
    카드 이미지는 기존 공유 카드(/js/og-card.mjs)와 같은 방식으로 이 브라우저의 canvas 에서 그린다 (서버 CPU·저장 없음). */
 (function () {
@@ -59,8 +59,7 @@
   function show(result, j, quiet) {
     last = j;
     var html = '';
-    if (j.pair) html += j.pair.html + '<div class="actions" style="padding:10px 0 0"><div class="row two"><button class="btn sm" data-act="pair-save">🖼 케미 카드 저장</button>'
-      + '<button class="btn sm alt" data-act="pair-share">📤 결과 보내기</button></div></div><h2 style="margin:24px 0 0">내 일주 캐릭터 카드</h2>';
+    if (j.pair) html += j.pair.html + '<h2 style="margin:24px 0 0">내 일주 캐릭터 카드</h2>';   // 저장·공유는 케미 카드 안의 공유 버튼(pinda-share.js)이 맡는다
     html += j.html;
     if (j.invite && !j.pair) html += inviteBox(j.invite);
     result.innerHTML = html; result.hidden = false;
@@ -109,7 +108,7 @@
   async function drawStory(d) {
     var c = d.char, p = c.palette, W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'); paper(g, W, H, p);
-    g.textAlign = 'center'; g.fillStyle = p.main; g.font = '700 40px ' + FONT; g.fillText('핀다 일주 도감 · 나의 일주 캐릭터', W / 2, 132);
+    g.textAlign = 'center'; g.fillStyle = p.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 나의 일주 캐릭터', W / 2, 132);
     var ax = 90, ay = 180, aw = 900, ah = 900;   // 캐릭터 그림은 정사각(1024). 같은 사이트의 파일이라 canvas 저장이 막히지 않음
     g.save(); rr(g, ax, ay, aw, ah, 48); g.clip(); g.fillStyle = p.sub; g.fillRect(ax, ay, aw, ah);
     try { var im = await loadImg(c.img); var s = Math.max(aw / im.width, ah / im.height); g.drawImage(im, ax + (aw - im.width * s) / 2, ay + (ah - im.height * s) / 2, im.width * s, im.height * s); }
@@ -136,7 +135,7 @@
   async function drawPair(pr) {
     var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'), a = pr.a, b = pr.b; paper(g, W, H, a.palette);
-    g.textAlign = 'center'; g.fillStyle = a.palette.main; g.font = '700 40px ' + FONT; g.fillText('핀다 일주 도감 · 두 캐릭터의 케미', W / 2, 150);
+    g.textAlign = 'center'; g.fillStyle = a.palette.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 두 캐릭터의 케미', W / 2, 150);
     g.fillStyle = '#2b2420'; fit(g, pr.title, '700', SERIF, 116, 900); g.fillText(pr.title, W / 2, 330);
     await face(g, 300, 640, 180, a); await face(g, 780, 640, 180, b);
     g.fillStyle = a.palette.accent; g.font = '700 90px ' + SERIF; g.fillText('×', W / 2, 668);

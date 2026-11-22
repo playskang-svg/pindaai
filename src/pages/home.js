@@ -66,7 +66,7 @@ ${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p
 <p class="note">${DISCLAIMER} ${AI_NOTE}</p>`;
   const ld = [{ '@context': 'https://schema.org', '@graph': [
     orgLd(origin),   // Organization: 이름·주소·로고·인스타그램
-    { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR', publisher: { '@id': origin + '/#organization' } },
+    { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다AI', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 일주 캐릭터, 만세력 기반 사주·궁합', inLanguage: 'ko-KR', publisher: { '@id': origin + '/#organization' } },
     { '@type': 'WebApplication', name: BRAND + ' 사주팔자·일주 캐릭터 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
     { '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }];

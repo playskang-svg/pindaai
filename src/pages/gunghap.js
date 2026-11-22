@@ -4,18 +4,20 @@ import { BRAND } from '../brand.js';
 import { page, esc, birthForm, paletteStyle, artSrc, thumbSrc, SITE, DISCLAIMER, artImg } from './layout.js';
 import { charCard, OG_VERSION } from './ilju.js';
 import { teacherLinks } from './teachers.js';
+import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 
 const who = (p, fallback) => p.nick ? `${esc(p.nick)}님` : fallback;
 const medal = c => `<div style="${paletteStyle(c.palette)}"><a href="/ilju/${c.id}"><img class="avatar" src="${thumbSrc(c)}" alt="${esc(c.name)} (${c.ko}일주 캐릭터)" width="192" height="192" decoding="async"></a>
 <b style="font-family:var(--serif)">${esc(c.name)}</b><br><small>${c.ko}일주 ${c.ganji}</small></div>`;
 
 // 두 캐릭터 케미 카드 (서버 렌더용. 브라우저에서 그릴 때는 /js/pinda-card.js 가 같은 모양으로 그림)
-export const pairCard = (a, b, chem) => `<article class="mycard" data-pair style="${paletteStyle(a.palette)}"><div class="body" style="padding-top:18px">
+export const pairCard = (a, b, chem, names = {}) => `<article class="mycard" data-pair style="${paletteStyle(a.palette)}"><div class="body" style="padding-top:18px">
 <p class="ganji">두 캐릭터의 케미</p><h3>${esc(chem.title)}</h3>
 <div class="pair" style="margin:14px 0">${medal(a)}<span class="x">×</span>${medal(b)}</div>
 <p>${esc(chem.text)}</p><blockquote class="quote">${esc(chem.tip)}</blockquote>
 <p class="basis">근거: ${esc(chem.basis)}</p>
-<p class="note" style="margin-top:10px">일주(태어난 날)만 비교한 결과예요. ${DISCLAIMER}</p></div></article>`;
+<p class="note" style="margin-top:10px">일주(태어난 날)만 비교한 결과예요. ${DISCLAIMER}</p>
+${shareBar('pair', { ilju: a.id, partnerIlju: b.id, name: names.a, partnerName: names.b })}</div></article>`;
 
 export function renderGunghap(opts = {}) {
   const origin = opts.origin || SITE;
@@ -63,7 +65,7 @@ export function renderPair(a, b, chem, opts = {}) {
   const description = `「${a.char.name}」와 「${b.char.name}」의 케미 카드. ${chem.text}`;
   const body = `<section class="hero"><p class="eyebrow">두 캐릭터의 케미 카드</p>
 <h1>${who(a, a.char.ko + '일주')} × ${who(b, b.char.ko + '일주')}</h1><p class="lead">${esc(a.char.name)} · ${esc(b.char.name)}</p></section>
-${pairCard(a.char, b.char, chem)}
+${pairCard(a.char, b.char, chem, { a: a.nick, b: b.nick })}
 ${teacherLinks(['gunghap', 'love', 'reunion'], '두 사람 이야기를 더 깊이 보고 싶다면')}
 <section style="margin-top:22px"><h2>두 캐릭터 도감</h2><div class="grid">${charCard(a.char)}${charCard(b.char)}</div></section>
 <section class="panel"><h2>나도 내 캐릭터 카드 받기</h2>${birthForm({ idp: 'p' })}</section>`;

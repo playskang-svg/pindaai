@@ -10,6 +10,7 @@ import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy, croO
 import { HERO_HEAD, heroSky, heroTitle, heroFree, heroStage } from './hero.js';   // 히어로 v2: 진입 연출·무료 칩·사진 무대(docs/revamp/HERO-FX.md)
 import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, charChips } from './report-view.js';
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
+import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 import { askQuota } from './report-ask.js';
 import { seoOf, seoSection, teacherLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림(docs/revamp/SITE-NOTES.md 14차)
 
@@ -114,7 +115,8 @@ export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test 
 <p class="lock">✅ 첫 풀이는 여기까지 전체예요. 🔒 이어지는 풀이는 결제 후 열람할 수 있어요.</p></section></div>
 ${cliff}
 ${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">결제하면 이어서 보는 풀이</h3>
-<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[i + 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}`;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄(카피의 tocTeasers)
+<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[i + 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}
+${who.char ? shareBar('preview', { teacher: t, name: pv.kid ? '' : person.name, ilju: who.char.id, elements: pv.elements }) : ''}`;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄(카피의 tocTeasers)
   return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay, know: cp.curious.slice(0, 3).map(x => x.q) })}`;
 }
 

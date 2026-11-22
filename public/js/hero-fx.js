@@ -1,4 +1,4 @@
-/* 핀다AI 히어로 v2 동작 (포스터형 상세 /t/<id>·/tojeong 과 홈의 첫 화면). 의존성 없음.
+/* 사주핀다AI 히어로 v2 동작 (포스터형 상세 /t/<id>·/tojeong 과 홈의 첫 화면). 의존성 없음.
    모양: public/css/dark.css 끝의 'hero v2' 묶음 · 마크업: src/pages/hero.js · 설명: docs/revamp/HERO-FX.md
    진입 연출(밤하늘·구름 걷힘·사진 떠오름·무료 칩)은 CSS 만으로 돈다. 이 파일은 그 위에 얹는 것만 맡는다:
    · 제목 붓글씨: 서버 HTML 의 <h1 data-hv-title> 은 평문이다(검색 로봇·스크립트 없는 환경용). 여기서 글자마다 <span class="hv-c"> 로 감싸 한 글자씩 나오게 하고,

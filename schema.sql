@@ -93,6 +93,26 @@ CREATE TABLE IF NOT EXISTS share_images (
   created_at TEXT NOT NULL
 );
 
+-- 결과 공유 카드(/s/<11자>)와 공유 버튼 누름 수 (migrations/20261122_share_cards.sql). 생년월일·이름 원문은 넣지 않는다
+CREATE TABLE IF NOT EXISTS share_cards (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  teacher TEXT,
+  data TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  cta INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_share_cards_created ON share_cards (created_at);
+CREATE INDEX IF NOT EXISTS idx_share_cards_kind ON share_cards (kind, created_at);
+CREATE TABLE IF NOT EXISTS share_stats (
+  day TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind, channel)
+);
+
 -- 유료 리포트 주문 (로그인 없이 구매, 재열람은 서명된 링크). 생년월일 등 입력 정보는 people 에만 두고 purge_at 이 지나면 지운다
 --   state: requested(결제 요청) | pending(입금 대기) | paid(결제 완료) | canceled(취소·환불)
 --   people: JSON [{name, date, calendar, time, gender}] 본인(+궁합 상대). 추가 주문은 추가한 사람만

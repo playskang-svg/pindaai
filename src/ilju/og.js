@@ -25,7 +25,7 @@ export function iljuOgTree(c, art) {
     h('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: textW, height: 630, padding: art ? '48px 0 46px 56px' : '52px 0 48px 64px' },
       h('div', { display: 'flex', alignItems: 'center' },
         h('div', { display: 'flex', width: 30, height: 30, borderRadius: 15, background: '#b8402d', marginRight: 12 }),
-        h('div', { display: 'flex', fontSize: 30, fontWeight: 700, color: p.main }, '핀다 일주 도감')),
+        h('div', { display: 'flex', fontSize: 30, fontWeight: 700, color: p.main }, '사주핀다 일주 도감')),
       h('div', { display: 'flex', flexDirection: 'column' },
         h('div', { display: 'flex', fontSize: 40, fontWeight: 700, color: p.main, marginBottom: 6 }, `${c.ko}일주 ${c.ganji}`),
         h('div', { display: 'flex', flexWrap: 'wrap', fontSize: nameSize, fontWeight: 700, lineHeight: 1.18, letterSpacing: -2.5 },
