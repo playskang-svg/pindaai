@@ -1,0 +1,1029 @@
+{
+ "version": 1,
+ "updated": "2026-11-22",
+ "brand": "사주핀다AI",
+ "note": "릴스 10편 대본. 말하기는 전부 존댓말(해요체/합쇼체), 캐릭터는 어휘로만. 가격·후기·공포·단정 없음. 인스타 댓글에 링크 금지: 프로필 링크 유도.",
+ "schedulePlan": "11/24부터 하루 1편, 카드뉴스 2편(11/24, 11/26)과 번갈아",
+ "reels": [
+  {
+   "id": "reel-01-geumgok",
+   "order": 1,
+   "teacher": {
+    "id": "gi",
+    "name": "금곡보살",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/gi.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/gi.webp",
+    "gender": "여성 60대",
+    "voiceTone": "구수하고 정 많은 할머니, 곳간·텃밭 비유, 해요체"
+   },
+   "topic": "재물",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "버는데 왜 안 모이는지, 사주에 딱 보여요. 월급날 지나면 통장이 텅 비어 속상하셨죠? 곳간에 구멍이 어디 있는지는 사람마다 달라요. 그 자리는 내 사주에 보여요.",
+    "chars": 68,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "버는데 왜 안 모이는지, 사주에 딱 보여요.",
+      "caption": "버는데 왜 안 모일까요?",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "월급날 지나면 통장이 텅 비어 속상하셨죠?",
+      "caption": "월급날이 지나면 텅 빈 통장",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "곳간에 구멍이 어디 있는지는 사람마다 달라요.",
+      "caption": "새는 곳은 사람마다 달라요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "그 자리는 내 사주에 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-01-geumgok.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-01-geumgok.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "버는데 왜 안 모일까요?",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "월급날이 지나면 텅 빈 통장",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "새는 곳은 사람마다 달라요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/gi.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "버는데 왜 안 모이는지, 사주에 딱 보여요.\n많이 버는 것과 남기는 것은 다른 이야기일 수 있어요.\n\n금곡보살이 돈이 새는 자리의 결을 사주로 살펴 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#재물운",
+    "#돈관리",
+    "#월급",
+    "#저축",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#2027운세",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-01-geumgok",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-02-yeonhwa",
+   "order": 2,
+   "teacher": {
+    "id": "eul",
+    "name": "연화보살",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/eul.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/eul.webp",
+    "gender": "여성 20대",
+    "voiceTone": "따뜻한 20대 후반 여성, 위로 먼저, 해요체"
+   },
+   "topic": "연애",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "연애가 늘 같은 데서 멈추는 이유, 사주에 보여요. 좋은 사람 앞에서 마음이 먼저 뒷걸음쳤죠? 성격 탓이 아니라 내 자리의 습관일 수 있어요. 그 습관은 사주에서 보여요.",
+    "chars": 70,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "연애가 늘 같은 데서 멈추는 이유, 사주에 보여요.",
+      "caption": "연애가 늘 같은 데서 멈춘다면",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "좋은 사람 앞에서 마음이 먼저 뒷걸음쳤죠?",
+      "caption": "좋은 사람 앞에서 뒷걸음친 마음",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "성격 탓이 아니라 내 자리의 습관일 수 있어요.",
+      "caption": "성격 탓이 아니라 습관일 수 있어요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "그 습관은 사주에서 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-02-yeonhwa.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-02-yeonhwa.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "연애가 늘 같은 데서 멈춘다면",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "좋은 사람 앞에서 뒷걸음친 마음",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "성격 탓이 아니라 습관일 수 있어요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/eul.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "연애가 늘 같은 데서 멈추는 이유, 사주에 보여요.\n연애가 비슷하게 흘러가는 데는 내 자리의 습관이 숨어 있을 수 있어요.\n\n연화보살이 다정하게 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#연애운",
+    "#연애사주",
+    "#썸",
+    "#연애고민",
+    "#일주",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-02-yeonhwa",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-03-eunwol",
+   "order": 3,
+   "teacher": {
+    "id": "sin",
+    "name": "은월보살",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/sin.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/sin.webp",
+    "gender": "여성 30대",
+    "voiceTone": "또렷하고 간결한 30대 중반 여성, 합쇼체"
+   },
+   "topic": "궁합",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "그 사람과 자꾸 부딪히는 이유, 사주에 보입니다. 같은 말인데 그 사람과만 어긋난 적 있습니까? 서로의 결이 달라서일 수 있습니다. 누구 탓인지보다 결부터 사주에서 보십시오.",
+    "chars": 74,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "그 사람과 자꾸 부딪히는 이유, 사주에 보입니다.",
+      "caption": "그 사람과 자꾸 부딪힌다면",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "같은 말인데 그 사람과만 어긋난 적 있습니까?",
+      "caption": "같은 말인데 유독 어긋나는 사람",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "서로의 결이 달라서일 수 있습니다.",
+      "caption": "서로의 결이 다른 걸지도 몰라요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "누구 탓인지보다 결부터 사주에서 보십시오.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-03-eunwol.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-03-eunwol.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "그 사람과 자꾸 부딪힌다면",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "같은 말인데 유독 어긋나는 사람",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "서로의 결이 다른 걸지도 몰라요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/sin.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "그 사람과 자꾸 부딪히는 이유, 사주에 보입니다.\n자꾸 부딪히는 사이는 잘못보다 결이 다른 걸 수 있어요.\n\n은월보살이 두 사람의 결을 또렷하게 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#궁합",
+    "#사주궁합",
+    "#커플",
+    "#부부",
+    "#직장인관계",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-03-eunwol",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-04-yeondeung",
+   "order": 4,
+   "teacher": {
+    "id": "jeong",
+    "name": "연등보살",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/jeong.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/jeong.webp",
+    "gender": "여성 30대",
+    "voiceTone": "속삭이듯 조용한 30대 초반 여성, 해요체"
+   },
+   "topic": "재회",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "연락 기다리는 마음, 사주로 정리해 볼 수 있어요. 휴대폰을 자꾸 들여다보는 밤이 있으셨지요? 그 사람이 아니라 내 마음의 순서부터 살펴봐요. 내 마음의 결은 사주에서 보여요.",
+    "chars": 74,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "연락 기다리는 마음, 사주로 정리해 볼 수 있어요.",
+      "caption": "연락을 기다리는 마음이라면",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "휴대폰을 자꾸 들여다보는 밤이 있으셨지요?",
+      "caption": "자꾸 들여다보는 휴대폰",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "그 사람이 아니라 내 마음의 순서부터 살펴봐요.",
+      "caption": "내 마음의 순서부터",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 마음의 결은 사주에서 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-04-yeondeung.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-04-yeondeung.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "연락을 기다리는 마음이라면",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "자꾸 들여다보는 휴대폰",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "내 마음의 순서부터",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/jeong.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "연락 기다리는 마음, 사주로 정리해 볼 수 있어요.\n헤어진 뒤의 마음은 정리하는 순서가 있어요.\n\n연등보살이 결과를 단정하지 않고 내 마음부터 천천히 살펴 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#재회",
+    "#이별",
+    "#연애고민",
+    "#마음정리",
+    "#연애운",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-04-yeondeung",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-05-baekgeom",
+   "order": 5,
+   "teacher": {
+    "id": "gyeong",
+    "name": "백검도사",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/gyeong.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/gyeong.webp",
+    "gender": "남성 30대",
+    "voiceTone": "짧고 시원한 30대 남성, 결론 먼저, 합쇼체"
+   },
+   "topic": "직업",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "옮길까 남을까, 결정이 늦어지는 이유가 사주에 보입니다. 석 달째 같은 고민만 하고 계시지 않습니까? 결단에도 순서가 있고, 사람마다 다릅니다. 내 순서는 사주에서 보입니다.",
+    "chars": 75,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "옮길까 남을까, 결정이 늦어지는 이유가 사주에 보입니다.",
+      "caption": "옮길까 남을까 고민 중이라면",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "석 달째 같은 고민만 하고 계시지 않습니까?",
+      "caption": "석 달째 같은 고민",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "결단에도 순서가 있고, 사람마다 다릅니다.",
+      "caption": "결단에도 순서가 있어요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 순서는 사주에서 보입니다.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-05-baekgeom.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-05-baekgeom.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "옮길까 남을까 고민 중이라면",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "석 달째 같은 고민",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "결단에도 순서가 있어요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/gyeong.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "옮길까 남을까, 결정이 늦어지는 이유가 사주에 보입니다.\n이직과 진로 고민이 길어지는 데는 결단의 순서가 사람마다 달라서일 수 있어요.\n\n백검도사가 결론부터 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#이직",
+    "#직업운",
+    "#진로고민",
+    "#커리어",
+    "#퇴사고민",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-05-baekgeom",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-06-baekun",
+   "order": 6,
+   "teacher": {
+    "id": "mu",
+    "name": "백운도인",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/mu.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/mu.webp",
+    "gender": "남성 70대",
+    "voiceTone": "느긋한 70대 남성 노인, 해요체(허허 한 번)"
+   },
+   "topic": "평생운",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "인생의 계절이 바뀌는 때, 사주에 보여요. 허허, 요즘 이유 없이 허전한 날이 있으셨지요? 서두르지 마세요. 계절이 바뀌는 중일 수 있어요. 내 계절은 사주에서 보여요.",
+    "chars": 71,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "인생의 계절이 바뀌는 때, 사주에 보여요.",
+      "caption": "인생의 계절이 바뀌는 때",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "허허, 요즘 이유 없이 허전한 날이 있으셨지요?",
+      "caption": "이유 없이 허전한 날",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "서두르지 마세요. 계절이 바뀌는 중일 수 있어요.",
+      "caption": "계절이 바뀌는 중일 수 있어요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 계절은 사주에서 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-06-baekun.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-06-baekun.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "인생의 계절이 바뀌는 때",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "이유 없이 허전한 날",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "계절이 바뀌는 중일 수 있어요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/mu.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "인생의 계절이 바뀌는 때, 사주에 보여요.\n이유 없이 허전한 날은 인생의 계절이 바뀌는 신호일 수 있어요.\n\n백운도인이 큰 흐름을 느긋하게 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#평생사주",
+    "#인생",
+    "#대운",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#2027운세",
+    "#사주캐릭터",
+    "#일주",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-06-baekun",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-07-cheongpa",
+   "order": 7,
+   "teacher": {
+    "id": "im",
+    "name": "청파도사",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/im.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/im.webp",
+    "gender": "남성 60대",
+    "voiceTone": "호탕한 60대 뱃사람, 물·바람·배 비유, 해요체"
+   },
+   "topic": "2027 신년",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "2027년, 내 배가 어느 물길로 가는지 사주에 보여요. 새해 계획 세우려는데 막막하셨지요? 순풍 부는 달과 닻 내릴 달이 사람마다 달라요. 내 항로는 사주에서 보여요.",
+    "chars": 71,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "2027년, 내 배가 어느 물길로 가는지 사주에 보여요.",
+      "caption": "2027년, 내 배의 물길은?",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "새해 계획 세우려는데 막막하셨지요?",
+      "caption": "새해 계획이 막막하다면",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "순풍 부는 달과 닻 내릴 달이 사람마다 달라요.",
+      "caption": "달마다 물길이 달라요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 항로는 사주에서 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-07-cheongpa.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-07-cheongpa.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "2027년, 내 배의 물길은?",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "새해 계획이 막막하다면",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "달마다 물길이 달라요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/im.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "2027년, 내 배가 어느 물길로 가는지 사주에 보여요.\n2027 정미년, 순풍 부는 달과 닻 내릴 달은 사람마다 달라요.\n\n청파도사가 한 해 항로를 시원하게 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#2027운세",
+    "#신년운세",
+    "#정미년",
+    "#입춘",
+    "#새해계획",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-07-cheongpa",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-08-tojeong",
+   "order": 8,
+   "teacher": {
+    "id": "tojeong",
+    "name": "토정대사",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/tojeong.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/tojeong.webp",
+    "gender": "남성 70대",
+    "voiceTone": "점잖고 담백한 70대 노선비, 존댓말(해요체)"
+   },
+   "topic": "토정비결 2027",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "토정비결, 어디서부터 읽어야 할지 막막하셨지요? 한 해를 달과 계절로 나눠 읽는 오래된 읽을거리예요. 한 계절씩 걸어가는 데 길잡이가 될 수 있어요. 내 괘는 생년월일로 열려요.",
+    "chars": 75,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "토정비결, 어디서부터 읽어야 할지 막막하셨지요?",
+      "caption": "토정비결, 어디서부터 읽을까요?",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "한 해를 달과 계절로 나눠 읽는 오래된 읽을거리예요.",
+      "caption": "한 해를 달과 계절로",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "한 계절씩 걸어가는 데 길잡이가 될 수 있어요.",
+      "caption": "한 계절씩 걸어가는 길잡이",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 괘는 생년월일로 열려요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-08-tojeong.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-08-tojeong.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "토정비결, 어디서부터 읽을까요?",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "한 해를 달과 계절로",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "한 계절씩 걸어가는 길잡이",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/tojeong.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "토정비결, 어디서부터 읽어야 할지 막막하셨지요?\n토정비결은 한 해를 달과 계절로 나눠 읽는 오래된 읽을거리예요.\n\n토정대사가 2027년 괘를 여는 법을 알려 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#토정비결",
+    "#2027토정비결",
+    "#신년운세",
+    "#2027운세",
+    "#정미년",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-08-tojeong",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-09-dodam",
+   "order": 9,
+   "teacher": {
+    "id": "dodam",
+    "name": "도담보살",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/dodam.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/dodam.webp",
+    "gender": "여성 40대",
+    "voiceTone": "다정한 40대 엄마, 부모에게 건네는 해요체"
+   },
+   "topic": "자녀",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "아이와 말이 자꾸 어긋나는 이유, 사주에 힌트가 있어요. 하루에도 몇 번씩 목소리가 높아져 속상하셨죠? 아이마다 말이 닿는 결이 달라요. 그 결은 사주에서 보여요.",
+    "chars": 69,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "아이와 말이 자꾸 어긋나는 이유, 사주에 힌트가 있어요.",
+      "caption": "아이와 말이 자꾸 어긋난다면",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "하루에도 몇 번씩 목소리가 높아져 속상하셨죠?",
+      "caption": "자꾸 높아지는 목소리",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "아이마다 말이 닿는 결이 달라요.",
+      "caption": "아이마다 말이 닿는 결이 달라요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "그 결은 사주에서 보여요.",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-09-dodam.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-09-dodam.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "아이와 말이 자꾸 어긋난다면",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "자꾸 높아지는 목소리",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "아이마다 말이 닿는 결이 달라요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/dodam.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "아이와 말이 자꾸 어긋나는 이유, 사주에 힌트가 있어요.\n아이마다 말이 닿는 결이 달라서 어긋날 수 있어요.\n\n도담보살이 부모님 마음에 맞춰 기질의 힌트를 짚어 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#육아",
+    "#자녀사주",
+    "#아이기질",
+    "#육아고민",
+    "#부모",
+    "#사주",
+    "#무료사주",
+    "#사주풀이",
+    "#사주캐릭터",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-09-dodam",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  },
+  {
+   "id": "reel-10-ilgwang",
+   "order": 10,
+   "teacher": {
+    "id": "byeong",
+    "name": "일광도령",
+    "photo": "C:/Window_DEV/PindaAI/public/img/teacher-photo/byeong.webp",
+    "poster": "C:/Window_DEV/PindaAI/public/img/poster-bg/byeong.webp",
+    "gender": "남성 20대",
+    "voiceTone": "밝고 장난기 있는 20대 남성, 느낌표 2개 이내, 해요체"
+   },
+   "topic": "일주 캐릭터",
+   "format": "후킹 릴스 (선생님이 고민 당사자에게 직접 말 걸기)",
+   "ratio": "9:16",
+   "targetSeconds": "15~21 (말하기 약 14~17초 + 엔드카드 3초)",
+   "speech": {
+    "full": "내 사주 캐릭터가 뭔지, 아직 모르세요? 생년월일만 있으면 60가지 중 하나로 정해져요! 친구랑 비교해 보면 은근히 닮은 구석이 많아요. 내 캐릭터는 무료로 바로 볼 수 있어요!",
+    "chars": 74,
+    "segments": [
+     {
+      "key": "hook",
+      "text": "내 사주 캐릭터가 뭔지, 아직 모르세요?",
+      "caption": "내 사주 캐릭터, 아직 모르세요?",
+      "note": "0~2초: 큰 훅 자막(상단) + 선생님이 고민 당사자에게 바로 말 걸기"
+     },
+     {
+      "key": "empathy1",
+      "text": "생년월일만 있으면 60가지 중 하나로 정해져요!",
+      "caption": "60가지 중 나는 누구?",
+      "note": "공감 장면 1: 짧은 자막 칩(중앙 하단), 선생님 고개 끄덕임"
+     },
+     {
+      "key": "empathy2",
+      "text": "친구랑 비교해 보면 은근히 닮은 구석이 많아요.",
+      "caption": "친구랑 비교하면 더 재밌어요",
+      "note": "공감 장면 2"
+     },
+     {
+      "key": "tease",
+      "text": "내 캐릭터는 무료로 바로 볼 수 있어요!",
+      "caption": "내 사주에서 이유가 보여요",
+      "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
+     }
+    ]
+   },
+   "talkingVideo": {
+    "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
+    "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-10-ilgwang.mp4",
+    "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-10-ilgwang.mp4",
+    "status": "waiting"
+   },
+   "compose": {
+    "hookSubtitle": {
+     "text": "내 사주 캐릭터, 아직 모르세요?",
+     "start": 0,
+     "end": 2.5,
+     "pos": "상단 1/5, 굵은 흰 글자+금색 강조+검은 반투명 띠"
+    },
+    "sceneCaptions": [
+     {
+      "text": "60가지 중 나는 누구?",
+      "at": "segment empathy1"
+     },
+     {
+      "text": "친구랑 비교하면 더 재밌어요",
+      "at": "segment empathy2"
+     }
+    ],
+    "spokenSubtitles": "대사 전체를 하단에 한 줄씩(2줄 이내) 자막",
+    "endCard": {
+     "seconds": 3,
+     "line1": "무료로 내 사주팔자부터 보세요",
+     "line2": "프로필 링크 · 사주핀다AI",
+     "small": "AI 가상 인물 · 재미와 참고용",
+     "bg": "poster-bg/byeong.webp"
+    },
+    "font": "malgunbd.ttf",
+    "size": "1080x1920"
+   },
+   "caption": "내 사주 캐릭터가 뭔지, 아직 모르세요?\n생년월일만 넣으면 60가지 일주 캐릭터 중 내 캐릭터가 나와요.\n\n일광도령이 가볍게 안내해 드려요.\n\n👉 프로필 링크에서 무료로 내 사주팔자부터 확인해 보세요. 생년월일만 있으면 돼요.\n\n※ 등장 인물은 AI로 만든 가상 인물이에요. 재미와 참고용 읽을거리예요.",
+   "hashtags": [
+    "#일주",
+    "#사주캐릭터",
+    "#내사주",
+    "#무료사주",
+    "#MBTI",
+    "#사주",
+    "#사주풀이",
+    "#2027운세",
+    "#친구",
+    "#사주핀다AI"
+   ],
+   "profileLinkUtm": "https://saju.pinda.kr/?utm_source=instagram&utm_medium=social&utm_campaign=saju_reel&utm_content=reel-10-ilgwang",
+   "checks": {
+    "honorific": true,
+    "noPrice": true,
+    "noFakeReview": true,
+    "noFear": true,
+    "noAssertion": true,
+    "aiNotice": "캡션 + 엔드카드"
+   }
+  }
+ ]
+}

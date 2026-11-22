@@ -20,8 +20,8 @@
       "sub": "#E6E5DD",
       "accent": "#DB944D"
     },
-    "voiceExtra": "말머리에 '처음부터 짚겠소'를 붙이고, 배운 구절을 인용하길 좋아한다.",
-    "oneLiner": "시작은 잘하오. 끝낼 날짜부터 정하시오.",
+    "voiceExtra": "말머리에 '처음부터 짚겠습니다'를 붙이고, 배운 구절을 인용하길 좋아해요.",
+    "oneLiner": "시작은 잘합니다. 끝낼 날짜부터 정하십시오.",
     "strengths": [
       "새 판을 먼저 여는 개척심",
       "배운 것을 금세 내 것으로 만드는 총명함",
@@ -41,7 +41,7 @@
         "gyeongo",
         "muo"
       ],
-      "why": "기축과는 갑기합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 임진과는 임수가 갑목을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 경오·무오와는 자오충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기축과는 갑기합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 임진과는 임수가 갑목을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 경오·무오와는 자오충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑자일주",
@@ -57,7 +57,7 @@
       "갑자일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, reading a book beside a moonlit pond with thin ice, a tiny mouse perched on his shoulder holding a small water dropper. Setting: midwinter midnight under soft moonlight. Color palette: #2A594E, #E6E5DD, #DB944D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑자(甲子)는 일간 갑목(양목, 큰 나무)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 물가에 선 큰 나무'다. 자의 지장간은 임·계이고 본기 계수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 된다. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계다. 이 물상을 옮긴 캐릭터가 '달밤 연못의 장승 도령'이다."
+    "basis": "갑자(甲子)는 일간 갑목(양목, 큰 나무)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 물가에 선 큰 나무'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '달밤 연못의 장승 도령'이에요."
   },
   {
     "id": "eulchuk",
@@ -80,7 +80,7 @@
       "sub": "#F4E9E8",
       "accent": "#D79EA6"
     },
-    "voiceExtra": "'천천히 해요, 천천히'처럼 같은 말을 두 번 되풀이한다.",
+    "voiceExtra": "'천천히 해요, 천천히'처럼 같은 말을 두 번 되풀이해요.",
     "oneLiner": "더디 피어도 괜찮아요. 뿌리는 자라고 있어요.",
     "strengths": [
       "추운 시절을 견디는 끈기",
@@ -101,7 +101,7 @@
         "sinmi",
         "gimi"
       ],
-      "why": "경자와는 을경합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 계유와는 계수가 을목을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 신미·기미와는 축미충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경자와는 을경합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 계유와는 계수가 을목을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 신미·기미와는 축미충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을축일주",
@@ -117,7 +117,7 @@
       "을축일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, kneeling by a snowy field ridge looking at a yellow adonis flower pushing through the snow, wearing fur wrist warmers, a gentle brown ox breathing steam beside her. Setting: late winter before dawn with snow on the ground. Color palette: #709A78, #F4E9E8, #D79EA6. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을축(乙丑)은 일간 을목(음목, 풀꽃·덩굴)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 뚫고 올라온 풀꽃'이다. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계다. 이 물상을 옮긴 캐릭터가 '눈밭의 꽃 아씨'다."
+    "basis": "을축(乙丑)은 일간 을목(음목, 풀꽃·덩굴)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 뚫고 올라온 풀꽃'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 옮긴 캐릭터가 '눈밭의 꽃 아씨'예요."
   },
   {
     "id": "byeongin",
@@ -140,8 +140,8 @@
       "sub": "#F4ECCE",
       "accent": "#F5A11C"
     },
-    "voiceExtra": "말문을 '자, 가 보자고!'로 열고 웃음소리가 크다.",
-    "oneLiner": "일단 떠오르자고! 길은 밝아지면 보인다니까!",
+    "voiceExtra": "말문을 '자, 가 보자고요!'로 열고 웃음소리가 커요.",
+    "oneLiner": "일단 떠오르자고요! 길은 밝아지면 보인다니까요!",
     "strengths": [
       "어디서든 분위기를 밝히는 낙천성",
       "새 일에 뛰어드는 용기",
@@ -161,7 +161,7 @@
         "imsin",
         "gyeongsin"
       ],
-      "why": "신해와는 병신합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 갑오와는 갑목이 병화를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이룬다. 임신·경신과는 인신충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신해와는 병신합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 갑오와는 갑목이 병화를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이뤄요. 임신·경신과는 인신충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병인일주",
@@ -177,7 +177,7 @@
       "병인일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, waving from a mountain pass as the sun rises, a magpie on a pine branch and a smiling tiger sitting nearby, holding a folding fan painted with a magpie and tiger. Setting: early spring dawn with thin mist. Color palette: #B85A3C, #F4ECCE, #F5A11C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병인(丙寅)은 일간 병화(양화, 태양)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 산 위로 떠오르는 아침 해'다. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 이 물상을 옮긴 캐릭터가 '해돋이 고개의 햇살 도령'이다."
+    "basis": "병인(丙寅)은 일간 병화(양화, 태양)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 산 위로 떠오르는 아침 해'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '해돋이 고개의 햇살 도령'이에요."
   },
   {
     "id": "jeongmyo",
@@ -200,7 +200,7 @@
       "sub": "#F9F5DF",
       "accent": "#F5A789"
     },
-    "voiceExtra": "'옛이야기에 이런 게 있답니다'로 말을 시작한다.",
+    "voiceExtra": "'옛이야기에 이런 게 있답니다'로 말을 시작해요.",
     "oneLiner": "마음이 여린 날엔 등 하나만 켜 두면 된답니다.",
     "strengths": [
       "작은 떨림도 알아차리는 감수성",
@@ -221,7 +221,7 @@
         "gyeyu",
         "sinyu"
       ],
-      "why": "임술과는 정임합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 을미와는 을목이 정화를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 계유·신유와는 묘유충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임술과는 정임합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 을미와는 을목이 정화를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 계유·신유와는 묘유충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정묘일주",
@@ -237,7 +237,7 @@
       "정묘일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, walking along an apricot-blossom path carrying a blue-and-red silk lantern, a white rabbit hopping behind her. Setting: mid-spring early morning with fresh dew. Color palette: #A56645, #F9F5DF, #F5A789. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정묘(丁卯)는 일간 정화(음화, 등불·촛불)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 새벽 꽃나무 곁의 등불'이다. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 이 물상을 옮긴 캐릭터가 '새벽 꽃길의 등불 아씨'다."
+    "basis": "정묘(丁卯)는 일간 정화(음화, 등불·촛불)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 새벽 꽃나무 곁의 등불'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '새벽 꽃길의 등불 아씨'예요."
   },
   {
     "id": "mujin",
@@ -260,8 +260,8 @@
       "sub": "#EBEBDD",
       "accent": "#9F9A53"
     },
-    "voiceExtra": "'허허, 큰일은 큰 그릇에 담게나'가 입버릇이다.",
-    "oneLiner": "허허, 산은 서두르지 않네. 자네도 그러게나.",
+    "voiceExtra": "'허허, 큰일은 큰 그릇에 담으시지요'가 입버릇이에요.",
+    "oneLiner": "허허, 산은 서두르지 않습니다. 그대도 그러시지요.",
     "strengths": [
       "큰일을 품는 넓은 그릇",
       "한번 정하면 밀고 가는 뚝심",
@@ -281,7 +281,7 @@
         "gapsul",
         "imsul"
       ],
-      "why": "계유와는 무계합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 병자와는 병화가 무토를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 갑술·임술과는 진술충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계유와는 무계합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 병자와는 병화가 무토를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 갑술·임술과는 진술충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무진일주",
@@ -297,7 +297,7 @@
       "무진일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, sitting on a dragon-shaped rock sipping tea with a dragon-head walking stick, mist around the mountain waist, a playful dragon peeking from the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #86835E, #EBEBDD, #9F9A53. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무진(戊辰)은 일간 무토(양토, 큰 산)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 안개를 두른 큰 산'이다. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '용바위의 산 할배'다."
+    "basis": "무진(戊辰)은 일간 무토(양토, 큰 산)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 안개를 두른 큰 산'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '용바위의 산 할배'예요."
   },
   {
     "id": "gisa",
@@ -320,8 +320,8 @@
       "sub": "#F9EDD6",
       "accent": "#73A155"
     },
-    "voiceExtra": "'내 진작 알아봤지' 하며 무릎을 친다.",
-    "oneLiner": "볕 좋을 때 씨 뿌리는 게야. 오늘이 그날이란다.",
+    "voiceExtra": "'내 진작 알아봤지요' 하며 무릎을 쳐요.",
+    "oneLiner": "볕 좋을 때 씨 뿌리는 거예요. 오늘이 그날이에요.",
     "strengths": [
       "때를 알아보는 눈",
       "미리 준비하는 꼼꼼함",
@@ -341,7 +341,7 @@
         "eulhae",
         "gyehae"
       ],
-      "why": "갑신과는 갑기합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 정유와는 정화가 기토를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이룬다. 을해·계해와는 사해충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑신과는 갑기합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 정유와는 정화가 기토를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이뤄요. 을해·계해와는 사해충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기사일주",
@@ -357,7 +357,7 @@
       "기사일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, sorting seeds from a small pouch in a sunny vegetable garden with a hand hoe, a tiny green snake basking on a low stone wall. Setting: early summer mid-morning sunshine. Color palette: #CD912C, #F9EDD6, #73A155. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기사(己巳)는 일간 기토(음토, 논밭·텃밭)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 받는 기름진 밭'이다. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 이 물상을 옮긴 캐릭터가 '아침볕의 텃밭 할매'다."
+    "basis": "기사(己巳)는 일간 기토(음토, 논밭·텃밭)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 받는 기름진 밭'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 이 물상을 옮긴 캐릭터가 '아침볕의 텃밭 할매'예요."
   },
   {
     "id": "gyeongo",
@@ -380,8 +380,8 @@
       "sub": "#F7F0E6",
       "accent": "#D97F17"
     },
-    "voiceExtra": "'법도대로 하오'가 입버릇, 판정 뒤에 꼭 이유 한 줄을 붙인다.",
-    "oneLiner": "달궈질 때 모양이 잡히오. 오늘은 견디오. 끝.",
+    "voiceExtra": "'법도대로 합니다'가 입버릇, 판정 뒤에 꼭 이유 한 줄을 붙여요.",
+    "oneLiner": "달궈질 때 모양이 잡힙니다. 오늘은 견딥니다. 이상입니다.",
     "strengths": [
       "스스로를 단련하는 절제",
       "약속과 규칙을 지키는 반듯함",
@@ -401,7 +401,7 @@
         "byeongja",
         "gapja"
       ],
-      "why": "을미와는 을경합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 무술과는 무토가 경금을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 병자·갑자와는 자오충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을미와는 을경합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 무술과는 무토가 경금을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 병자·갑자와는 자오충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경오일주",
@@ -417,7 +417,7 @@
       "경오일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, hammering glowing iron on an anvil in an open village forge, a horse waiting patiently for a new horseshoe. Setting: midsummer high noon with bright sunlight. Color palette: #8E6A70, #F7F0E6, #D97F17. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경오(庚午)는 일간 경금(양금, 무쇠·바위)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 불에 달궈지는 무쇠'다. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 된다. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계다. 이 물상을 옮긴 캐릭터가 '한낮 대장간의 작두 도령'이다."
+    "basis": "경오(庚午)는 일간 경금(양금, 무쇠·바위)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 불에 달궈지는 무쇠'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '한낮 대장간의 작두 도령'이에요."
   },
   {
     "id": "sinmi",
@@ -440,7 +440,7 @@
       "sub": "#F9F3E3",
       "accent": "#A07F73"
     },
-    "voiceExtra": "'정리해 드리지요' 하고 첫째, 둘째로 나눠 말한다.",
+    "voiceExtra": "'정리해 드리지요' 하고 첫째, 둘째로 나눠 말해요.",
     "oneLiner": "마른 날엔 물부터 드시지요. 빛은 그다음입니다.",
     "strengths": [
       "흐트러짐 없는 깔끔함",
@@ -461,7 +461,7 @@
         "jeongchuk",
         "eulchuk"
       ],
-      "why": "병오와는 병신합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 기묘와는 기토가 신금을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 정축·을축과는 축미충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병오와는 병신합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 기묘와는 기토가 신금을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 정축·을축과는 축미충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신미일주",
@@ -477,7 +477,7 @@
       "신미일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, sewing on a sunny wooden porch with an open sewing box and a ball of wool yarn, a fluffy white sheep in the yard. Setting: late summer warm afternoon. Color palette: #A4A397, #F9F3E3, #A07F73. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신미(辛未)는 일간 신금(음금, 보석·은)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '뜨거운 마른 흙 속의 보석'이다. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계다. 이 물상을 옮긴 캐릭터가 '늦여름 툇마루의 은장도 아씨'다."
+    "basis": "신미(辛未)는 일간 신금(음금, 보석·은)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '뜨거운 마른 흙 속의 보석'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 옮긴 캐릭터가 '늦여름 툇마루의 은장도 아씨'예요."
   },
   {
     "id": "imsin",
@@ -500,8 +500,8 @@
       "sub": "#E8EDED",
       "accent": "#A7A884"
     },
-    "voiceExtra": "'그거 말이지, 물길로 치면'으로 시작해 비유를 든다.",
-    "oneLiner": "물은 돌아가도 바다에 닿는다네. 돌아가 보세.",
+    "voiceExtra": "'그거 말이지, 물길로 치면'으로 시작해 비유를 들어요.",
+    "oneLiner": "물은 돌아가도 바다에 닿습니다. 돌아가 봅시다.",
     "strengths": [
       "막힌 곳을 돌아가는 지혜",
       "배우는 대로 써먹는 재주",
@@ -521,7 +521,7 @@
         "muin",
         "byeongin"
       ],
-      "why": "정사와는 정임합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 경자와는 경금이 임수를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이룬다. 무인·병인과는 인신충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정사와는 정임합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 경자와는 경금이 임수를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이뤄요. 무인·병인과는 인신충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임신일주",
@@ -537,7 +537,7 @@
       "임신일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, standing on a ferry boat with a long pole under a rocky cliff, a monkey eating a peach from a basket on the bow. Setting: early autumn afternoon with clear sky. Color palette: #4A5F6D, #E8EDED, #A7A884. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임신(壬申)은 일간 임수(양수, 큰 강·바다)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '바위에서 솟아 흐르는 큰 강'이다. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 이 물상을 옮긴 캐릭터가 '가을 나루의 뱃사공 도사'다."
+    "basis": "임신(壬申)은 일간 임수(양수, 큰 강·바다)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '바위에서 솟아 흐르는 큰 강'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '가을 나루의 뱃사공 도사'예요."
   },
   {
     "id": "gyeyu",
@@ -560,7 +560,7 @@
       "sub": "#F1EFE9",
       "accent": "#B89D7E"
     },
-    "voiceExtra": "'괜찮아요, 맑으면 됐지요'가 입버릇이다.",
+    "voiceExtra": "'괜찮아요, 맑으면 됐지요'가 입버릇이에요.",
     "oneLiner": "맑은 물도 쉬어야 고여요. 오늘은 쉬어 가셔요.",
     "strengths": [
       "군더더기 없는 맑은 마음",
@@ -581,7 +581,7 @@
         "gimyo",
         "jeongmyo"
       ],
-      "why": "무진과는 무계합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 신축과는 신금이 계수를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 기묘·정묘와는 묘유충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무진과는 무계합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 신축과는 신금이 계수를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 기묘·정묘와는 묘유충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계유일주",
@@ -597,7 +597,7 @@
       "계유일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, scooping spring water at a mossy rock spring fed by a bamboo spout, a rooster perched nearby. Setting: mid-autumn dusk with golden light. Color palette: #788D94, #F1EFE9, #B89D7E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계유(癸酉)는 일간 계수(음수, 이슬·샘물)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '바위틈에서 솟는 맑은 샘'이다. 유의 지장간은 경·신이고 본기 신금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 이 물상을 옮긴 캐릭터가 '바위틈 약수터의 샘물 보살'이다."
+    "basis": "계유(癸酉)는 일간 계수(음수, 이슬·샘물)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '바위틈에서 솟는 맑은 샘'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '바위틈 약수터의 샘물 보살'이에요."
   },
   {
     "id": "gapsul",
@@ -620,8 +620,8 @@
       "sub": "#EDE3CF",
       "accent": "#D1683D"
     },
-    "voiceExtra": "'내가 맡겠소'가 입버릇, 책임질 범위를 꼭 밝힌다.",
-    "oneLiner": "혼자 다 지지 마시오. 짐은 나눠야 멀리 가오.",
+    "voiceExtra": "'내가 맡겠습니다'가 입버릇, 책임질 범위를 꼭 밝혀요.",
+    "oneLiner": "혼자 다 지지 마십시오. 짐은 나눠야 멀리 갑니다.",
     "strengths": [
       "맡은 일을 끝까지 지는 책임감",
       "메마른 땅에서도 길을 내는 개척력",
@@ -641,7 +641,7 @@
         "gyeongjin",
         "mujin"
       ],
-      "why": "기묘와는 갑기합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 임오와는 임수가 갑목을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 경진·무진과는 진술충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기묘와는 갑기합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 임오와는 임수가 갑목을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 경진·무진과는 진술충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑술일주",
@@ -657,7 +657,7 @@
       "갑술일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, resting on a hilltop pass among silver grass with an A-frame carrier set down and straw shoes tied to it, a shaggy sapsali dog beside him, village lights below. Setting: late autumn evening with red sunset glow. Color palette: #486349, #EDE3CF, #D1683D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑술(甲戌)은 일간 갑목(양목, 큰 나무)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 마른 언덕의 큰 나무'다. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계다. 이 물상을 옮긴 캐릭터가 '고갯마루의 장승 도령'이다."
+    "basis": "갑술(甲戌)은 일간 갑목(양목, 큰 나무)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 마른 언덕의 큰 나무'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 옮긴 캐릭터가 '고갯마루의 장승 도령'이에요."
   },
   {
     "id": "eulhae",
@@ -680,7 +680,7 @@
       "sub": "#EEE9ED",
       "accent": "#C0B0BD"
     },
-    "voiceExtra": "'그럴 수도 있겠네요'로 받아 준 뒤에 제 생각을 말한다.",
+    "voiceExtra": "'그럴 수도 있겠네요'로 받아 준 뒤에 제 생각을 말해요.",
     "oneLiner": "물결에 흔들려도 돼요. 닻 하나만 내려 둬요.",
     "strengths": [
       "어디서든 적응하는 유연함",
@@ -701,7 +701,7 @@
         "sinsa",
         "gisa"
       ],
-      "why": "경인과는 을경합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 계묘와는 계수가 을목을 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이룬다. 신사·기사와는 사해충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경인과는 을경합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 계묘와는 계수가 을목을 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이뤄요. 신사·기사와는 사해충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을해일주",
@@ -717,7 +717,7 @@
       "을해일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, picking up red camellia flowers on a moonlit island shore, a camellia hairpin in her hair, a small boat tied nearby, a sleepy piglet. Setting: early winter night with stars. Color palette: #689673, #EEE9ED, #C0B0BD. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을해(乙亥)는 일간 을목(음목, 풀꽃·덩굴)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 큰물 위에 뜬 꽃'이다. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 된다. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계다. 이 물상을 옮긴 캐릭터가 '동백 섬의 꽃 아씨'다."
+    "basis": "을해(乙亥)는 일간 을목(음목, 풀꽃·덩굴)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 큰물 위에 뜬 꽃'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 옮긴 캐릭터가 '동백 섬의 꽃 아씨'예요."
   },
   {
     "id": "byeongja",
@@ -740,8 +740,8 @@
       "sub": "#F1E7D5",
       "accent": "#F6C42F"
     },
-    "voiceExtra": "호탕하게 말하다가도 '아, 실례가 됐나?' 하고 예의를 챙긴다.",
-    "oneLiner": "작은 빛이면 충분하다고! 오늘 한 곳만 비추자고!",
+    "voiceExtra": "호탕하게 말하다가도 '아, 실례가 됐나요?' 하고 예의를 챙겨요.",
+    "oneLiner": "작은 빛이면 충분하다고요! 오늘 한 곳만 비추자고요!",
     "strengths": [
       "반듯하고 예의 바른 품행",
       "어두운 자리에서 더 빛나는 따뜻함",
@@ -761,7 +761,7 @@
         "imo",
         "gyeongo"
       ],
-      "why": "신축과는 병신합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 갑진과는 갑목이 병화를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 임오·경오와는 자오충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신축과는 병신합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 갑진과는 갑목이 병화를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 임오·경오와는 자오충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병자일주",
@@ -777,7 +777,7 @@
       "병자일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, standing on a frozen lake using a round brass mirror to reflect moonlight onto the path, a mouse pulling a tiny ice sled. Setting: midwinter midnight under soft moonlight. Color palette: #AF4837, #F1E7D5, #F6C42F. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병자(丙子)는 일간 병화(양화, 태양)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 호수에 비친 빛'이다. 자의 지장간은 임·계이고 본기 계수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 이 물상을 옮긴 캐릭터가 '겨울 호수의 햇살 도령'이다."
+    "basis": "병자(丙子)는 일간 병화(양화, 태양)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 호수에 비친 빛'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 이 물상을 옮긴 캐릭터가 '겨울 호수의 햇살 도령'이에요."
   },
   {
     "id": "jeongchuk",
@@ -800,7 +800,7 @@
       "sub": "#F6EDDD",
       "accent": "#DEAA81"
     },
-    "voiceExtra": "'따뜻한 것부터 드시지요' 하고 먹을 것을 먼저 권한다.",
+    "voiceExtra": "'따뜻한 것부터 드시지요' 하고 먹을 것을 먼저 권해요.",
     "oneLiner": "불씨는 묻어 두면 오래간답니다. 서두르지 않아도 된답니다.",
     "strengths": [
       "오래 참고 지켜 내는 인내",
@@ -821,7 +821,7 @@
         "gyemi",
         "sinmi"
       ],
-      "why": "임자와는 정임합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 을유와는 을목이 정화를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 계미·신미와는 축미충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임자와는 정임합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 을유와는 을목이 정화를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 계미·신미와는 축미충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정축일주",
@@ -837,7 +837,7 @@
       "정축일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, roasting chestnuts over a brass brazier in a cozy small room, an ox peeking through the half-open door. Setting: late winter before dawn with snow on the ground. Color palette: #974947, #F6EDDD, #DEAA81. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정축(丁丑)은 일간 정화(음화, 등불·촛불)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 덥히는 화롯불'이다. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '화롯가의 등불 아씨'다."
+    "basis": "정축(丁丑)은 일간 정화(음화, 등불·촛불)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 덥히는 화롯불'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '화롯가의 등불 아씨'예요."
   },
   {
     "id": "muin",
@@ -860,8 +860,8 @@
       "sub": "#ECEAD8",
       "accent": "#A88449"
     },
-    "voiceExtra": "'허허, 내가 한번 나서 볼까' 하며 소매를 걷는다.",
-    "oneLiner": "허허, 앞장설 땐 뒤도 한번 돌아보게나.",
+    "voiceExtra": "'허허, 내가 한번 나서 볼까' 하며 소매를 걷어요.",
+    "oneLiner": "허허, 앞장설 땐 뒤도 한번 돌아보시지요.",
     "strengths": [
       "사람을 이끄는 카리스마",
       "위기에서 물러서지 않는 배짱",
@@ -881,7 +881,7 @@
         "gapsin",
         "imsin"
       ],
-      "why": "계해와는 무계합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 병오와는 병화가 무토를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이룬다. 갑신·임신과는 인신충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계해와는 무계합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 병오와는 병화가 무토를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이뤄요. 갑신·임신과는 인신충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무인일주",
@@ -897,7 +897,7 @@
       "무인일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, gathering herbs on a spring ridge with a mesh herb bag, a relaxed tiger napping on a rock next to a tiger-striped cushion. Setting: early spring dawn with thin mist. Color palette: #817651, #ECEAD8, #A88449. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무인(戊寅)은 일간 무토(양토, 큰 산)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '호랑이가 사는 봄 산'이다. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 이 물상을 옮긴 캐릭터가 '봄 산마루의 산 할배'다."
+    "basis": "무인(戊寅)은 일간 무토(양토, 큰 산)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '호랑이가 사는 봄 산'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '봄 산마루의 산 할배'예요."
   },
   {
     "id": "gimyo",
@@ -920,8 +920,8 @@
       "sub": "#F5F2DC",
       "accent": "#B9A37C"
     },
-    "voiceExtra": "'아이고, 바쁘다 바빠'를 달고 살지만 손은 정확하다.",
-    "oneLiner": "어깨 힘 좀 빼는 게야. 싹은 저절로도 큰단다.",
+    "voiceExtra": "'아이고, 바쁘다 바빠'를 달고 살지만 손은 정확해요.",
+    "oneLiner": "어깨 힘 좀 빼는 거예요. 싹은 저절로도 커요.",
     "strengths": [
       "작은 변화도 알아채는 세심함",
       "맡은 일을 해내는 책임감",
@@ -941,7 +941,7 @@
         "eulyu",
         "gyeyu"
       ],
-      "why": "갑술과는 갑기합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 정미와는 정화가 기토를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 을유·계유와는 묘유충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑술과는 갑기합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 정미와는 정화가 기토를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 을유·계유와는 묘유충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기묘일주",
@@ -957,7 +957,7 @@
       "기묘일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, picking mugwort and shepherd's purse on a dewy field ridge with a round basket and a bamboo rake, a rabbit hopping between the furrows. Setting: mid-spring early morning with fresh dew. Color palette: #B3A837, #F5F2DC, #B9A37C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기묘(己卯)는 일간 기토(음토, 논밭·텃밭)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '새싹이 돋는 봄 밭'이다. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '봄나물 캐는 텃밭 할매'다."
+    "basis": "기묘(己卯)는 일간 기토(음토, 논밭·텃밭)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '새싹이 돋는 봄 밭'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '봄나물 캐는 텃밭 할매'예요."
   },
   {
     "id": "gyeongjin",
@@ -980,8 +980,8 @@
       "sub": "#EAF1F0",
       "accent": "#C9793D"
     },
-    "voiceExtra": "'크게 보오'가 입버릇, 판을 뒤집는 한마디를 아낀다.",
-    "oneLiner": "큰 그릇이오. 작은 일에 칼 뽑지 마오. 끝.",
+    "voiceExtra": "'크게 봅니다'가 입버릇, 판을 뒤집는 한마디를 아껴요.",
+    "oneLiner": "큰 그릇입니다. 작은 일에 칼 뽑지 맙니다. 이상입니다.",
     "strengths": [
       "판을 장악하는 강단",
       "큰일일수록 침착한 배짱",
@@ -1001,7 +1001,7 @@
         "byeongsul",
         "gapsul"
       ],
-      "why": "을유와는 을경합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 무자와는 무토가 경금을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 병술·갑술과는 진술충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을유와는 을경합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 무자와는 무토가 경금을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 병술·갑술과는 진술충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경진일주",
@@ -1017,7 +1017,7 @@
       "경진일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, flying a shield kite painted with a dragon in front of a misty waterfall pool, a round iron pot lid at his feet, a friendly dragon rising along the falls. Setting: late spring morning with rising mist and clouds. Color palette: #64848B, #EAF1F0, #C9793D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경진(庚辰)은 일간 경금(양금, 무쇠·바위)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 습토가 감싼 큰 무쇠'다. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계다. 지장간 을목과 일간이 을경합으로 안에서 손을 잡는다(암합). 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 본다. 이 물상을 옮긴 캐릭터가 '용소 폭포의 작두 도령'이다."
+    "basis": "경진(庚辰)은 일간 경금(양금, 무쇠·바위)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 습토가 감싼 큰 무쇠'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 지장간 을목과 일간이 을경합으로 안에서 손을 잡는다(암합). 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '용소 폭포의 작두 도령'이에요."
   },
   {
     "id": "sinsa",
@@ -1040,7 +1040,7 @@
       "sub": "#F9F1E6",
       "accent": "#8F7873"
     },
-    "voiceExtra": "'격에 맞게 하시지요'가 입버릇이다.",
+    "voiceExtra": "'격에 맞게 하시지요'가 입버릇이에요.",
     "oneLiner": "빛날 자리는 이미 있습니다. 단정히 서시지요.",
     "strengths": [
       "단아하고 품위 있는 태도",
@@ -1061,7 +1061,7 @@
         "jeonghae",
         "eulhae"
       ],
-      "why": "병신과는 병신합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 기유와는 기토가 신금을 생하면서 사·유가 사유축 삼합(금국)의 반합을 이룬다. 정해·을해와는 사해충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병신과는 병신합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 기유와는 기토가 신금을 생하면서 사·유가 사유축 삼합(금국)의 반합을 이뤄요. 정해·을해와는 사해충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신사일주",
@@ -1077,7 +1077,7 @@
       "신사일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, seated before a mother-of-pearl vanity mirror in a sunlit wooden hall tying a silk hair ribbon, a tiny snake curled around a pillar watching. Setting: early summer mid-morning sunshine. Color palette: #A49295, #F9F1E6, #8F7873. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신사(辛巳)는 일간 신금(음금, 보석·은)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕에 빛나는 보석'이다. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 된다. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계다. 지장간 병화와 일간이 병신합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '자개 경대 앞의 은장도 아씨'다."
+    "basis": "신사(辛巳)는 일간 신금(음금, 보석·은)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕에 빛나는 보석'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 병화와 일간이 병신합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '자개 경대 앞의 은장도 아씨'예요."
   },
   {
     "id": "imo",
@@ -1100,8 +1100,8 @@
       "sub": "#EEEEE7",
       "accent": "#F9C227"
     },
-    "voiceExtra": "'허, 그것참 재미있구먼' 하며 농담을 먼저 던진다.",
-    "oneLiner": "물과 불이 만나면 김이 오른다네. 간을 맞춰 보세.",
+    "voiceExtra": "'허, 그것참 재미있군요' 하며 농담을 먼저 던져요.",
+    "oneLiner": "물과 불이 만나면 김이 오릅니다. 간을 맞춰 봅시다.",
     "strengths": [
       "사람을 끄는 다정한 재치",
       "돈과 기회의 흐름을 읽는 감각",
@@ -1121,7 +1121,7 @@
         "muja",
         "byeongja"
       ],
-      "why": "정미와는 정임합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 경술과는 경금이 임수를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 무자·병자와는 자오충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정미와는 정임합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 경술과는 경금이 임수를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 무자·병자와는 자오충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임오일주",
@@ -1137,7 +1137,7 @@
       "임오일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, ferrying a calm horse across a sparkling shallow river on a small boat with a horse-painted sail, a bamboo water flask at his belt. Setting: midsummer high noon with bright sunlight. Color palette: #564A63, #EEEEE7, #F9C227. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임오(壬午)는 일간 임수(양수, 큰 강·바다)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한낮 햇빛을 받는 강물'이다. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '한낮 여울의 뱃사공 도사'다."
+    "basis": "임오(壬午)는 일간 임수(양수, 큰 강·바다)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한낮 햇빛을 받는 강물'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '한낮 여울의 뱃사공 도사'예요."
   },
   {
     "id": "gyemi",
@@ -1160,7 +1160,7 @@
       "sub": "#F2F3E7",
       "accent": "#949E98"
     },
-    "voiceExtra": "'애썼어요, 정말'을 먼저 말하고 시작한다.",
+    "voiceExtra": "'애썼어요, 정말'을 먼저 말하고 시작해요.",
     "oneLiner": "마른 땅엔 조금씩 자주 내려야 하지요.",
     "strengths": [
       "메마른 곳을 적시는 헌신",
@@ -1181,7 +1181,7 @@
         "gichuk",
         "jeongchuk"
       ],
-      "why": "무오와는 무계합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 신묘와는 신금이 계수를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 기축·정축과는 축미충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무오와는 무계합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 신묘와는 신금이 계수를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 기축·정축과는 축미충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계미일주",
@@ -1197,7 +1197,7 @@
       "계미일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, on a hill path just after a summer shower, a conical bamboo hat in hand, giving water to a small flock of sheep wearing little bells. Setting: late summer warm afternoon. Color palette: #7E9E95, #F2F3E7, #949E98. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계미(癸未)는 일간 계수(음수, 이슬·샘물)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '마른 여름 땅에 내리는 비'다. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 이 물상을 옮긴 캐릭터가 '소나기 고개의 샘물 보살'이다."
+    "basis": "계미(癸未)는 일간 계수(음수, 이슬·샘물)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '마른 여름 땅에 내리는 비'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 이 물상을 옮긴 캐릭터가 '소나기 고개의 샘물 보살'이에요."
   },
   {
     "id": "gapsin",
@@ -1220,8 +1220,8 @@
       "sub": "#EEE8D6",
       "accent": "#8E727A"
     },
-    "voiceExtra": "'규칙은 이렇소' 하며 하나, 둘 세어 가며 말한다.",
-    "oneLiner": "깎이는 날이 다듬어지는 날이오. 버티시오.",
+    "voiceExtra": "'규칙은 이렇습니다' 하며 하나, 둘 세어 가며 말해요.",
+    "oneLiner": "깎이는 날이 다듬어지는 날입니다. 버티십시오.",
     "strengths": [
       "스스로를 다듬는 절제력",
       "위기에서 빛나는 순발력",
@@ -1241,7 +1241,7 @@
         "gyeongin",
         "muin"
       ],
-      "why": "기사와는 갑기합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 임자와는 임수가 갑목을 생하면서 신·자가 신자진 삼합(수국)의 반합을 이룬다. 경인·무인과는 인신충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기사와는 갑기합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 임자와는 임수가 갑목을 생하면서 신·자가 신자진 삼합(수국)의 반합을 이뤄요. 경인·무인과는 인신충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑신일주",
@@ -1257,7 +1257,7 @@
       "갑신일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, snapping a carpenter's ink line on a timber beam beneath a pine on a rocky cliff, a hand plane beside him, a curious monkey watching from a branch. Setting: early autumn afternoon with clear sky. Color palette: #55734F, #EEE8D6, #8E727A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑신(甲申)은 일간 갑목(양목, 큰 나무)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을 바위 위에 선 나무'다. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계다. 이 물상을 옮긴 캐릭터가 '바위 벼랑의 장승 도령'이다."
+    "basis": "갑신(甲申)은 일간 갑목(양목, 큰 나무)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을 바위 위에 선 나무'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '바위 벼랑의 장승 도령'이에요."
   },
   {
     "id": "eulyu",
@@ -1280,7 +1280,7 @@
       "sub": "#FAE9E4",
       "accent": "#DD9F6E"
     },
-    "voiceExtra": "부드럽게 말하다가도 '그건 아니에요'는 또렷이 말한다.",
+    "voiceExtra": "부드럽게 말하다가도 '그건 아니에요'는 또렷이 말해요.",
     "oneLiner": "잘라낼 건 잘라내요. 그래야 꽃이 커져요.",
     "strengths": [
       "군더더기를 쳐내는 깔끔한 판단",
@@ -1301,7 +1301,7 @@
         "sinmyo",
         "gimyo"
       ],
-      "why": "경진과는 을경합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 계축과는 계수가 을목을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 신묘·기묘와는 묘유충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경진과는 을경합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 계축과는 계수가 을목을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 신묘·기묘와는 묘유충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을유일주",
@@ -1317,7 +1317,7 @@
       "을유일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, trimming a potted chrysanthemum with small flower scissors in a frosty garden, a rooster standing on the garden wall. Setting: mid-autumn dusk with golden light. Color palette: #92A16C, #FAE9E4, #DD9F6E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을유(乙酉)는 일간 을목(음목, 풀꽃·덩굴)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 서리 속의 꽃'이다. 유의 지장간은 경·신이고 본기 신금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계다. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '국화 뜰의 꽃 아씨'다."
+    "basis": "을유(乙酉)는 일간 을목(음목, 풀꽃·덩굴)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 서리 속의 꽃'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '국화 뜰의 꽃 아씨'예요."
   },
   {
     "id": "byeongsul",
@@ -1340,8 +1340,8 @@
       "sub": "#F8E5C7",
       "accent": "#EC9820"
     },
-    "voiceExtra": "'오늘도 잘 놀았다!'로 마무리하고, 흥이 나면 장단을 넣는다.",
-    "oneLiner": "끝이 좋으면 다 좋다니까! 마무리에 힘 쓰자고!",
+    "voiceExtra": "'오늘도 잘 놀았어요!'로 마무리하고, 흥이 나면 장단을 넣어요.",
+    "oneLiner": "끝이 좋으면 다 좋다니까요! 마무리에 힘 쓰자고요!",
     "strengths": [
       "사람을 품는 따뜻한 열정",
       "마무리를 아름답게 하는 감각",
@@ -1361,7 +1361,7 @@
         "imjin",
         "gyeongjin"
       ],
-      "why": "신묘와는 병신합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 갑오와는 갑목이 병화를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 임진·경진과는 진술충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신묘와는 병신합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 갑오와는 갑목이 병화를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 임진·경진과는 진술충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병술일주",
@@ -1377,7 +1377,7 @@
       "병술일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, playing a small hand drum on a hill under a red sunset, a happy yellow dog wagging its tail, a basket of ripe persimmons. Setting: late autumn evening with red sunset glow. Color palette: #CE5332, #F8E5C7, #EC9820. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병술(丙戌)은 일간 병화(양화, 태양)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 너머 지는 해'다. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 지장간 신금과 일간이 병신합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '노을 언덕의 햇살 도령'이다."
+    "basis": "병술(丙戌)은 일간 병화(양화, 태양)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 너머 지는 해'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 지장간 신금과 일간이 병신합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '노을 언덕의 햇살 도령'이에요."
   },
   {
     "id": "jeonghae",
@@ -1400,7 +1400,7 @@
       "sub": "#F0EDE2",
       "accent": "#C6BC97"
     },
-    "voiceExtra": "'별이 그러더랍니다' 하고 하늘 이야기를 빌려 말한다.",
+    "voiceExtra": "'별이 그러더랍니다' 하고 하늘 이야기를 빌려 말해요.",
     "oneLiner": "어두운 물 위일수록 작은 등이 멀리 간답니다.",
     "strengths": [
       "사람을 편안하게 하는 온화함",
@@ -1421,7 +1421,7 @@
         "gyesa",
         "sinsa"
       ],
-      "why": "임인과는 정임합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 을묘와는 을목이 정화를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이룬다. 계사·신사와는 사해충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임인과는 정임합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 을묘와는 을목이 정화를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이뤄요. 계사·신사와는 사해충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정해일주",
@@ -1437,7 +1437,7 @@
       "정해일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, floating paper lanterns on the water at a starry river dock, a star chart scroll beside her, a piglet sitting close. Setting: early winter night with stars. Color palette: #8F4542, #F0EDE2, #C6BC97. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정해(丁亥)는 일간 정화(음화, 등불·촛불)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '밤 큰물 위의 등불'이다. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 지장간 임수와 일간이 정임합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 본다. 이 물상을 옮긴 캐릭터가 '별빛 나루의 등불 아씨'다."
+    "basis": "정해(丁亥)는 일간 정화(음화, 등불·촛불)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '밤 큰물 위의 등불'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 임수와 일간이 정임합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '별빛 나루의 등불 아씨'예요."
   },
   {
     "id": "muja",
@@ -1460,8 +1460,8 @@
       "sub": "#E9E5DF",
       "accent": "#A9A85C"
     },
-    "voiceExtra": "'허허, 셈은 정확해야지' 하며 손가락으로 꼽아 센다.",
-    "oneLiner": "허허, 곳간은 채우는 만큼 쓰는 법도 배우게나.",
+    "voiceExtra": "'허허, 셈은 정확해야지요' 하며 손가락으로 꼽아 세요.",
+    "oneLiner": "허허, 곳간은 채우는 만큼 쓰는 법도 배우시지요.",
     "strengths": [
       "재물을 지키는 알뜰함",
       "돌다리도 두드리는 신중함",
@@ -1481,7 +1481,7 @@
         "gapo",
         "imo"
       ],
-      "why": "계축과는 무계합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 병진과는 병화가 무토를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 갑오·임오와는 자오충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계축과는 무계합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 병진과는 병화가 무토를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 갑오·임오와는 자오충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무자일주",
@@ -1497,7 +1497,7 @@
       "무자일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, counting straw rice sacks in a snowy storehouse with a ring of old keys, a mouse holding up a small oil lamp. Setting: midwinter midnight under soft moonlight. Color palette: #79644C, #E9E5DF, #A9A85C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무자(戊子)는 일간 무토(양토, 큰 산)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '겨울 산 아래 고인 샘'이다. 자의 지장간은 임·계이고 본기 계수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '겨울 곳간의 산 할배'다."
+    "basis": "무자(戊子)는 일간 무토(양토, 큰 산)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '겨울 산 아래 고인 샘'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '겨울 곳간의 산 할배'예요."
   },
   {
     "id": "gichuk",
@@ -1520,8 +1520,8 @@
       "sub": "#F1EADA",
       "accent": "#A2A673"
     },
-    "voiceExtra": "'그냥 하던 대로 하는 게야'가 입버릇, 말수가 가장 적다.",
-    "oneLiner": "느려도 가는 게야. 소걸음이 천 리 간단다.",
+    "voiceExtra": "'그냥 하던 대로 하는 거예요'가 입버릇, 말수가 가장 적어요.",
+    "oneLiner": "느려도 가는 거예요. 소걸음이 천 리 가요.",
     "strengths": [
       "묵묵히 쌓아 가는 성실함",
       "모아 두고 지키는 저력",
@@ -1541,7 +1541,7 @@
         "eulmi",
         "gyemi"
       ],
-      "why": "갑자와는 갑기합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 정유와는 정화가 기토를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 을미·계미와는 축미충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑자와는 갑기합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 정유와는 정화가 기토를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 을미·계미와는 축미충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기축일주",
@@ -1557,7 +1557,7 @@
       "기축일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, tending a steaming iron cauldron of ox feed beside a barn, an ox with a brass bell waiting calmly. Setting: late winter before dawn with snow on the ground. Color palette: #A58A39, #F1EADA, #A2A673. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기축(己丑)은 일간 기토(음토, 논밭·텃밭)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '겨울을 나는 언 밭'이다. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '외양간 곁의 텃밭 할매'다."
+    "basis": "기축(己丑)은 일간 기토(음토, 논밭·텃밭)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '겨울을 나는 언 밭'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '외양간 곁의 텃밭 할매'예요."
   },
   {
     "id": "gyeongin",
@@ -1580,8 +1580,8 @@
       "sub": "#EBF0EB",
       "accent": "#D26333"
     },
-    "voiceExtra": "'일단 가오'가 입버릇, 걸으면서 말한다.",
-    "oneLiner": "길은 내면 길이오. 다만 벨 나무만 베오. 끝.",
+    "voiceExtra": "'일단 갑니다'가 입버릇, 걸으면서 말해요.",
+    "oneLiner": "길은 내면 길입니다. 다만 벨 나무만 벱니다. 이상입니다.",
     "strengths": [
       "망설임 없는 추진력",
       "낯선 곳을 여는 개척 정신",
@@ -1601,7 +1601,7 @@
         "byeongsin",
         "gapsin"
       ],
-      "why": "을해와는 을경합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 무오와는 무토가 경금을 생하면서 인·오가 인오술 삼합(화국)의 반합을 이룬다. 병신·갑신과는 인신충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을해와는 을경합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 무오와는 무토가 경금을 생하면서 인·오가 인오술 삼합(화국)의 반합을 이뤄요. 병신·갑신과는 인신충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경인일주",
@@ -1617,7 +1617,7 @@
       "경인일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, walking into a misty spring forest with a woodcutter's axe resting on his shoulder and a coil of straw rope, a friendly white tiger leading the way. Setting: early spring dawn with thin mist. Color palette: #60777E, #EBF0EB, #D26333. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경인(庚寅)은 일간 경금(양금, 무쇠·바위)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲에 든 도끼'다. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계다. 이 물상을 옮긴 캐릭터가 '새봄 숲길의 작두 도령'이다."
+    "basis": "경인(庚寅)은 일간 경금(양금, 무쇠·바위)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲에 든 도끼'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '새봄 숲길의 작두 도령'이에요."
   },
   {
     "id": "sinmyo",
@@ -1640,7 +1640,7 @@
       "sub": "#F5F6EC",
       "accent": "#D57A99"
     },
-    "voiceExtra": "'한 땀만 더 보시지요' 하고 작은 차이를 짚는다.",
+    "voiceExtra": "'한 땀만 더 보시지요' 하고 작은 차이를 짚어요.",
     "oneLiner": "예민함은 재주입니다. 쓸 곳을 고르시지요.",
     "strengths": [
       "미세한 차이를 잡아내는 감각",
@@ -1661,7 +1661,7 @@
         "jeongyu",
         "eulyu"
       ],
-      "why": "병술과는 병신합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 기미와는 기토가 신금을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 정유·을유와는 묘유충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병술과는 병신합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 기미와는 기토가 신금을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 정유·을유와는 묘유충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신묘일주",
@@ -1677,7 +1677,7 @@
       "신묘일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, embroidering flowers on an embroidery hoop on a garden bench among spring blossoms, a small needle pouch beside her, a rabbit rolling a ball of thread. Setting: mid-spring early morning with fresh dew. Color palette: #89A8A0, #F5F6EC, #D57A99. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신묘(辛卯)는 일간 신금(음금, 보석·은)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎 사이의 은바늘'이다. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계다. 이 물상을 옮긴 캐릭터가 '봄 꽃밭의 은장도 아씨'다."
+    "basis": "신묘(辛卯)는 일간 신금(음금, 보석·은)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎 사이의 은바늘'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '봄 꽃밭의 은장도 아씨'예요."
   },
   {
     "id": "imjin",
@@ -1700,8 +1700,8 @@
       "sub": "#E1EFF2",
       "accent": "#E9BD4D"
     },
-    "voiceExtra": "'판이 크구먼, 좋아' 하고 껄껄 웃는다.",
-    "oneLiner": "큰물은 둑이 있어야 힘이 된다네. 둑부터 쌓아 보세.",
+    "voiceExtra": "'판이 크구먼, 좋아요' 하고 껄껄 웃어요.",
+    "oneLiner": "큰물은 둑이 있어야 힘이 됩니다. 둑부터 쌓아 봅시다.",
     "strengths": [
       "큰일을 벌이는 포부",
       "위기에서 판을 바꾸는 결단",
@@ -1721,7 +1721,7 @@
         "musul",
         "byeongsul"
       ],
-      "why": "정유와는 정임합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 경자와는 경금이 임수를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 무술·병술과는 진술충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정유와는 정임합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 경자와는 경금이 임수를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 무술·병술과는 진술충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임진일주",
@@ -1737,7 +1737,7 @@
       "임진일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, rowing on a deep misty pond, a friendly dragon rising from the water rolling a glowing pearl, a sail with cloud patterns. Setting: late spring morning with rising mist and clouds. Color palette: #2C637E, #E1EFF2, #E9BD4D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임진(壬辰)은 일간 임수(양수, 큰 강·바다)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '용이 깃든 깊은 못'이다. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 본다. 이 물상을 옮긴 캐릭터가 '용못의 뱃사공 도사'다."
+    "basis": "임진(壬辰)은 일간 임수(양수, 큰 강·바다)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '용이 깃든 깊은 못'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '용못의 뱃사공 도사'예요."
   },
   {
     "id": "gyesa",
@@ -1760,7 +1760,7 @@
       "sub": "#F3F2EA",
       "accent": "#839798"
     },
-    "voiceExtra": "'살짝만 귀띔하자면요' 하고 낮은 목소리로 알려 준다.",
+    "voiceExtra": "'살짝만 귀띔하자면요' 하고 낮은 목소리로 알려 줘요.",
     "oneLiner": "작은 이슬도 모이면 샘이지요. 모아 두셔요.",
     "strengths": [
       "섬세하게 살피는 재치",
@@ -1781,7 +1781,7 @@
         "gihae",
         "jeonghae"
       ],
-      "why": "무신과는 무계합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 신유와는 신금이 계수를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이룬다. 기해·정해와는 사해충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무신과는 무계합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 신유와는 신금이 계수를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이뤄요. 기해·정해와는 사해충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계사일주",
@@ -1797,7 +1797,7 @@
       "계사일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, collecting morning dew into a small glass gourd bottle in a bamboo grove with lifting mist, a sprig of lily of the valley, a tiny snake on a bamboo leaf. Setting: early summer mid-morning sunshine. Color palette: #7E8C93, #F3F2EA, #839798. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계사(癸巳)는 일간 계수(음수, 이슬·샘물)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕 아래 이슬과 안개'다. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 본다. 이 물상을 옮긴 캐릭터가 '아침 안개의 샘물 보살'이다."
+    "basis": "계사(癸巳)는 일간 계수(음수, 이슬·샘물)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕 아래 이슬과 안개'예요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '아침 안개의 샘물 보살'이에요."
   },
   {
     "id": "gapo",
@@ -1820,8 +1820,8 @@
       "sub": "#F4E9D1",
       "accent": "#E08C1E"
     },
-    "voiceExtra": "말이 빨라지면 '숨 좀 고르겠소' 하고 스스로 끊는다.",
-    "oneLiner": "달리기 전에 물 한 모금. 그늘도 실력이오.",
+    "voiceExtra": "말이 빨라지면 '숨 좀 고르겠습니다' 하고 스스로 끊어요.",
+    "oneLiner": "달리기 전에 물 한 모금. 그늘도 실력입니다.",
     "strengths": [
       "생각을 곧바로 말과 행동으로 옮기는 표현력",
       "사람들에게 그늘을 내주는 넉넉함",
@@ -1841,7 +1841,7 @@
         "gyeongja",
         "muja"
       ],
-      "why": "기미와는 갑기합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 임술과는 임수가 갑목을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 경자·무자와는 자오충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기미와는 갑기합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 임술과는 임수가 갑목을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 경자·무자와는 자오충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑오일주",
@@ -1857,7 +1857,7 @@
       "갑오일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, fanning himself with a round taegeuk fan under a giant zelkova tree, holding the reins of a horse resting in the shade. Setting: midsummer high noon with bright sunlight. Color palette: #615E45, #F4E9D1, #E08C1E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑오(甲午)는 일간 갑목(양목, 큰 나무)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕 아래 큰 나무'다. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 된다. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계다. 지장간 기토와 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '여름 느티나무의 장승 도령'이다."
+    "basis": "갑오(甲午)는 일간 갑목(양목, 큰 나무)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕 아래 큰 나무'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 기토와 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '여름 느티나무의 장승 도령'이에요."
   },
   {
     "id": "eulmi",
@@ -1880,7 +1880,7 @@
       "sub": "#FBEDE2",
       "accent": "#B9A188"
     },
-    "voiceExtra": "'어떻게든 되게 해 볼게요'가 입버릇이다.",
+    "voiceExtra": "'어떻게든 되게 해 볼게요'가 입버릇이에요.",
     "oneLiner": "마른 담도 타고 올라요. 물은 제때 챙겨요.",
     "strengths": [
       "척박한 곳에서도 살아내는 생활력",
@@ -1901,7 +1901,7 @@
         "sinchuk",
         "gichuk"
       ],
-      "why": "경오와는 을경합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 계묘와는 계수가 을목을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 신축·기축과는 축미충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경오와는 을경합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 계묘와는 계수가 을목을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 신축·기축과는 축미충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을미일주",
@@ -1917,7 +1917,7 @@
       "을미일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, giving water to a sheep beneath orange trumpet creeper flowers climbing a sun-warmed stone wall, wearing a straw hat. Setting: late summer warm afternoon. Color palette: #98B26D, #FBEDE2, #B9A188. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을미(乙未)는 일간 을목(음목, 풀꽃·덩굴)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 마른 뜰의 넝쿨꽃'이다. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계다. 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '돌담 넝쿨의 꽃 아씨'다."
+    "basis": "을미(乙未)는 일간 을목(음목, 풀꽃·덩굴)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 마른 뜰의 넝쿨꽃'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '돌담 넝쿨의 꽃 아씨'예요."
   },
   {
     "id": "byeongsin",
@@ -1940,8 +1940,8 @@
       "sub": "#F9EBCE",
       "accent": "#A9A25D"
     },
-    "voiceExtra": "'이것도 되고 저것도 된다니까!' 하며 손짓이 많다.",
-    "oneLiner": "재주가 많다고! 오늘은 딱 하나만 끝내자고!",
+    "voiceExtra": "'이것도 되고 저것도 된다니까요!' 하며 손짓이 많아요.",
+    "oneLiner": "재주가 많다고요! 오늘은 딱 하나만 끝내자고요!",
     "strengths": [
       "무엇이든 금세 익히는 다재다능함",
       "기회를 알아보는 눈썰미",
@@ -1961,7 +1961,7 @@
         "imin",
         "gyeongin"
       ],
-      "why": "신사와는 병신합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 갑자와는 갑목이 병화를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이룬다. 임인·경인과는 인신충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신사와는 병신합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 갑자와는 갑목이 병화를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이뤄요. 임인·경인과는 인신충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병신일주",
@@ -1977,7 +1977,7 @@
       "병신일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, spinning a ribbon hat (sangmo) in a lively market yard, a monkey doing a somersault on a taffy seller's tray with taffy scissors. Setting: early autumn afternoon with clear sky. Color palette: #DB6338, #F9EBCE, #A9A25D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병신(丙申)은 일간 병화(양화, 태양)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '초가을 오후의 해'다. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 이 물상을 옮긴 캐릭터가 '장터 마당의 햇살 도령'이다."
+    "basis": "병신(丙申)은 일간 병화(양화, 태양)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '초가을 오후의 해'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '장터 마당의 햇살 도령'이에요."
   },
   {
     "id": "jeongyu",
@@ -2000,7 +2000,7 @@
       "sub": "#FCEDD9",
       "accent": "#E3AB49"
     },
-    "voiceExtra": "'곱기도 하지요' 하고 감탄부터 한 뒤 본론을 말한다.",
+    "voiceExtra": "'곱기도 하지요' 하고 감탄부터 한 뒤 본론을 말해요.",
     "oneLiner": "고운 것을 알아보는 눈, 그것이 재산이랍니다.",
     "strengths": [
       "아름다움을 알아보는 안목",
@@ -2021,7 +2021,7 @@
         "gyemyo",
         "sinmyo"
       ],
-      "why": "임진과는 정임합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 을축과는 을목이 정화를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 계묘·신묘와는 묘유충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임진과는 정임합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 을축과는 을목이 정화를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 계묘·신묘와는 묘유충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정유일주",
@@ -2037,7 +2037,7 @@
       "정유일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, lighting a brass candlestick and polishing a silver cup in a guest room, a chicken hopping onto its roost in the yard outside. Setting: mid-autumn dusk with golden light. Color palette: #B9513B, #FCEDD9, #E3AB49. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정유(丁酉)는 일간 정화(음화, 등불·촛불)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 저녁 금빛을 비추는 촛불'이다. 유의 지장간은 경·신이고 본기 신금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 천을귀인이 일지에 놓인 일귀 일주로 본다. 이 물상을 옮긴 캐릭터가 '저녁 사랑방의 등불 아씨'다."
+    "basis": "정유(丁酉)는 일간 정화(음화, 등불·촛불)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 저녁 금빛을 비추는 촛불'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '저녁 사랑방의 등불 아씨'예요."
   },
   {
     "id": "musul",
@@ -2060,8 +2060,8 @@
       "sub": "#F0E3D1",
       "accent": "#9F7B4D"
     },
-    "voiceExtra": "'허허, 한번 한 말은 지켜야지'가 입버릇이다.",
-    "oneLiner": "허허, 문은 지키되 가끔은 열어 두게나.",
+    "voiceExtra": "'허허, 한번 한 말은 지켜야지요'가 입버릇이에요.",
+    "oneLiner": "허허, 문은 지키되 가끔은 열어 두시지요.",
     "strengths": [
       "끝까지 지키는 신의",
       "흔들리지 않는 중심",
@@ -2081,7 +2081,7 @@
         "gapjin",
         "imjin"
       ],
-      "why": "계묘와는 무계합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 병오와는 병화가 무토를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 갑진·임진과는 진술충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계묘와는 무계합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 병오와는 병화가 무토를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 갑진·임진과는 진술충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무술일주",
@@ -2097,7 +2097,7 @@
       "무술일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, closing the wooden bar of an old fortress gate among red maple leaves, wearing a quilted vest, a sturdy loyal dog on guard. Setting: late autumn evening with red sunset glow. Color palette: #976E48, #F0E3D1, #9F7B4D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무술(戊戌)은 일간 무토(양토, 큰 산)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을의 메마른 큰 산'이다. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 본다. 이 물상을 옮긴 캐릭터가 '성곽 지기 산 할배'다."
+    "basis": "무술(戊戌)은 일간 무토(양토, 큰 산)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을의 메마른 큰 산'이에요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '성곽 지기 산 할배'예요."
   },
   {
     "id": "gihae",
@@ -2120,8 +2120,8 @@
       "sub": "#ECEADF",
       "accent": "#8AB88A"
     },
-    "voiceExtra": "'그래그래, 다 이유가 있겠지' 하고 일단 받아 준다.",
-    "oneLiner": "물 들어올 때 논둑부터 살피는 게야.",
+    "voiceExtra": "'그래그래, 다 이유가 있겠지요' 하고 일단 받아 줘요.",
+    "oneLiner": "물 들어올 때 논둑부터 살피는 거예요.",
     "strengths": [
       "사람을 품는 부드러운 포용력",
       "재물 흐름을 읽는 감각",
@@ -2141,7 +2141,7 @@
         "eulsa",
         "gyesa"
       ],
-      "why": "갑인과는 갑기합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 정묘와는 정화가 기토를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이룬다. 을사·계사와는 사해충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑인과는 갑기합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 정묘와는 정화가 기토를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이뤄요. 을사·계사와는 사해충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기해일주",
@@ -2157,7 +2157,7 @@
       "기해일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, burying kimchi jars in a riverside village yard under the moon, a lucky pig snoring beside a clay piggy bank. Setting: early winter night with stars. Color palette: #9E8734, #ECEADF, #8AB88A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기해(己亥)는 일간 기토(음토, 논밭·텃밭)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '큰물 곁의 젖은 밭'이다. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 된다. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계다. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강마을의 텃밭 할매'다."
+    "basis": "기해(己亥)는 일간 기토(음토, 논밭·텃밭)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '큰물 곁의 젖은 밭'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강마을의 텃밭 할매'예요."
   },
   {
     "id": "gyeongja",
@@ -2180,8 +2180,8 @@
       "sub": "#E9ECF2",
       "accent": "#D38746"
     },
-    "voiceExtra": "'틀린 건 틀렸소'가 입버릇, 말이 가장 또렷하다.",
-    "oneLiner": "바른말도 때가 있소. 세 번 생각하고 한 번. 끝.",
+    "voiceExtra": "'틀린 건 틀렸습니다'가 입버릇, 말이 가장 또렷해요.",
+    "oneLiner": "바른말도 때가 있습니다. 세 번 생각하고 한 번. 이상입니다.",
     "strengths": [
       "핵심을 꿰뚫는 총명함",
       "군더더기 없는 맑은 표현",
@@ -2201,7 +2201,7 @@
         "byeongo",
         "gapo"
       ],
-      "why": "을축과는 을경합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 무진과는 무토가 경금을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 병오·갑오와는 자오충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을축과는 을경합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 무진과는 무토가 경금을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 병오·갑오와는 자오충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경자일주",
@@ -2217,7 +2217,7 @@
       "경자일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, polishing a large brass bell in a snowy bell pavilion, a whetstone at his feet, a mouse hanging playfully on the bell rope. Setting: midwinter midnight under soft moonlight. Color palette: #586479, #E9ECF2, #D38746. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경자(庚子)는 일간 경금(양금, 무쇠·바위)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 찬 물에 씻긴 쇠'다. 자의 지장간은 임·계이고 본기 계수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 된다. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계다. 이 물상을 옮긴 캐릭터가 '겨울밤 종루의 작두 도령'이다."
+    "basis": "경자(庚子)는 일간 경금(양금, 무쇠·바위)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 찬 물에 씻긴 쇠'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 옮긴 캐릭터가 '겨울밤 종루의 작두 도령'이에요."
   },
   {
     "id": "sinchuk",
@@ -2240,7 +2240,7 @@
       "sub": "#F2EFEA",
       "accent": "#BE7D91"
     },
-    "voiceExtra": "'때가 되면 말씀드리지요' 하고 말을 아낀다.",
+    "voiceExtra": "'때가 되면 말씀드리지요' 하고 말을 아껴요.",
     "oneLiner": "익는 데는 시간이 듭니다. 뚜껑은 천천히 여시지요.",
     "strengths": [
       "오래 갈고닦는 내공",
@@ -2261,7 +2261,7 @@
         "jeongmi",
         "eulmi"
       ],
-      "why": "병자와는 병신합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 기유와는 기토가 신금을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 정미·을미와는 축미충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병자와는 병신합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 기유와는 기토가 신금을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 정미·을미와는 축미충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신축일주",
@@ -2277,7 +2277,7 @@
       "신축일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, brushing snow off jar lids on a snowy jar terrace, a silver hairpin in her hair, quilted mittens, an ox breathing steam over the wall. Setting: late winter before dawn with snow on the ground. Color palette: #7C8BA2, #F2EFEA, #BE7D91. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신축(辛丑)은 일간 신금(음금, 보석·은)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 속에 묻힌 보석'이다. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계다. 이 물상을 옮긴 캐릭터가 '눈 쌓인 장독대의 은장도 아씨'다."
+    "basis": "신축(辛丑)은 일간 신금(음금, 보석·은)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 속에 묻힌 보석'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 옮긴 캐릭터가 '눈 쌓인 장독대의 은장도 아씨'예요."
   },
   {
     "id": "imin",
@@ -2300,8 +2300,8 @@
       "sub": "#E2EEED",
       "accent": "#F2A743"
     },
-    "voiceExtra": "'자, 한 수 가르쳐 줌세' 하고 아는 것을 아낌없이 푼다.",
-    "oneLiner": "베푼 물은 숲이 되어 돌아온다네. 흘려보내 보세.",
+    "voiceExtra": "'자, 한 수 가르쳐 드리겠습니다' 하고 아는 것을 아낌없이 풀어요.",
+    "oneLiner": "베푼 물은 숲이 되어 돌아옵니다. 흘려보내 봅시다.",
     "strengths": [
       "아는 것을 나누는 넉넉함",
       "새 일을 키워 내는 기획력",
@@ -2321,7 +2321,7 @@
         "musin",
         "byeongsin"
       ],
-      "why": "정해와는 정임합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 경오와는 경금이 임수를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이룬다. 무신·병신과는 인신충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정해와는 정임합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 경오와는 경금이 임수를 생하면서 인·오가 인오술 삼합(화국)의 반합을 이뤄요. 무신·병신과는 인신충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임인일주",
@@ -2337,7 +2337,7 @@
       "임인일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, launching a log raft on a thawing valley stream, a willow flute tucked in his belt, a tiger drinking at the bank. Setting: early spring dawn with thin mist. Color palette: #275671, #E2EEED, #F2A743. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임인(壬寅)은 일간 임수(양수, 큰 강·바다)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲을 적시며 흐르는 강'이다. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 이 물상을 옮긴 캐릭터가 '봄 계곡의 뱃사공 도사'다."
+    "basis": "임인(壬寅)은 일간 임수(양수, 큰 강·바다)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲을 적시며 흐르는 강'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '봄 계곡의 뱃사공 도사'예요."
   },
   {
     "id": "gyemyo",
@@ -2360,7 +2360,7 @@
       "sub": "#EFF7EF",
       "accent": "#C999BE"
     },
-    "voiceExtra": "'아이, 예뻐라'가 입버릇, 작은 것을 칭찬한다.",
+    "voiceExtra": "'아이, 예뻐세요'가 입버릇, 작은 것을 칭찬해요.",
     "oneLiner": "봄비처럼 가만가만, 그게 제일 멀리 가지요.",
     "strengths": [
       "사람을 편하게 하는 순한 다정함",
@@ -2381,7 +2381,7 @@
         "giyu",
         "jeongyu"
       ],
-      "why": "무술과는 무계합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 신미와는 신금이 계수를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 기유·정유와는 묘유충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무술과는 무계합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 신미와는 신금이 계수를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 기유·정유와는 묘유충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계묘일주",
@@ -2397,7 +2397,7 @@
       "계묘일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, watering young sprouts with a gourd scoop in a drizzly spring meadow, a clover ring on her finger, a rabbit holding a clover. Setting: mid-spring early morning with fresh dew. Color palette: #64A39D, #EFF7EF, #C999BE. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계묘(癸卯)는 일간 계수(음수, 이슬·샘물)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎에 내리는 이슬비'다. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 천을귀인이 일지에 놓인 일귀 일주로 본다. 이 물상을 옮긴 캐릭터가 '새벽 풀밭의 샘물 보살'이다."
+    "basis": "계묘(癸卯)는 일간 계수(음수, 이슬·샘물)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎에 내리는 이슬비'예요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '새벽 풀밭의 샘물 보살'이에요."
   },
   {
     "id": "gapjin",
@@ -2420,8 +2420,8 @@
       "sub": "#E8EADB",
       "accent": "#D18744"
     },
-    "voiceExtra": "'터부터 보시오'가 입버릇, 큰 그림을 땅에 그리며 설명한다.",
-    "oneLiner": "뿌리 내릴 땅을 고르시오. 그다음에 뻗으시오.",
+    "voiceExtra": "'터부터 보십시오'가 입버릇, 큰 그림을 땅에 그리며 설명해요.",
+    "oneLiner": "뿌리 내릴 땅을 고르십시오. 그다음에 뻗으십시오.",
     "strengths": [
       "큰 판을 짜고 이끄는 통솔력",
       "기회를 살림으로 바꾸는 현실 감각",
@@ -2441,7 +2441,7 @@
         "gyeongsul",
         "musul"
       ],
-      "why": "기유와는 갑기합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 임자와는 임수가 갑목을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 경술·무술과는 진술충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기유와는 갑기합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 임자와는 임수가 갑목을 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 경술·무술과는 진술충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑진일주",
@@ -2457,7 +2457,7 @@
       "갑진일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, planting a young sapling on a fertile misty hill beside a blue dragon banner, a friendly blue dragon peeking from the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #377860, #E8EADB, #D18744. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑진(甲辰)은 일간 갑목(양목, 큰 나무)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '물기 많은 봄 땅에 뿌리내린 거목'이다. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 된다. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계다. 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '청룡 언덕의 장승 도령'이다."
+    "basis": "갑진(甲辰)은 일간 갑목(양목, 큰 나무)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '물기 많은 봄 땅에 뿌리내린 거목'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '청룡 언덕의 장승 도령'이에요."
   },
   {
     "id": "eulsa",
@@ -2480,7 +2480,7 @@
       "sub": "#FBECE5",
       "accent": "#A89988"
     },
-    "voiceExtra": "말끝에 '어때요, 예쁘죠?' 하고 반응을 묻는다.",
+    "voiceExtra": "말끝에 '어때요, 예쁘죠?' 하고 반응을 물어요.",
     "oneLiner": "빛나도 돼요. 다만 쉬는 그늘도 정해 둬요.",
     "strengths": [
       "사람들 눈길을 끄는 표현력",
@@ -2501,7 +2501,7 @@
         "sinhae",
         "gihae"
       ],
-      "why": "경신과는 을경합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 계유와는 계수가 을목을 생하면서 사·유가 사유축 삼합(금국)의 반합을 이룬다. 신해·기해와는 사해충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경신과는 을경합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 계유와는 계수가 을목을 생하면서 사·유가 사유축 삼합(금국)의 반합을 이뤄요. 신해·기해와는 사해충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을사일주",
@@ -2517,7 +2517,7 @@
       "을사일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, strolling along a sunny path of pink beach roses with an embroidered parasol and a small scent pouch, a little green snake peeking from the flowers. Setting: early summer mid-morning sunshine. Color palette: #98A16B, #FBECE5, #A89988. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을사(乙巳)는 일간 을목(음목, 풀꽃·덩굴)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 향해 피는 꽃'이다. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 된다. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계다. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '해당화 길의 꽃 아씨'다."
+    "basis": "을사(乙巳)는 일간 을목(음목, 풀꽃·덩굴)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 향해 피는 꽃'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '해당화 길의 꽃 아씨'예요."
   },
   {
     "id": "byeongo",
@@ -2540,8 +2540,8 @@
       "sub": "#FFECC9",
       "accent": "#FBBC00"
     },
-    "voiceExtra": "'내가 앞장선다!'가 입버릇, 목소리가 가장 크다.",
-    "oneLiner": "뜨거운 건 좋다고! 그늘 줄 사람도 챙기자고!",
+    "voiceExtra": "'내가 앞장서요!'가 입버릇, 목소리가 가장 커요.",
+    "oneLiner": "뜨거운 건 좋다고요! 그늘 줄 사람도 챙기자고요!",
     "strengths": [
       "한가운데 서는 주인공 기질",
       "숨김없는 솔직함",
@@ -2561,7 +2561,7 @@
         "imja",
         "gyeongja"
       ],
-      "why": "신미와는 병신합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 갑술과는 갑목이 병화를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 임자·경자와는 자오충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신미와는 병신합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 갑술과는 갑목이 병화를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 임자·경자와는 자오충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병오일주",
@@ -2577,7 +2577,7 @@
       "병오일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, waving a red horse banner in the middle of a village festival yard with a farmers' band gong, a lively red horse beside him. Setting: midsummer high noon with bright sunlight. Color palette: #E64E2E, #FFECC9, #FBBC00. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병오(丙午)는 일간 병화(양화, 태양)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 정오의 태양'이다. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 일지가 양인 자리라 기세가 세다고 본다. 이 물상을 옮긴 캐릭터가 '정오 한마당의 햇살 도령'이다."
+    "basis": "병오(丙午)는 일간 병화(양화, 태양)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 정오의 태양'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '정오 한마당의 햇살 도령'이에요."
   },
   {
     "id": "jeongmi",
@@ -2600,7 +2600,7 @@
       "sub": "#FDF1D7",
       "accent": "#C0AC63"
     },
-    "voiceExtra": "'밥은 먹었나요?'로 인사하고 음식에 빗대 설명한다.",
+    "voiceExtra": "'밥은 먹었나요?'로 인사하고 음식에 빗대 설명해요.",
     "oneLiner": "뜸 들이는 시간이 밥맛을 만든답니다.",
     "strengths": [
       "꾸준히 불을 지키는 성실함",
@@ -2621,7 +2621,7 @@
         "gyechuk",
         "sinchuk"
       ],
-      "why": "임오와는 정임합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 을묘와는 을목이 정화를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 계축·신축과는 축미충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임오와는 정임합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 을묘와는 을목이 정화를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 계축·신축과는 축미충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정미일주",
@@ -2637,7 +2637,7 @@
       "정미일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, watching steam rise from an earthen rice-cake steamer at a kitchen hearth with a fire poker, a sheep dozing against the kitchen door. Setting: late summer warm afternoon. Color palette: #BF613C, #FDF1D7, #C0AC63. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정미(丁未)는 일간 정화(음화, 등불·촛불)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 뜨거운 흙 위의 불씨'다. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 이 물상을 옮긴 캐릭터가 '부뚜막의 등불 아씨'다."
+    "basis": "정미(丁未)는 일간 정화(음화, 등불·촛불)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 뜨거운 흙 위의 불씨'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 옮긴 캐릭터가 '부뚜막의 등불 아씨'예요."
   },
   {
     "id": "musin",
@@ -2660,8 +2660,8 @@
       "sub": "#F1E9D8",
       "accent": "#5D868A"
     },
-    "voiceExtra": "'허허, 해 보면 알지'가 입버릇, 바둑 수에 빗대 말한다.",
-    "oneLiner": "허허, 재주는 꺼내 써야 재주일세. 내놓게나.",
+    "voiceExtra": "'허허, 해 보면 알지요'가 입버릇, 바둑 수에 빗대 말해요.",
+    "oneLiner": "허허, 재주는 꺼내 써야 재주입니다. 내놓으시지요.",
     "strengths": [
       "구상을 결과로 만드는 실행력",
       "여러 재주를 품은 다능함",
@@ -2681,7 +2681,7 @@
         "gapin",
         "imin"
       ],
-      "why": "계사와는 무계합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 병자와는 병화가 무토를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이룬다. 갑인·임인과는 인신충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계사와는 무계합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 병자와는 병화가 무토를 생하면서 신·자가 신자진 삼합(수국)의 반합을 이뤄요. 갑인·임인과는 인신충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무신일주",
@@ -2697,7 +2697,7 @@
       "무신일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, playing baduk on a flat rock on an acorn-covered rocky mountain, a sack of acorns beside him, a monkey giving advice. Setting: early autumn afternoon with clear sky. Color palette: #A47E4E, #F1E9D8, #5D868A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무신(戊申)은 일간 무토(양토, 큰 산)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '쇠를 품은 가을 바위산'이다. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계다. 이 물상을 옮긴 캐릭터가 '도토리 산의 산 할배'다."
+    "basis": "무신(戊申)은 일간 무토(양토, 큰 산)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '쇠를 품은 가을 바위산'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '도토리 산의 산 할배'예요."
   },
   {
     "id": "giyu",
@@ -2720,8 +2720,8 @@
       "sub": "#F7EAD6",
       "accent": "#A7A73B"
     },
-    "voiceExtra": "'하나, 둘, 셋' 하고 세어 가며 말하고 덤을 얹어 준다.",
-    "oneLiner": "거둔 건 세어 두는 게야. 그래야 내 것이란다.",
+    "voiceExtra": "'하나, 둘, 셋' 하고 세어 가며 말하고 덤을 얹어 줘요.",
+    "oneLiner": "거둔 건 세어 두는 거예요. 그래야 내 것이에요.",
     "strengths": [
       "결과를 야무지게 거두는 꼼꼼함",
       "손재주와 깔끔한 솜씨",
@@ -2741,7 +2741,7 @@
         "eulmyo",
         "gyemyo"
       ],
-      "why": "갑진과는 갑기합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 정축과는 정화가 기토를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 을묘·계묘와는 묘유충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑진과는 갑기합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 정축과는 정화가 기토를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 을묘·계묘와는 묘유충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기유일주",
@@ -2757,7 +2757,7 @@
       "기유일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, winnowing grain with a winnowing basket in a harvest yard at sunset, a hen pecking grains near her straw nest. Setting: mid-autumn dusk with golden light. Color palette: #C8922E, #F7EAD6, #A7A73B. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기유(己酉)는 일간 기토(음토, 논밭·텃밭)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을걷이를 마친 밭'이다. 유의 지장간은 경·신이고 본기 신금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계다. 이 물상을 옮긴 캐릭터가 '추수 마당의 텃밭 할매'다."
+    "basis": "기유(己酉)는 일간 기토(음토, 논밭·텃밭)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을걷이를 마친 밭'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '추수 마당의 텃밭 할매'예요."
   },
   {
     "id": "gyeongsul",
@@ -2780,8 +2780,8 @@
       "sub": "#EFEAE4",
       "accent": "#C95A37"
     },
-    "voiceExtra": "'내 사람은 내가 지키오'가 입버릇이다.",
-    "oneLiner": "지킬 것만 지키오. 나머지는 내려놓으오. 끝.",
+    "voiceExtra": "'내 사람은 내가 지킵니다'가 입버릇이에요.",
+    "oneLiner": "지킬 것만 지킵니다. 나머지는 내려놓습니다. 이상입니다.",
     "strengths": [
       "의리를 저버리지 않는 신의",
       "위기에 앞장서는 강단",
@@ -2801,7 +2801,7 @@
         "byeongjin",
         "gapjin"
       ],
-      "why": "을묘와는 을경합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 무오와는 무토가 경금을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 병진·갑진과는 진술충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을묘와는 을경합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 무오와는 무토가 경금을 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 병진·갑진과는 진술충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경술일주",
@@ -2817,7 +2817,7 @@
       "경술일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, fastening an iron padlock on a wooden gate with an iron door ring, fallen leaves around, a jindo dog on guard. Setting: late autumn evening with red sunset glow. Color palette: #766F74, #EFEAE4, #C95A37. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경술(庚戌)은 일간 경금(양금, 무쇠·바위)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산에 묻힌 무쇠'다. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 된다. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계다. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 본다. 이 물상을 옮긴 캐릭터가 '가을 대문간의 작두 도령'이다."
+    "basis": "경술(庚戌)은 일간 경금(양금, 무쇠·바위)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산에 묻힌 무쇠'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '가을 대문간의 작두 도령'이에요."
   },
   {
     "id": "sinhae",
@@ -2840,7 +2840,7 @@
       "sub": "#ECEEEF",
       "accent": "#A68FA7"
     },
-    "voiceExtra": "'바로 말씀드리자면'으로 시작하고 비유 없이 말한다.",
+    "voiceExtra": "'바로 말씀드리자면'으로 시작하고 비유 없이 말해요.",
     "oneLiner": "맑게 말하되, 한 박자 쉬고 말씀하시지요.",
     "strengths": [
       "막힘없는 총명한 말솜씨",
@@ -2861,7 +2861,7 @@
         "jeongsa",
         "eulsa"
       ],
-      "why": "병인과는 병신합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 기묘와는 기토가 신금을 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이룬다. 정사·을사와는 사해충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병인과는 병신합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 기묘와는 기토가 신금을 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이뤄요. 정사·을사와는 사해충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신해일주",
@@ -2877,7 +2877,7 @@
       "신해일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, washing jade beads in a clear moonlit stream with a white porcelain bowl, a piglet dozing on the bank. Setting: early winter night with stars. Color palette: #74879D, #ECEEEF, #A68FA7. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신해(辛亥)는 일간 신금(음금, 보석·은)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '맑은 물에 씻긴 구슬'이다. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 된다. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계다. 이 물상을 옮긴 캐릭터가 '맑은 여울의 은장도 아씨'다."
+    "basis": "신해(辛亥)는 일간 신금(음금, 보석·은)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '맑은 물에 씻긴 구슬'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '맑은 여울의 은장도 아씨'예요."
   },
   {
     "id": "imja",
@@ -2900,8 +2900,8 @@
       "sub": "#E0E9F3",
       "accent": "#F3CA56"
     },
-    "voiceExtra": "'속은 아무도 모르는 법이라네' 하고 빙긋 웃는다.",
-    "oneLiner": "깊은 물은 소리가 없다네. 그래도 속은 좀 보여 주세.",
+    "voiceExtra": "'속은 아무도 모르는 법입니다' 하고 빙긋 웃어요.",
+    "oneLiner": "깊은 물은 소리가 없습니다. 그래도 속은 좀 보여 줍시다.",
     "strengths": [
       "깊이를 알 수 없는 지혜",
       "무엇이든 받아들이는 포용",
@@ -2921,7 +2921,7 @@
         "muo",
         "byeongo"
       ],
-      "why": "정축과는 정임합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 경진과는 경금이 임수를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 무오·병오와는 자오충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정축과는 정임합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 경진과는 경금이 임수를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 무오·병오와는 자오충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임자일주",
@@ -2937,7 +2937,7 @@
       "임자일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, steering a boat on a calm starry winter sea, checking a traditional round compass, wearing a fur winter cap, a mouse sitting on the mast. Setting: midwinter midnight under soft moonlight. Color palette: #1F446C, #E0E9F3, #F3CA56. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임자(壬子)는 일간 임수(양수, 큰 강·바다)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤의 큰 바다'다. 자의 지장간은 임·계이고 본기 계수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 일지가 양인 자리라 기세가 세다고 본다. 이 물상을 옮긴 캐릭터가 '겨울 밤바다의 뱃사공 도사'다."
+    "basis": "임자(壬子)는 일간 임수(양수, 큰 강·바다)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤의 큰 바다'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '겨울 밤바다의 뱃사공 도사'예요."
   },
   {
     "id": "gyechuk",
@@ -2960,7 +2960,7 @@
       "sub": "#EBEFED",
       "accent": "#B29CB6"
     },
-    "voiceExtra": "'조금만 더 견뎌 봐요, 내가 알지요' 하고 등을 토닥인다.",
+    "voiceExtra": "'조금만 더 견뎌 봐요, 내가 알지요' 하고 등을 토닥여요.",
     "oneLiner": "얼어도 속은 흐르고 있지요. 봄은 가까이 있어요.",
     "strengths": [
       "추위를 견디는 강한 인내",
@@ -2981,7 +2981,7 @@
         "gimi",
         "jeongmi"
       ],
-      "why": "무자와는 무계합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 신유와는 신금이 계수를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 기미·정미와는 축미충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무자와는 무계합(천간합)과 자축합(육합)이 겹치는 천지덕합이고, 신유와는 신금이 계수를 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 기미·정미와는 축미충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계축일주",
@@ -2997,7 +2997,7 @@
       "계축일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, drawing a wooden well bucket at a snowy village well, a wooden snow shovel nearby, an ox waiting for water. Setting: late winter before dawn with snow on the ground. Color palette: #5685A0, #EBEFED, #B29CB6. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계축(癸丑)은 일간 계수(음수, 이슬·샘물)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 위의 눈과 얼음 밑 샘'이다. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '눈 덮인 우물가의 샘물 보살'이다."
+    "basis": "계축(癸丑)은 일간 계수(음수, 이슬·샘물)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 위의 눈과 얼음 밑 샘'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '눈 덮인 우물가의 샘물 보살'이에요."
   },
   {
     "id": "gapin",
@@ -3020,8 +3020,8 @@
       "sub": "#E9E9D6",
       "accent": "#DA713A"
     },
-    "voiceExtra": "'내 길은 내가 정하오'가 입버릇, 말끝이 가장 짧다.",
-    "oneLiner": "곧게 서되, 옆 나무와 햇볕은 나누시오.",
+    "voiceExtra": "'내 길은 내가 정합니다'가 입버릇, 말끝이 가장 짧아요.",
+    "oneLiner": "곧게 서되, 옆 나무와 햇볕은 나누십시오.",
     "strengths": [
       "누구에게도 기대지 않는 독립심",
       "앞장서 길을 여는 우두머리 기질",
@@ -3041,7 +3041,7 @@
         "gyeongsin",
         "musin"
       ],
-      "why": "기해와는 갑기합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 임오와는 임수가 갑목을 생하면서 인·오가 인오술 삼합(화국)의 반합을 이룬다. 경신·무신과는 인신충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "기해와는 갑기합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 임오와는 임수가 갑목을 생하면서 인·오가 인오술 삼합(화국)의 반합을 이뤄요. 경신·무신과는 인신충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "갑인일주",
@@ -3057,7 +3057,7 @@
       "갑인일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, standing beside the straightest pine in a misty pine forest with a pine-branch broom and a wooden name tag at his waist, a tiger yawning at his feet. Setting: early spring dawn with thin mist. Color palette: #336B53, #E9E9D6, #DA713A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "갑인(甲寅)은 일간 갑목(양목, 큰 나무)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '초봄 숲의 가장 큰 나무'다. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '솔숲의 장승 도령'이다."
+    "basis": "갑인(甲寅)은 일간 갑목(양목, 큰 나무)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '초봄 숲의 가장 큰 나무'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '솔숲의 장승 도령'이에요."
   },
   {
     "id": "eulmyo",
@@ -3080,8 +3080,8 @@
       "sub": "#F7F1EA",
       "accent": "#EE9CAF"
     },
-    "voiceExtra": "'같이 해요'를 자주 쓰고, 꽃 이름으로 사람을 빗댄다.",
-    "oneLiner": "부드럽게, 하지만 끝까지. 그게 당신 힘이에요.",
+    "voiceExtra": "'같이 해요'를 자주 쓰고, 꽃 이름으로 사람을 빗대요.",
+    "oneLiner": "부드럽게, 하지만 끝까지요. 그게 당신 힘이에요.",
     "strengths": [
       "꺾여도 다시 돋는 생명력",
       "사람을 엮어 내는 친화력",
@@ -3101,7 +3101,7 @@
         "sinyu",
         "giyu"
       ],
-      "why": "경술과는 을경합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 계미와는 계수가 을목을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 신유·기유와는 묘유충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "경술과는 을경합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 계미와는 계수가 을목을 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 신유·기유와는 묘유충에 금극목·목극토의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "을묘일주",
@@ -3117,7 +3117,7 @@
       "을묘일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, frying azalea flower pancakes on a hill covered with pink azaleas, a willow basket beside her, rabbits playing in the grass. Setting: mid-spring early morning with fresh dew. Color palette: #7EB776, #F7F1EA, #EE9CAF. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "을묘(乙卯)는 일간 을목(음목, 풀꽃·덩굴)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 들판을 덮은 풀꽃'이다. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '진달래 동산의 꽃 아씨'다."
+    "basis": "을묘(乙卯)는 일간 을목(음목, 풀꽃·덩굴)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 들판을 덮은 풀꽃'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '진달래 동산의 꽃 아씨'예요."
   },
   {
     "id": "byeongjin",
@@ -3140,8 +3140,8 @@
       "sub": "#F3EDD3",
       "accent": "#ECB726"
     },
-    "voiceExtra": "'판을 키우자고!'가 입버릇, 숫자를 크게 부른다.",
-    "oneLiner": "크게 그리자고! 대신 첫 계단 하나만 오늘!",
+    "voiceExtra": "'판을 키우자고요!'가 입버릇, 숫자를 크게 불러요.",
+    "oneLiner": "크게 그리자고요! 대신 첫 계단 하나만 오늘!",
     "strengths": [
       "멀리 보는 큰 포부",
       "사람과 복이 모이는 넉넉함",
@@ -3161,7 +3161,7 @@
         "imsul",
         "gyeongsul"
       ],
-      "why": "신유와는 병신합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 갑자와는 갑목이 병화를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이룬다. 임술·경술과는 진술충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "신유와는 병신합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 갑자와는 갑목이 병화를 생하면서 자·진이 신자진 삼합(수국)의 반합을 이뤄요. 임술·경술과는 진술충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "병진일주",
@@ -3177,7 +3177,7 @@
       "병진일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, playing a dragon-head bamboo flute on a peak above a sea of clouds at sunrise, a five-colored cloud sash, a baby dragon playing among the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #BC6848, #F3EDD3, #ECB726. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "병진(丙辰)은 일간 병화(양화, 태양)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 구름 위로 오르는 해'다. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 이 물상을 옮긴 캐릭터가 '아침 구름바다의 햇살 도령'이다."
+    "basis": "병진(丙辰)은 일간 병화(양화, 태양)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 구름 위로 오르는 해'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 옮긴 캐릭터가 '아침 구름바다의 햇살 도령'이에요."
   },
   {
     "id": "jeongsa",
@@ -3200,7 +3200,7 @@
       "sub": "#FDF0DA",
       "accent": "#AFA563"
     },
-    "voiceExtra": "조곤조곤 말하다 신이 나면 '그렇지요, 바로 그거랍니다' 하고 빨라진다.",
+    "voiceExtra": "조곤조곤 말하다 신이 나면 '그렇지요, 바로 그거랍니다' 하고 빨라져요.",
     "oneLiner": "불은 나눠 붙일수록 밝아진답니다.",
     "strengths": [
       "한번 붙으면 끝까지 가는 집중력",
@@ -3221,7 +3221,7 @@
         "gyehae",
         "sinhae"
       ],
-      "why": "임신과는 정임합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 을유와는 을목이 정화를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이룬다. 계해·신해와는 사해충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "임신과는 정임합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 을유와는 을목이 정화를 생하면서 사·유가 사유축 삼합(금국)의 반합을 이뤄요. 계해·신해와는 사해충에 수극화·화극금의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "정사일주",
@@ -3237,7 +3237,7 @@
       "정사일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, lighting colorful festival lanterns hung along a village path, a red silk sash at her waist, a tiny snake watching from the lantern string. Setting: early summer mid-morning sunshine. Color palette: #BF503A, #FDF0DA, #AFA563. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "정사(丁巳)는 일간 정화(음화, 등불·촛불)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름에 크게 타오르는 불'이다. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '연등 길의 등불 아씨'다."
+    "basis": "정사(丁巳)는 일간 정화(음화, 등불·촛불)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름에 크게 타오르는 불'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '연등 길의 등불 아씨'예요."
   },
   {
     "id": "muo",
@@ -3260,8 +3260,8 @@
       "sub": "#F7EAD3",
       "accent": "#AFA02D"
     },
-    "voiceExtra": "'허허, 그건 내가 책임지지' 하고 가슴을 두드린다.",
-    "oneLiner": "허허, 뜨거운 속은 물 한 사발로 식히게나.",
+    "voiceExtra": "'허허, 그건 내가 책임지지요' 하고 가슴을 두드려요.",
+    "oneLiner": "허허, 뜨거운 속은 물 한 사발로 식히시지요.",
     "strengths": [
       "뜨겁게 밀어붙이는 뚝심",
       "배운 것을 내 것으로 삼는 깊이",
@@ -3281,7 +3281,7 @@
         "gapja",
         "imja"
       ],
-      "why": "계미와는 무계합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 병술과는 병화가 무토를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 갑자·임자와는 자오충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "계미와는 무계합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 병술과는 병화가 무토를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 갑자·임자와는 자오충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "무오일주",
@@ -3297,7 +3297,7 @@
       "무오일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, giving water to a horse at a sunny mountainside ranch, wearing a horsehair hat, a basket of yellow melons beside him. Setting: midsummer high noon with bright sunlight. Color palette: #B06943, #F7EAD3, #AFA02D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "무오(戊午)는 일간 무토(양토, 큰 산)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕에 달궈진 산'이다. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 일지가 양인 자리라 기세가 세다고 본다. 이 물상을 옮긴 캐릭터가 '여름 목장의 산 할배'다."
+    "basis": "무오(戊午)는 일간 무토(양토, 큰 산)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕에 달궈진 산'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '여름 목장의 산 할배'예요."
   },
   {
     "id": "gimi",
@@ -3320,8 +3320,8 @@
       "sub": "#F8EED3",
       "accent": "#84A855"
     },
-    "voiceExtra": "'내 식대로 할란다'가 입버릇, 그래도 끝엔 '먹고 가라'를 붙인다.",
-    "oneLiner": "내 밭은 내가 아는 게야. 그래도 물은 얻어 쓰렴.",
+    "voiceExtra": "'내 식대로 할래요'가 입버릇, 그래도 끝엔 '먹고 가세요'를 붙여요.",
+    "oneLiner": "내 밭은 내가 아는 거예요. 그래도 물은 얻어 쓰세요.",
     "strengths": [
       "내 자리를 끝까지 지키는 끈기",
       "스스로 꾸려 가는 자립심",
@@ -3341,7 +3341,7 @@
         "eulchuk",
         "gyechuk"
       ],
-      "why": "갑오와는 갑기합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 정묘와는 정화가 기토를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이룬다. 을축·계축과는 축미충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "갑오와는 갑기합(천간합)과 오미합(육합)이 겹치는 천지덕합이고, 정묘와는 정화가 기토를 생하면서 묘·미가 해묘미 삼합(목국)의 반합을 이뤄요. 을축·계축과는 축미충에 목극토·토극수의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "기미일주",
@@ -3357,7 +3357,7 @@
       "기미일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, fanning herself with a ramie fan in a raised field lookout hut by a corn field, strings of corn hanging, a sheep grazing in the shade. Setting: late summer warm afternoon. Color palette: #CDA32E, #F8EED3, #84A855. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "기미(己未)는 일간 기토(음토, 논밭·텃밭)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름의 마른 밭'이다. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '원두막의 텃밭 할매'다."
+    "basis": "기미(己未)는 일간 기토(음토, 논밭·텃밭)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름의 마른 밭'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '원두막의 텃밭 할매'예요."
   },
   {
     "id": "gyeongsin",
@@ -3380,8 +3380,8 @@
       "sub": "#F1EFEB",
       "accent": "#876574"
     },
-    "voiceExtra": "'해 보이겠소'가 입버릇, 말보다 몸이 먼저 나간다.",
-    "oneLiner": "힘은 충분하오. 쓸 곳 하나만 정하오. 끝.",
+    "voiceExtra": "'해 보이겠습니다'가 입버릇, 말보다 몸이 먼저 나가요.",
+    "oneLiner": "힘은 충분합니다. 쓸 곳 하나만 정합니다. 이상입니다.",
     "strengths": [
       "한번 정하면 해내는 실행력",
       "꺾이지 않는 강직함",
@@ -3401,7 +3401,7 @@
         "byeongin",
         "gapin"
       ],
-      "why": "을사와는 을경합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 무자와는 무토가 경금을 생하면서 신·자가 신자진 삼합(수국)의 반합을 이룬다. 병인·갑인과는 인신충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "을사와는 을경합(천간합)과 사신합(육합)이 겹치는 천지덕합이고, 무자와는 무토가 경금을 생하면서 신·자가 신자진 삼합(수국)의 반합을 이뤄요. 병인·갑인과는 인신충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "경신일주",
@@ -3417,7 +3417,7 @@
       "경신일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, lifting a round village lifting stone beside a stream stepping-stone bridge, an iron pestle nearby, a monkey clapping. Setting: early autumn afternoon with clear sky. Color palette: #837F7A, #F1EFEB, #876574. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "경신(庚申)은 일간 경금(양금, 무쇠·바위)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을의 단단한 무쇠 덩어리'다. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '돌다리의 작두 도령'이다."
+    "basis": "경신(庚申)은 일간 경금(양금, 무쇠·바위)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을의 단단한 무쇠 덩어리'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '돌다리의 작두 도령'이에요."
   },
   {
     "id": "sinyu",
@@ -3440,7 +3440,7 @@
       "sub": "#F8EFE6",
       "accent": "#C37E59"
     },
-    "voiceExtra": "'기준은 하나입니다'가 입버릇, 말끝이 가장 단정하다.",
+    "voiceExtra": "'기준은 하나입니다'가 입버릇, 말끝이 가장 단정해요.",
     "oneLiner": "충분히 벼렸습니다. 이제 칼집에 넣으시지요.",
     "strengths": [
       "흠잡을 데 없는 완성도",
@@ -3461,7 +3461,7 @@
         "jeongmyo",
         "eulmyo"
       ],
-      "why": "병진과는 병신합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 기축과는 기토가 신금을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이룬다. 정묘·을묘와는 묘유충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "병진과는 병신합(천간합)과 진유합(육합)이 겹치는 천지덕합이고, 기축과는 기토가 신금을 생하면서 유·축이 사유축 삼합(금국)의 반합을 이뤄요. 정묘·을묘와는 묘유충에 화극금·금극목의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "신유일주",
@@ -3477,7 +3477,7 @@
       "신유일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, polishing a three-piece silver norigae in a wooden hall under the full harvest moon, a comb-shaped hairpin in her hair, a white rooster on the roof. Setting: mid-autumn dusk with golden light. Color palette: #9E9396, #F8EFE6, #C37E59. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "신유(辛酉)는 일간 신금(음금, 보석·은)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을에 벼린 순금과 은'이다. 유의 지장간은 경·신이고 본기 신금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 된다. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 이 물상을 옮긴 캐릭터가 '한가위 달빛의 은장도 아씨'다."
+    "basis": "신유(辛酉)는 일간 신금(음금, 보석·은)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을에 벼린 순금과 은'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '한가위 달빛의 은장도 아씨'예요."
   },
   {
     "id": "imsul",
@@ -3500,8 +3500,8 @@
       "sub": "#E6E7E6",
       "accent": "#E99E47"
     },
-    "voiceExtra": "'내가 지고 가지, 뭐' 하며 짐을 받아 든다.",
-    "oneLiner": "고인 물도 길을 내면 흐른다네. 물꼬를 터 보세.",
+    "voiceExtra": "'내가 지고 가지, 뭐' 하며 짐을 받아 들어요.",
+    "oneLiner": "고인 물도 길을 내면 흐릅니다. 물꼬를 터 봅시다.",
     "strengths": [
       "묵직하게 책임지는 듬직함",
       "재물을 모아 지키는 힘",
@@ -3521,7 +3521,7 @@
         "mujin",
         "byeongjin"
       ],
-      "why": "정묘와는 정임합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 경오와는 경금이 임수를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이룬다. 무진·병진과는 진술충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "정묘와는 정임합(천간합)과 묘술합(육합)이 겹치는 천지덕합이고, 경오와는 경금이 임수를 생하면서 오·술이 인오술 삼합(화국)의 반합을 이뤄요. 무진·병진과는 진술충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "임술일주",
@@ -3537,7 +3537,7 @@
       "임술일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, mooring a small ferry boat with an anchor on a mountaintop lake among red maples, a hat-shaped lantern, a dog sitting on the gunwale. Setting: late autumn evening with red sunset glow. Color palette: #3D4E67, #E6E7E6, #E99E47. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "임술(壬戌)은 일간 임수(양수, 큰 강·바다)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 위에 고인 호수'다. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 된다. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계다. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 본다. 이 물상을 옮긴 캐릭터가 '산정 호수의 뱃사공 도사'다."
+    "basis": "임술(壬戌)은 일간 임수(양수, 큰 강·바다)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 위에 고인 호수'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '산정 호수의 뱃사공 도사'예요."
   },
   {
     "id": "gyehae",
@@ -3560,7 +3560,7 @@
       "sub": "#E6EFF2",
       "accent": "#9BAECC"
     },
-    "voiceExtra": "'다 흘러가요, 괜찮아요'로 말을 맺는다.",
+    "voiceExtra": "'다 흘러가요, 괜찮아요'로 말을 맺어요.",
     "oneLiner": "다 품어도 돼요. 다만 나를 먼저 채우셔요.",
     "strengths": [
       "모든 것을 품는 넓은 포용",
@@ -3581,7 +3581,7 @@
         "gisa",
         "jeongsa"
       ],
-      "why": "무인과는 무계합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 신묘와는 신금이 계수를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이룬다. 기사·정사와는 사해충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉽다."
+      "why": "무인과는 무계합(천간합)과 인해합(육합)이 겹치는 천지덕합이고, 신묘와는 신금이 계수를 생하면서 해·묘가 해묘미 삼합(목국)의 반합을 이뤄요. 기사·정사와는 사해충에 토극수·수극화의 천간 극이 겹쳐(천극지충) 속도와 방식이 엇갈리기 쉬워요."
     },
     "keywords": [
       "계해일주",
@@ -3597,6 +3597,6 @@
       "계해일주 2027 운세"
     ],
     "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, blowing a conch shell horn where a river meets the sea at night, a shell necklace, a happy pig rolling on the sandbar. Setting: early winter night with stars. Color palette: #4E829B, #E6EFF2, #9BAECC. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-    "basis": "계해(癸亥)는 일간 계수(음수, 이슬·샘물)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 밤 바다로 모이는 물'이다. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 된다. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계다. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷하다. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강어귀의 샘물 보살'이다."
+    "basis": "계해(癸亥)는 일간 계수(음수, 이슬·샘물)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 밤 바다로 모이는 물'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강어귀의 샘물 보살'이에요."
   }
 ]

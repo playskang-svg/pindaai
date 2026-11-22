@@ -8,6 +8,7 @@ import { ImageResponse, GoogleFont, cache as ogCache } from '@cf-wasm/og/workerd
 import { cardTree, cardText, cleanText, teaser } from './og-card.mjs';
 import { handleRevamp } from './pages/routes.js';
 import { askStore, adminAskTest, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
+import { feedbackStore, feedbackCsv, FB_REASONS } from './pages/feedback.js';   // 장별 의견 집계(19차): /admin 의 블록 피드백 표
 import { notifyReportOrder, notifyPlainOrder, adminNotifyTest } from './pages/notify.js';   // 결제 알림 메일(운영자에게): 결제 완료·추가 구매·환불
 import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
@@ -285,7 +286,7 @@ async function exchange(c, store, provider, code, extra) {
       ...(env.KAKAO_CLIENT_SECRET ? { client_secret: env.KAKAO_CLIENT_SECRET } : {}) });
     const me = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { authorization: `Bearer ${t.access_token}` } })).json();
     if (!me.id) throw new Error('카카오 사용자 정보를 받지 못했습니다.');
-    return upsertOAuthUser(store, 'kakao', me.id, { email: me.kakao_account?.email, name: me.kakao_account?.profile?.nickname || me.properties?.nickname });
+    return upsertOAuthUser(store, 'kakao', me.id, { name: me.kakao_account?.profile?.nickname || me.properties?.nickname });   // 카카오는 회원번호와 닉네임만 쓴다(이메일은 동의해도 저장하지 않음, 19차)
   }
   if (provider === 'google') {
     const t = await postForm('https://oauth2.googleapis.com/token', {
@@ -502,6 +503,12 @@ async function handleApi(c, store, req, url) {
     if (m === 'POST' && p === '/api/admin/ask-test') return json(200, await adminAskTest({ d1: c.env.DB, ai: aiConf(c.env) }));   // 운영 키로 Claude 1문항 실제 호출(관리자 전용)
     if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
       qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 리포트 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
+    if (m === 'GET' && (p === '/api/admin/feedback' || p === '/api/admin/feedback.csv')) {   // 블록 피드백: 블록 키별 노출·👍·👎·👎 비율·사유(?test=1 테스트 주문, CSV 는 ?all=1 이면 노출 20 미만도)
+      const q = new URL(req.url).searchParams; let st;
+      try { st = await feedbackStore(c.env.DB).blockStats({ test: q.get('test') === '1' ? 1 : 0 }); } catch (e) { return json(503, { error: 'feedback_off' }); }   // 표가 아직 없을 때
+      if (p.endsWith('.csv')) return new Response(feedbackCsv(q.get('all') === '1' ? st : { ...st, rows: st.rows.filter(r => r.enough) }), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="block-feedback.csv"', 'cache-control': 'no-store' } });
+      return json(200, { ...st, reasons: FB_REASONS });
+    }
     return json(404, { error: 'not_found' });
   }
 
@@ -556,13 +563,11 @@ async function handleApi(c, store, req, url) {
   if (m === 'POST' && p === '/api/pay/request') {
     if (!c.PAY_ON) return json(403, { error: '질문권 판매는 준비 중이에요.' });
     if (!me) return json(401, { error: 'login_required' });
-    const { planId, phone } = await readBody(req);
+    const { planId } = await readBody(req);
     const plan = PLANS.find(x => x.id === planId && x.kind === 'question' && !x.hidden);   // 리포트 상품은 /api/report/order 로 산다
     if (!plan) return json(400, { error: '질문권을 선택해 주세요.' });
-    // 휴대폰 번호는 선택. 페이앱 결제요청은 번호 칸(recvphone)이 필수라, 비우면 형식만 맞춘 대체 번호를 보냄 (smsuse=n이라 요청 문자는 안 감)
-    let ph = normalizePhone(phone);
-    if (ph && !/^01[016789]\d{7,8}$/.test(ph)) return json(400, { error: '휴대폰 번호를 확인해 주세요. 비워 두셔도 결제할 수 있어요.' });
-    if (!ph) ph = NO_PHONE;
+    // 휴대폰 번호는 받지 않는다(19차). 페이앱 결제요청은 번호 칸(recvphone)이 필수라 형식만 맞춘 대체 번호를 보낸다 (smsuse=n이라 요청 문자는 안 감)
+    const ph = NO_PHONE;
     const order = { id: crypto.randomUUID(), userId: me.id, planId: plan.id, planName: plan.name, questions: plan.questions, price: plan.price,
       phone: ph, state: 'requested', createdAt: new Date().toISOString() };
     try {
@@ -644,6 +649,8 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <h2>🧑‍🏫 리포트 추가 질문 · Claude 사용량 <span class="guest">(호출마다 기록, 테스트 호출 포함, 한국 시간 기준)</span></h2><div class="cards" id="qaSum"></div>
 <p style="margin:10px 0"><button class="ghost" id="askTest" type="button">Claude 1문항 점검 (운영 키로 실제 호출 1회)</button> <span class="guest" id="askOut"></span></p>
 <div class="tbl" style="margin-top:10px"><table id="qaModels"></table></div><div class="tbl" style="margin-top:10px"><table id="qaRecent"></table></div>
+<h2>🧱 블록 피드백 <span class="guest">(리포트 장 끝의 👍/👎 · 👎 비율 = 👎 ÷ 노출 · 높은 순)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbAll" style="height:auto"> 노출 20 미만도 보기</label> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbTest" style="height:auto"> 테스트 주문 보기</label> <a id="fbCsv" href="/api/admin/feedback.csv" style="margin-left:8px;font-size:13px">CSV 내려받기</a></h2><div class="cards" id="fbSum"></div>
+<div class="tbl" style="margin-top:10px"><table id="fbBlocks"></table></div><div class="tbl" style="margin-top:10px"><table id="fbNotes"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
 <h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
 <script>
@@ -659,7 +666,7 @@ async function load(){
   const r=await fetch('/api/admin/stats');if(r.status===401){$('#app').hidden=true;$('#login').hidden=false;return}
   const d=await r.json();$('#login').hidden=true;$('#app').hidden=false;$('#upd').textContent='갱신 '+kst(Date.now())+' · 30초마다 자동';
   const mem=d.online.filter(x=>x.user_id).length;
-  last=d;
+  last=d;loadFb();
   $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['최근 24시간 비회원 기기',d.today.guests||0],['비회원 IP 수(24시간)',d.today.guest_ips||0],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
   table($('#online'),['사용자','IP','지역','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
   renderVisitors();
@@ -682,6 +689,16 @@ function renderVisitors(){
   table($('#visitors'),['사용자','IP','지역','기기','마지막 화면','처음 들어온 시각','마지막 접속'],list.map(x=>'<tr><td>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
 }
 $('#onlyGuest').onchange=renderVisitors;
+async function loadFb(){
+  const all=$('#fbAll').checked,test=$('#fbTest').checked?'1':'0';$('#fbCsv').href='/api/admin/feedback.csv?test='+test+(all?'&all=1':'');
+  const r=await fetch('/api/admin/feedback?test='+test);if(r.status===401)return;
+  if(!r.ok){$('#fbSum').innerHTML='';table($('#fbBlocks'),['블록 피드백'],['<tr><td class="guest">표가 아직 없어요. migrations/20261123_report_feedback.sql 을 실행하면 집계가 시작돼요.</td></tr>']);$('#fbNotes').innerHTML='';return}
+  const d=await r.json(),rk=Object.keys(d.reasons),rows=d.rows.filter(x=>all||x.enough);
+  $('#fbSum').innerHTML=[['받은 의견',d.total.votes],['👍',d.total.up],['👎',d.total.down],['집계된 블록',d.rows.length],['노출 '+d.min+' 이상 블록',d.rows.filter(x=>x.enough).length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  table($('#fbBlocks'),['블록 키','노출','👍','👎','👎 비율'].concat(rk.map(k=>esc(d.reasons[k]))),rows.map(x=>'<tr><td>'+esc(x.block)+'</td><td>'+x.shown+'</td><td>'+x.up+'</td><td>'+x.down+'</td><td>'+(x.rate*100).toFixed(1)+'%</td>'+rk.map(k=>'<td>'+(x.reasons[k]||0)+'</td>').join('')+'</tr>'));
+  table($('#fbNotes'),['최근 한마디(👎)','상품','장','사유','때'],d.notes.map(x=>{let rs=[];try{rs=JSON.parse(x.reasons||'[]')}catch(e){}return'<tr><td>'+esc(x.note)+'</td><td>'+esc(x.product)+'</td><td>'+x.chapter+'</td><td>'+esc(rs.map(k=>d.reasons[k]||k).join(', '))+'</td><td>'+kst(x.updated_at)+'</td></tr>'}));
+}
+$('#fbAll').onchange=loadFb;$('#fbTest').onchange=loadFb;
 $('#notifyTest').onclick=async()=>{const o=$('#notifyOut');o.textContent='보내는 중…';try{const r=await fetch('/api/admin/notify-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('보냈어요 → '+j.to+' (메일함과 스팸함을 확인해 주세요)'):('실패 · '+(j.code||'')+(j.hint?' · '+j.hint:(j.error?' · '+j.error:'')));if(j.recent&&j.recent.length){$('#notifyLogW').hidden=false;table($('#notifyLog'),['시각','구분','주문','제목','결과'],j.recent.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(String(x.order_id||'').slice(0,9))+'</td><td>'+esc(x.subject)+'</td><td>'+(x.ok?'보냄':'실패 '+esc(x.error||''))+'</td></tr>'))}}catch(e){o.textContent='실패 · '+e.message}};
 $('#askTest').onclick=async()=>{const o=$('#askOut');o.textContent='호출 중… (10~40초)';try{const r=await fetch('/api/admin/ask-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('성공 · '+j.model+' · 입력 '+j.inTok+' / 출력 '+j.outTok+' 토큰 · '+(j.ms/1000).toFixed(1)+'초 · '+String(j.answer||'').slice(0,160)+'…'):('실패 · '+(j.error||j.stop||'')+(j.status?' ('+j.status+')':''));load()}catch(e){o.textContent='실패 · '+e.message}};
 $('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});

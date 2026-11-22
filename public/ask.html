@@ -498,7 +498,7 @@ padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) m
     <button class="it" data-open="profile">👤 내 프로필</button>
     <a class="it appDl" href="/app/pindaai.apk" download="pindaai.apk" hidden>📱 안드로이드 앱 다운로드</a>
     <a class="it" href="/">🎴 내 일주 캐릭터 카드</a>
-    <!--smn:list--><nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li class="smn-two"><a href="/t/y2027">2027 신년 리포트</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/"><span>블로그</span></a></li><li><a class="smn-a" href="/ask" aria-current="page"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav><!--/smn:list-->
+    <!--smn:list--><nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 리포트<small>구매한 리포트 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 리포트</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/"><span>블로그</span></a></li><li><a class="smn-a" href="/ask" aria-current="page"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav><!--/smn:list-->
     <div class="hist">최근 대화</div>
     <div id="hist"></div>
     <div id="account"></div>
@@ -519,10 +519,9 @@ padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) m
     <h3>질문권 구매</h3><div class="sub">필요한 만큼만 사서 구매일로부터 3개월 동안 쓰세요.</div>
     <div class="passState" id="passState"></div>
     <div class="plans" id="plans"></div>
-    <label class="field">휴대폰 번호 <small style="color:var(--muted);font-weight:400">(선택 · 결제 문자를 받을 번호, 비워도 결제돼요)</small><input id="payPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000 (선택)" autocomplete="tel"></label>
     <button class="primary" id="payBtn">결제하기</button>
     <div class="payMsg" id="payMsg" role="alert"></div>
-    <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.</div>
+    <div class="payNote">결제는 페이앱(PayApp) 결제창에서 진행돼요. 휴대폰 번호는 받지 않아요. 결제 완료 후 자동으로 돌아옵니다.</div>
     <div class="payNote" style="margin-top:6px">판매자 애드블스 · 결제·환불 문의: 카카오톡 ID newtr (전자상거래법상 판매자 연락처)</div>
   </div>
 
@@ -780,16 +779,14 @@ function renderPass(){
   $('#plans').innerHTML=pay.plans.map(p=>`<button class="plan ${p.id===pay.sel?'sel':''}" data-id="${p.id}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="r"></span><div><b>${esc(p.name)}</b><span>${esc(p.desc||'')}</span></div><span class="price">${p.price.toLocaleString()}원</span></button>`).join('');
   $('#plans').querySelectorAll('.plan').forEach(b=>b.onclick=()=>{pay.sel=b.dataset.id;store.set('plan',pay.sel);renderPass()});
   const sel=pay.plans.find(p=>p.id===pay.sel);$('#payBtn').textContent=sel?`${sel.price.toLocaleString()}원 결제하기`:'결제하기';
-  $('#payPhone').value=$('#payPhone').value||store.get('phone','');
-  $('.payNote').textContent=pay.payapp?'결제는 페이앱(PayApp) 결제창에서 진행되며, 휴대폰 번호는 결제 안내 수신에 사용돼요. 결제 완료 후 자동으로 돌아옵니다.':'페이앱 키가 아직 설정되지 않아 테스트 결제창이 열려요. (.env에 PAYAPP_* 입력 시 실결제)';
+  $('.payNote').textContent=pay.payapp?'결제는 페이앱(PayApp) 결제창에서 진행돼요. 휴대폰 번호는 받지 않아요. 결제 완료 후 자동으로 돌아옵니다.':'페이앱 키가 아직 설정되지 않아 테스트 결제창이 열려요. (.env에 PAYAPP_* 입력 시 실결제)';
 }
-$('#payPhone').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=v.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3').replace(/^(\d{3})(\d{1,4})$/,'$1-$2')};
+try{localStorage.removeItem('phone')}catch{}   // 예전에 이 기기에 적어 둔 번호를 지운다(19차부터 번호를 받지 않음)
 // 오류는 토스트(1.6초)로 사라지지 않게 버튼 아래에 남겨 둠
 $('#payBtn').onclick=async()=>{
-  const phone=$('#payPhone').value;$('#payMsg').textContent='';
-  if(phone.trim()&&!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone.trim())){$('#payMsg').textContent='휴대폰 번호를 확인해 주세요 (예: 010-1234-5678). 비워 두셔도 결제할 수 있어요.';return}
-  if(phone.trim())store.set('phone',phone.trim());store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
-  try{const j=await api('POST','/api/pay/request',{planId:pay.sel,phone});location.href=j.payurl}
+  $('#payMsg').textContent='';
+  store.set('payBefore',auth.user?.pass?.paidLeft||0);$('#payBtn').disabled=true;$('#payBtn').textContent='결제창 여는 중…';
+  try{const j=await api('POST','/api/pay/request',{planId:pay.sel});location.href=j.payurl}
   catch(e){$('#payMsg').textContent=e.code==='login_required'?'로그인이 풀렸어요. 다시 로그인한 뒤 결제해 주세요.':(e.message||'결제 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.');renderPass();$('#payBtn').disabled=false}
 };
 // 결제 후 복귀: 통보가 조금 늦게 올 수 있어 몇 초간 이용권 상태를 다시 확인

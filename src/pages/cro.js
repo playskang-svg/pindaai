@@ -9,6 +9,7 @@ import { esc } from './layout.js';
 import { fill } from '../report/index.js';
 import { josa } from '../ilju/data.js';
 import { deepNovol, volLeft } from './vol.js';   // 분량 표현(○장·○자·1장 전체) 빼기(15차)
+import { noprice } from './noprice.js';   // 금액은 결제 판에서만(19차)
 import { SELLERS, TODAY, PACKS, PACKAGE, ADDON, findTeacher, teacherByPersona, teacherName, teacherPhotoS, personaId, planIncludes, planPrice, won } from './teachers.js';
 
 const DATA = (() => { try { return JSON.parse(GEN.json) || {}; } catch { return {}; } })();
@@ -33,12 +34,13 @@ export const beforeIpchun = (now = new Date()) => kst(now) < IPCHUN_2027;
 const daysToIpchun = (now = new Date()) => Math.round((Date.parse(IPCHUN_2027 + 'T00:00:00Z') - Date.parse(kst(now) + 'T00:00:00Z')) / 864e5);
 
 /* ---------- 계산값 규칙(카피의 when) ---------- */
-const DOHWA = '子午卯酉';
-const dohwaOf = f => [['일지', f.pillars.day], ['연지', f.pillars.year]].filter(([, p]) => p?.ganzhi && DOHWA.includes(p.ganzhi[1])).map(([pos, p]) => ({ pos, hanja: p.ganzhi[1], ko: p.ko[1] }));
+// 도화 판정은 엔진과 같다(19차, src/report/features.js sinsalOf): 연지·일지가 속한 삼합의 도화 글자(子·午·卯·酉)가 다른 기둥 지지에 있을 때. 리포트의 신살 블록과 같은 결과가 나온다
+const DOHWA_POS = { year: '연지', month: '월지', day: '일지', hour: '시지' };
+const dohwaOf = f => { const d = f.sinsal?.dohwa; return d?.has ? d.at.map(a => ({ pos: DOHWA_POS[a], hanja: f.pillars[a]?.ganzhi?.[1], ko: f.pillars[a]?.ko?.[1] })).filter(x => x.hanja) : []; };
 const nextDaeun = f => { const l = f.daeun?.list, i = l ? (Number.isInteger(f.daeun.currentIndex) ? f.daeun.currentIndex : l.findIndex(d => d.current)) : -1; return i >= 0 ? l[i + 1] || null : null; };
 export const RULES = {
   always: () => true,
-  dohwa: f => dohwaOf(f).length > 0,                                   // 일지 또는 연지가 子·午·卯·酉
+  dohwa: f => dohwaOf(f).length > 0,                                   // 연지·일지 기준 삼합 도화 글자가 다른 기둥에 있음(엔진 sinsalOf 와 같음)
   wealthOver: f => f.groups.재성.level === '과다', wealthUnder: f => f.groups.재성.level === '부족',
   gwanOver: f => f.groups.관성.level === '과다', gwanUnder: f => f.groups.관성.level === '부족',
   spouseStarUnder: f => f.spouse?.level === '부족',                      // 성별이 없으면 level 이 비어 거짓
@@ -61,9 +63,9 @@ export function varsOf(f, extra = {}) {
   const v = { name: extra.name ?? f?.name ?? '', addonPrice: won(ADDON.price).replace('원', ''), ...extra };
   const d = daysToIpchun(extra.now); if (d > 0) v.daysToIpchun = d;
   if (!f) return v;
-  const dh = dohwaOf(f), nx = nextDaeun(f), same = dh.length === 2 && dh[0].hanja === dh[1].hanja;
+  const dh = dohwaOf(f), nx = nextDaeun(f), same = dh.length > 1 && dh.every(x => x.hanja === dh[0].hanja);
   return { ...v, age: f.age?.full, dayBranchKo: f.dayBranch?.ko, wealthPct: f.groups.재성.pct, gwanPct: f.groups.관성.pct, yongsin: f.yongsin?.eokbu?.element, seunFitLevel: f.seun?.fitLevel,
-    nextDaeunKo: nx?.ko, nextDaeunYear: nx?.startYear, nextDaeunAge: nx?.age, dohwaPos: dh.length ? (same ? '일지와 연지' : dh[0].pos) : '', dohwaBranch: dh[0]?.hanja, dohwaBranchKo: dh[0]?.ko };
+    nextDaeunKo: nx?.ko, nextDaeunYear: nx?.startYear, nextDaeunAge: nx?.age, dohwaPos: dh.length ? (same ? dh.map(x => x.pos).join('와 ') : dh[0].pos) : '', dohwaBranch: dh[0]?.hanja, dohwaBranchKo: dh[0]?.ko };
 }
 /** 빈칸 채우기. 채우지 못한 빈칸이 하나라도 있으면 빈 글을 돌려준다(반쯤 빈 문장을 내보내지 않는다) */
 export function fillCopy(text, vars) {
@@ -121,12 +123,12 @@ export function posterCopy(t, { voice = null, chapters = null, price = t?.price 
     curious: curious.length ? curious : (p.questions || []).map(q => ({ q, ch: 0 })),
     teaserOf: (src, title = '') => lineUnder(cc.get(mapKeyOf(src))?.teaser, title), tocFallback: toc.map(x => ({ title: x.title, teaser: lineUnder(x.teaser, x.title) })),
     cliff: keys && c.secondChapter && keys[1] === c.secondChapter ? list(c.cliffhanger).map((x, i) => (typeof x === 'string' && live(list(rc.cliffhanger)[i]) ? x : '')).filter(Boolean).slice(0, 2) : [],   // 예고 문구는 실제 두 번째 풀이가 카피가 가리킨 장일 때만
-    ctaBar: bar, ctaPay: price ? `${won(price)} 결제하고 ${what}` : '', seasonal: typeof c.seasonal === 'string' && live(rc.seasonal) ? c.seasonal : '',
+    ctaBar: bar, ctaAfter: what, ctaPay: `${String(t.product || '').replace(/\s*리포트$/, '')} 풀이 구매하기`, seasonal: typeof c.seasonal === 'string' && live(rc.seasonal) ? c.seasonal : '',
   };
 }
 
 /* ---------- 홈·목록: 히어로, 신년 배너, 카테고리 소개 ---------- */
-// 띠 문구의 "선생님 N명"은 지금 실제 인원(유료 인물 + 무료 일월산 일광도령)으로 맞춘다
+// 띠 문구의 "선생님 N명"은 지금 실제 인원(유료 인물 + 무료 일광도령)으로 맞춘다
 export const homeHero = () => { const h = C.homeHero || {}; return { ribbon: String(h.ribbon || '').replace(/(AI 사주 선생님) \d+명/, `$1 ${SELLERS.length + (TODAY ? 1 : 0)}명`), title: h.title || '', subtitle: h.subtitle || '', primary: h.cta?.primary || '', secondary: h.cta?.secondary || '', trustLine: h.trustLine || '', aiNote: h.aiNote || '' }; };
 export function categoryIntro(cat) { const v = list(C.categories).find(x => x && x.cat === cat); return v ? { title: v.title || '', desc: v.desc || '' } : { title: '', desc: '' }; }
 const hrefOf = id => { const t = teacherByPersona(id) || findTeacher(id); return t && !t.soon ? (t.id === 'tojeong' ? '/tojeong' : '/t/' + t.id) : ''; };
@@ -158,7 +160,7 @@ export function trustBlock() {
 /** 결제 버튼 문구 틀({{price}} 자리에 금액 숫자). 단품은 posterCopy 의 ctaPay(금액 + 내용 중심 문구)를 먼저 쓴다 */
 export const payCopy = () => ({ single: C.payment?.buttons?.single || '{{price}}원 결제하기', bundle: C.payment?.buttons?.bundle || '묶음 {{price}}원 결제하기', reassure: C.payment?.reassure || '', badge: C.payment?.bundle?.badge || 'BEST' });
 
-/* ---------- 무료 미끼(일월산 일광도령) 배너: 그 사람 계산값이 규칙에 맞을 때만, 근거와 함께. 결과 사이 세 자리에 최대 3개 ---------- */
+/* ---------- 무료 미끼(일광도령) 배너: 그 사람 계산값이 규칙에 맞을 때만, 근거와 함께. 결과 사이 세 자리에 최대 3개 ---------- */
 // 배너가 보낼 인물(카피의 to.rule 은 글로 적혀 있어 여기서 코드로 옮긴다. 없는 것은 to.default)
 const BAIT_TO = { dohwa: f => (f.age?.full < 30 ? 'eul' : 'dongbaek'), gwanUnder: f => (f.age?.full < 28 ? 'gap' : 'cheongun'), daeunSoon: f => (f.age?.full >= 40 ? 'eunha' : 'cheongun') };
 const BAIT_DEFAULT = { banners: [], fallback: [{ to: 'mu', title: '내 사주 전체가 궁금하다면', text: '방금 계산한 사주팔자로 평생 사주의 첫 풀이를 무료로 먼저 볼 수 있어요.', button: '평생 사주 첫 풀이 무료로 보기' },
@@ -246,8 +248,8 @@ export function endCopy({ name = '', kind = '', saving = 0, hit = false } = {}) 
   return { closing: fillCopy(r.closing, v), recTitle: (hit && fillCopy(r.recommendTitle, v)) || '이어서 보면 좋은 리포트', recText: (hit && fillCopy(r.recommendLead, v)) || '방금 읽은 이야기와 이어지는 주제예요. 첫 풀이는 무료로 먼저 볼 수 있어요.',
     bundle: saving ? fillCopy(r.bundleAfterPay?.text, v) || `묶음으로 올리면 따로 살 때보다 ${v.saving}원 적게 결제돼요. 기한은 없어요.` : '',
     addTitle: a.title || (kind === 'child' ? '다른 아이도 같은 리포트로' : '가족·연인의 사주도 같은 리포트로'),
-    addText: fillCopy(a.variants?.[kind] || a.text, v) || (kind === 'child' ? '형제자매 한 명을 추가하면 같은 리포트를 그 아이 기준으로 한 번 더 만들어 드려요.' : '한 사람을 추가하면 구매한 리포트를 그 사람 기준으로 한 번 더 만들어 드려요.'),
-    addCta: a.button || `한 사람 추가하기 · ${won(ADDON.price)}`, kidTitle: '아이의 기질이 궁금하다면', kidText: '아이 생년월일로 타고난 기질과 통하는 말투를 부모님께 풀어 드려요. 첫 풀이는 무료예요.' };
+    addText: noprice(fillCopy(a.variants?.[kind] || a.text, v)) || (kind === 'child' ? '형제자매 한 명을 추가하면 같은 리포트를 그 아이 기준으로 한 번 더 만들어 드려요.' : '한 사람을 추가하면 구매한 리포트를 그 사람 기준으로 한 번 더 만들어 드려요.'),
+    addCta: noprice(a.button || '') || '한 사람 추가하기', kidTitle: '아이의 기질이 궁금하다면', kidText: '아이 생년월일로 타고난 기질과 통하는 말투를 부모님께 풀어 드려요. 첫 풀이는 무료예요.' };
 }
 export const recCard = r => `<a class="rec" href="${r.t.id === 'tojeong' ? '/tojeong' : '/t/' + r.t.id}"><img src="${teacherPhotoS(r.t)}" alt="${esc(teacherName(r.t))} (AI로 만든 가상 인물)" width="96" height="96" loading="lazy" decoding="async">
-<span><em>${esc(r.t.cat)} · ${esc(teacherName(r.t))}${r.hit ? ' · 내 계산값 기준' : ''}</em><b>${esc(r.why)}</b><i>${won(r.t.price)} · 첫 풀이 무료 →</i></span></a>`;
+<span><em>${esc(r.t.cat)} · ${esc(teacherName(r.t))}${r.hit ? ' · 내 계산값 기준' : ''}</em><b>${esc(noprice(r.why))}</b><i>첫 풀이 무료 →</i></span></a>`;   // 금액은 결제 판에서만(19차)

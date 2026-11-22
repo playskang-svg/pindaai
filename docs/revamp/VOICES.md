@@ -15,11 +15,11 @@
 
 | id | 이름 | 목소리(종류) | 목소리 ID |
 |---|---|---|---|
-| eul | 지리산 연화보살 | Yun - Warm, Clear (Voice Library, 한국어) | 미기록(라이브러리에서 이름 검색) |
-| gi | 모악산 금곡보살 | Pinda-gi-grandma-KO (Voice Design) | 미기록(내 목소리 목록) |
-| gyeong | 계룡산 백검도사 | Minho - Diplomatic, Clear and Steady (Voice Library, 한국어) | 미기록 |
-| mu | 계룡산 백운도인 | Pinda-mu-elder-KO (Voice Design) | 미기록 |
-| im | 칠갑산 청파도사 | Joon - Korean, Calm, Male, Narrator (Voice Library, 한국어) | 미기록 |
+| eul | 연화보살 | Yun - Warm, Clear (Voice Library, 한국어) | 미기록(라이브러리에서 이름 검색) |
+| gi | 금곡보살 | Pinda-gi-grandma-KO (Voice Design) | 미기록(내 목소리 목록) |
+| gyeong | 백검도사 | Minho - Diplomatic, Clear and Steady (Voice Library, 한국어) | 미기록 |
+| mu | 백운도인 | Pinda-mu-elder-KO (Voice Design) | 미기록 |
+| im | 청파도사 | Joon - Korean, Calm, Male, Narrator (Voice Library, 한국어) | 미기록 |
 | tojeong | 토정대사 | Pinda-toj-sage-KO (Voice Design) | 미기록 |
 
 Voice Design 프롬프트(요지): gi=60대 초반 정겨운 한국 할머니(살짝 허스키, 웃음 섞인 느린 말투), mu=70대 느긋한 한국 할아버지(낮고 따뜻, 긴 쉼), tojeong=60대 후반 점잖은 한국 선비(중저음, 절제된 품위).

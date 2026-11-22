@@ -17,7 +17,7 @@ date: 2026-08-17
 
 <figure data-img="poetic illustration of a butterfly emerging from an old cocoon under gentle moonlight, surrounded by floating luminous petals, deep indigo and soft gold palette, symbolizing rebirth, serene fantasy art"><figcaption>동서양 해몽 전통은 꿈속 죽음을 끝이 아니라 거듭남의 문턱으로 읽었습니다.</figcaption></figure>
 
-<h2>상황별 죽음 꿈 풀이: 누가, 어떻게 죽었는가</h2>
+<h2>상황별 죽음 꿈 풀이: 누가, 어떻게 죽었는지</h2>
 <p>죽음 꿈은 누가 죽었는지, 그리고 꿈의 정서가 어땠는지에 따라 풀이가 달라집니다. 내가 죽는 꿈은 새 출발, 가족이 죽는 꿈은 그 관계의 변화, 모르는 사람이 죽는 꿈은 낡은 습관이나 과거와의 결별로 읽는 것이 전통 풀이의 큰 줄기입니다.</p>
 <table>
 <thead>

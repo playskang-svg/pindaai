@@ -194,6 +194,17 @@ if (!process.argv.includes('--no-home')) {
   const out = JSON.stringify({ personas, common: cc || {} });
   await fs.writeFile(path.join(ROOT, 'src', 'pages', 'cro.gen.js'), '// 자동 생성 파일입니다. content/personas/cro.json · cro-common.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${Object.keys(personas).length}, json: ${JSON.stringify(out)} };\n`);
   console.log(`[cro] 인물 카피 ${Object.keys(personas).length}명, 공통 카피 ${cc ? '있음' : '없음(기본 문구)'} → src/pages/cro.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
+
+/* ---------- 용어 사전(content/glossary.json) → public/js/glossary.gen.js. 리포트·미리보기 본문에서 누르면 뜨는 쉬운 말 풀이(19차, 화면 동작은 public/js/pinda-read.js) ---------- */
+{
+  const gl = JSON.parse(await fs.readFile(path.join(ROOT, 'content', 'glossary.json'), 'utf8')).terms || [];
+  const empty = gl.filter(g => !g.t || !g.easy || !g.like), dup = gl.map(g => g.t).filter((t, i, a) => a.indexOf(t) !== i);
+  if (empty.length || dup.length) throw new Error(`[glossary] 빈 항목 ${empty.map(g => g.t || '?').join(', ') || '없음'} · 겹친 용어 ${dup.join(', ') || '없음'}`);
+  for (const g of gl) for (const k of ['not', 'nb']) if (g[k]) new RegExp(g[k]);   // 정규식이 틀리면 여기서 멈춘다
+  await fs.writeFile(path.join(ROOT, 'public', 'js', 'glossary.gen.js'), '/* 자동 생성 파일입니다. content/glossary.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요. */\nwindow.PINDA_GLOSS=' +
+    JSON.stringify(gl.map(g => ({ t: g.t, h: g.h || '', aka: g.aka || [], easy: g.easy, like: g.like, in: g.in === 'basis' ? 'basis' : 'all', ...(g.not ? { not: g.not } : {}), ...(g.nb ? { nb: g.nb } : {}) }))) + ';\n');
+  console.log(`[glossary] 쉬운 말 풀이 ${gl.length}개 → public/js/glossary.gen.js`);
+}
 }
 
 // 맨 끝: 방금 만든 자료로 색인 대상 페이지를 실제로 그려 보고 변경일(lastmod)·RSS 목록·정적 홈 사본을 만든다.

@@ -27,6 +27,9 @@ export const FORBIDDEN = [
 ];
 const forbiddenIn = text => FORBIDDEN.flatMap(([label, re]) => { const m = String(text).match(re); return m ? [`${label}: ${m[0]}`] : []; });
 const ALLOWED_VARS = new Set(('name partner ilju iljuHanja dayStem dayStemHanja dayElement dayBranch dayBranchHanja monthBranch monthBranchHanja season seasonDetail yearPillar monthPillar hourPillar age charName title animal unseong strength score yongsin yongGroup heesin heeGroup joohu joohuKo joohuElement joohuGist gyeok dominant second seunSipsin seunBranchSipsin daeunYear daeunEndYear daeunAge daeunGanji daeunSipsin daeunFit daeunDir daeunStart group groupPct groupLevel groupElement element elementPct elementLevel spouseGroup spouseLevel famSipsin famPos joohuWhere seunFit mGanji mBranch mLabel mTerm mSipsin mBranchSipsin mFit relLabel relType area bestMonths charA charB iljuA iljuB stemA stemB elA elB titleA titleB giver receiver role topic hapCount chungCount').split(' '));
+const ZW_VARS = new Set('mainStar borrowStar sahwaStar gung daehanAge'.split(' '));   // 자미두수 블록(zw.*)만 쓰는 빈칸. src/pages/report-lib.js 의 ziweiParts 가 채운다(docs/revamp/ZIWEI-CONTENT.md 의 빈칸 6종 = name + 이 5개)
+// 자미두수 블록 가운데 한 리포트에 하나만 나오는 묶음(별·궁·오행국 중 하나를 고르는 자리). 사주 쪽 SPEC 의 '같은 패턴'과 같은 뜻으로 본다. 함께 나올 수 있는 zw.sahwa.* 는 넣지 않는다
+const zwFamily = k => (String(k).match(/^zw\.(?:char|ming\.with|ming|guk|shin|gung\.[^.]+|daehan|y27\.ming|letter)(?=\.)/) || [''])[0];
 const CLS_RANGE = { main: [500, 900], month: [350, 600], sub: [250, 450], quip: [60, 140] };
 
 /* ---------- 무작위 입력(시드 고정) ---------- */
@@ -98,15 +101,15 @@ const sentOwner = new Map();
 for (const key of lib.keys()) {
   const b = lib.get(key); lint.total++; bump(lint.byFile, b.file);
   for (const f of forbiddenIn(b.text)) lint.forbidden.push(`${key} → ${f}`);
-  for (const m of b.text.matchAll(/\{\{\s*([A-Za-z0-9_]+)/g)) if (!ALLOWED_VARS.has(m[1])) lint.badVars.push(`${key}: {{${m[1]}}}`);
+  for (const m of b.text.matchAll(/\{\{\s*([A-Za-z0-9_]+)/g)) if (!ALLOWED_VARS.has(m[1]) && !(key.startsWith('zw.') && ZW_VARS.has(m[1]))) lint.badVars.push(`${key}: {{${m[1]}}}`);
   const cls = clsOf.get(key), len = b.text.replace(/\n/g, '').length;
   if (cls === 'main' && (!b.parts || b.parts.length !== 4)) lint.badParts.push(key);
   if (CLS_RANGE[cls] && (len < CLS_RANGE[cls][0] || len > CLS_RANGE[cls][1])) lint.badLen.push(`${key}: ${len}자 (${cls} ${CLS_RANGE[cls].join('~')})`);
   if (required.has(key) && '갑을병정무기경신임계'.includes(b.voice)) {
-    if (b.voice !== '병' && /!/.test(b.text)) lint.voice.push(`${key}: 느낌표(일월산 일광도령만 씀)`);
+    if (b.voice !== '병' && /!/.test(b.text)) lint.voice.push(`${key}: 느낌표(일광도령만 씀)`);
     for (const par of b.text.split(/\n{2,}/)) {
       if (b.voice === '무' && (par.match(/허허/g) || []).length > 1) lint.voice.push(`${key}: 한 문단에 '허허' 두 번 이상`);
-      if (b.voice === '경' && (par.match(/끝\./g) || []).length > 1) lint.voice.push(`${key}: 한 문단에 '끝.' 두 번 이상`);
+      if (b.voice === '경' && (par.match(/(?:끝|이상입니다)\./g) || []).length > 1) lint.voice.push(`${key}: 한 문단에 마무리 말('이상입니다.') 두 번 이상`);
       if (b.voice === '병' && (par.match(/!/g) || []).length > 2) lint.voice.push(`${key}: 한 문단에 느낌표 3개 이상`);
     }
   }
@@ -114,7 +117,7 @@ for (const key of lib.keys()) {
     const n = normSentence(sent);
     if (n.length < 12) continue;
     const o = sentOwner.get(n);
-    if (o && o !== key) { if (patternOf.get(o) === patternOf.get(key) && patternOf.has(key)) lint.samePattern++; else lint.crossRepeat.push(`${o} = ${key}: ${sent}`); } else sentOwner.set(n, key);
+    if (o && o !== key) { if ((patternOf.get(o) === patternOf.get(key) && patternOf.has(key)) || (zwFamily(key) && zwFamily(o) === zwFamily(key))) lint.samePattern++; else lint.crossRepeat.push(`${o} = ${key}: ${sent}`); } else sentOwner.set(n, key);
   }
 }
 

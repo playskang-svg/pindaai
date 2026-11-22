@@ -1,16 +1,16 @@
 // 명식 계산 엔진: 사주(만세력)·자미두수 명반·점성술 출생차트·주역 괘를 코드로 정확히 계산해
 // Claude에게 "계산 결과"로 넘깁니다. AI가 머릿속으로 만세력을 짚다가 틀리는 일을 막기 위함입니다.
 //   사주: src/engine (천문연 절기 시각·음력 기준표, 한국 표준시·서머타임 보정) + lunar-javascript (대운, 기준표 밖 연도)
-//   자미두수: iztro (명반·14주성·사화·대한·유년)
+//   자미두수: src/engine/ziwei.js (한국 음력 기준으로 날짜를 풀고 별 배치는 iztro. 명반·14주성·사화·대한·유년)
 //   점성술: astronomy-engine (행성 황경, 상승궁) — 출생지는 서울로 가정
 import crypto from 'node:crypto';
 import lunarPkg from 'lunar-javascript';
-import { astro } from 'iztro';
 import * as A from 'astronomy-engine';
 
 import { koreaWallToUtc } from './engine/korea-time.js';
 import { lunarToSolar } from './engine/kasi-lunar.js';
 import { pillarsAtUtc, yearMonthPillars, dayPillar } from './engine/pillars.js';
+import { ziweiFromClock, daehanAt, yearlyOf, nominalAgeAt } from './engine/ziwei.js';
 
 const { Solar, Lunar, LunarUtil } = lunarPkg;
 
@@ -198,29 +198,30 @@ export function compareDayPillars(mine, other) {
 }
 
 /* ---------- 자미두수 ---------- */
-const BRIGHT = { 庙: '묘', 旺: '왕', 得: '득', 利: '리', 平: '평', 不: '불', 陷: '함' };
+// 명반은 engine/ziwei.js 가 세운다: 한국 음력(천문연) 기준, 연간은 음력 설 기준, 윤달은 15일 기준, 23시대는 다음 날 자시.
 function ziwei(pp, now) {
   if (!pp.hasTime) return '[자미두수] 태어난 시간을 몰라 명반을 세우지 않음. 시간 없이 명궁·주성을 단정하지 말 것.';
   if (!pp.gender) return '[자미두수] 성별을 몰라 명반을 세우지 않음(대한 방향이 성별로 정해짐).';
-  const [y, mo, d, h] = kstParts(pp.utc);
-  const ti = h === 0 ? 0 : h === 23 ? 12 : Math.floor((h + 1) / 2);
-  const args = [`${y}-${mo}-${d}`, ti, pp.gender === 'M' ? '男' : '女', true];
-  const z = astro.bySolar(...args, 'ko-KR'), zc = astro.bySolar(...args, 'zh-CN');
-  const star = (s, sc) => s.name + (sc?.brightness ? `(${BRIGHT[sc.brightness] || sc.brightness})` : '') + (s.mutagen ? `·화${s.mutagen}` : '');
-  const pn = p => p.name.endsWith('궁') ? p.name : p.name + '궁';
-  const L = [`[자미두수 명반 — iztro 계산값] ${z.lunarDate}, ${z.time}, 오행국 ${z.fiveElementsClass}, 명주 ${z.soul}, 신주 ${z.body}, 신궁 ${z.earthlyBranchOfBodyPalace}궁`];
-  z.palaces.forEach((p, i) => {
-    const major = p.majorStars.map((s, j) => star(s, zc.palaces[i].majorStars[j])).join(', ') || '주성 없음(공궁)';
-    const minor = p.minorStars.map(s => s.name + (s.mutagen ? `·화${s.mutagen}` : '')).join(', ');
-    L.push(`${pn(p)}(${p.heavenlyStem}${p.earthlyBranch}${p.isBodyPalace ? ', 신궁' : ''}) ${major}${minor ? ' / 보좌·살성 ' + minor : ''} / 대한 ${p.decadal.range[0]}~${p.decadal.range[1]}세`);
-  });
+  const [y, mo, d, h, mi] = kstParts(pp.utc);
+  const z = ziweiFromClock({ y, mo, d, h, mi }, pp.gender);
+  if (!z.ok) return '[자미두수] 명반을 세우지 못함. 명궁·주성을 단정하지 말 것.';
+  const star = s => s.ko + (s.bright ? `(${s.bright})` : '') + (s.hua ? `·화${s.hua}` : '');
+  const at = name => { const p = z.palaces.find(x => x.name === name); return `${p.label}(${p.ko})`; };
+  const muta = m => ['록', '권', '과', '기'].map(k => `${m[k].star} 화${k}`).join(', ');
+  const L = [`[자미두수 명반 — 계산값, 한국 음력 기준] ${z.lunar.text}, ${z.hour.ko}, 오행국 ${z.fiveElements.ko}, 명주 ${z.mingZhu.ko}, 신주 ${z.shenZhu.ko}, 신궁 ${ko(z.shen.branch)}궁`];
+  for (const p of z.palaces) {
+    const major = p.major.map(star).join(', ') || '주성 없음(공궁)';
+    const minor = p.minor.map(s => s.ko + (s.hua ? `·화${s.hua}` : '')).join(', ');
+    L.push(`${p.label}(${p.ko}${p.isShen ? ', 신궁' : ''}) ${major}${minor ? ' / 보좌·살성 ' + minor : ''} / 대한 ${p.daehan.from}~${p.daehan.to}세`);
+  }
   try {
-    const hz = z.horoscope(now);
-    const at = i => `${pn(z.palaces[i])}(${z.palaces[i].heavenlyStem}${z.palaces[i].earthlyBranch})`;
-    const muta = m => ['록', '권', '과', '기'].map((k, i) => `${m[i]} 화${k}`).join(', ');
-    L.push(`지금 대한(한국 나이 ${hz.age.nominalAge}세): ${at(hz.decadal.index)}, 대한 천간 ${hz.decadal.heavenlyStem} → 대한 사화 ${muta(hz.decadal.mutagen)}`);
-    L.push(`올해 유년: ${at(hz.yearly.index)}, 유년 천간 ${hz.yearly.heavenlyStem} → 유년 사화 ${muta(hz.yearly.mutagen)}`);
+    const cur = daehanAt(z, now), yr = yearlyOf(z, nominalAgeAt(z, now).lunarYear);
+    if (cur?.palace) L.push(`지금 대한(한국 나이 ${cur.age}세): ${at(cur.palace)}, 대한 천간 ${ko(cur.ganzhi[0])} → 대한 사화 ${muta(cur.hua)}`);
+    else if (cur?.before) L.push(`지금(한국 나이 ${cur.age}세)은 첫 대한(${z.daehan.startAge}세)이 시작되기 전.`);
+    L.push(`올해 유년: ${at(yr.ming.palace)}, 유년 천간 ${ko(yr.ganzhi[0])} → 유년 사화 ${muta(yr.hua)}`);
   } catch {}
+  const why = z.notes.filter(n => /윤|23시대|기준표/.test(n));
+  if (why.length) L.push('참고: ' + why.join(' / '));
   return L.join('\n');
 }
 

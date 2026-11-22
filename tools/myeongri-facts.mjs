@@ -109,6 +109,21 @@ export const SEUN_2027 = Object.fromEntries(STEMS.map(d => [d.ko, {
 }]));
 export const DAYBRANCH_VS_MI = Object.fromEntries(BRANCHES.map(b => [b.ko, b.ko === '미' ? ['같은 글자(복음)'] : branchRelations(b.ko, '미')]));
 
+/* 신살 (표준 규칙 하나. 학파 차이는 MYEONGRI-QA.md 2차) */
+// 삼합 그룹별 대응 글자 — 기준: 연지·일지
+export const SINSAL_SAMHAP = {
+  신자진: { 역마: '인', 화개: '진', 도화: '유' }, 인오술: { 역마: '신', 화개: '술', 도화: '묘' },
+  사유축: { 역마: '해', 화개: '축', 도화: '오' }, 해묘미: { 역마: '사', 화개: '미', 도화: '자' },
+};
+// 일간 기준
+export const CHEONEUL_TABLE = { 갑: '축미', 무: '축미', 경: '축미', 을: '자신', 기: '자신', 병: '해유', 정: '해유', 신: '인오', 임: '사묘', 계: '사묘' };
+export const MUNCHANG_TABLE = { 갑: '사', 을: '오', 병: '신', 정: '유', 무: '신', 기: '유', 경: '해', 신: '자', 임: '인', 계: '묘' };
+export const sinsalTarget = (name, base) => {
+  if (name === '천을귀인') return CHEONEUL_TABLE[S[base].ko].split('');
+  if (name === '문창귀인') return [MUNCHANG_TABLE[S[base].ko]];
+  const g = Object.keys(SINSAL_SAMHAP).find(k => k.includes(B[base].ko)); return [SINSAL_SAMHAP[g][name]];
+};
+
 export const ILJU60 = Array.from({ length: 60 }, (_, i) => STEMS[i % 10].ko + BRANCHES[i % 12].ko);
 const ROMA = { 갑: 'gap', 을: 'eul', 병: 'byeong', 정: 'jeong', 무: 'mu', 기: 'gi', 경: 'gyeong', 신: 'sin', 임: 'im', 계: 'gye' };
 
@@ -122,6 +137,25 @@ export async function selfCheck() {
   }
   for (const d of STEMS) for (const o of STEMS) if (F.sipsinOf(d.hanja, o.hanja) !== sipsin(d.ko, o.ko)) errs.push(`십신 ${d.ko}-${o.ko}`);
   for (const d of STEMS) for (const b of BRANCHES) if (F.unseongOf(d.hanja, b.hanja) !== unseong(d.ko, b.ko)) errs.push(`12운성 ${d.ko}${b.ko}: 엔진 ${F.unseongOf(d.hanja, b.hanja)} / 정답표 ${unseong(d.ko, b.ko)}`);
+  // 신살: 엔진 sinsalOf 와 대조(연지·일지 기준 글자 12 x 대상 12, 일간 10 x 지지 12)
+  if (F.sinsalOf) {
+    const H = z => B[z].hanja, G = s => S[s].hanja;
+    for (const base of BRANCHES) for (const tgt of BRANCHES) {
+      const p = { year: '甲' + base.hanja, month: '甲' + tgt.hanja, day: '乙' + base.hanja, hour: null };   // 일지도 같은 글자로 두어 기준 글자를 하나로
+      const r = F.sinsalOf(p);
+      for (const [key, nm] of [['yeokma', '역마'], ['hwagae', '화개'], ['dohwa', '도화']]) {
+        const want = sinsalTarget(nm, base.ko)[0] === tgt.ko;
+        if (want !== r[key].at.includes('month')) errs.push(`신살 ${nm} 연지 ${base.ko} 월지 ${tgt.ko}: 엔진 ${r[key].at.includes('month')} / 정답 ${want}`);
+      }
+    }
+    for (const d of STEMS) for (const z of BRANCHES) {
+      const r = F.sinsalOf({ year: '甲子', month: '甲子', day: d.hanja + z.hanja, hour: null });
+      for (const [key, nm] of [['cheoneul', '천을귀인'], ['munchang', '문창귀인']]) {
+        const want = sinsalTarget(nm, d.ko).includes(z.ko);
+        if (want !== r[key].at.includes('day')) errs.push(`신살 ${nm} ${d.ko}${z.ko}: 엔진 ${r[key].at.includes('day')} / 정답 ${want}`);
+      }
+    }
+  } else errs.push('features.js 에 sinsalOf 없음');
   // characters.json basis 의 12운성 표기와 대조
   try {
     const chars = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/ilju/characters.json'), 'utf8'));
@@ -165,6 +199,17 @@ export function contextOf(key) {
   if ((m = key.match(/^ch(?:2|13)\.(?:joohu|month)\.([갑을병정무기경신임계])\.([자축인묘진사오미신유술해])$/))) return { day: m[1], monthBr: m[2] };
   if ((m = key.match(/^(?:ch4\.strength|ch8\.style|y27\.\w+)\.([갑을병정무기경신임계])(?:\.|$)/))) return { day: m[1] };
   if ((m = key.match(/^ilju\.([갑을병정무기경신임계])([자축인묘진사오미신유술해])$/))) return { day: m[1], dayBr: m[2] };
+  // 2차: 궁합·자녀·심화
+  if ((m = key.match(/^gh\.pair\.([갑을병정무기경신임계])\.([갑을병정무기경신임계])$/))) return { pair: [m[1], m[2]] };
+  if ((m = key.match(/^gh\.word\.([갑을병정무기경신임계])\./))) return { day: m[1] };
+  if ((m = key.match(/^gh\.branch\.(chung|yukhap|hyeong|samhap|same|none)\.?(.*)$/))) return { brRel: m[1], brChars: m[2] };
+  if ((m = key.match(/^gh\.role\.(.+)$/))) return { role: m[1] };
+  if ((m = key.match(/^(?:gh\.talk|kid\.pair)\.([목화토금수])\.([목화토금수])$/))) return { elPair: [m[1], m[2]], ordered: key.startsWith('kid') };
+  if ((m = key.match(/^gh\.elrel\.(same|gen|ctl)$/))) return { elrel: m[1] };
+  if ((m = key.match(/^kid\.(?:open|study|careerstyle|letter|y27)\.([갑을병정무기경신임계])$/))) return { day: m[1] };
+  if ((m = key.match(/^kid\.season\.([자축인묘진사오미신유술해])$/))) return { monthBr: m[1] };
+  if ((m = key.match(/^kid\.ch4\.strength\.([갑을병정무기경신임계])\./))) return { day: m[1] };
+  if ((m = key.match(/^(?:kid\.)?(?:temper|talk|daeun|ch5\.dominant|ch5\.second)\.(비견|겁재|식신|상관|편재|정재|편관|정관|편인|정인)$/)) || (m = key.match(/^kid\.(?:temper|talk|daeun)\.(.+)$/))) return { sip: m[1] };
   return {};
 }
 
@@ -247,6 +292,7 @@ export function claimsOf(sent, ctx) {
   const BRX = `(?:${BR_NAMES.join('|')}|[${HANJA_BR}]|(?<![가-힣])[자축인묘진사오미신유술해](?=[와과\\s·(]|가|는|의))`;
   const relRe = new RegExp(`(${BRX})${P}(?:와|과|·|-)\\s?(${BRX})${P}(?:가|는|이|은|의|는 서로|가 서로)?\\s?(?:[^.,]{0,8}?)(육합|삼합|반합|방합|합|충|형|파|육해|원진)(?=$|[\\s.,·)(]|이|은|는|을|과|와|도|으로|에|관계|살)`, 'g');
   for (const m of sent.matchAll(relRe)) {
+    if (sent[m.index - 1] === '·' || /^[^\s]{0,4}·/.test(sent.slice(m.index + m[1].length + 1).replace(/^\([^)]*\)/, '').replace(/^[^·]*?\)/, '')) && /[^·]·[^·]+·/.test(sent.slice(Math.max(0, m.index - 8), m.index + m[0].length))) continue;   // 세 글자 나열(신·자·진, 진·오·유·해) 속 두 글자
     const a = resolve(m[1]).find(c => c.kind === 'br')?.ko, b = resolve(m[2]).find(c => c.kind === 'br')?.ko; if (!a || !b) continue;
     const rel = branchRelations(a, b), w = m[3];
     if (/없|아니|않|걸리지/.test(sent.slice(m.index + m[0].length, m.index + m[0].length + 22))) { const strong = rel.filter(r => !/방합\(일부\)|생지·고지/.test(r)); push('지지관계(부정)', `${a}${b} ${w} 없음`, !strong.some(r => w === '합' ? /합/.test(r) : r.startsWith(w)) && !(w === '합' && /충/.test(sent) && strong.includes('충')), rel.join('·') || '관계 없음'); continue; }
@@ -255,7 +301,7 @@ export function claimsOf(sent, ctx) {
   }
   for (const m of sent.matchAll(/(?<![가-힣])([자축인묘진사오미신유술해]{2,3})(육합|삼합|방합|반합|충|형|파|원진|합)(?![가-힣]{2})/g)) {
     const cs = [...m[1]]; if (cs.length === 2) { const rel = branchRelations(cs[0], cs[1]); const w = m[2]; const ok = w === '합' ? rel.some(r => /합/.test(r)) : rel.some(r => r.startsWith(w)); push('지지관계', m[0], ok, rel.join('·') || '관계 없음'); }
-    else { const t = [...SAMHAP, ...BANGHAP].find(x => cs.every(c => x.includes(c))); push('지지관계', m[0], !!t, t ? t.join('') : '삼합·방합 아님'); }
+    else if (m[2] === '형') { const ok = ['인사신', '축술미'].includes(m[1]); push('지지관계', m[0], ok, '인사신·축술미 삼형'); } else { const t = [...SAMHAP, ...BANGHAP].find(x => cs.every(c => x.includes(c))); push('지지관계', m[0], !!t, t ? t.join('') : '삼합·방합 아님'); }
   }
   // F. 천간 합·충  (갑기합, 갑목과 기토는 합)
   const STX = `(?:${STEM_NAMES.join('|')}|[${HANJA_STEM}])`;
@@ -291,17 +337,80 @@ export function claimsOf(sent, ctx) {
     if (/^(자금|유수|정수|사수|기수|신수|미수|오목|해수면)/.test(m[0])) continue;
     if (!okStem && !okBr) push('이름오행', m[0], false, [S[c]?.name, B[c]?.name].filter(Boolean).join('/'));
   }
+  out.push(...claims2(sent, ctx));
+  return out;
+}
+
+/* 2차 검사: 오행 생극·십신 정의·궁합 키 */
+export const SAENG = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' }, GEUK = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };
+const ELW = { 나무: '목', 불: '화', 흙: '토', 쇠: '금', 물: '수', 목: '목', 화: '화', 토: '토', 금: '금', 수: '수', 木: '목', 火: '화', 土: '토', 金: '금', 水: '수' };
+const elOf = w => ELW[w] || (S[w[0]] && S[w[0]].name === w ? S[w[0]].el : B[w[0]] && B[w[0]].name === w ? B[w[0]].el : null);
+export const elRelation = (a, b) => a === b ? '같음' : SAENG[a] === b ? '생' : GEUK[a] === b ? '극' : SAENG[b] === a ? '피생' : '피극';
+function claims2(sent, ctx) {
+  const out = [], push = (type, claim, ok, expect) => out.push({ type, claim, ok, expect });
+  // 목생화·금극목
+  for (const m of sent.matchAll(/(?<![가-힣])([목화토금수木火土金水])(생|극)([목화토금수木火土金水])(?![가-힣])/g)) {
+    const a = ELW[m[1]], b = ELW[m[3]]; const r = elRelation(a, b);
+    push('생극', m[0], (m[2] === '생' ? '생' : '극') === r, `${a}→${b} ${r}`);
+  }
+  // X가 Y를 생하다/다스리다
+  const EW = `(나무|불|흙|쇠|물|목|화|토|금|수|${STEM_NAMES.join('|')})(?:\\([^)]{1,3}\\))?`;
+  for (const m of sent.matchAll(new RegExp(`(?<![가-힣])${EW}(?:이|가|은|는)\\s(?:[^.,]{0,6}?\\s)?${EW}(?:을|를)\\s?(생하|생해|생한|낳|극하|극해|극한|다스리|다스려|누르|눌러|녹이|녹여)`, 'g'))) {
+    const a = elOf(m[1]), b = elOf(m[2]); if (!a || !b) continue;
+    const want = /생|낳/.test(m[3]) ? '생' : '극'; const r = elRelation(a, b);
+    push('생극', `${m[1]}→${m[2]} ${m[3]}`, r === want, `${a}→${b} ${r}`);
+  }
+  // 상생·상극 (오행 쌍 문맥)
+  if (ctx.elPair && /상생|상극/.test(sent) && !/상생과 상극|상극과 상생|상생이나 상극|상생이든/.test(sent)) {
+    const [a, b] = ctx.elPair, r = elRelation(a, b); const said = /상생/.test(sent) ? '생' : '극';
+    push('생극(쌍)', `${a}·${b} ${said === '생' ? '상생' : '상극'}`, r === '같음' ? false : (said === '생') === /생/.test(r), `${a}→${b} ${r}`);
+  }
+  // 십신 정의 (편관은 일간을 극하는 같은 음양 …)
+  for (const m of sent.matchAll(new RegExp(`(${SIP_RE})(?:은|는|이란|이라는|이)?\\s(?:[^.]{0,20}?)(일간|나|내|자신)(?:을|를|이|가)?\\s?(극하|다스리|낳|생하|돕|같은 오행)[^.]{0,14}?(같은 음양|음양이 같은|음양이 다른|다른 음양)?`, 'g'))) {
+    const sip = m[1], obj = m[2], verb = m[3], yy = m[4];
+    const meObj = /을|를/.test(sent.slice(m.index, m.index + m[0].length).match(new RegExp(`${obj}(을|를|이|가)?`))?.[1] || '');
+    let grp = null;
+    if (verb === '같은 오행') grp = '비겁';
+    else if (/극하|다스리/.test(verb)) grp = meObj ? '관성' : '재성';
+    else if (/낳|생하/.test(verb)) grp = meObj ? '인성' : '식상';
+    if (!grp) continue;
+    const okG = GROUP_OF[sip] === grp, okY = !yy || (/같/.test(yy) === SIPSIN_DEF[sip][1]);
+    push('십신정의', `${sip}=${obj}${meObj ? '를' : '가'} ${verb} ${yy || ''}`, okG && okY, `${sip}: ${SIPSIN_DEF[sip][0]}, 음양 ${SIPSIN_DEF[sip][1] ? '같음' : '다름'}`);
+  }
+  // 궁합 역할: {{giver}}님이 {{receiver}}님을 다스리는/낳는 (같은|다른) 음양
+  if (ctx.role) {
+    const m = sent.match(/\{\{(giver|receiver)\}\}님(?:이|은|의 일간이)\s\{\{(giver|receiver)\}\}님(?:을|의 일간을)\s(?:[^.]{0,6}?)(다스리|극하|낳|생하|북돋|기르|돕)[^.]{0,12}?(같은 음양|다른 음양|음양이 다른|음양이 같은)?/);
+    if (m && m[1] !== m[2]) {
+      const giverActs = m[1] === 'giver';
+      const grp = /다스리|극하/.test(m[3]) ? (giverActs ? '관성' : '재성') : (giverActs ? '인성' : '식상');
+      const okY = !m[4] || (/같/.test(m[4]) === SIPSIN_DEF[ctx.role][1]);
+      push('궁합역할', `${ctx.role}: ${m[0]}`, GROUP_OF[ctx.role] === grp && okY, `${ctx.role}=${GROUP_OF[ctx.role]}, 음양 ${SIPSIN_DEF[ctx.role][1] ? '같음' : '다름'}`);
+    }
+  }
+  // 궁합 일간 쌍: 천간합·충 주장
+  if (ctx.pair) {
+    const [a, b] = ctx.pair, rel = stemRelations(a, b);
+    if (/천간합|[갑을병정무기경신임계]{2}합/.test(sent) && !/없|아니|않/.test(sent)) push('궁합천간', `${a}${b} 합 주장`, rel.includes('합'), rel.join('·') || '관계 없음');
+    if (/천간충|[갑을병정무기경신임계]{2}충/.test(sent) && !/없|아니|않/.test(sent)) push('궁합천간', `${a}${b} 충 주장`, rel.includes('충'), rel.join('·') || '관계 없음');
+    if (/서로(?:가 서로)?의 (비견|겁재)/.test(sent)) { const w = sent.match(/서로(?:가 서로)?의 (비견|겁재)/)[1]; push('궁합십신', `${a}${b} 서로 ${w}`, sipsin(a, b) === w && sipsin(b, a) === w, `${sipsin(a, b)}/${sipsin(b, a)}`); }
+  }
+  // 일지 쌍 블록: 관계명 대조
+  if (ctx.brRel && ctx.brChars && /^[자축인묘진사오미신유술해]{2,3}$/.test(ctx.brChars)) {
+    const word = { chung: '충', yukhap: '육합', hyeong: '형', samhap: null }[ctx.brRel];
+    if (word && ctx.brChars.length === 2) { const rel = branchRelations(ctx.brChars[0], ctx.brChars[1]); push('궁합일지', `${ctx.brChars} ${word}`, rel.some(r => r.startsWith(word)), rel.join('·')); }
+  }
   return out;
 }
 
 /** 블록 라이브러리 + 도감 본문 전체 */
-export function loadTexts({ skipFiles = ['gunghap.json', 'kid.json', 'teachers.json'] } = {}) {
+export function loadTexts({ skipFiles = ['gunghap.json', 'kid.json', 'teachers.json'], onlyFiles = null, pages = true } = {}) {
   const items = [];
   const dir = path.join(ROOT, 'content/blocks');
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && !skipFiles.includes(f))) {
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && (onlyFiles ? onlyFiles.test(f) : !skipFiles.includes(f) && !/^deep-|^sinsal/.test(f)))) {
     const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     for (const b of j.blocks || []) items.push({ file: f, key: b.key, basis: b.basis || '', parts: b.parts || [b.text || ''] });
   }
+  if (!pages) return items;
   const pdir = path.join(ROOT, 'content/ilju/pages');
   for (const f of fs.readdirSync(pdir).filter(f => f.endsWith('.md'))) {
     const id = f.replace('.md', ''); const il = ILJU60.find(x => ROMA[x[0]] + { 자: 'ja', 축: 'chuk', 인: 'in', 묘: 'myo', 진: 'jin', 사: 'sa', 오: 'o', 미: 'mi', 신: 'sin', 유: 'yu', 술: 'sul', 해: 'hae' }[x[1]] === id);
@@ -331,7 +440,7 @@ export function scan(items) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
   if (process.argv.includes('--scan')) {
-    const r = scan(loadTexts());
+    const r = scan(process.argv.includes('--second') ? loadTexts({ onlyFiles: /^(gunghap|kid|deep-.*|sinsal)\.json$/, pages: false }) : loadTexts());
     const lines = [`문장 ${r.sentences} · 추출 주장 ${r.claims} · 불일치 후보 ${r.bad.length}`, JSON.stringify(r.byType), ''];
     for (const b of r.bad) lines.push(`[${b.type}] ${b.key} ${b.where} | ${b.claim} | 정답 ${b.expect}\n    ${b.sent}`);
     if (process.argv.includes('--unknown')) for (const b of r.unknown) lines.push(`[?${b.type}] ${b.key} ${b.where} | ${b.claim}\n    ${b.sent}`);
@@ -339,7 +448,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (out) console.log(lines.slice(0, 2).join('\n'));
   } else {
     const errs = await selfCheck();
-    console.log(errs.length ? errs.join('\n') : '정답표 = 엔진 표(지장간·십신·12운성) 일치, characters.json 12운성 일치');
+    console.log(errs.length ? errs.join('\n') : '정답표 = 엔진 표(지장간·십신·12운성·신살) 일치, characters.json 12운성 일치');
     console.log('2027 정미 일간별:', JSON.stringify(SEUN_2027));
     console.log('일지-未:', JSON.stringify(DAYBRANCH_VS_MI));
   }

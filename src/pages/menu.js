@@ -16,6 +16,7 @@ export const MENU_CATS = CATS.map((c, i) => ({ href: `/t#c${i + 1}`, label: c })
 /** 메뉴 항목(이 차례대로 그린다). two: 한 줄에 두 개 */
 export const MENU = [
   { href: '/t', label: '사주 선생님', note: '고민에 맞는 AI 선생님 고르기', cats: true },
+  { href: '/my', label: '내 리포트', note: '구매한 리포트 다시 보기' },
   { two: [{ href: '/t/y2027', label: '2027 신년 리포트' }, { href: '/tojeong', label: '토정비결' }] },
   { href: '/ilju', label: '일주 도감' },
   { href: '/gunghap', label: '궁합 초대' },

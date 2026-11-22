@@ -186,10 +186,10 @@
         holder.insertAdjacentHTML('beforeend', inviteBox(last.invite));
         holder.querySelector('[data-invite]').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      else if (act === 'invite-share') await shareLink('궁합 초대', '내 일주 캐릭터는 「' + c.name + '」! 우리 케미가 어떤지 같이 볼래?', last.invite.url);
+      else if (act === 'invite-share') await shareLink('궁합 초대', '내 일주 캐릭터는 「' + c.name + '」! 우리 케미가 어떤지 같이 봐요!', last.invite.url);
       else if (act === 'invite-copy') { await navigator.clipboard.writeText(last.invite.url); toast('초대 링크를 복사했어요'); }
       else if (act === 'pair-save') { btn.disabled = true; await saveImage(await drawPair(last.pair), 'pinda-chemi.png'); }
-      else if (act === 'pair-share') await shareLink('두 캐릭터의 케미: ' + last.pair.title, '우리 케미는 「' + last.pair.title + '」! 결과 같이 보자', last.pair.url);
+      else if (act === 'pair-share') await shareLink('두 캐릭터의 케미: ' + last.pair.title, '우리 케미는 「' + last.pair.title + '」! 결과 같이 봐요', last.pair.url);
       else if (act === 'forget') { forget(); document.querySelectorAll('form[data-pinda-birth]').forEach(function (f) { f.reset(); if (f.elements.time) f.elements.time.disabled = true; }); btn.closest('[data-pinda-result]').innerHTML = ''; last = null; toast('이 브라우저에 기억해 둔 입력 정보를 지웠어요'); }
     } catch (e) { toast(e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요'); }
     btn.disabled = false;

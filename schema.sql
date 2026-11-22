@@ -135,6 +135,34 @@ CREATE TABLE IF NOT EXISTS report_orders (
 CREATE INDEX IF NOT EXISTS report_orders_mul ON report_orders (mul_no);
 CREATE INDEX IF NOT EXISTS report_orders_parent ON report_orders (parent_id);
 CREATE INDEX IF NOT EXISTS report_orders_purge ON report_orders (purge_at);
+-- 내 리포트(19차): 주문을 회원 계정에 잇는 값은 data 의 uid. 그 값으로 찾는 색인(migrations/20261123_report_orders_uid.sql)
+CREATE INDEX IF NOT EXISTS report_orders_uid ON report_orders (json_extract(data, '$.uid'));
+
+-- 장별 의견(19차, migrations/20261123_report_feedback.sql): 리포트 장 끝의 👍/👎. 주문번호는 일방향 변환값만, 생년월일·이름·본문은 넣지 않는다
+CREATE TABLE IF NOT EXISTS report_feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_hash TEXT NOT NULL,          -- 주문번호를 서버 비밀값으로 변환한 값(주문을 되찾을 수 없음)
+  product TEXT NOT NULL,             -- 상품(리포트 종류)
+  chapter INTEGER NOT NULL,          -- 장 번호
+  src TEXT NOT NULL DEFAULT '',      -- 장의 조립 토큰(ch3, dp.xxx 등)
+  blocks TEXT NOT NULL DEFAULT '[]', -- 그 장에 실제로 쓰인 블록 키(JSON 배열)
+  calc TEXT NOT NULL DEFAULT '{}',   -- 계산값 요약(일주·월지·강약·용신·격 등 조건 키만)
+  vote INTEGER NOT NULL,             -- 1 = 내 얘기 같아요, -1 = 아니에요
+  reasons TEXT NOT NULL DEFAULT '[]',-- 고른 사유(generic·mismatch·hard·long)
+  note TEXT NOT NULL DEFAULT '',     -- 한마디(선택, 100자까지)
+  test INTEGER NOT NULL DEFAULT 0,   -- 테스트 주문이면 1(집계에서 따로 봄)
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (order_hash, product, chapter)
+);
+CREATE INDEX IF NOT EXISTS report_feedback_vote ON report_feedback (test, vote, updated_at);
+CREATE TABLE IF NOT EXISTS report_block_stats (
+  block TEXT NOT NULL,               -- 블록 키
+  test INTEGER NOT NULL DEFAULT 0,
+  shown INTEGER NOT NULL DEFAULT 0,  -- 이 블록이 들어간 리포트가 열람된 횟수
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (block, test)
+);
 -- 생성한 리포트 결과(처음 열람할 때 만든 것을 그대로 다시 보여 줌). 주문의 purge_at 이 지나면 함께 지운다
 CREATE TABLE IF NOT EXISTS report_cache (
   order_id TEXT NOT NULL,

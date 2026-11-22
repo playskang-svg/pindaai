@@ -103,6 +103,56 @@ export function relationsWith(ext, items) {
 const relLabel = r => r.members ? `${r.a ? POS_KO[r.a] || r.a : ''}${r.a ? '·' : ''}${r.members.map(m => POS_KO[m] || m).join('·')} ${[...r.chars].map(c => ZHI.includes(c) ? koZhi(c) : koGan(c)).join('')} ${r.type}${r.el ? `(${r.el})` : ''}`
   : `${POS_KO[r.a] || r.a}·${POS_KO[r.b] || r.b} ${[...r.chars].map(c => ZHI.includes(c) ? koZhi(c) : koGan(c)).join('')} ${r.type}${r.el ? `(${r.el})` : ''}`;
 
+/* ---------- 신살 ----------
+ * 표준 규칙 하나로 고정한다(학파 차이는 docs/revamp/MYEONGRI-QA.md 2차 절).
+ * - 역마·화개·도화: 연지와 일지를 기준 글자로 삼아, 그 글자가 속한 삼합의 대응 글자가 다른 기둥 지지에 있는지 본다.
+ *   역마 = 삼합 첫 글자(생지)를 충하는 글자, 화개 = 삼합 고지, 도화 = 삼합 생지 다음 글자(목욕지, 子午卯酉).
+ * - 천을귀인·문창귀인: 일간 기준. 해당 지지가 네 기둥(일지 포함) 어디에 있는지 본다.
+ */
+const SAMHAP_OF = z => SAMHAP.find(([s, w, g]) => [s, w, g].includes(z));
+const SINSAL_BY_BRANCH = {
+  yeokma: { name: '역마', of: ([s]) => ZHI[(ZHI.indexOf(s) + 6) % 12] },   // 申子辰→寅, 寅午戌→申, 巳酉丑→亥, 亥卯未→巳
+  hwagae: { name: '화개', of: ([, , g]) => g },                            // 申子辰→辰, 寅午戌→戌, 巳酉丑→丑, 亥卯未→未
+  dohwa: { name: '도화', of: ([s]) => ZHI[(ZHI.indexOf(s) + 1) % 12] },    // 申子辰→酉, 寅午戌→卯, 巳酉丑→午, 亥卯未→子
+};
+export const CHEONEUL = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 辛: '寅午', 壬: '巳卯', 癸: '巳卯' };
+export const MUNCHANG = { 甲: '巳', 乙: '午', 丙: '申', 丁: '酉', 戊: '申', 己: '酉', 庚: '亥', 辛: '子', 壬: '寅', 癸: '卯' };
+export const SINSAL_KEYS = ['yeokma', 'hwagae', 'dohwa', 'cheoneul', 'munchang'];
+export const SINSAL_NAME = { yeokma: '역마', hwagae: '화개', dohwa: '도화', cheoneul: '천을귀인', munchang: '문창귀인' };
+/**
+ * 신살. p: { year, month, day, hour|null } 한자 두 글자 간지.
+ * 반환: { yeokma: { name, has, at:['day',...], branch:['寅'], by:['연지 子'] }, ... , list:[있는 것만] }
+ * at 은 신살 글자가 놓인 기둥(year·month·day·hour), by 는 기준 글자.
+ */
+export function sinsalOf(p) {
+  const pos = POS.filter(k => p[k]);
+  const out = {};
+  for (const [key, rule] of Object.entries(SINSAL_BY_BRANCH)) {
+    const at = new Set(), br = new Set(), by = [];
+    for (const base of ['year', 'day']) {
+      if (!p[base]) continue;
+      const target = rule.of(SAMHAP_OF(p[base][1]));
+      const hit = pos.filter(k => k !== base && p[k][1] === target);
+      if (hit.length) { hit.forEach(h => at.add(h)); br.add(target); by.push(`${POS_KO[base]}지 ${p[base][1]}`); }
+    }
+    out[key] = { key, name: rule.name, has: at.size > 0, at: pos.filter(k => at.has(k)), branch: [...br], by };
+  }
+  for (const [key, table] of [['cheoneul', CHEONEUL], ['munchang', MUNCHANG]]) {
+    const want = table[p.day[0]], at = pos.filter(k => want.includes(p[k][1]));
+    out[key] = { key, name: SINSAL_NAME[key], has: at.length > 0, at, branch: [...new Set(at.map(k => p[k][1]))], by: [`일간 ${p.day[0]}`] };
+  }
+  out.list = SINSAL_KEYS.filter(k => out[k].has);
+  return out;
+}
+/** 신살 블록 키: sn.<신살>.has, 위치 요약 sn.<신살>.pos.<early|day|hour>(연·월 / 일 / 시), 하나도 없으면 sn.none */
+export function sinsalKeys(s) {
+  if (!s.list.length) return ['sn.none'];
+  return s.list.flatMap(k => {
+    const at = s[k].at, pos = [...new Set(at.map(a => (a === 'year' || a === 'month' ? 'early' : a)))];
+    return [`sn.${k}.has`, ...pos.map(x => `sn.${k}.pos.${x}`)];
+  });
+}
+
 /* ---------- 배점 ---------- */
 function contributions(p) {
   const out = [];
@@ -305,7 +355,7 @@ export function extractFeatures(chart, ctx = {}) {
     spouse: { palace, group: spouseGroup, level: spouseGroup ? groups[spouseGroup].level : null, pct: spouseGroup ? groups[spouseGroup].pct : null, branchSipsin: sip(mainStem(dz)) },
     wealth: { level: groups.재성.level, pct: groups.재성.pct, siksang: groups.식상.pct >= LIMITS.under, siksangPct: groups.식상.pct },
     family: { year: sip(p.year[0]), month: sip(p.month[0]), rel: familyRel },
-    daeun, seun, months,
+    daeun, seun, months, sinsal: sinsalOf(p),
     flags: { noHour, noGender: !chart.gender, lateZi: !!chart.lateZi, termUncertain: !!chart.boundary?.uncertain, nearTerm: !!chart.boundary?.nearTerm, joohuDiffers: agree === 'differ', joohuPartial: agree === 'partial' },
     notes: chart.notes || [],
     // 블록 키에 쓰는 한글 값

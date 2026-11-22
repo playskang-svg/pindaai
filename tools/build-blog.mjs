@@ -10,7 +10,9 @@ const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'content', 'blog');
 const OUT = path.join(ROOT, 'public', 'blog');
 const SITE = 'https://saju.pinda.kr';
-import { BRAND } from '../src/brand.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
+import { BRAND } from '../src/brand.js';
+import { findTeacher, teacherName } from '../src/pages/teachers.js';   // 글 상단 유입 배너가 연결할 선생님(이름은 인물 자료에서)
+import { josa } from '../src/ilju/data.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
 import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript } from '../src/pages/menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
@@ -261,6 +263,15 @@ th{background:var(--sunken);font-weight:700;color:var(--text)}td{color:var(--tex
 .cta p{color:#ffffffcc;font-size:14.5px;margin-bottom:14px}
 .cta a{display:inline-block;background:#fff;color:#4a1d57;font-weight:800;padding:12px 26px;border-radius:26px;font-size:15px}
 .cta a:hover{text-decoration:none;opacity:.92}
+.topcta{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin:4px 0 24px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,hsl(280 45% 22%),hsl(330 48% 24%));color:#fff}
+.topcta div{flex:1 1 260px;min-width:0}
+.topcta b{display:block;font-size:16.5px;line-height:1.45}
+.topcta p{margin:4px 0 0;font-size:14px;line-height:1.55;color:#ffffffd9}
+.topcta a{flex:none;display:inline-block;min-height:44px;padding:11px 20px;border-radius:999px;background:#fff;color:#4a1d57;font-weight:800;font-size:15px;line-height:22px;text-align:center}
+.topcta a:hover{text-decoration:none;opacity:.92}
+@media (max-width:560px){.topcta a{flex:1 1 100%}}
+.botlink{margin:28px 0 0;font-size:14.5px;color:var(--muted)}
+.botlink a{font-weight:700}
 .share{margin:30px 0;padding-top:22px;border-top:1px solid var(--border)}
 .share b{display:block;font-size:14px;margin-bottom:10px;color:var(--text2)}
 .share div{display:flex;flex-wrap:wrap;gap:8px}
@@ -372,6 +383,23 @@ const shareBlock = (url, title, sns) => `<div class="share"><b>이 글이 도움
 
 const ctaBlock = (text = '내 사주로 직접 물어보면 어떤 답이 나올까요?', sub = '생년월일만 넣으면 ' + BRAND + '가 바로 풀이해 드려요. 가입 없이 무료로 시작할 수 있어요.', href = '/', label = '🔮 무료로 운세 보기') =>
   `<div class="cta"><b>${esc(text)}</b><p>${esc(sub)}</p><a href="${esc(href)}">${esc(label)}</a></div>`;
+/* 글 상단 유입 배너(2026-11-23): 제목·요약 바로 아래, 본문 앞. 글 주제에 맞는 선생님 상세로 보낸다.
+   제목의 낱말로 먼저 고르고(연애·재회·재물·직업·공부·자녀·신년·토정), 없으면 분류로(궁합 → 궁합, 사주 → 평생, 가족 → 마음, 개운 → 2027), 그래도 없으면 무료인 오늘의 운세. */
+const T_RULES = [[/재회|이별|헤어진|헤어지|전 애인|다시 만날/, 'reunion'], [/연애|사랑|짝사랑|썸|결혼|소개팅|이상형|도화/, 'love'], [/재물|금전|부자|돈 |돈이|돈을|재테크|횡재|사업/, 'money'],
+  [/직업|직장|이직|취업|승진|적성|퇴사/, 'career'], [/공부|수험|합격|시험|진로/, 'study'], [/자녀|육아|우리 아이|아이의/, 'dodam'], [/토정비결/, 'tojeong'], [/신년|새해|2027/, 'y2027']];
+const CAT_T = { 궁합: 'gunghap', 사주: 'lifetime', 가족: 'mind', 개운: 'y2027' };
+const T_TOPIC = { love: '연애', reunion: '재회와 속마음', gunghap: '두 사람의 궁합', money: '재물운', career: '직업과 이직', lifetime: '평생 사주', y2027: '2027년 신년운세', mind: '가족과 사람 사이의 마음', study: '공부와 진로', dodam: '아이의 기질' };
+const teacherFor = (p) => {
+  const id = p.category === '궁합' ? 'gunghap' : (T_RULES.find(([re]) => re.test(p.title)) || [])[1] || CAT_T[p.category] || 'today';
+  const t = findTeacher(id) && !findTeacher(id).soon ? findTeacher(id) : findTeacher('today'), name = teacherName(t);
+  const href = (t.id === 'tojeong' ? '/tojeong' : '/t/' + t.id) + '?utm_source=blog&utm_campaign=' + encodeURIComponent(p.slug);
+  const sub = t.id === 'today' ? josa(name, '이', '가') + ' 오늘 하루의 흐름을 내 사주로 짚어 드려요. 무료예요.'
+    : t.id === 'tojeong' ? josa(name, '이', '가') + ' 2027년 내 괘를 뽑아 드려요. 괘 이름과 총운 앞부분은 무료예요.'
+    : josa(name, '이', '가') + ' ' + josa(T_TOPIC[t.id] || t.cat, '을', '를') + ' 내 사주로 풀어 드려요. 사주팔자와 첫 풀이는 무료예요.';
+  return { t, name, href, sub };
+};
+const topCta = (p) => { const x = teacherFor(p); return `<aside class="topcta"><div><b>내 사주로 직접 물어보면 어떤 답이 나올까요?</b><p>${esc(x.sub)}</p></div><a href="${esc(x.href + '&utm_medium=top')}">무료로 내 사주 보기</a></aside>`; };
+const bottomLink = (p) => { const x = teacherFor(p); return `<p class="botlink">이 글의 주제를 내 사주로 보고 싶다면 <a href="${esc(x.href + '&utm_medium=bottom')}">${esc(x.name)}에게 무료로 물어보기 →</a></p>`; };
 // 글에 ask가 있으면 앱으로 그 질문을 들고 감 (/?ask=...&rel=...). 결과는 대화 공유 링크로 상대에게 보낼 수 있음
 const postCta = (p) => p.ask
   ? ctaBlock(p.rel ? '우리 둘, 실제로는 어떤 사이일까요?' : '내 사주로 직접 확인해 보세요',
@@ -423,10 +451,11 @@ async function build() {
     <time datetime="${p.date}">${p.date.replace(/-/g, '.')}</time></div>
   <h1>${esc(p.title)}</h1>
   <p class="lede">${esc(p.description)}</p>
+  ${topCta(p)}
   ${toc.length > 2 ? `<nav class="toc"><b>이 글의 순서</b><ol>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></nav>` : ''}
   <div class="adslot"></div>
   ${html}
-  ${postCta(p)}
+  ${bottomLink(p)}
   <div class="disc">이 글은 전통 이론과 일반적인 해석을 정리한 참고 자료입니다. 중요한 결정은 여러 정보를 함께 고려해 내리시기 바랍니다.</div>
   ${shareBlock(url, p.title, p.sns)}
 </article>
@@ -657,7 +686,7 @@ ${ctaBlock()}`,
 <li>회사는 결제 전에 이용자의 사주로 만든 무료 미리보기(사주팔자, 오행, 첫 번째 풀이 전체, 나머지 풀이의 제목)를 제공하고, 열람을 시작하면 청약철회가 제한된다는 사실을 결제 화면에 표시해 동의를 받습니다.</li>
 <li>결제 후 '리포트 열람하기'를 눌러 내용을 열기 전: 전액 환불</li>
 <li>열람을 시작한 뒤: 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 청약철회가 제한됩니다. 다만 같은 법 제17조 제3항에 해당하는 경우는 예외입니다.</li>
-<li>구매한 리포트는 구매일로부터 365일 동안 재열람 링크로 다시 볼 수 있습니다.</li>
+<li>리포트 구매는 로그인한 회원만 할 수 있습니다. 구매한 리포트는 구매일로부터 365일 동안 '내 리포트'(로그인) 또는 재열람 링크로 다시 볼 수 있습니다.</li>
 <li>리포트 구매자는 열람한 리포트 화면에서 결제 금액에 따라 주문 1건당 2~10회(상품 화면과 결제 화면에 표시)까지 AI 사주 선생님에게 추가로 질문할 수 있습니다. 답변은 AI가 사주 계산값과 리포트를 바탕으로 작성하는 참고용 내용이며, 재열람 기간 동안 리포트와 함께 다시 볼 수 있습니다.</li>
 </ul>
 <p><b>질문권</b>의 환불은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 다음과 같이 처리합니다.</p>

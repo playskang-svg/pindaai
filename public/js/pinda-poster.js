@@ -20,10 +20,6 @@
   }
   var saved = store('pinda_birth');
   $$('select[data-sijin]').forEach(function (sel) { sel.value = sel.name === 'a_time' && saved ? sijinOf(saved.time) : ''; if (sel.selectedIndex < 0) sel.selectedIndex = 0; });
-  D.addEventListener('input', function (ev) {   // 휴대폰 번호에 줄표 넣기
-    var el = ev.target; if (!el || el.name !== 'phone') return;
-    var d = el.value.replace(/\D/g, '').slice(0, 11); el.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
-  });
 
   /* ---------- 하단 고정 바 + 결제 판 ---------- */
   var bar = $('[data-pz-bar]');
@@ -44,22 +40,44 @@
     D.addEventListener('pinda:preview', function () {   // 입력 뒤 결과가 붙었다 → 바의 버튼은 결제 판을 연다
       var res = $('[data-poster-ready]'); ck = $('#checkout');
       if (!res || !ck) { ck = null; return; }
-      cta.textContent = res.dataset.buy === '1' ? (bar.dataset.ctaAfter || '전체 리포트 받기') : '전체 보기 안내';
+      cta.textContent = res.dataset.buy === '1' ? (bar.dataset.ctaAfter || '남은 풀이 열기') : '전체 보기 안내';
+      var rs = window.PindaResume; window.PindaResume = null;   // 로그인하고 돌아온 경우: 구매 화면을 바로 연다(pinda-report.js 가 미리보기를 다시 만들었다)
       $$('select[data-sijin]', ck).forEach(function (sel) { sel.selectedIndex = 0; });
-      var form = $('form[data-report-order]', ck); if (!form) return;
+      var form = $('form[data-report-order]', ck); if (!form) return;   // 로그인 전에는 로그인 안내만 있다
       var sum = $('[data-ck-sum]', ck), off = $('[data-ck-off]', ck), tot = $('[data-ck-total]', ck), btn = $('[data-ck-btn]', ck), pbox = $('[data-ck-partner]', ck);
       var sync = function () {
         var r = $('input[name=plan]:checked', form); if (!r) return;
         var price = +r.dataset.price, list = +r.dataset.sum;
         sum.textContent = won(list); off.textContent = '-' + won(list - price); tot.textContent = won(price); if (btn) btn.textContent = won(price);
         if (pbox) pbox.hidden = r.dataset.partner !== '1';
-        var pay = $('[data-ck-pay]', ck);   // 단품·묶음에 따라 결제 버튼 문구를 바꾼다(금액은 고른 상품의 실제 값)
-        if (pay && pay.dataset.single) pay.textContent = r.dataset.pack === '1' ? pay.dataset.bundle.replace('{{price}}', price.toLocaleString('ko-KR')) : pay.dataset.single;
+        var pay = $('[data-ck-pay]', ck);   // 고른 상품에 따라 버튼 문구를 바꾼다: "○○ 풀이 구매하기" / "<묶음 이름> 구매하기". 금액은 위의 상품 줄과 결제 금액 내역에만 있다
+        if (pay && r.dataset.buy && form.dataset.mode !== 'test') pay.textContent = r.dataset.buy;
       };
       form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); });
+      if (rs && rs.plan) { var r0 = $('input[name=plan][value="' + rs.plan + '"]', form); if (r0) r0.checked = true; }
       sync();
+      if (rs) setTimeout(openCk, 600);
     });
   }
+
+  /* ---------- 가로로 넘기는 카드 묶음(.swp): 밀어 넘기기 + 점 + 좌우 버튼 + 방향키 (19차) ----------
+     스크립트가 없어도 손가락으로 밀면 넘어간다(CSS scroll-snap). 여기서는 지금 몇 번째 카드인지 표시하고 버튼으로 넘기게 한다 */
+  function swpInit() {
+    $$('[data-swp]').forEach(function (w) {
+      if (w._swp) return; w._swp = 1;
+      var tr = $('.swp-track', w), cards = $$('.swp-card', tr), dots = $$('.swp-dots i', w), pos = $('[data-swp-pos]', w), pv = $('[data-swp-prev]', w), nx = $('[data-swp-next]', w), cur = 0, tm = 0;
+      if (!tr || !cards.length) return;
+      var at = function () { var c = tr.scrollLeft + tr.clientWidth / 2, best = 0, bd = 1e9; cards.forEach(function (el, i) { var d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); return best; };
+      var paint = function () { if (tr.clientWidth) cur = at(); dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); }); if (pos) pos.textContent = (cur + 1) + ' / ' + cards.length; if (pv) pv.disabled = cur === 0; if (nx) nx.disabled = cur === cards.length - 1; };
+      var go = function (i) { i = Math.max(0, Math.min(cards.length - 1, i)); var el = cards[i]; tr.scrollTo({ left: el.offsetLeft - (tr.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }); cur = i; dots.forEach(function (d, k) { d.classList.toggle('on', k === i); }); if (pos) pos.textContent = (i + 1) + ' / ' + cards.length; if (pv) pv.disabled = i === 0; if (nx) nx.disabled = i === cards.length - 1; };
+      tr.addEventListener('scroll', function () { clearTimeout(tm); tm = setTimeout(paint, 90); }, { passive: true });
+      if (pv) pv.addEventListener('click', function () { go(cur - 1); });
+      if (nx) nx.addEventListener('click', function () { go(cur + 1); });
+      tr.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); ev.stopPropagation(); go(cur + (ev.key === 'ArrowRight' ? 1 : -1)); } });
+      paint();
+    });
+  }
+  swpInit(); D.addEventListener('pinda:preview', function () { setTimeout(swpInit, 30); });
 
   /* ---------- 분석 중: 실제 생성(열람 요청)이 끝나고, 최소 4초가 지나야 넘어간다 ---------- */
   var STEPS = [['만세력 계산', '태어난 해·달·날·시를 간지로 바꾸고 있어요'], ['오행 분석', '여덟 글자의 오행과 십신 균형을 살피고 있어요'], ['대운 흐름', '10년 단위 대운과 2027년의 흐름을 겹쳐 보고 있어요'], ['리포트 작성', '선생님이 풀이를 한 장씩 엮고 있어요']];
@@ -119,7 +137,7 @@
     });
     D.addEventListener('keydown', function (ev) { if (isAll() || /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''))) return; if (ev.key === 'ArrowRight') show(cur + 1, 1); else if (ev.key === 'ArrowLeft') show(cur - 1, -1); });
     var sx = 0, sy = 0, st = 0;
-    bk.addEventListener('touchstart', function (ev) { var t = ev.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = ev.target.closest('.dt,.tjwrap,.cal,table,textarea,.fx-map') ? 0 : Date.now(); }, { passive: true });
+    bk.addEventListener('touchstart', function (ev) { var t = ev.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = ev.target.closest('.dt,.tjwrap,.cal,table,textarea,.fx-map,.swp') ? 0 : Date.now(); }, { passive: true });
     bk.addEventListener('touchend', function (ev) {
       if (!st || isAll()) return; var t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Date.now() - st < 700 && Math.abs(dx) > 70 && Math.abs(dy) < 50) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);

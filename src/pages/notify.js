@@ -19,7 +19,7 @@ export function kstDay(now = new Date()) { const d = kstParts(now).slice(0, 10),
 export const initialOf = name => { const s = [...String(name || '').trim()]; return s.length ? s[0] + '○○' : '이름 없음'; };
 const mask = e => String(e || '').replace(/^(.{3}).*(@.*)$/, '$1***$2');
 
-/* ---------- 상품 이름: "지리산 연화보살 연애운" · 묶음은 "지리산 연화보살 연애운 + 속리산 은월보살 궁합 + …" ---------- */
+/* ---------- 상품 이름: "연화보살 연애운" · 묶음은 "연화보살 연애운 + 은월보살 궁합 + …" ---------- */
 const one = id => { const t = SELLERS.find(x => x.id === id) || findTeacher(id); return t ? `${teacherName(t)} ${shortProduct(t.id)}` : String(id); };
 export function productLabel(order, parent = null) {
   if (!order) return '';

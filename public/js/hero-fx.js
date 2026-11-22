@@ -6,7 +6,8 @@
    · 금가루·반짝이는 별(작은 점 몇십 개, transform·opacity 만)
    · 사진 패럴랙스: 마우스·손가락·(안드로이드) 기울기에 따라 원판·후광·사진이 서로 다른 깊이로 움직이고, 스크롤하면 배경이 사진보다 느리게 흐른다
    · 화면에 들어올 때 등장(월계관 배지·맡겨 보세요·홈 신년 배너), 화면 밖이면 애니메이션 멈춤
-   · 목소리 버튼: /audio/teacher/<인물 id>-hello.mp3 가 있을 때만 사진 아래에 "○○의 인사 듣기"를 붙인다(없으면 아무것도 안 보임)
+   · 말하는 영상: /video/talk/<인물 id>.mp4 가 있으면 '인사 듣기'를 누를 때 사진 자리에서 영상이 나온다(끝나면 사진으로)
+   · 목소리 버튼: /audio/teacher/<인물 id>-hello.mp3 (또는 위 영상)이 있을 때만 사진 아래에 "○○의 인사 듣기"를 붙인다(없으면 아무것도 안 보임)
    · 하단 버튼 손가락 탭 유도 1회, 스크롤 힌트
    '동작 줄이기'(prefers-reduced-motion)나 리포트 연출의 '효과 줄이기'(localStorage pinda_fx.m = 0)면 움직임을 얹지 않는다. 목소리 버튼은 그대로 쓸 수 있다. */
 (function () {
@@ -129,21 +130,47 @@
     if (c.no[name] && Date.now() - c.no[name] < 36e5) return cb(false);   // 없던 파일은 1시간 동안 다시 묻지 않는다
     fetch(VBASE + name + '.mp3', { method: 'HEAD' }).then(function (r) { var ok = isAudio(r); vput(name, ok); cb(ok); }, function () { cb(false); });
   }
+  /* 말하는 영상: /video/talk/<인물 id>.mp4 (입 모양이 맞는 영상, 소리 포함). 있으면 '인사 듣기'가 사진 자리에서 영상을 틀고, 끝나면 사진으로 돌아온다. 없으면 목소리(mp3)만 */
+  var TBASE = VO.talk || '/video/talk/';
+  function isVideo(r) { return r.ok && /^video\//i.test(r.headers.get('content-type') || ''); }
+  function hasTalk(id, cb) {
+    if (VO.off || VO.noTalk || location.protocol === 'file:' || !W.fetch) return cb(false);
+    var key = 'talk:' + id, c = vget();
+    if (c.ok[key]) return cb(true);
+    if (c.no[key] && Date.now() - c.no[key] < 36e5) return cb(false);
+    fetch(TBASE + id + '.mp4', { method: 'HEAD' }).then(function (r) { var ok = isVideo(r); vput(key, ok); cb(ok); }, function () { cb(false); });
+  }
   function voice(hero) {
     var id = hero.getAttribute('data-hero'), stage = hero.querySelector('.hv-stage');
     if (!id || !stage) return;
-    var name = id + '-hello', url = VBASE + name + '.mp3';
-    hasVoice(name, function (ok) {
-      if (!ok) return;
+    var name = id + '-hello', url = VBASE + name + '.mp3', left = 2, hasA = false, hasV = false;
+    function ready() { if (--left === 0 && (hasA || hasV)) build(); }
+    hasVoice(name, function (ok) { hasA = ok; ready(); });
+    hasTalk(id, function (ok) { hasV = ok; ready(); });
+    function build() {
       var full = hero.getAttribute('data-hero-name') || '선생님', short = full.split(' ').pop();
       var btn = mk('button', 'hv-voice', '<i aria-hidden="true"><u></u><u></u><u></u></i><span>' + escH(short) + '의 인사 듣기</span>'), rings = mk('div', 'hv-rings', '<i></i><i></i><i></i>');
       btn.type = 'button'; btn.setAttribute('aria-label', full + '의 인사 듣기'); btn.setAttribute('aria-pressed', 'false'); rings.setAttribute('aria-hidden', 'true');
       if (!calm() && W.performance) btn.style.animationDelay = Math.max(0, 2.4 - performance.now() / 1000).toFixed(2) + 's';   // 사진이 다 떠오른 뒤에 나타난다
       stage.appendChild(rings); stage.appendChild(btn); stage.classList.add('has-voice');
-      var label = btn.querySelector('span'), idle = label.textContent, audio = null, blob = false;
+      var label = btn.querySelector('span'), idle = label.textContent, audio = null, blob = false, vid = null, port = stage.querySelector('.pz-portrait');
       function set(on) { btn.classList.remove('busy'); btn.classList.toggle('on', on); stage.classList.toggle('hv-speaking', on); btn.setAttribute('aria-pressed', String(on)); label.textContent = on ? '듣는 중 · 누르면 멈춰요' : idle; }
       function gone() { set(false); vput(name, false); if (btn.parentNode) stage.removeChild(btn); if (rings.parentNode) stage.removeChild(rings); stage.classList.remove('has-voice'); }
-      btn.addEventListener('click', function () {
+      function endTalk() {   // 영상을 치우고 사진으로
+        if (vid) { try { vid.pause(); } catch (e) {} if (vid.parentNode) vid.parentNode.removeChild(vid); vid = null; }
+        stage.classList.remove('hv-talking'); set(false);
+      }
+      function talk() {
+        if (vid) return endTalk();   // 재생 중에 다시 누르면 멈춘다
+        vid = D.createElement('video'); vid.className = 'hv-talk'; vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', ''); vid.preload = 'auto';
+        vid.setAttribute('aria-label', full + '의 인사 영상');
+        vid.addEventListener('playing', function () { stage.classList.add('hv-talking'); set(true); });
+        vid.addEventListener('ended', endTalk);
+        vid.addEventListener('error', function () { endTalk(); vput('talk:' + id, false); hasV = false; if (hasA) sound(); else gone(); });   // 영상이 안 되면 목소리로
+        vid.src = TBASE + id + '.mp4'; (port || stage).appendChild(vid); btn.classList.add('busy');
+        var p = vid.play(); if (p && p.catch) p.catch(function () { endTalk(); });
+      }
+      function sound() {
         if (!audio) {
           audio = new Audio(); audio.preload = 'auto'; audio.volume = 0.95;
           audio.addEventListener('playing', function () { set(true); });
@@ -153,15 +180,16 @@
             if (blob) return gone(); blob = true;
             fetch(url).then(function (r) { if (!isAudio(r)) throw new Error('no voice'); return r.blob(); }).then(function (b) { audio.src = URL.createObjectURL(b); return audio.play(); }).catch(gone);
           });
-          D.addEventListener('visibilitychange', function () { if (D.hidden && !audio.paused) audio.pause(); });
           audio.src = url;
         }
         if (!audio.paused) { audio.pause(); return; }
         btn.classList.add('busy');
         try { audio.currentTime = 0; } catch (e) {}
         var p = audio.play(); if (p && p.catch) p.catch(function () { btn.classList.remove('busy'); });
-      });
-    });
+      }
+      D.addEventListener('visibilitychange', function () { if (!D.hidden) return; if (vid) endTalk(); if (audio && !audio.paused) audio.pause(); });
+      btn.addEventListener('click', function () { if (hasV) talk(); else sound(); });
+    }
   }
 
   /* ---------- 하단 버튼 손가락 탭 유도(1회) + 스크롤 힌트 ---------- */
@@ -192,5 +220,5 @@
   });
   [].forEach.call(D.querySelectorAll('.hv-home + .season-w .season'), reveal);
   if (heroes.length) hints();
-  W.PindaHero = { version: '1.2.0', calm: calm, hasVoice: hasVoice };
+  W.PindaHero = { version: '1.3.0', calm: calm, hasVoice: hasVoice, hasTalk: hasTalk };
 })();

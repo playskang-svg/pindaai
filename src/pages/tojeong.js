@@ -58,7 +58,7 @@ export function tojeongYearHtml(person, year) {
   const c = castTojeong(person, year);
   if (c.error) return null;
   const g = gwaeOf(c.code), name = person.name || '';
-  return tojeongPreviewHtml({ open: `${name ? name + ' 그대' : '그대'}, 어서 오게. ${year}년 그대의 괘는 「${g.name}」일세.`, meta: { name }, tojeong: { ...c, name: g.name, summary: g.summary, fallback: g.fallback, head: g.fallback ? g.total : headOf(g.total), locked: [] } }, { free: true })
+  return tojeongPreviewHtml({ open: `${name ? name + ' 그대' : '그대'}, 어서 오십시오. ${year}년 그대의 괘는 「${g.name}」입니다.`, meta: { name }, tojeong: { ...c, name: g.name, summary: g.summary, fallback: g.fallback, head: g.fallback ? g.total : headOf(g.total), locked: [] } }, { free: true })
     + `<section class="panel"><h2>${TJ_YEAR}년 토정비결은 열두 달까지</h2><p>${TJ_YEAR}년 토정비결에서는 총운 전체와 열두 달 풀이, 좋은 일과 조심할 일, 토정대사의 편지까지 볼 수 있어요.</p><a class="btn" href="/tojeong">${TJ_YEAR} 토정비결 보러 가기</a></section>`;
 }
 
@@ -92,7 +92,7 @@ const FAQ = [
   ['토정비결 괘는 어떻게 뽑나요?', '음력 생년월일과 보는 해의 간지로 상괘(1~8), 중괘(1~6), 하괘(1~3)를 구합니다. 세 숫자를 이은 것이 괘 번호이고 모두 144가지예요. 상괘는 세는 나이와 그 해의 태세수, 중괘는 그 해 음력 생월의 날수와 월건수, 하괘는 음력 생일과 그날의 일진수로 정합니다.'],
   ['양력 생일만 알아도 볼 수 있나요?', '네. 양력으로 넣으면 한국천문연구원 음양력 자료를 기준으로 음력 날짜로 바꿔서 계산합니다. 윤달에 태어났다면 "음력 윤달"을 골라 주세요. 윤달은 같은 번호의 평달로 봅니다.'],
   ['태어난 시간이 필요한가요?', '아니요. 토정비결은 태어난 해·달·날만 씁니다. 태어난 시간까지 넣어 보는 풀이는 사주 선생님들의 리포트에서 볼 수 있어요.'],
-  ['무료와 유료는 무엇이 다른가요?', `무료로는 내 괘의 이름과 한 줄 요약, 총운의 앞부분을 봅니다. 유료(${won(T.price)})는 총운 전체, 음력 열두 달의 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지가 들어 있고, 읽은 뒤 토정대사(AI)에게 질문 3개를 더 물어볼 수 있어요.`],
+  ['무료와 유료는 무엇이 다른가요?', `무료로는 내 괘의 이름과 한 줄 요약, 총운의 앞부분을 봅니다. 유료 풀이는 총운 전체, 음력 열두 달의 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지가 들어 있고, 읽은 뒤 토정대사(AI)에게 질문 3개를 더 물어볼 수 있어요.`],
   ['토정비결과 사주는 어떻게 다른가요?', '사주는 태어난 해·달·날·시의 여덟 글자로 타고난 기질과 큰 흐름을 봅니다. 토정비결은 해마다 새로 괘를 뽑아 그 한 해의 열두 달 흐름을 보는 세시 풍속이에요. 그래서 같은 사람도 해가 바뀌면 괘가 달라집니다.'],
 ];
 export function renderTojeongLanding({ origin = SITE, test = false, testKey = '', teacher = false, video = false }) {
@@ -103,12 +103,12 @@ export function renderTojeongLanding({ origin = SITE, test = false, testKey = ''
   const body = `${CSS}<p class="crumb"><a href="/">홈</a> › ${teacher ? '<a href="/t">사주 선생님</a> › 토정대사' : '토정비결'}</p>${testBanner(test)}
 <section class="hero tjhero" style="${tVars(T)}"><div><p class="eyebrow">${teacher ? '토정비결 AI 선생님' : `${TJ_YEAR}년 ${yi.ko}년(${yi.ganzhi}年) ${yi.tti.ko}띠 해`}</p>
 <h1>${teacher ? `토정대사 · ${TJ_YEAR} 토정비결` : `${TJ_YEAR} 토정비결 무료 보기`}</h1>
-<p class="lead">${teacher ? '삿갓 쓴 노선비 토정대사가 그대의 괘를 뽑아 한 해의 흐름을 열두 달로 풀어 주네. 괘 이름과 총운 앞부분은 무료일세.' : `생년월일만 넣으면 ${TJ_YEAR}년 내 토정비결 괘와 총운 앞부분을 바로 볼 수 있어요. 로그인도 결제도 필요 없어요.`}</p></div>
+<p class="lead">${teacher ? '삿갓 쓴 노선비 토정대사가 그대의 괘를 뽑아 한 해의 흐름을 열두 달로 풀어 드립니다. 괘 이름과 총운 앞부분은 무료입니다.' : `생년월일만 넣으면 ${TJ_YEAR}년 내 토정비결 괘와 총운 앞부분을 바로 볼 수 있어요. 로그인도 결제도 필요 없어요.`}</p></div>
 ${teacherMedia(T, { video, src: T.self.hero, alt: '토정대사: 삿갓을 쓰고 붓과 책을 든 토정비결 AI 선생님', w: 1536, h: 1024, hi: true })}</section>
 ${teacherSay(T, T.line)}
 <section class="panel" id="start"><h2>내 ${TJ_YEAR} 토정비결 보기</h2><p>이름과 생년월일을 넣으면 괘 이름과 한 줄 요약, 총운 앞부분을 보여 드려요. 입력한 생년월일은 결제 전에는 저장하지 않아요.</p>${tjForm({ testKey })}</section>
 <section><h2>무료로 보는 것과 유료로 더 보는 것</h2><ol class="steps"><li><b>무료</b><br><small>내 괘 번호와 이름, 한 줄 요약, 괘의 구성(상괘·중괘·하괘), 총운 앞부분</small></li>
-<li><b>${TJ_YEAR} 토정비결 전체 · ${won(T.price)}</b><br><small>총운 전체, 음력 열두 달 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지. 웹에서 다시 보기와 PDF 저장</small></li>
+<li><b>${TJ_YEAR} 토정비결 전체</b><br><small>총운 전체, 음력 열두 달 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지. 웹에서 다시 보기와 PDF 저장</small></li>
 <li><b>토정대사에게 더 물어보기</b><br><small>구매한 뒤 풀이 화면에서 질문 3개까지. AI가 내 괘 풀이를 바탕으로 답해요.</small></li></ol></section>
 <section><h2>토정비결 괘는 이렇게 뽑아요</h2><p>토정비결은 음력 생년월일과 보는 해의 간지로 세 숫자를 구해 144괘 가운데 하나를 뽑습니다. ${TJ_YEAR}년은 ${yi.ko}년이라 태세수는 ${yi.taese}입니다.</p>
 <ul class="tjparts"><li><b>상괘 1~8</b>(${TJ_YEAR}년 세는 나이 + 태세수) ÷ 8의 나머지. ${UPPER.map(u => u.name.split('(')[0]).join('·')} 여덟 괘 가운데 하나</li><li><b>중괘 1~6</b>(${TJ_YEAR}년 음력 생월의 날수 29 또는 30 + 그 달의 월건수) ÷ 6의 나머지</li><li><b>하괘 1~3</b>(음력 생일 + ${TJ_YEAR}년 그 날의 일진수) ÷ 3의 나머지</li></ul>
@@ -172,7 +172,7 @@ export function renderTojeongGwae({ origin = SITE, code, test = false, testKey =
   const body = `${CSS}<p class="crumb"><a href="/">홈</a> › <a href="/tojeong">토정비결</a> › 144괘 › ${code}</p>${testBanner(test)}
 <section class="hero" style="${tVars(T)}"><p class="eyebrow">토정비결 144괘 · ${code}괘</p><h1>토정비결 ${code}괘: ${esc(g.name)}</h1><p class="lead">${esc(g.summary)}</p></section>
 <div class="tjbox" style="${tVars(T)}"><h2 style="margin:0 0 6px;font-size:18px">${code}괘의 구성</h2>${partsList(d)}${g.keywords.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${g.keywords.map(esc).join(' · ')}</p>` : ''}</div>
-<section class="chap paper" style="${tVars(T)}"><h2><i>총운</i>${g.fallback ? '풀이 준비 중' : '앞부분'}</h2>${teacherSay(T, g.fallback ? '이 괘의 풀이는 지금 붓을 들어 쓰고 있다네. 조금만 기다려 주게.' : '이 괘를 받은 이에게 내가 먼저 일러 주는 말일세.')}<div class="sec">${paras(g.fallback ? g.total : headOf(g.total))}</div>
+<section class="chap paper" style="${tVars(T)}"><h2><i>총운</i>${g.fallback ? '풀이 준비 중' : '앞부분'}</h2>${teacherSay(T, g.fallback ? '이 괘의 풀이는 지금 붓을 들어 쓰고 있습니다. 조금만 기다려 주십시오.' : '이 괘를 받은 분께 제가 먼저 일러 드리는 말입니다.')}<div class="sec">${paras(g.fallback ? g.total : headOf(g.total))}</div>
 ${g.fallback ? '' : '<p class="lock">총운의 나머지와 열두 달 풀이는 내 괘가 이 괘일 때 2027 토정비결에서 볼 수 있어요.</p>'}</section>
 <section><h2>${year}년에 ${code}괘가 나올 수 있는 사람</h2><p>상괘가 ${d.upper.n}(${esc(d.upper.name)})인 사람, 곧 음력으로 ${ages.join('·')}년에 태어난 사람 가운데 생월과 생일이 맞으면 ${year}년에 이 괘를 받습니다. 내 괘가 무엇인지는 생년월일을 넣으면 바로 알 수 있어요.</p></section>
 <section class="panel" id="start"><h2>내 ${year}년 괘 확인하기</h2>${tjForm({ testKey })}</section>

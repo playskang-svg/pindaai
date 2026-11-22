@@ -8,7 +8,8 @@ import { EL_COLOR, ELEMENTS, josa } from '../ilju/data.js';
 import { TOJEONG, teacherName, teacherPhoto, teacherPhotoS, teacherBg, packsOf, needsPartnerProduct, personaVoice, personaId, won } from './teachers.js';
 import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy, croOf } from './cro.js';   // 결제 전환 카피·기능(docs/revamp/CRO.md)
 import { HERO_HEAD, heroSky, heroTitle, heroFree, heroStage } from './hero.js';   // 히어로 v2: 진입 연출·무료 칩·사진 무대(docs/revamp/HERO-FX.md)
-import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, charChips } from './report-view.js';
+import { ziweiBoard } from './fun.js';   // 자미두수 명반 그림(자미선인 미리보기)
+import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars, testBanner, tVars, otherTeachers, sectionHtml, chapterBody, missionCard, charChips, loginGate, AGREE_ITEMS, PAY_NOTE } from './report-view.js';
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
 import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 import { askQuota } from './report-ask.js';
@@ -50,7 +51,7 @@ export function renderPosterPage({ origin = SITE, t, test = false, testKey = '',
 ${kid ? lab('아이 정보') : pair ? lab('내 정보') : ''}${personBlock('a_', { gender: !tj, time: !tj, ...(kid ? { nameLabel: '아이 이름', nameReq: true } : {}) })}
 ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:-8px 0 0">부모 생년월일을 넣으면 '부모와 아이의 결 맞추기' 풀이가 함께 들어가요.</p>${personBlock('b_', { gender: false, time: false, nameLabel: '부모 이름', optional: true })}` : pair ? `${lab('상대 정보', true)}${personBlock('b_')}` : ''}
 <button class="pz-go" type="submit">${esc(go)}</button><p class="err" role="alert" hidden></p>
-<p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : '입력한 정보는 결제 전에는 저장하지 않아요. 로그인도 필요 없어요.'}</p></form>`;
+<p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : (t.base === 'ziwei' ? '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 꼭 넣어 주세요. ' : '') + '입력한 정보는 결제 전에는 저장하지 않아요. 무료 풀이는 로그인 없이 볼 수 있어요.'}</p></form>`;
   const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI로 만든 가상 인물 ${name}의 연출이에요.`)}</small></section>`
     : cp.storyFallback ? `<section class="pz-story plain"><p class="pz-story-e">${esc(name)}의 이야기</p><p>${esc(fixJosa(cp.storyFallback))}</p></section>` : '';
   const soldText = soldLine(t, sold);
@@ -72,7 +73,7 @@ ${story}
 <div data-report-result hidden></div>
 ${cp.curious.length ? `<section><h2 class="pz-h">이런 게 궁금하지 않으세요?</h2><ul class="pz-q">${cp.curious.map(q => { const at = real && q.ch ? toc[q.ch - 1]?.title : ''; return `<li>${esc(q.q)}${at ? `<small>'${esc(at)}'에서 풀어 드려요</small>` : ''}</li>`; }).join('')}</ul></section>` : ''}
 ${toc.length ? `<section><h2 class="pz-h">${esc(name)}의 ${esc(t.product)} 목차<small>${tj ? '괘 이름과 총운 앞부분은' : '첫 풀이는'} 무료로 볼 수 있어요</small></h2><ol class="pz-toc">${toc.map((c, i) => `<li><span>${esc(c.title)}${c.teaser ? `<em>${esc(c.teaser)}</em>` : ''}</span><small>${i === 0 ? '무료' : '🔒'}</small></li>`).join('')}</ol>${cp.seasonal && beforeIpchun() ? `<p class="pz-season">🗓 ${esc(cp.seasonal)}</p>` : ''}</section>` : ''}
-<section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 리포트</b>책장을 넘기듯 이어서 읽어요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>링크로 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
+<section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 리포트</b>책장을 넘기듯 이어서 읽어요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>내 리포트에서 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
 ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqShown.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
 ${seoSection(t)}
 ${extra?.html || ''}
@@ -80,8 +81,8 @@ ${extra?.html || ''}
 <p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님(가상 인물)이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 가상 인물이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
-<div class="pz-bar noprint" data-pz-bar${cp.ctaBar && cp.ctaBar.length <= 20 ? ` data-cta-after="${esc(cp.ctaBar)}"` : ''}><div><p><b>${esc(name)} · ${esc(t.product)}</b><span>${won(t.price)}</span></p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
-  return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: ogT(origin, t.id), robots: test ? 'noindex, nofollow' : undefined, keywords: extra?.keywords,
+<div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b></p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
+  return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: ogT(origin, t.id), robots: test ? 'noindex, nofollow' : t.soon ? 'noindex, follow' : undefined, keywords: extra?.keywords,
     ld: teacherLd({ origin, t, path, title, description, faq: faqShown, image: ogT(origin, t.id), crumbs: tj ? [['홈', '/'], ['토정비결', '/tojeong']] : null }),
     inlineHeadExtra: `\n<link rel="preload" as="image" href="${teacherPhoto(t)}" fetchpriority="high">${HERO_HEAD}` });
 }
@@ -95,8 +96,8 @@ function summaryCard(t, person, pv) {
   return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
 }
 /** t: 인물, pv: previewOf 결과(사주 상품) 또는 토정 미리보기(pv.html 이 들어 있음), person: 입력한 본인 */
-export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test = false, mode = 'js', askOn = true }) {
-  const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid, name: person.name, partner: pv.meta?.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
+export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test = false, mode = 'js', askOn = true, logged = true, providers = {}, back = '' }) {
+  const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid, name: person.name, partner: pv.meta?.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null, teacher: t }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
   // 미리보기 끝 예고(클리프행어): 실제 2장 첫 두 문장만 보여 주고, 그 아래는 글자가 없는 흐린 줄(본문을 내려보내지 않음) + 이어서 보기
   const cp = posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })), price: plan.price }), nm = person.name || '';
   const cliff = pv.peek?.lines?.length && pv.locked?.length ? `<div class="paper cliff"><p class="cl-e">이어서 · ${esc(pv.peek.title)}</p>
@@ -111,26 +112,29 @@ export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test 
 <p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 캐릭터 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
 <h2 class="pz-h">${my}의 오행은?</h2><div class="paper">${el5(pv.elements)}${elementBars(pv.elements)}</div>
 <h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>첫 풀이를 무료로 보여 드려요</small></h2>
-<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
+<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${pv.ziwei ? ziweiBoard(pv.ziwei) : ''}${chapterBody({ src: (pv.srcs || [])[0], title: pv.first.title, sections: pv.first.sections }, who)}${missionCard({ title: pv.first.title, sections: pv.first.sections })}
 <p class="lock">✅ 첫 풀이는 여기까지 전체예요. 🔒 이어지는 풀이는 결제 후 열람할 수 있어요.</p></section></div>
 ${cliff}
 ${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">결제하면 이어서 보는 풀이</h3>
-<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[i + 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}
+<ol class="toc lock" start="${pv.locked[0]?.no || 2}" style="counter-reset:t ${(pv.locked[0]?.no || 2) - 1}">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[(ch.no || i + 2) - 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}
 ${who.char ? shareBar('preview', { teacher: t, name: pv.kid ? '' : person.name, ilju: who.char.id, elements: pv.elements }) : ''}`;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄(카피의 tocTeasers)
-  return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay, know: cp.curious.slice(0, 3).map(x => x.q) })}`;
+  return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay, know: cp.curious.slice(0, 3).map(x => x.q), logged, providers, back })}`;
 }
 
-/* ---------- 결제 화면(판): 상품 고르기 → 결제 금액 → 휴대폰 번호 → 동의 → 결제 ---------- */
-function checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText = '', know = [] }) {
-  const name = teacherName(t), packs = packsOf(t), base = needsPartnerProduct(t.id), pc = payCopy(), num = n => Number(n).toLocaleString('ko-KR');
-  const single = payText || pc.single.replace('{{price}}', num(plan.price));   // 단품 결제 버튼: "○○원 결제하고 <내용>"(posterCopy) 또는 공통 문구
+/* ---------- 결제 화면(판): (로그인) → 상품 고르기 → 결제 금액 → 동의 → 구매하기 ----------
+   금액은 이 판 안(상품 줄·결제 금액 내역)에서만 보여 준다. 구매는 로그인한 사람만 할 수 있어서, 로그인 전에는 판을 열면 로그인 안내가 먼저 나온다(금액 없음).
+   휴대폰 번호는 받지 않는다. 주문은 회원 계정에 이어져 '내 리포트'에서 다시 볼 수 있다(19차) */
+function checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText = '', know = [], logged = true, providers = {}, back = '' }) {
+  const name = teacherName(t), packs = packsOf(t), base = needsPartnerProduct(t.id), pc = payCopy();
+  const single = payText || `${String(t.product || '').replace(/\s*리포트$/, '')} 풀이 구매하기`;   // 결제 버튼: "○○ 풀이 구매하기"(묶음을 고르면 "<묶음 이름> 구매하기")
   const opt = (o, i) => { const off = (o.listSum || o.price) - o.price, q = askQuota(o.id), n = o.includes?.length || 1;
-    return `<label class="ck-opt"><input type="radio" name="plan" value="${esc(o.id)}"${i === 0 ? ' checked' : ''} data-price="${o.price}" data-sum="${o.listSum || o.price}" data-partner="${!base && (o.includes || []).some(needsPartnerProduct) ? 1 : 0}" data-pack="${n > 1 ? 1 : 0}">
+    return `<label class="ck-opt"><input type="radio" name="plan" value="${esc(o.id)}"${i === 0 ? ' checked' : ''} data-price="${o.price}" data-sum="${o.listSum || o.price}" data-partner="${!base && (o.includes || []).some(needsPartnerProduct) ? 1 : 0}" data-pack="${n > 1 ? 1 : 0}" data-buy="${esc(i === 0 ? single : `리포트 ${n}종 묶음 구매하기`)}">
 <span class="t">${i === 1 ? '<i>BEST</i>' : ''}${esc(i === 0 ? `${name} · ${t.product}` : o.name)}</span>
 <span class="d">${n > 1 ? `리포트 ${n}종 · 따로 사면 합계 ${won(o.listSum)}` : '리포트 1종'}${askOn ? ` · 선생님께 자유 질문 ${q}회` : ''}</span>
 <span class="p">${won(o.price)}${off > 0 ? `<s>${won(o.listSum)}</s>` : ''}</span>${off > 0 ? `<em>${won(off)} 절약</em>` : ''}</label>`; };
   const inner = !canBuy ? '<p class="hint" style="font-size:15px;color:#c9d5ee;margin-top:20px">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요.</p>'
     : !ready ? '<p class="hint" style="font-size:15px;color:#c9d5ee;margin-top:20px">이 풀이의 전체 글은 준비 중이에요. 준비되면 바로 볼 수 있어요.</p>'
+    : !logged ? loginGate({ providers, back, title: `${name}의 ${t.product}` })
     : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate style="display:block;margin:0">
 ${know.length ? `<h3>이 리포트에서 알 수 있는 것</h3><ul class="ck-know">${know.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
 <h3>구매 옵션 선택<small>묶음은 단품 합계에서 실제로 깎은 값이에요</small></h3>
@@ -138,15 +142,13 @@ ${[{ id: plan.id, price: plan.price }, ...packs].map(opt).join('')}
 <fieldset class="ck-partner" data-ck-partner hidden><legend>상대 정보 (궁합 리포트에 필요해요)</legend>${personBlockB()}</fieldset>
 <h3>결제 금액</h3><dl class="ck-sum"><div><dt>상품 금액</dt><dd data-ck-sum>${won(plan.price)}</dd></div><div class="off"><dt>묶음 할인</dt><dd data-ck-off>-0원</dd></div><div class="tot"><dt>최종 결제 금액</dt><dd data-ck-total>${won(plan.price)}</dd></div></dl>
 <h3>안심하고 결제하세요</h3>${trustBlock()}
-<h3>휴대폰 번호</h3><label class="f"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" aria-label="휴대폰 번호"${test ? '' : ' required'}></label>
-<p class="hint" style="margin:6px 0 0">결제 확인과, 다시 보기 링크를 잃어버렸을 때 본인 확인에만 써요.${test ? ' (테스트 모드에서는 비워도 돼요)' : ''}</p>
 <h3>동의</h3>
 <label class="chk agree"><input type="checkbox" name="agreeDigital"> <span>[필수] 리포트는 결제 후 바로 볼 수 있는 디지털 콘텐츠이며, <b>'리포트 열람하기'를 눌러 내용을 연 뒤에는 청약철회(환불)가 제한</b>된다는 점을 확인했습니다. 열람 전에는 전액 환불됩니다.</span></label>
-<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (항목: 이름, 생년월일·태어난 시간, 성별, 휴대폰 번호 / 목적: 리포트 제공, 결제 확인·환불 처리, 본인 확인 / 보관: 리포트 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)</span></label>
-<button class="pz-go" type="submit" style="margin-top:14px" data-ck-pay${test ? '' : ` data-single="${esc(single)}" data-bundle="${esc(pc.bundle)}"`}>${test ? '🧪 테스트 주문 (결제 없이 열람)' : esc(single)}</button><p class="err" role="alert" hidden></p>${pc.reassure ? `
+<label class="chk agree"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. ${AGREE_ITEMS}</span></label>
+<button class="pz-go" type="submit" style="margin-top:14px" data-ck-pay>${test ? '🧪 테스트 주문 (결제 없이 열람)' : esc(single)}</button><p class="err" role="alert" hidden></p>${pc.reassure ? `
 <p class="hint" style="margin-top:8px">${esc(pc.reassure)}</p>` : ''}
-${mode === 'js' ? '<p class="hint" style="margin-top:8px">결제는 페이앱(PayApp) 결제창에서 진행돼요.</p>' : ''}
+${mode === 'js' ? `<p class="hint" style="margin-top:8px">${PAY_NOTE}</p>` : ''}
 <div class="paper" style="margin-top:16px">${refundNotice()}${sellerInfo()}</div></form>`;
-  return `<div class="ck" id="checkout" hidden role="dialog" aria-modal="true" aria-label="결제"><div class="ck-in"><div class="ck-top"><button type="button" class="ck-x" data-ck-close aria-label="닫기">←</button><h2>결제하기</h2></div>${inner}</div></div>`;
+  return `<div class="ck" id="checkout" hidden role="dialog" aria-modal="true" aria-label="${logged ? '구매하기' : '로그인'}"><div class="ck-in"><div class="ck-top"><button type="button" class="ck-x" data-ck-close aria-label="닫기">←</button><h2>${logged || !canBuy || !ready ? '구매하기' : '로그인하고 구매하기'}</h2></div>${inner}</div></div>`;
 }
 const personBlockB = () => personBlock('b_');

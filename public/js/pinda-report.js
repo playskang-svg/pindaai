@@ -5,18 +5,18 @@
   var KEY = 'pinda_birth', ORDERS = 'pinda_reports';
   var ERR = {
     invalid_birth: '생년월일을 다시 확인해 주세요. 음력 생일이라면 음력을 선택해 주세요.',
-    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.',
+    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.', time_required: '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 넣어 주세요.',
     invalid_parent: '원래 주문을 확인할 수 없어요. 주문 화면에서 다시 시도해 주세요.',
     not_on_sale: '결제는 준비 중이에요. 지금은 무료 미리보기까지 볼 수 있어요.',
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
     pay_failed: '결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     not_paid: '아직 결제가 확인되지 않았어요.',
     build_failed: '리포트를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.',
-    login_required: '로그인이 필요해요. 페이지를 새로고침한 뒤 로그인해 주세요.',
+    login_required: '구매는 로그인한 뒤에 할 수 있어요. 화면을 새로고침한 뒤 다시 시도해 주세요.',
+    claimed: '이미 다른 계정의 내 리포트에 담긴 주문이에요.',
     too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
     not_ready: '이 괘의 전체 풀이는 준비 중이에요. 준비되면 바로 볼 수 있어요.',
-    phone_required: '휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)',
-    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.',
+    invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.', time_required: '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 넣어 주세요.',
     empty: '질문을 적어 주세요.',
     too_long: '질문은 300자까지 쓸 수 있어요. 조금 줄여 주세요.',
     no_left: '이 주문의 질문을 모두 사용했어요.',
@@ -29,7 +29,7 @@
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
 
   /* ---------- 페이앱 결제창 (JS 방식) ----------
-     결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호(recvphone)는 결제 판에서 받은 번호를 서버가 넣어 준다. */
+     결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호는 우리 화면에서 받지 않는다(recvphone 은 빈 값, 필요하면 구매자가 페이앱 결제창에서 넣는다). */
   var PAYAPP_SRC = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js', PAY_WIN = 'PayAppWindow', payLoading = null;
   function loadPayApp() {
     if (window.PayApp) return Promise.resolve();
@@ -82,6 +82,34 @@
       if (nt) { nt.checked = !saved.time; time.disabled = !saved.time; set('time', saved.time || ''); }
     }
   }
+  /* ---------- 로그인하고 이어 가기 (19차) ----------
+     구매는 로그인한 사람만 할 수 있다. 로그인 버튼을 누르면 지금 입력한 사주 정보와 고른 상품을 이 탭에만(sessionStorage) 잠깐 적어 두고 로그인으로 보낸다.
+     로그인하고 같은 화면으로 돌아오면 미리보기를 다시 만들고 구매 화면을 연다. 적어 둔 것은 한 번 쓰고 지운다(30분이 지나면 쓰지 않는다). */
+  var RESUME = 'pinda_resume', HERE = location.pathname + location.search;
+  function sget(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function sset(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var resume = sget(RESUME);
+  if (resume && (resume.path !== HERE || Date.now() - resume.at > 1800e3)) { if (Date.now() - resume.at > 1800e3) sset(RESUME, null); resume = null; }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[data-login]'); if (!a) return;
+    ev.preventDefault();
+    var sel = document.querySelector('form[data-report-order] input[name=plan]:checked, form[data-upsell-order] input[name=plan]:checked');
+    sset(RESUME, { path: HERE, payload: payload, plan: sel ? sel.value : '', at: Date.now() });
+    location.href = '/api/auth/' + a.dataset.login + '/start?returnTo=' + encodeURIComponent(HERE);
+  });
+  function fillPerson(form, px, p) {
+    if (!p) return;
+    var el = function (n) { return form.elements[px + n]; }, set = function (n, v) { var x = el(n); if (x && v != null) x.value = v; };
+    set('name', p.name || ''); set('date', fmtDate(p.date)); set('calendar', p.calendar || '양력'); set('gender', p.gender || '');
+    var nt = el('notime'), tm = el('time');
+    if (nt && tm) { nt.checked = !p.time; tm.disabled = !p.time; tm.value = p.time || ''; } else if (tm) { tm.value = p.time || ''; if (tm.selectedIndex < 0) tm.selectedIndex = 0; }
+  }
+  function openBuyBox(btn) {
+    var box = btn && document.getElementById(btn.getAttribute('aria-controls')); if (!box) return null;
+    box.hidden = false; btn.setAttribute('aria-expanded', 'true'); btn.hidden = true;
+    if (box.querySelector('form[data-mode=js]')) loadPayApp().catch(function () {});
+    return box;
+  }
   function remember(a) { var old = store(KEY) || {}; store(KEY, { date: a.date, calendar: a.calendar, time: a.time, gender: a.gender, nick: old.nick || '', name: a.name || old.name || '' }); }
 
   /* ---------- 무료 미리보기 ---------- */
@@ -89,6 +117,7 @@
     var result = form.parentElement.querySelector('[data-report-result]') || form.nextElementSibling || document.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
     var hasB = !!form.elements['b_date'], isAddon = !!form.dataset.parent, isKid = !!form.dataset.kid, optB = !!form.dataset.bOptional;   // 자녀 상품: 아이 이름 필수, 부모 정보는 선택. 내 정보로 기억하지 않는다
     wirePerson(form, 'a_', isAddon || isKid ? null : store(KEY)); if (hasB) wirePerson(form, 'b_', null);
+    var back = resume && resume.payload && resume.payload.plan === form.dataset.plan ? resume : null;   // 로그인하고 돌아왔다
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var a = person(form, 'a_'), b = hasB ? person(form, 'b_') : null;
@@ -103,11 +132,17 @@
         if (!isAddon && !isKid) remember(a);
         result.innerHTML = j.html; result.hidden = false;
         document.dispatchEvent(new CustomEvent('pinda:preview', { detail: { poster: !!j.poster } }));   // 포스터 화면(pinda-poster.js)이 하단 바·결제 판을 준비한다
+        if (window.PindaResume && !j.poster) { window.PindaResume = null; var bb = openBuyBox(result.querySelector('[data-buy-open]')); if (bb) { setTimeout(function () { bb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); btn.disabled = false; btn.textContent = label; return; } }   // 묶음·추가 화면: 구매 칸을 바로 연다
         if (result.querySelector('form[data-report-order][data-mode=js]')) loadPayApp().catch(function () {});   // 결제 버튼을 누르기 전에 미리 불러 둠
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) { showErr(form, e.message); }
       btn.disabled = false; btn.textContent = label;
     });
+    if (back) {   // 적어 둔 입력으로 미리보기를 다시 만들고(pinda-poster.js 가 구매 화면을 연다) 적어 둔 것은 지운다
+      fillPerson(form, 'a_', back.payload.person); if (hasB) fillPerson(form, 'b_', back.payload.partner);
+      window.PindaResume = { plan: back.plan || '' }; sset(RESUME, null); resume = null;
+      setTimeout(function () { if (form.requestSubmit) form.requestSubmit(); else btn.click(); }, 350);
+    }
   });
 
   /* ---------- 결제 (미리보기 아래에 생기는 칸) ---------- */
@@ -115,18 +150,17 @@
     var form = ev.target.closest && ev.target.closest('form[data-report-order]'); if (!form) return;
     ev.preventDefault(); showErr(form, '');
     if (!payload) return showErr(form, '미리보기를 먼저 만들어 주세요.');
-    // 결제 판: 고른 상품(단품·묶음), 휴대폰 번호, 묶음에 궁합이 들어 있으면 상대 정보
-    var sel = form.elements.plan, planId = (sel && sel.value) || payload.plan, phEl = form.elements.phone, phone = phEl ? phEl.value.trim() : '';
+    // 결제 판: 고른 상품(단품·묶음), 묶음에 궁합이 들어 있으면 상대 정보. 휴대폰 번호는 받지 않는다
+    var sel = form.elements.plan, planId = (sel && sel.value) || payload.plan;
     var pbox = form.querySelector('[data-ck-partner]'), partner = payload.partner;
     if (pbox && !pbox.hidden) { partner = person(form, 'b_'); var badB = checkDate(partner.date, '상대 '); if (badB) return showErr(form, badB); }
-    if (phEl && (phEl.required || phone) && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) { phEl.focus(); return showErr(form, ERR.phone_required); }
     if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
     var btn = form.querySelector('button[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
     // 결제창은 버튼을 누른 그 순간에 열어야 팝업 차단에 걸리지 않는다. 빈 창을 먼저 열고, 주문이 만들어지면 그 창에 페이앱 결제창을 띄운다.
     var pre = null;
     if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
     try {
-      var body = Object.assign({}, payload, { plan: planId, partner: partner, phone: phone, agreeDigital: true, agreeTerms: true });
+      var body = Object.assign({}, payload, { plan: planId, partner: partner, agreeDigital: true, agreeTerms: true });
       var j = await api('POST', '/api/report/order', body);
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
       if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)
@@ -140,23 +174,21 @@
 
   /* ---------- 결제 뒤 추가 구매 (주문 화면의 "함께 보면 좋은 리포트"). 값은 서버가 다시 계산한다 ---------- */
   document.querySelectorAll('form[data-upsell-order]').forEach(function (form) {
-    var pbox = form.querySelector('[data-ck-partner]'), price = form.querySelector('[data-ck-btn]');
+    var pbox = form.querySelector('[data-ck-partner]');
     if (form.elements['b_date']) wirePerson(form, 'b_', null);
-    var sync = function () { var r = form.querySelector('input[name=plan]:checked'); if (!r) return; if (price) price.textContent = Number(r.dataset.price).toLocaleString('ko-KR') + '원'; if (pbox) pbox.hidden = r.dataset.partner !== '1'; };
+    var sync = function () { var r = form.querySelector('input[name=plan]:checked'); if (!r) return; if (pbox) pbox.hidden = r.dataset.partner !== '1'; };
     form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); }); sync();
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var r = form.querySelector('input[name=plan]:checked'); if (!r) return;
       var partner = null;
       if (pbox && !pbox.hidden) { partner = person(form, 'b_'); var bad = checkDate(partner.date, '상대 '); if (bad) return showErr(form, bad); }
-      var phEl = form.elements.phone, phone = phEl ? phEl.value.trim() : '';
-      if (phEl && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) { phEl.focus(); return showErr(form, ERR.phone_required); }
       if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
       var btn = form.querySelector('button[type=submit]'), label = btn.innerHTML; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
       var pre = null;
       if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
       try {
-        var j = await api('POST', '/api/report/order', { plan: r.value, from: form.dataset.from, fk: form.dataset.fk, partner: partner, phone: phone, agreeDigital: true, agreeTerms: true });
+        var j = await api('POST', '/api/report/order', { plan: r.value, from: form.dataset.from, fk: form.dataset.fk, partner: partner, agreeDigital: true, agreeTerms: true });
         if (j.pay) { try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} } setTimeout(function () { location.href = j.url; }, 900); return; }
         location.href = j.url || j.payurl; return;
       } catch (e) { if (pre) try { pre.close(); } catch (e2) {} showErr(form, e.message); }
@@ -236,6 +268,16 @@
       return;
     }
     if (ev.target.closest('[data-fx-set="s"]')) setTimeout(function () { if (!fxSoundOn()) document.querySelectorAll('[data-teacher-video]').forEach(function (b) { videoSound(b, false); }); }, 30);   // 효과음을 끄면 영상 소리도 끈다
+    var bo = ev.target.closest('[data-buy-open]');
+    if (bo) { var bx = openBuyBox(bo); if (bx) setTimeout(function () { bx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60); return; }   // '구매하기'·'추가 구매하기': 금액이 든 구매 칸을 연다
+    var claim = ev.target.closest('[data-report-claim]');
+    if (claim) {   // 로그인 전에 산 주문을 내 리포트에 담는다
+      var ce = claim.parentElement.parentElement.querySelector('.err'); claim.disabled = true;
+      try { await api('POST', '/api/report/claim', { id: claim.dataset.id, k: claim.dataset.k }); toast('내 리포트에 담았어요'); var ln = document.createElement('a'); ln.className = 'btn ghost'; ln.href = '/my'; ln.textContent = '내 리포트에서 보기'; claim.replaceWith(ln); }
+      catch (e) { if (ce) { ce.textContent = e.message; ce.hidden = false; } claim.disabled = false; }
+      return;
+    }
+    if (ev.target.closest('[data-logout]')) { try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {} location.reload(); return; }
     if (print) return window.print();
     if (pay) {   // 주문 화면의 '결제창 열기' (페이앱 스크립트는 이 화면에서 미리 불러 둠 → 누르는 즉시 열림)
       var pp = null; try { pp = JSON.parse(pay.dataset.pay); } catch (e) {}
@@ -248,6 +290,12 @@
     try { var req = api('POST', '/api/report/open', { id: open.dataset.id, k: open.dataset.k }); var j = window.PindaAnalyze ? await window.PindaAnalyze(req) : await req; location.href = j.url; }   // 분석 중 화면(pinda-poster.js): 실제 생성이 끝나고 최소 4초 뒤에 넘어간다
     catch (e) { if (err) { err.textContent = e.message; err.hidden = false; } open.disabled = false; }
   });
+  // 주문 화면에서 로그인하고 돌아왔다: 추가 구매 칸을 열고 고른 상품을 되살린다
+  if (resume && !document.querySelector('form[data-report-form]')) {
+    var ub = document.querySelector('[data-buy-open]'), ubox = openBuyBox(ub);
+    if (ubox) { var rr = resume.plan && ubox.querySelector('input[name=plan][value="' + resume.plan + '"]'); if (rr) { rr.checked = true; rr.dispatchEvent(new Event('change', { bubbles: true })); } setTimeout(function () { ubox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
+    sset(RESUME, null); resume = null;
+  }
   var wait = document.querySelector('[data-report-wait]');
   if (wait) {
     var tries = 0, timer = setInterval(async function () {

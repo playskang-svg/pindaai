@@ -130,3 +130,4 @@
 - 신규 인물 13(personas.json look): assets-src/photo/persona/<id>.png → public/img/persona-photo(-640)/<id>.webp
 - 일주 60(characters.json 장면·소품·동물): assets-src/photo/ilju/<id>.png → public/img/ilju-photo(-640)/<id>.webp
 - 전부 눈으로 확인(몽타주), 손·얼굴 이상 없음. 기존 그림 파일은 건드리지 않음.
+- 자미선인(jami, 자미두수, 2026-11-22): MonoGPT GPT Image 2.6 High 1024x1024 실사 초상 1장 + 1024x1536 포스터 배경 1장(생성 2장, 크레딧 화면 미표시). assets-src/photo/jami.png, assets-src/poster/jami.png → public/img/teacher-photo/jami.webp(1024,q86), teacher-photo-640/jami.webp, poster-bg/jami.webp
