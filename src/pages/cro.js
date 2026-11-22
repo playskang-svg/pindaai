@@ -8,12 +8,18 @@ import GEN from './cro.gen.js';
 import { esc } from './layout.js';
 import { fill } from '../report/index.js';
 import { josa } from '../ilju/data.js';
+import { deepNovol, volLeft } from './vol.js';   // 분량 표현(○장·○자·1장 전체) 빼기(15차)
 import { SELLERS, TODAY, PACKS, PACKAGE, ADDON, findTeacher, teacherByPersona, teacherName, teacherPhotoS, personaId, planIncludes, planPrice, won } from './teachers.js';
 
 const DATA = (() => { try { return JSON.parse(GEN.json) || {}; } catch { return {}; } })();
-let P = DATA.personas || {}, C = DATA.common || {};
+// 카피는 읽어 올 때 분량 표현을 뺀 글로 바꿔 쓴다(vol.js): "12장으로 짚어 드립니다" → "짚어 드립니다", "1장 무료" → "첫 풀이 무료", "7장과 8장에 2027…" → "이 리포트에 2027…".
+// 예고 문구(cliffhanger)는 규칙으로 못 바꾼 문장을 통째로 뺀다. 원문(RAW)은 장 차례를 옮기는 계산(chapterMapper)과 '그 장이 실제로 있는지' 확인에만 쓴다
+const KEEP = ['map', 'secondChapter', 'when', 'personaId', 'to', 'id', 'group', 'em'];   // 글이 아닌 값(장 키·규칙 이름·인물 id)은 그대로
+const prep = d => ({ raw: d?.personas || {}, p: deepNovol(d?.personas || {}, { dropKeys: ['cliffhanger'], keepKeys: KEEP }), c: deepNovol(d?.common || {}, { keepKeys: KEEP }) });
+let { raw: RAW, p: P, c: C } = prep(DATA);
 /** 점검용: 카피를 바꿔 끼워 화면이 카피를 제대로 쓰는지 본다(운영 코드는 부르지 않는다) */
-export const _setCro = d => { P = d?.personas || {}; C = d?.common || {}; };
+export const _setCro = d => { ({ raw: RAW, p: P, c: C } = prep(d)); };
+const rawOf = t => (t && (RAW[personaId(t)] || RAW[t.id])) || {};
 export const croCount = () => Object.keys(P).length;
 /** 그 인물의 카피(없으면 빈 객체). 기존 선생님은 인물 id(love → eul)로 찾는다 */
 export const croOf = t => (t && (P[personaId(t)] || P[t.id])) || {};
@@ -75,11 +81,14 @@ export function chapterCopy(t) {
   for (const x of list(croOf(t).tocTeasers)) if (x?.map && !m.has(x.map)) m.set(x.map, { no: x.no, title: x.title || '', teaser: x.teaser || '' });
   return m;
 }
-/* 카피(cro.json)에 적힌 장 번호와 장 수는 심화 장(dp.*)을 끼워 넣기 전 차례다(예: 연애 7장 → 지금 11장, "5장과 6장에 2027" → 지금 7장과 8장).
+/* 15차부터 화면에는 장 번호·장 수를 내보내지 않는다(vol.js). 아래 계산은 (1) 질문 카드가 가리키는 장의 제목을 찾고 (2) 카피가 가리킨 장이 그 사람 리포트에 실제로 있는지 확인하는 데만 쓴다.
+   카피(cro.json)에 적힌 장 번호와 장 수는 심화 장(dp.*)을 끼워 넣기 전 차례다(예: 연애 7장 → 지금 11장, "5장과 6장에 2027" → 지금 7장과 8장).
    글을 고치지 않고 여기서 지금 차례로 옮긴다: 옛 번호 → 그 장의 키 → 실제 리포트(keys, 없으면 인물 자료 차례)에서 몇 번째인지.
    "N장 모두 보기 / N장으로 정리" 처럼 전체 장 수를 말하는 곳은 실제 장 수로 바꾼다. 가리킨 장이 실제 리포트에 없으면 그 문구는 쓰지 않는다('') */
 const isDeep = k => /^dp\./.test(k);
-export function chapterMapper(t, keys = null, c = croOf(t)) {
+// 목차에서 제목 바로 아래에 놓는 한 줄 소개: 제목과 같으면 빼고, "제목: …" 꼴이면 제목 부분을 뗀다
+const lineUnder = (teaser, title) => { const s = String(teaser || '').trim(), h = String(title || '').trim(); if (!h || !s.startsWith(h)) return s; const rest = s.slice(h.length); return !rest ? '' : /^\s*[:：]/.test(rest) ? rest.replace(/^\s*[:：]\s*/, '') : s; };
+export function chapterMapper(t, keys = null, c = rawOf(t)) {   // c: 카피 원문(분량 표현을 빼기 전). 화면용 카피에는 장 수가 없어 옛 차례인지 가릴 수 없다
   const now = list(t?.persona?.product?.chapters), old = now.filter(k => !isDeep(k)), real = keys && keys.length ? keys : now;
   // 카피가 옛 차례로 적혔는지는 카피가 말하는 전체 장 수로 가린다: 결제 문구(없으면 부제)의 "N장"이 심화 장을 뺀 수와 같으면 옛 차례. 담당자가 새 번호로 고쳐 적으면(N = 지금 장 수) 옮기지 않는다
   const said = +((String((typeof c?.cta === 'object' && c.cta?.pay) || '').match(/(\d+)장/) || String(c?.hero?.subtitle || '').match(/(\d+)장으로/) || [])[1] || 0);
@@ -99,19 +108,20 @@ export function posterCopy(t, { voice = null, chapters = null, price = t?.price 
   const c = croOf(t), p = t.persona || {}, h = c.hero || {}, cc = chapterCopy(t), toc = list(c.tocTeasers);
   const keys = chapters ? chapters.map(ch => mapKeyOf(ch.src)) : null;
   // 질문 카드의 장 번호: 카피의 번호(no) → map → 실제 리포트에서 그 장이 몇 번째인지. 실제 리포트에 없는 장이면 번호를 붙이지 않는다
-  const M = chapterMapper(t, keys, c), rn = x => renumber(x, M);
+  const rc = rawOf(t), M = chapterMapper(t, keys, rc), live = raw => !raw || renumber(String(raw), M) !== '';   // 원문이 가리킨 장이 실제 리포트에 있을 때만 그 문구를 쓴다
   const chOf = n => { if (!n) return 0; if (M.shifted) return M.at(n); if (!keys) return n <= Math.max(toc.length, 15) ? n : 0; const map = toc.find(x => x.no === n)?.map; return map ? keys.indexOf(map) + 1 : 0; };   // 심화 장이 낀 인물은 카피 번호가 옛 차례라 M 으로 옮긴다
   const curious = list(c.curious).map(x => (typeof x === 'string' ? { q: x, ch: 0 } : { q: x.q || '', ch: chOf(+x.ch || 0) })).filter(x => x.q);
   const story = list(c.story).flatMap(x => String(x).split(/\n+/)).map(x => x.trim()).filter(Boolean);
-  const pay = rn(typeof c.cta === 'object' ? c.cta?.pay || '' : ''), n = (pay.match(/(\d+)장/) || [])[1];
-  const payOk = pay && pay.includes(won(price)) && (!n || (chapters && +n === chapters.length));   // 결제 버튼 문구는 가격과 장 수가 실제와 같을 때만 쓴다
+  // 결제 버튼: "○○원 결제하고 <내용>" — 내용은 카피의 하단 바 문구("내 돈 그릇 끝까지 보기"), 없으면 결제 문구의 뒷부분, 그것도 마땅치 않으면 "남은 풀이 열기". 장 수는 넣지 않는다
+  const bar = (typeof c.cta === 'object' ? c.cta?.bar : c.cta) || '', tail = String((typeof c.cta === 'object' && c.cta?.pay) || '').replace(/^.*?결제하고\s*/, '');
+  const what = [bar, tail].find(x => x && [...x].length <= 22 && !volLeft(x) && !/^(전체|모두) ?(보기|열기)$/.test(x) && !/로그인|무료/.test(x)) || '남은 풀이 열기';
   return {
-    ribbon: rn(h.ribbon || ''), title: h.title || '', subtitle: rn(h.subtitle || ''), desire: c.desire || '', target: c.target || '',
+    ribbon: h.ribbon || '', title: h.title || '', subtitle: h.subtitle || '', desire: c.desire || '', target: c.target || '',
     story, storyFallback: !story.length && voice?.story ? voice.story : '', storyCaption: story.length ? fixJosa(String(C.storyCaption || '').replace(/\{\{personaName\}\}/g, teacherName(t))) : '',
     curious: curious.length ? curious : (p.questions || []).map(q => ({ q, ch: 0 })),
-    teaserOf: src => cc.get(mapKeyOf(src))?.teaser || '', tocFallback: toc.map(x => ({ title: x.title, teaser: x.teaser })),
-    cliff: keys && c.secondChapter && keys[1] === c.secondChapter ? list(c.cliffhanger).filter(x => typeof x === 'string' && x).map(rn).filter(Boolean).slice(0, 2) : [],   // 예고 문구는 실제 2장이 카피가 가리킨 장일 때만
-    ctaBar: rn((typeof c.cta === 'object' ? c.cta?.bar : c.cta) || ''), ctaPay: payOk ? pay : '', seasonal: typeof c.seasonal === 'string' ? rn(c.seasonal) : '',
+    teaserOf: (src, title = '') => lineUnder(cc.get(mapKeyOf(src))?.teaser, title), tocFallback: toc.map(x => ({ title: x.title, teaser: lineUnder(x.teaser, x.title) })),
+    cliff: keys && c.secondChapter && keys[1] === c.secondChapter ? list(c.cliffhanger).map((x, i) => (typeof x === 'string' && live(list(rc.cliffhanger)[i]) ? x : '')).filter(Boolean).slice(0, 2) : [],   // 예고 문구는 실제 두 번째 풀이가 카피가 가리킨 장일 때만
+    ctaBar: bar, ctaPay: price ? `${won(price)} 결제하고 ${what}` : '', seasonal: typeof c.seasonal === 'string' && live(rc.seasonal) ? c.seasonal : '',
   };
 }
 
@@ -138,21 +148,21 @@ const nextDay = d => new Date(Date.parse(d + 'T00:00:00Z') + 864e5).toISOString(
 
 /* ---------- 결제 화면: 신뢰 블록과 버튼 문구 ---------- */
 const TRUST = [['계산 근거', '한국천문연구원 기준표의 절기 시각과 음력으로 만든 만세력으로 네 기둥을 계산해요. 장마다 어떤 글자와 점수를 근거로 풀었는지 같이 보여 드려요.'],
-  ['1장 무료', '결제 전에 사주팔자와 오행, 리포트 1장 전체, 나머지 장의 제목과 분량을 먼저 보여 드려요.'],
+  ['사주팔자·오행·첫 풀이 무료', '결제 전에 사주팔자와 오행, 첫 번째 풀이 전체, 나머지 풀이의 제목을 먼저 보여 드려요.'],
   ['열람 전 환불', "결제한 뒤에도 '리포트 열람하기'를 누르기 전이면 전액 환불돼요."],
   ['판매자 정보', '상호·대표·사업자등록번호·문의처와 환불 안내 전문은 이 화면 아래에 있어요.']];
 export function trustBlock() {
   const rows = list(C.payment?.trust).map(x => [x?.label || x?.title || '', x?.text || '']).filter(x => x[0]);
   return `<ul class="trust">${(rows.length ? rows : TRUST).slice(0, 6).map(([a, b]) => `<li><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`).join('')}</ul>`;
 }
-/** 결제 버튼 문구 틀({{price}} 자리에 금액 숫자). 단품은 인물 카피(cta.pay)가 실제와 맞으면 그것 */
+/** 결제 버튼 문구 틀({{price}} 자리에 금액 숫자). 단품은 posterCopy 의 ctaPay(금액 + 내용 중심 문구)를 먼저 쓴다 */
 export const payCopy = () => ({ single: C.payment?.buttons?.single || '{{price}}원 결제하기', bundle: C.payment?.buttons?.bundle || '묶음 {{price}}원 결제하기', reassure: C.payment?.reassure || '', badge: C.payment?.bundle?.badge || 'BEST' });
 
 /* ---------- 무료 미끼(일월산 일광도령) 배너: 그 사람 계산값이 규칙에 맞을 때만, 근거와 함께. 결과 사이 세 자리에 최대 3개 ---------- */
 // 배너가 보낼 인물(카피의 to.rule 은 글로 적혀 있어 여기서 코드로 옮긴다. 없는 것은 to.default)
 const BAIT_TO = { dohwa: f => (f.age?.full < 30 ? 'eul' : 'dongbaek'), gwanUnder: f => (f.age?.full < 28 ? 'gap' : 'cheongun'), daeunSoon: f => (f.age?.full >= 40 ? 'eunha' : 'cheongun') };
-const BAIT_DEFAULT = { banners: [], fallback: [{ to: 'mu', title: '내 사주 전체가 궁금하다면', text: '방금 계산한 사주팔자로 평생 사주 가운데 1장을 무료로 먼저 볼 수 있어요.', button: '평생 사주 1장 무료로 보기' },
-  { to: 'eul', title: '연애가 늘 비슷하게 흘러간다면', text: '배우자 자리(일지)의 글자로 내가 편안해하는 사람의 모습을 짚어 드려요.', button: '연애 리포트 1장 무료로 보기' }] };
+const BAIT_DEFAULT = { banners: [], fallback: [{ to: 'mu', title: '내 사주 전체가 궁금하다면', text: '방금 계산한 사주팔자로 평생 사주의 첫 풀이를 무료로 먼저 볼 수 있어요.', button: '평생 사주 첫 풀이 무료로 보기' },
+  { to: 'eul', title: '연애가 늘 비슷하게 흘러간다면', text: '배우자 자리(일지)의 글자로 내가 편안해하는 사람의 모습을 짚어 드려요.', button: '연애 리포트 첫 풀이 무료로 보기' }] };
 export function baitBanners(f, { name = '', hasChild = false, now = new Date(), n = 3 } = {}) {
   const src = C.freeBait?.banners ? C.freeBait : BAIT_DEFAULT, vars = varsOf(f, { name, now }), early = beforeIpchun(now), today = kst(now);
   const out = [], people = new Set(), groups = new Set();
@@ -161,7 +171,7 @@ export function baitBanners(f, { name = '', hasChild = false, now = new Date(), 
     if (!t || t.free || t.soon || people.has(t.id) || out.length >= n) return;
     const title = fillCopy(b.title, vars), text = fillCopy(b.text, vars);
     if (!title || !text) return;
-    people.add(t.id); out.push({ t, title, text, basis: basis ? fillCopy(basis, vars) : '', button: b.button || `${teacherName(t)}의 ${t.cat} 1장 무료로 보기` });
+    people.add(t.id); out.push({ t, title, text, basis: basis ? fillCopy(basis, vars) : '', button: b.button || `${teacherName(t)}의 ${t.cat} 첫 풀이 무료로 보기` });
   };
   if (f) for (const b of list(src.banners).slice().sort((x, y) => (early && x.group === 'y2027' ? 0 : x.priority || 9) - (early && y.group === 'y2027' ? 0 : y.priority || 9))) {
     if (out.length >= n) break;
@@ -233,11 +243,11 @@ export const _resetSold = () => { soldMemo = { at: 0, map: {} }; };
 export function endCopy({ name = '', kind = '', saving = 0, hit = false } = {}) {
   const r = C.reportEnd || {}, a = C.familyAdd || {}, v = { name, saving: saving ? saving.toLocaleString('ko-KR') : '', addonPrice: won(ADDON.price).replace('원', '') };
   // "계산값으로 골랐다"는 제목·안내는 추천 가운데 그 사람 계산값 규칙이 실제로 맞은 것이 있을 때만 쓴다
-  return { closing: fillCopy(r.closing, v), recTitle: (hit && fillCopy(r.recommendTitle, v)) || '이어서 보면 좋은 리포트', recText: (hit && fillCopy(r.recommendLead, v)) || '방금 읽은 이야기와 이어지는 주제예요. 1장은 무료로 먼저 볼 수 있어요.',
+  return { closing: fillCopy(r.closing, v), recTitle: (hit && fillCopy(r.recommendTitle, v)) || '이어서 보면 좋은 리포트', recText: (hit && fillCopy(r.recommendLead, v)) || '방금 읽은 이야기와 이어지는 주제예요. 첫 풀이는 무료로 먼저 볼 수 있어요.',
     bundle: saving ? fillCopy(r.bundleAfterPay?.text, v) || `묶음으로 올리면 따로 살 때보다 ${v.saving}원 적게 결제돼요. 기한은 없어요.` : '',
     addTitle: a.title || (kind === 'child' ? '다른 아이도 같은 리포트로' : '가족·연인의 사주도 같은 리포트로'),
     addText: fillCopy(a.variants?.[kind] || a.text, v) || (kind === 'child' ? '형제자매 한 명을 추가하면 같은 리포트를 그 아이 기준으로 한 번 더 만들어 드려요.' : '한 사람을 추가하면 구매한 리포트를 그 사람 기준으로 한 번 더 만들어 드려요.'),
-    addCta: a.button || `한 사람 추가하기 · ${won(ADDON.price)}`, kidTitle: '아이의 기질이 궁금하다면', kidText: '아이 생년월일로 타고난 기질과 통하는 말투를 부모님께 풀어 드려요. 1장은 무료예요.' };
+    addCta: a.button || `한 사람 추가하기 · ${won(ADDON.price)}`, kidTitle: '아이의 기질이 궁금하다면', kidText: '아이 생년월일로 타고난 기질과 통하는 말투를 부모님께 풀어 드려요. 첫 풀이는 무료예요.' };
 }
 export const recCard = r => `<a class="rec" href="${r.t.id === 'tojeong' ? '/tojeong' : '/t/' + r.t.id}"><img src="${teacherPhotoS(r.t)}" alt="${esc(teacherName(r.t))} (AI로 만든 가상 인물)" width="96" height="96" loading="lazy" decoding="async">
-<span><em>${esc(r.t.cat)} · ${esc(teacherName(r.t))}${r.hit ? ' · 내 계산값 기준' : ''}</em><b>${esc(r.why)}</b><i>${won(r.t.price)} · 1장 무료 →</i></span></a>`;
+<span><em>${esc(r.t.cat)} · ${esc(teacherName(r.t))}${r.hit ? ' · 내 계산값 기준' : ''}</em><b>${esc(r.why)}</b><i>${won(r.t.price)} · 첫 풀이 무료 →</i></span></a>`;

@@ -35,10 +35,10 @@ const seasonStrip = (t, cp) => {
 };
 export function renderPosterPage({ origin = SITE, t, test = false, testKey = '', path = `/t/${t.id}`, extra = null, sold = null }) {
   const p = t.persona || {}, name = teacherName(t), tj = t === TOJEONG, kid = t.base === 'child', pair = needsPartnerProduct(t.id), quota = askQuota(t.id);
-  const info = t.soon ? null : tocInfo(t.id), real = !!info;   // 목차·분량·장 번호는 실제로 만들어지는 리포트 기준(만들 수 없는 상품만 카피·인물 자료의 목차)
+  const info = t.soon ? null : tocInfo(t.id), real = !!info;   // 목차는 실제로 만들어지는 리포트 기준(만들 수 없는 상품만 카피·인물 자료의 목차). 글자 수·장 수는 화면에 내보내지 않는다(15차)
   const cp = posterCopy(t, { voice: personaVoice(t.id), chapters: info });
   const big = cp.title || p.title || t.product, ribbon = cp.ribbon || p.ribbon || `${name}${josa(name, '이', '가').slice(name.length)} 풀어 주는`;
-  const toc = info ? info.map(c => ({ title: c.title, chars: c.chars, teaser: cp.teaserOf(c.src) })) : cp.tocFallback.length ? cp.tocFallback : (p.toc || []).map(x => ({ title: x.title })), faq = p.faq || [];
+  const toc = info ? info.map(c => ({ title: c.title, teaser: cp.teaserOf(c.src, c.title) })) : cp.tocFallback.length ? cp.tocFallback : (p.toc || []).map(x => ({ title: x.title })), faq = p.faq || [];
   // 검색용 제목(핵심 키워드를 앞에, 40자 안팎)과 설명(80~150자)은 content/seo/teachers.json 에서. 없으면 기존 방식(큰 제목 | 이름의 상품)
   const seo = seoOf(t), faqShown = faq.map(f => ({ q: f.q, a: fixJosa(f.a) }));   // 화면에 그리는 FAQ 그대로를 구조화 데이터에도 쓴다
   const title = extra?.title || seo?.title || `${one(big)} | ${name}의 ${t.product} - ${BRAND}`, description = extra?.description || seo?.desc || one(fixJosa(cp.subtitle || p.concept || t.line)).slice(0, 150);
@@ -47,14 +47,14 @@ export function renderPosterPage({ origin = SITE, t, test = false, testKey = '',
   const form = t.soon ? `<p class="hint" style="font-size:15px;color:#c9d5ee">이 리포트는 지금 글을 쓰고 있어요. 준비되면 이 자리에서 바로 볼 수 있어요.</p>`
     : `<form class="birth" data-report-form data-poster="1" data-plan="${esc(t.id)}"${tj ? ' data-year="2027"' : ''}${kid ? ' data-kid="1" data-b-optional="1"' : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate style="display:grid;gap:14px;margin:0">
 ${kid ? lab('아이 정보') : pair ? lab('내 정보') : ''}${personBlock('a_', { gender: !tj, time: !tj, ...(kid ? { nameLabel: '아이 이름', nameReq: true } : {}) })}
-${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:-8px 0 0">부모 생년월일을 넣으면 '부모와 아이의 결 맞추기' 장이 함께 들어가요.</p>${personBlock('b_', { gender: false, time: false, nameLabel: '부모 이름', optional: true })}` : pair ? `${lab('상대 정보', true)}${personBlock('b_')}` : ''}
+${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:-8px 0 0">부모 생년월일을 넣으면 '부모와 아이의 결 맞추기' 풀이가 함께 들어가요.</p>${personBlock('b_', { gender: false, time: false, nameLabel: '부모 이름', optional: true })}` : pair ? `${lab('상대 정보', true)}${personBlock('b_')}` : ''}
 <button class="pz-go" type="submit">${esc(go)}</button><p class="err" role="alert" hidden></p>
 <p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : '입력한 정보는 결제 전에는 저장하지 않아요. 로그인도 필요 없어요.'}</p></form>`;
   const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI로 만든 가상 인물 ${name}의 연출이에요.`)}</small></section>`
     : cp.storyFallback ? `<section class="pz-story plain"><p class="pz-story-e">${esc(name)}의 이야기</p><p>${esc(fixJosa(cp.storyFallback))}</p></section>` : '';
   const soldText = soldLine(t, sold);
   // 히어로 v2: 제목은 한 글자씩(강조 구절은 카피의 hero.em, 없으면 물음표 줄), 무료 칩은 실제로 결제 없이 보여 주는 것만(준비 중 상품은 빼 둔다)
-  const ht = heroTitle(big, croOf(t).hero?.em || ''), free = t.soon ? '' : heroFree(tj ? ['내 괘 이름', '한 줄 요약', '총운 앞부분'] : [kid ? '아이 사주팔자' : '사주팔자', '오행 분포', '1장 전체']);
+  const ht = heroTitle(big, croOf(t).hero?.em || ''), free = t.soon ? '' : heroFree(tj ? ['내 괘 이름', '한 줄 요약', '총운 앞부분'] : [kid ? '아이 사주팔자' : '사주팔자', '오행 분포', '첫 풀이']);   // 분량(1장 전체) 대신 무엇을 보는지로 적는다
   const body = `${testBanner(test)}<div class="pz" style="${tVars(t)}">${seasonStrip(t, cp)}
 <section class="pz-hero hv" data-hero="${esc(personaId(t))}" data-hero-name="${esc(name)}" style="--pz-bg:url('${teacherBg(t)}');${ht.vars}">
 ${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
@@ -69,9 +69,9 @@ ${p.badges?.length ? `<div class="pz-badges">${p.badges.slice(0, 2).map(b => `<d
 ${story}
 <section class="pz-form" id="start"><h2>${tj ? '내 생일 입력하기' : kid ? '아이 사주정보 입력하기' : '내 사주정보 입력하기'}</h2>${form}</section>
 <div data-report-result hidden></div>
-${cp.curious.length ? `<section><h2 class="pz-h">이런 게 궁금하지 않으세요?</h2><ul class="pz-q">${cp.curious.map(q => `<li>${esc(q.q)}${q.ch ? `<small>${q.ch}장에서 풀어 드려요</small>` : ''}</li>`).join('')}</ul></section>` : ''}
-${toc.length ? `<section><h2 class="pz-h">${esc(name)}의 ${esc(t.product)} 목차<small>${real ? `모두 ${toc.length}장 · ` : ''}${tj ? '괘 이름과 총운 앞부분' : '1장 전체'}은 무료로 볼 수 있어요</small></h2><ol class="pz-toc">${toc.map((c, i) => `<li><span>${esc(c.title)}${c.teaser ? `<em>${esc(c.teaser)}</em>` : ''}</span><small>${i === 0 ? '무료' : '🔒'}${c.chars ? ` · 약 ${(Math.round(c.chars / 100) * 100).toLocaleString('ko-KR')}자` : ''}</small></li>`).join('')}</ol>${real ? '<p class="hint" style="margin:8px 4px 0;color:#8ea1c6">분량은 예시 사주 기준이에요. 사주에 따라 조금 달라져요.</p>' : ''}${cp.seasonal && beforeIpchun() ? `<p class="pz-season">🗓 ${esc(cp.seasonal)}</p>` : ''}</section>` : ''}
-<section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 리포트${real ? ` ${toc.length}장` : ''}</b>책처럼 한 장씩 넘겨 봐요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>링크로 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
+${cp.curious.length ? `<section><h2 class="pz-h">이런 게 궁금하지 않으세요?</h2><ul class="pz-q">${cp.curious.map(q => { const at = real && q.ch ? toc[q.ch - 1]?.title : ''; return `<li>${esc(q.q)}${at ? `<small>'${esc(at)}'에서 풀어 드려요</small>` : ''}</li>`; }).join('')}</ul></section>` : ''}
+${toc.length ? `<section><h2 class="pz-h">${esc(name)}의 ${esc(t.product)} 목차<small>${tj ? '괘 이름과 총운 앞부분은' : '첫 풀이는'} 무료로 볼 수 있어요</small></h2><ol class="pz-toc">${toc.map((c, i) => `<li><span>${esc(c.title)}${c.teaser ? `<em>${esc(c.teaser)}</em>` : ''}</span><small>${i === 0 ? '무료' : '🔒'}</small></li>`).join('')}</ol>${cp.seasonal && beforeIpchun() ? `<p class="pz-season">🗓 ${esc(cp.seasonal)}</p>` : ''}</section>` : ''}
+<section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 리포트</b>책장을 넘기듯 이어서 읽어요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>링크로 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
 ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqShown.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
 ${seoSection(t)}
 ${extra?.html || ''}
@@ -98,38 +98,39 @@ export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test 
   const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid, name: person.name, partner: pv.meta?.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
   // 미리보기 끝 예고(클리프행어): 실제 2장 첫 두 문장만 보여 주고, 그 아래는 글자가 없는 흐린 줄(본문을 내려보내지 않음) + 이어서 보기
   const cp = posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })), price: plan.price }), nm = person.name || '';
-  const cliff = pv.peek?.lines?.length && pv.locked?.length ? `<div class="paper cliff"><p class="cl-e">이어서 · 2장 ${esc(pv.peek.title)}</p>
+  const cliff = pv.peek?.lines?.length && pv.locked?.length ? `<div class="paper cliff"><p class="cl-e">이어서 · ${esc(pv.peek.title)}</p>
 <p class="cl-t">${pv.peek.lines.map(esc).join(' ')}</p>
 <div class="cl-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<p class="cl-h">${esc(fillName(cp.cliff[0] || `이어지는 2장부터 ${pv.locked.length + 1}장까지, ${pv.kid ? '{{name}}의' : '{{name}}님'} 사주로 엮은 본문 약 ${pv.lockedChars.toLocaleString('ko-KR')}자가 남아 있어요.`, nm))}</p>${cp.cliff[1] ? `
+<p class="cl-h">${esc(fillName(cp.cliff[0] || `${nm ? (pv.kid ? '{{name}}의' : '{{name}}님') + ' 사주로' : '이 사주로'} 엮은 풀이가 이 뒤로 이어져요.`, nm))}</p>${cp.cliff[1] ? `
 <p class="cl-s">${esc(fillName(cp.cliff[1], nm))}</p>` : ''}
 <button type="button" class="pz-go" data-ck-open>${canBuy && ready ? '이어서 보기' : '전체 보기 안내'}</button>
-<p class="cl-n">2장부터는 결제 후 열람할 수 있어요. 결제해도 열람 전에는 전액 환불돼요.</p></div>` : '';
+<p class="cl-n">이어지는 풀이는 결제 후 열람할 수 있어요. 결제해도 열람 전에는 전액 환불돼요.</p></div>` : '';
   const main = pv.html ? `${summaryCard(t, person, pv)}<div class="paper pz-page" style="margin-top:14px">${pv.html}</div>` : `${summaryCard(t, person, pv)}
 <h2 class="pz-h">${my}의 사주팔자는?</h2><div class="paper">${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}
 <p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 캐릭터 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
 <h2 class="pz-h">${my}의 오행은?</h2><div class="paper">${el5(pv.elements)}${elementBars(pv.elements)}</div>
-<h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>1장 전체를 무료로 보여 드려요</small></h2>
-<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개 · 전체 ${pv.first.chars.toLocaleString('ko-KR')}자</small></h2>${charChips(who)}${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
-<p class="lock">✅ 1장은 여기까지 전체예요. 🔒 2장부터는 결제 후 열람할 수 있어요.</p></section></div>
+<h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>첫 풀이를 무료로 보여 드려요</small></h2>
+<div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${pv.first.sections.map(s => sectionHtml(s, who)).join('')}
+<p class="lock">✅ 첫 풀이는 여기까지 전체예요. 🔒 이어지는 풀이는 결제 후 열람할 수 있어요.</p></section></div>
 ${cliff}
-${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">잠긴 장 ${pv.locked.length}개 (2장~${pv.locked.length + 1}장) · 본문 약 ${pv.lockedChars.toLocaleString('ko-KR')}자</h3>
-<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map(ch => `<li>${esc(ch.title)}<small>${ch.chars.toLocaleString('ko-KR')}자</small></li>`).join('')}</ol></div>` : ''}`;
-  return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay })}`;
+${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">결제하면 이어서 보는 풀이</h3>
+<ol class="toc lock" start="2" style="counter-reset:t 1">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[i + 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}`;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄(카피의 tocTeasers)
+  return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay, know: cp.curious.slice(0, 3).map(x => x.q) })}`;
 }
 
 /* ---------- 결제 화면(판): 상품 고르기 → 결제 금액 → 휴대폰 번호 → 동의 → 결제 ---------- */
-function checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText = '' }) {
+function checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText = '', know = [] }) {
   const name = teacherName(t), packs = packsOf(t), base = needsPartnerProduct(t.id), pc = payCopy(), num = n => Number(n).toLocaleString('ko-KR');
-  const single = payText || pc.single.replace('{{price}}', num(plan.price));   // 단품 결제 버튼: 인물 카피(가격·장 수가 실제와 같을 때) 또는 공통 문구
+  const single = payText || pc.single.replace('{{price}}', num(plan.price));   // 단품 결제 버튼: "○○원 결제하고 <내용>"(posterCopy) 또는 공통 문구
   const opt = (o, i) => { const off = (o.listSum || o.price) - o.price, q = askQuota(o.id), n = o.includes?.length || 1;
     return `<label class="ck-opt"><input type="radio" name="plan" value="${esc(o.id)}"${i === 0 ? ' checked' : ''} data-price="${o.price}" data-sum="${o.listSum || o.price}" data-partner="${!base && (o.includes || []).some(needsPartnerProduct) ? 1 : 0}" data-pack="${n > 1 ? 1 : 0}">
 <span class="t">${i === 1 ? '<i>BEST</i>' : ''}${esc(i === 0 ? `${name} · ${t.product}` : o.name)}</span>
-<span class="d">${n > 1 ? `리포트 ${n}종 · 따로 사면 합계 ${won(o.listSum)}` : `리포트 1종${tocTitles(t.id) ? ` · 전체 ${tocTitles(t.id).length}장` : ''}`}${askOn ? ` · 선생님께 자유 질문 ${q}회` : ''}</span>
+<span class="d">${n > 1 ? `리포트 ${n}종 · 따로 사면 합계 ${won(o.listSum)}` : '리포트 1종'}${askOn ? ` · 선생님께 자유 질문 ${q}회` : ''}</span>
 <span class="p">${won(o.price)}${off > 0 ? `<s>${won(o.listSum)}</s>` : ''}</span>${off > 0 ? `<em>${won(off)} 절약</em>` : ''}</label>`; };
   const inner = !canBuy ? '<p class="hint" style="font-size:15px;color:#c9d5ee;margin-top:20px">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 리포트를 볼 수 있어요.</p>'
     : !ready ? '<p class="hint" style="font-size:15px;color:#c9d5ee;margin-top:20px">이 풀이의 전체 글은 준비 중이에요. 준비되면 바로 볼 수 있어요.</p>'
     : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate style="display:block;margin:0">
+${know.length ? `<h3>이 리포트에서 알 수 있는 것</h3><ul class="ck-know">${know.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
 <h3>구매 옵션 선택<small>묶음은 단품 합계에서 실제로 깎은 값이에요</small></h3>
 ${[{ id: plan.id, price: plan.price }, ...packs].map(opt).join('')}
 <fieldset class="ck-partner" data-ck-partner hidden><legend>상대 정보 (궁합 리포트에 필요해요)</legend>${personBlockB()}</fieldset>

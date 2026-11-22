@@ -2,6 +2,7 @@
 // 선생님은 모두 "AI 사주 선생님(가상 캐릭터)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
 import { stems } from '../ilju/data.js';
 import PGEN from './personas.gen.js';
+import { deepNovol } from './vol.js';
 import { esc, paletteStyle, stemSrc, IMG_V } from './layout.js';
 
 // compose: 리포트 장 구성. L=평생 리포트의 장 번호, Y=2027 리포트 전체, A=2027 분야별 장에서 한 분야만, G=궁합 리포트(장 번호를 주면 그 장만), D=주제별 심화 장(content/blocks/deep-*.json, src/report/deep.js 의 장 id)
@@ -65,7 +66,8 @@ export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 1
    신규 13명은 인물 id 가 곧 상품 id·주소(/t/dongbaek 등)이고, 장 구성은 product.chapters(ch1 · y27.5 · gh.3 …)를 report-lib.js 가 엔진 장으로 엮는다. */
 // 없앤 인물: 한양 서생(토정비결 쉬운 말판). 토정비결은 토정대사 한 명만 둔다(2026-11-20 결정). 인물 자료에 남아 있어도 목록·묶음·추천·사이트맵에서 빠진다. 옛 주소 /t/hanyang 은 /tojeong 으로 보낸다
 export const REMOVED_PERSONAS = new Set(['hanyang']);
-const PDATA = (d => ({ ...d, personas: d.personas.filter(p => !REMOVED_PERSONAS.has(p.id)) }))(JSON.parse(PGEN.json)), P_BY = Object.fromEntries(PDATA.personas.map(p => [p.id, p]));
+// 인물 자료의 글(배지·자주 묻는 질문·소개)도 분량 표현(○장·1장 전체)을 뺀 글로 읽는다(vol.js, 15차). 말투(voice)는 리포트 본문에 쓰이므로 그대로 둔다
+const PDATA = (d => ({ ...d, personas: deepNovol(d.personas.filter(p => !REMOVED_PERSONAS.has(p.id)), { keepKeys: ['voice'] }) }))(JSON.parse(PGEN.json)), P_BY = Object.fromEntries(PDATA.personas.map(p => [p.id, p]));
 export const PERSONA_CATS = PDATA.categories;
 const STEM_ID = { 갑: 'gap', 을: 'eul', 병: 'byeong', 정: 'jeong', 무: 'mu', 기: 'gi', 경: 'gyeong', 신: 'sin', 임: 'im', 계: 'gye' };
 for (const t of [...TEACHERS, TODAY]) t.persona = P_BY[STEM_ID[t.stem]] || null;
