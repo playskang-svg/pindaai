@@ -21,11 +21,11 @@ ${shareBar('pair', { ilju: a.id, partnerIlju: b.id, name: names.a, partnerName: 
 
 export function renderGunghap(opts = {}) {
   const origin = opts.origin || SITE;
-  const title = '궁합 초대: 두 타고난 기질의 케미 카드 | ' + BRAND;
-  const description = '초대 링크를 보내면 상대가 생년월일을 넣고 두 타고난 기질의 케미 카드를 함께 받아요. 천간합·지지합·충을 근거로 보여드리고, 링크에는 생년월일이 담기지 않아요.';
+  const title = '궁합 초대: 두 사람의 타고난 기질의 케미 카드 | ' + BRAND;
+  const description = '초대 링크를 보내면 상대가 생년월일을 넣고 두 사람의 타고난 기질의 케미 카드를 함께 받아요. 천간합·지지합·충을 근거로 보여드리고, 링크에는 생년월일이 담기지 않아요.';
   const body = `<p class="crumb"><a href="/">홈</a> › 궁합 초대</p>
 <section class="hero" style="--c-main:#b8402d;--c-sub:#fbe9e2;--c-accent:#2f6b4f"><p class="eyebrow">궁합 초대</p><h1>두 기질의 케미, 궁합 초대 보내기</h1>
-<p class="lead">내 생년월일로 초대 링크를 만들어 친구·연인에게 보내 보세요. 상대가 생일을 넣으면 두 타고난 기질의 케미 카드가 나오고, 상대도 자기 기질 카드를 받아요.</p>
+<p class="lead">내 생년월일로 초대 링크를 만들어 친구·연인에게 보내 보세요. 상대가 생일을 넣으면 두 사람의 타고난 기질의 케미 카드가 나오고, 상대도 자기 기질 카드를 받아요.</p>
 ${birthForm({ cta: '💌 초대 링크 만들기', endpoint: '/api/gunghap/invite', nick: true, idp: 'g' })}</section>
 <section><h2>궁합 초대는 이렇게 진행돼요</h2><ol class="steps">
 <li><b>초대 링크 만들기</b><br><small>링크에는 내 일주와 별명만 담겨요. 생년월일은 담기지 않아요.</small></li>
