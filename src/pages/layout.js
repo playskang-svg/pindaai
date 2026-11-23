@@ -11,7 +11,7 @@ const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것).
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
-export const SHARE_V = 1;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
+export const SHARE_V = 2;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
 export const SHARE_JS = `/js/pinda-share.js?v=${SHARE_V}`;
 // 팔레트 색은 종이 위 글자·흰 글자의 바탕으로 쓰이므로 읽히는 값으로 바꿔 내보낸다(18차 대비 점검). 원래 색은 --c-raw
 export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};--c-accent:${ink(p.accent)};--c-raw:${p.main}` : '';
@@ -225,7 +225,7 @@ ${body}
 </div></main>
 ${footer()}
 ${menuPanel(active)}
-${scripts === true ? '<script src="/js/pinda-card.js?v=5" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
+${scripts === true ? '<script src="/js/pinda-card.js?v=6" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
 </body></html>`;
 }
 
