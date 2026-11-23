@@ -26,9 +26,10 @@ export const maskName = n => { const s = String(n || '').replace(/[<>"'&\\\u0000
 const pcts = el => (el && !Array.isArray(el) ? ELEMENTS.map(e => Math.round(el[e]?.pct ?? 0)) : Array.isArray(el) ? (() => { const tot = el.reduce((n, x) => n + (x.n || 0), 0) || 1; return ELEMENTS.map(e => Math.round(((el.find(x => x.el === e)?.n || 0) / tot) * 100)); })() : null);
 
 /** 공유할 요약(서명 대상). kind 별로 필요한 것만 담는다 */
-export function sharePayload(kind, { teacher = null, name = '', ilju = '', elements = null, partnerIlju = '', partnerName = '', code = '', year = 0 } = {}) {
+export function sharePayload(kind, { teacher = null, name = '', ilju = '', elements = null, partnerIlju = '', partnerName = '', code = '', year = 0, chapter = '' } = {}) {
   const c = ilju ? findCharacter(ilju) : null, c2 = partnerIlju ? findCharacter(partnerIlju) : null;
   const p = { v: 1, k: kind, t: teacher?.id || '', w: maskName(name) };
+  if (chapter) p.h = String(chapter).replace(/[<>\u0000-\u001f]/g, '').slice(0, 40);   // 장 공유: 장 번호·제목만(본문은 담지 않는다)
   if (c) p.c = c.id;
   const e = pcts(elements); if (e && e.some(Boolean)) p.e = e;
   if (c2) { p.c2 = c2.id; p.w2 = maskName(partnerName); }
@@ -55,6 +56,7 @@ export function shareView(p) {
   if (p.k === 'tojeong') { const g = p.g ? gwaeOf(p.g) : null; return { ...base, head: `${nim}의 ${p.y || 2027} 토정비결`, title: g?.name ? `「${g.name}」` : '올해의 괘', line: g?.summary || '', sub: p.g ? `${p.g}괘` : '', cta: { href: `/tojeong?${utm}`, label: '나도 무료로 괘 뽑아 보기' }, og: '/og/t/tojeong.jpg' }; }
   if (p.k === 'today') return { ...base, head: `${nim}의 오늘의 운세`, title: c ? `「${c.name}」` : '오늘의 운세', line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/today?${utm}`, label: '나도 오늘의 운세 무료로 보기' }, og: '/og/t/today.jpg' };
   if (p.k === 'card' || !t) return { ...base, head: `${nim}의 일주 캐릭터`, title: c ? `「${c.name}」` : '일주 캐릭터', line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/?${utm}#me`, label: '나도 내 캐릭터 무료로 보기' }, og: c ? `/og/ilju/${c.id}.jpg` : '/og/home.jpg' };
+  if (p.h) return { ...base, head: `${nim}의 ${t.product}`, title: `「${p.h}」`, line: c?.oneLiner || '', sub: c ? `${c.name} · ${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/${t.id}?${utm}`, label: '나도 무료로 보기' }, og: `/og/t/${t.id}.jpg` };
   return { ...base, head: `${nim}의 ${t.product}${p.k === 'preview' ? ' 미리보기' : ''}`, title: c ? `「${c.name}」` : t.product, line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/${t.id}?${utm}`, label: '나도 무료로 보기' }, og: `/og/t/${t.id}.jpg` };
 }
 
@@ -64,9 +66,9 @@ export function shareBar(kind, opts = {}) {
   const card = { k: v.k, kind: v.kind, head: v.head, title: v.title, sub: v.sub, line: v.line, who: v.who, who2: v.who2 || '', brand: v.brand, site: v.site, tName: v.teacher?.name || '', tPhoto: v.teacher?.photo || '', cImg: v.char?.img || '', cPal: v.char?.pal || null, c2Img: v.char2?.img || '', c2Name: v.char2?.name || '', cName: v.char?.name || '', els: v.els || [], cta: v.cta.label };
   const btn = (act, label, icon) => `<button type="button" class="shr-b" data-shr="${act}"><i aria-hidden="true">${icon}</i>${label}</button>`;
   return `<section class="shr noprint" data-share data-share-token="${esc(shareToken(p))}" data-share-card="${esc(JSON.stringify(card))}"${ENV.kakao ? ` data-kakao="${esc(ENV.kakao)}"` : ''} aria-label="결과 공유">
-<h3>결과 공유하기</h3><p class="shr-n">${p.k === 'report' ? '표지와 요약 카드만 공유돼요. 리포트 본문과 다시 보기 링크는 공유되지 않아요.' : '생년월일과 이름은 공유되지 않아요. 요약 카드만 보여요.'}</p>
+<h3>${p.h ? '이 장 공유하기' : '결과 공유하기'}</h3><p class="shr-n">${p.h ? '장 제목과 요약 카드만 공유돼요. 본문은 공유되지 않아요.' : p.k === 'report' ? '표지와 요약 카드만 공유돼요. 리포트 본문과 다시 보기 링크는 공유되지 않아요.' : '생년월일과 이름은 공유되지 않아요. 요약 카드만 보여요.'}</p>
 <div class="shr-row">${ENV.kakao ? btn('kakao', '카카오톡', '💬') : ''}${btn('native', '공유하기', '📤')}${btn('copy', '링크 복사', '🔗')}</div>
-<div class="shr-row two">${btn('story', '이미지 저장 (스토리 9:16)', '📥')}${btn('square', '이미지 저장 (정사각 1:1)', '📥')}</div><p class="shr-s" role="status" aria-live="polite"></p></section>`;
+${p.h ? '' : `<div class="shr-row two">${btn('story', '이미지 저장 (스토리 9:16)', '📥')}${btn('square', '이미지 저장 (정사각 1:1)', '📥')}</div>`}<p class="shr-s" role="status" aria-live="polite"></p></section>`;
 }
 
 /* ---------- /s/<id> 공개 화면 ---------- */

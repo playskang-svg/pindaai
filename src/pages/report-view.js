@@ -529,7 +529,7 @@ ${bookPage('표지', plain, `<header class="cover">${cover}
 ${say(rep.voice.open)}
 <nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
 ${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}`)}
-${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), fb ? fbBar(ch.no, fb.votes?.[ch.no]) : ''))).join('\n')}
+${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), (fb ? fbBar(ch.no, fb.votes?.[ch.no]) : '') + (c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements, chapter: `제${ch.no}장 ${ch.title}` }) : '')))).join('\n')}
 ${rep.ziwei && !rep.chapters.some(ch => ch.src === 'zw.1' || ch.src === 'zw.x') ? bookPage('자미두수', '열두 궁 명반', ziweiBoard({ owner: rep.meta.name ? rep.meta.name + (rep.kid ? '' : '님') : '', ...rep.ziwei })) : ''}
 ${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
 ${tipsDeck(rep.chapters)}
