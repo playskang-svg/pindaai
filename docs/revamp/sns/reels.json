@@ -54,7 +54,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-01-geumgok.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-01-geumgok.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-01-geumgok.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -156,7 +157,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-02-yeonhwa.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-02-yeonhwa.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-02-yeonhwa.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -258,7 +260,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-03-eunwol.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-03-eunwol.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-03-eunwol.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -360,7 +363,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-04-yeondeung.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-04-yeondeung.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-04-yeondeung.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -462,7 +466,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-05-baekgeom.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-05-baekgeom.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-05-baekgeom.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -564,7 +569,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-06-baekun.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-06-baekun.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-06-baekun.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -666,7 +672,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-07-cheongpa.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-07-cheongpa.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-07-cheongpa.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -762,13 +769,15 @@
       "caption": "내 사주에서 이유가 보여요",
       "note": "궁금증만 남기고 끊기: 답은 말하지 않음"
      }
-    ]
+    ],
+    "note": "녹음본은 마지막 문장이 \"내 한 해의 운은 생년월일로 열려요.\"로 바뀌어 있음(괘 발음 문제). 자막도 맞출 것. 음성 1.085배속, 15.0초."
    },
    "talkingVideo": {
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-08-tojeong.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-08-tojeong.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-08-tojeong.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -870,7 +879,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-09-dodam.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-09-dodam.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-09-dodam.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -972,7 +982,8 @@
     "request": "MonoGPT 립싱크: 선생님 정면 사진 + 위 대사(speech.full)를 선생님 목소리로, 세로 9:16, 자막 없는 원본",
     "expectedPath": "C:/Window_DEV/PindaAI/public/video/reels/reel-10-ilgwang.mp4",
     "altPath": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-10-ilgwang.mp4",
-    "status": "waiting"
+    "status": "done",
+    "file": "C:/Window_DEV/PindaAI/assets-src/video/reels/reel-10-ilgwang.mp4"
    },
    "compose": {
     "hookSubtitle": {
@@ -1025,5 +1036,6 @@
     "aiNotice": "캡션 + 엔드카드"
    }
   }
- ]
+ ],
+ "licenseNote": "ElevenLabs 무료 플랜 음성은 상업 이용 불가: 실제 게시 전 유료 플랜 재생성 필요(docs/revamp/VOICES.md)."
 }
