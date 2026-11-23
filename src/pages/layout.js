@@ -3,7 +3,7 @@ export const SITE = 'https://saju.pinda.kr';
 import { BRAND, BRAND_EN } from '../brand.js';
 import { EL_COLOR } from '../ilju/data.js';
 import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사이트 이름은 src/brand.js 한 곳에서 정한다
-import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
+import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
 export const AI_NOTE = '사주핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
@@ -150,7 +150,7 @@ export function sellerText() {
 }
 export function header(active) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
-<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${menuButton()}</div></header>`;
+<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${menuButton()}</div></header>${hookBar()}`;
 }
 export function footer() {
   return `<footer class="site"><div class="wrap">

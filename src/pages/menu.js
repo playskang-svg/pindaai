@@ -39,6 +39,8 @@ export const menuPanel = (active = '') => `<div class="smn" id="site-menu" data-
 <div class="smn-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴" tabindex="-1"><div class="smn-head"><b><i></i>${BRAND}</b><a class="smn-x" href="#_" role="button" aria-label="메뉴 닫기" data-menu-close><span aria-hidden="true">✕</span></a></div>
 <nav aria-label="전체 메뉴">${menuList(active)}</nav></div></div>`;
 export const menuScript = () => `<script src="/js/menu.js?v=${MENU_V}" defer></script>`;
+/* 사이트 공통 상단 후킹 띠(2026-11-23 사용자 지시): 헤더 바로 아래, 모든 페이지에 같은 고민 한 줄 → 선생님 고르기 */
+export const hookBar = () => `<p class="hookbar"><a href="/t?utm_source=site&amp;utm_medium=hookbar">열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b></a></p>`;
 
 /* 좌우 고정(17차): 모바일에서 화면이 옆으로 밀리지 않게 하는 공통 규칙. 원인 요소는 각자 자기 구역에서 잘라 두고(dark.css 17차 묶음), 이 규칙은 그 위의 안전망이다.
    · overflow-x:clip 은 스크롤 상자를 만들지 않아 상단 고정(sticky)이 그대로 동작한다. clip 을 모르는 옛 브라우저는 body 의 hidden 만 쓴다(html 에도 hidden 을 주면 sticky 가 풀린다)
@@ -59,6 +61,9 @@ nav.site,table{overscroll-behavior-x:contain}
 
 /* 스타일: 색을 직접 적어 어느 페이지(다크 화면·블로그·ask)에 넣어도 같은 모양이 나온다. 목록 색만 변수(--smn-*)로 바꿀 수 있다(ask.html 의 PC 옆 서랍) */
 export const MENU_CSS = `
+.hookbar{margin:0;padding:9px 14px;text-align:center;font-size:14px;line-height:1.45;background:linear-gradient(90deg,#0e1a40,#1a2a58,#0e1a40);border-bottom:1px solid rgba(217,182,106,.45)}
+.hookbar a{color:#f6e7bd!important;text-decoration:none;font-weight:600}.hookbar b{display:inline-block;margin-left:4px;color:#ffd36e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media print{.hookbar{display:none}}
 .smn-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;place-items:center;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .smn-btn span,.smn-btn span::before,.smn-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
 .smn-btn span{position:relative}.smn-btn span::before,.smn-btn span::after{content:"";position:absolute;left:0}.smn-btn span::before{top:-7px}.smn-btn span::after{top:7px}

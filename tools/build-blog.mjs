@@ -13,7 +13,7 @@ const SITE = 'https://saju.pinda.kr';
 import { BRAND } from '../src/brand.js';
 import { findTeacher, teacherName } from '../src/pages/teachers.js';   // 글 상단 유입 배너가 연결할 선생님(이름은 인물 자료에서)
 import { josa } from '../src/ilju/data.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
-import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript } from '../src/pages/menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
+import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from '../src/pages/menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
 /* ---------- 읽기 ---------- */
@@ -346,7 +346,7 @@ ${ads}
     <a href="/about">소개</a>
     <a href="/" class="cta">무료 운세 보기</a>
   </nav><!--smn:btn-->${menuButton()}<!--/smn:btn-->
-</div></header>
+</div></header>${hookBar()}
 <main><div class="wrap">${body}</div></main>
 <footer class="site"><div class="wrap">
   <p style="margin-bottom:8px">${BRAND} · 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서</p>
