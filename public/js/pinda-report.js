@@ -112,12 +112,53 @@
   }
   function remember(a) { var old = store(KEY) || {}; store(KEY, { date: a.date, calendar: a.calendar, time: a.time, gender: a.gender, nick: old.nick || '', name: a.name || old.name || '' }); }
 
+  /* ---------- 로그인한 계정에 저장한 내 기본 정보 (2026-11-23) ----------
+     로그인한 사람에게는 '내 계정에 저장' 체크 칸을 보여 주고, 고르면 미리보기에 쓴 내 정보(이름·생년월일·달력·시간·성별)를 계정에 저장한다(PUT /api/me/profile).
+     다음에는 어느 기기에서든 칸을 채우고 '이 정보로 바로 보기'를 보여 준다. '다른 사람 입력'을 누르면 칸을 비우고 그 입력은 저장하지 않는다.
+     자녀 상품·한 사람 추가 주문은 내 정보가 아니라 쓰지 않는다. '저장 정보 지우기'는 계정에서 지운다(DELETE /api/me/profile). */
+  var meP = null;
+  function mine() { return meP || (meP = api('GET', '/api/auth/me').then(function (j) { return j.user || null; }).catch(function () { return null; })); }
+  function clearPerson(form, px) {
+    ['name', 'date'].forEach(function (n) { var x = form.elements[px + n]; if (x) x.value = ''; });
+    form.querySelectorAll('input[type=radio][name="' + px + 'gender"]').forEach(function (r) { r.checked = r.value === '' ; });
+    fillPerson(form, px, { name: '', date: '', calendar: '양력', time: '', gender: null });
+  }
+  function offerMine(form, px) {
+    mine().then(function (u) {
+      if (!u || form.querySelector('[data-mine-save]')) return;
+      var btn = form.querySelector('button[type=submit]');
+      var ck = document.createElement('label'); ck.className = 'chk mine-ck';
+      ck.innerHTML = '<input type="checkbox" data-mine-save checked> 내 계정에 저장하고 다음엔 바로 보기';
+      if (btn) btn.parentNode.insertBefore(ck, btn);
+      var p = u.profile; if (!p || !p.date) return;
+      fillPerson(form, px, p);
+      var box = document.createElement('div'); box.className = 'mine'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '저장된 내 정보');
+      box.innerHTML = '<p><b></b><span>계정에 저장된 정보로 채웠어요</span></p><div><button type="button" class="mine-go">이 정보로 바로 보기</button><button type="button" class="mine-x">다른 사람 입력</button><button type="button" class="mine-del">저장 정보 지우기</button></div>';
+      box.querySelector('b').textContent = (p.name ? p.name + '님 · ' : '') + fmtDate(p.date) + ' (' + (p.calendar || '양력') + ')' + (p.gender ? ' · ' + p.gender : '');
+      box.querySelector('.mine-go').addEventListener('click', function () { if (form.requestSubmit) form.requestSubmit(); else if (btn) btn.click(); });
+      box.querySelector('.mine-x').addEventListener('click', function () { form.dataset.other = '1'; clearPerson(form, px); box.remove(); var d = form.elements[px + 'name'] || form.elements[px + 'date']; if (d) d.focus(); });
+      box.querySelector('.mine-del').addEventListener('click', function () {
+        api('DELETE', '/api/me/profile').then(function () { u.profile = null; store(KEY, null); clearPerson(form, px); box.remove(); toast('계정에 저장한 정보를 지웠어요'); }).catch(function (e) { toast(e.message); });
+      });
+      form.insertBefore(box, form.firstChild);
+    });
+  }
+  function saveMine(form, a) {
+    var ck = form.querySelector('[data-mine-save]'); if (!ck || !ck.checked || form.dataset.other === '1') return;
+    mine().then(function (u) {
+      if (!u) return; var p = u.profile || {};
+      if (['name', 'date', 'calendar', 'time', 'gender'].every(function (k) { return String(a[k] || '') === String(p[k] || ''); })) return;
+      api('PUT', '/api/me/profile', { profile: a }).then(function (j) { u.profile = j.user && j.user.profile; }).catch(function () {});
+    });
+  }
+
   /* ---------- 무료 미리보기 ---------- */
   document.querySelectorAll('form[data-report-form]').forEach(function (form) {
     var result = form.parentElement.querySelector('[data-report-result]') || form.nextElementSibling || document.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
     var hasB = !!form.elements['b_date'], isAddon = !!form.dataset.parent, isKid = !!form.dataset.kid, optB = !!form.dataset.bOptional;   // 자녀 상품: 아이 이름 필수, 부모 정보는 선택. 내 정보로 기억하지 않는다
     wirePerson(form, 'a_', isAddon || isKid ? null : store(KEY)); if (hasB) wirePerson(form, 'b_', null);
     var back = resume && resume.payload && resume.payload.plan === form.dataset.plan ? resume : null;   // 로그인하고 돌아왔다
+    if (!isAddon && !isKid && !back) offerMine(form, 'a_');
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var a = person(form, 'a_'), b = hasB ? person(form, 'b_') : null;
@@ -129,7 +170,7 @@
       try {
         payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined, poster: form.dataset.poster || undefined };
         var j = await api('POST', '/api/report/preview', payload);
-        if (!isAddon && !isKid) remember(a);
+        if (!isAddon && !isKid) { remember(a); saveMine(form, a); }
         result.innerHTML = j.html; result.hidden = false;
         document.dispatchEvent(new CustomEvent('pinda:preview', { detail: { poster: !!j.poster } }));   // 포스터 화면(pinda-poster.js)이 하단 바·결제 판을 준비한다
         if (window.PindaResume && !j.poster) { window.PindaResume = null; var bb = openBuyBox(result.querySelector('[data-buy-open]')); if (bb) { setTimeout(function () { bb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); btn.disabled = false; btn.textContent = label; return; } }   // 묶음·추가 화면: 구매 칸을 바로 연다
@@ -199,11 +240,12 @@
   /* ---------- 햇살 도령: 오늘의 운세 (로그인 후) ---------- */
   document.querySelectorAll('form[data-today-form]').forEach(function (form) {
     var result = form.parentElement.querySelector('[data-report-result]'), btn = form.querySelector('button[type=submit]');
-    wirePerson(form, 'a_', store(KEY));
+    wirePerson(form, 'a_', store(KEY)); offerMine(form, 'a_');
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var a = person(form, 'a_'), bad = checkDate(a.date, '');
       if (bad) return showErr(form, bad);
+      saveMine(form, a);
       var label = btn.textContent; btn.disabled = true; btn.textContent = '오늘의 운세를 보는 중…';
       try {
         var j = await api('POST', '/api/teacher/today', { person: a, hasChild: !!(form.elements.hasChild && form.elements.hasChild.checked) });

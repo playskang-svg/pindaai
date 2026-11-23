@@ -439,10 +439,18 @@ async function handleApi(c, store, req, url) {
   if (m === 'PUT' && p === '/api/me/profile') {
     if (!me) return json(401, { error: 'login_required' });
     const { profile } = await readBody(req);
-    me.profile = { name: String(profile?.name || '').slice(0, 30), date: String(profile?.date || ''),
-      calendar: CALENDARS.includes(profile?.calendar) ? profile.calendar : '양력', time: String(profile?.time || ''), gender: String(profile?.gender || '') };
+    const date = String(profile?.date || ''), time = String(profile?.time || ''), gender = ['남성', '여성'].includes(profile?.gender) ? profile.gender : '';   // ask.html 은 '선택 안 함'을 보낸다
+    if (!/^(\d{4}-\d{2}-\d{2})?$/.test(date) || !/^(\d{2}:\d{2})?$/.test(time)) return json(400, { error: 'bad_profile' });
+    me.profile = { name: String(profile?.name || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 30), date,
+      calendar: CALENDARS.includes(profile?.calendar) ? profile.calendar : '양력', time, gender, savedAt: new Date().toISOString() };
     if (!me.name && me.profile.name) me.name = me.profile.name;
     await store.saveUser(me);
+    return json(200, { user: publicUser(c, me) });
+  }
+  // 계정에 저장한 기본 정보 지우기(입력 칸 위 '저장 정보 지우기')
+  if (m === 'DELETE' && p === '/api/me/profile') {
+    if (!me) return json(401, { error: 'login_required' });
+    delete me.profile; await store.saveUser(me);
     return json(200, { user: publicUser(c, me) });
   }
 
