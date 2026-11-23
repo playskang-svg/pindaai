@@ -128,9 +128,10 @@
       if (!u || form.querySelector('[data-mine-save]')) return;
       var btn = form.querySelector('button[type=submit]');
       var ck = document.createElement('label'); ck.className = 'chk mine-ck';
-      ck.innerHTML = '<input type="checkbox" data-mine-save checked> 내 계정에 저장하고 다음엔 바로 보기';
+      var p = u.profile;   // 처음에는 꺼 두고 회원이 직접 고른다(2026-11-23). 이미 저장해 둔 회원은 켜 둔 채로 보여 줘 바뀐 정보가 이어서 저장된다
+      ck.innerHTML = '<input type="checkbox" data-mine-save' + (p && p.date ? ' checked' : '') + '> 내 계정에 저장하고 다음엔 바로 보기';
       if (btn) btn.parentNode.insertBefore(ck, btn);
-      var p = u.profile; if (!p || !p.date) return;
+      if (!p || !p.date) return;
       fillPerson(form, px, p);
       var box = document.createElement('div'); box.className = 'mine'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '저장된 내 정보');
       box.innerHTML = '<p><b></b><span>계정에 저장된 정보로 채웠어요</span></p><div><button type="button" class="mine-go">이 정보로 바로 보기</button><button type="button" class="mine-x">다른 사람 입력</button><button type="button" class="mine-del">저장 정보 지우기</button></div>';
