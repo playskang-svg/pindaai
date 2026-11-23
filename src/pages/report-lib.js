@@ -304,7 +304,7 @@ function buildKidReport(t, r, now) {
     'kid.pair': () => (fp ? [blk(`kid.pair.${fp.dayStem.element}.${f.dayStem.element}`, `부모 일간 ${fp.dayStem.ko}(${fp.dayStem.element}) · 아이 일간 ${f.dayStem.ko}(${f.dayStem.element})`)] : []),
     'kid.daeun': () => (cur ? [blk(`kid.daeun.${cur.stemSipsin}`, `지금 대운 ${cur.ko}(${cur.startYear}~${cur.endYear}년) · 천간 십신 ${cur.stemSipsin}`)] : []),
     'kid.y27': () => [blk(`kid.y27.${k.dayStem}`, `2027 정미년 · 아이 일간 ${ds}`), f.seun?.fit && blk(`kid.y27fit.${f.seun.fit}`, `2027 세운 ${f.seun.fitLevel}`)],
-    'kid.letter': () => [blk(`kid.letter.${k.dayStem}`, '', { v: k.dayStem, k: 'letter' })],   // 아이 캐릭터 말투로 쓴 편지(인용 상자로 보여 준다)
+    'kid.letter': () => [blk(`kid.letter.${k.dayStem}`, '', { v: k.dayStem, k: 'letter' })],   // 아이 기질 말투로 쓴 편지(인용 상자로 보여 준다)
     'kid.tip': () => [blk(`kid.tip.${k.yongElement}`, `아이를 돕는 기운 ${k.yongElement}`)],
   };
   const titleOf = {};
@@ -353,7 +353,7 @@ export function buildReport(r, now = new Date()) {
     else if (kind === 'A') push('y27', AREA_TITLE[args[0]], Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${args[0]}.`)));
   }
   addSinsal(t, chapters, r, now);
-  // 평생 풀이: 태어난 시간이 있으면 맨 끝에 '자미두수로 한 번 더 보기'(명반 그림 + 별 캐릭터 한 줄 + 명궁 풀이)를 덧붙인다. 시간이 없으면 넣지 않는다. 상세 화면의 목차에는 세지 않는다(opt)
+  // 평생 풀이: 태어난 시간이 있으면 맨 끝에 '자미두수로 한 번 더 보기'(명반 그림 + 별 기질 한 줄 + 명궁 풀이)를 덧붙인다. 시간이 없으면 넣지 않는다. 상세 화면의 목차에는 세지 않는다(opt)
   const zwx = t.id === 'lifetime' && r.a?.time ? ziweiParts(r.a, now) : null;
   if (zwx && zwx.S[2]?.length) chapters.push({ src: 'zw.x', title: '자미두수로 한 번 더 보기', opt: 1, sections: [...zwx.S[1], ...zwx.S[2]] });
   croTitles(t, chapters);

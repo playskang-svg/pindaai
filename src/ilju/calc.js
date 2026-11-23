@@ -1,4 +1,4 @@
-// 생년월일 → 일주 캐릭터 카드, 두 일주의 케미, 궁합 초대 토큰
+// 생년월일 → 타고난 기질 카드, 두 일주의 케미, 궁합 초대 토큰
 // 만세력 계산은 src/charts.js 의 함수만 호출한다 (여기서 직접 계산하지 않음).
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
@@ -47,7 +47,7 @@ export function readBirth(input, now = new Date()) {
     elements: ELEMENTS.map((el, i) => ({ el, n: count[i] })), total,
     elementNote: `${strong.join('·')} 기운이 가장 많${none.length ? `고, ${josa(none.join('·'), '은', '는')} 원국 글자 겉에 드러나 있지 않아요` : '아요'}.`,
     notes: [
-      !birth.time ? '태어난 시간을 몰라 연·월·일 세 기둥(6글자)으로 봤어요. 일주 캐릭터는 시간 없이도 정해져요.' : null,
+      !birth.time ? '태어난 시간을 몰라 연·월·일 세 기둥(6글자)으로 봤어요. 타고난 기질은 시간 없이도 정해져요.' : null,
       hour === 23 || hour === 0 ? '밤 11시~새벽 1시 사이에 태어났다면 일주를 당일로 볼지 다음 날로 볼지 보는 방법에 따라 달라질 수 있어요.' : null,
       !birth.time ? '단, 밤 11시 이후에 태어났다면 일주가 달라질 수 있으니 시간을 알게 되면 다시 확인해 보세요.' : null,
     ].filter(Boolean),
@@ -56,7 +56,7 @@ export function readBirth(input, now = new Date()) {
 
 /* ---------- 두 일주의 케미 (천간합·지지합·충 근거 한 줄) ---------- */
 const GEN = ['상생(서로 살려 주는 관계)', '상극(서로 다듬는 관계)'];
-export function chemistry(a, b) {   // a, b: 캐릭터
+export function chemistry(a, b) {   // a, b: 기질
   let rel = [];
   try { rel = compareDayPillars(a.ganji, b.ganji) || []; } catch (e) { console.error('[ilju] compare', e); }
   // charts.js 표기("내 갑·상대 기 천간합(토)")를 화면용으로 다듬음

@@ -1,6 +1,6 @@
 // 파생 이미지 만들기 (브라우저용): 원본 그림(public/img/ilju, public/img/stem)은 건드리지 않고 작은 그림과 OG 합성 카드를 새로 만든다.
 //   - 작은 그림  : /img/thumb/ilju/<id>.webp (384px), /img/thumb/stem/<id>.webp (192px)  → 목록·케미 카드·천간 얼굴
-//   - OG 합성 카드: /og/ilju/<id>.jpg (1200×630)                                        → 캐릭터 페이지 공유 미리보기
+//   - OG 합성 카드: /og/ilju/<id>.jpg (1200×630)                                        → 기질 페이지 공유 미리보기
 // 만드는 법: 로컬 Worker(wrangler dev)에서 아무 페이지나 연 뒤, 이 파일을 그 페이지에서 실행하면 window.PindaImages 가 생긴다.
 //   const url = await PindaImages.thumb('/img/ilju/gapja.webp', 384);          // → data:image/webp;base64,…
 //   const url = await PindaImages.og({ id, ko, ganji, name, nickname, palette }); // → data:image/jpeg;base64,…
@@ -37,7 +37,7 @@
     var g = cv.getContext('2d'), bg = g.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, mix(p.sub, '#fffaf0', 0.2)); bg.addColorStop(0.6, '#fffaf0'); bg.addColorStop(1, mix(p.sub, '#f6efe1', 0.5));
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    // 오른쪽: 캐릭터 그림 (정사각)
+    // 오른쪽: 기질 그림 (정사각)
     var ax = 598, ay = 28, as = 574, im = await load(c.img || '/img/ilju/' + c.id + '.webp');
     g.save(); rr(g, ax, ay, as, as, 30); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(shrink(im, as), ax, ay, as, as); g.restore();
     g.strokeStyle = p.main; g.lineWidth = 5; rr(g, ax, ay, as, as, 30); g.stroke();
@@ -55,7 +55,7 @@
     nameLines.forEach(function (ln, i) { g.fillText(ln, x, y + nameSize * 0.9 + i * nameLh); }); y += nameLines.length * nameLh + 14;
     g.fillStyle = '#5b4d41'; g.font = '400 29px ' + SANS;
     nickLines.forEach(function (ln, i) { g.fillText(ln, x, y + 28 + i * 40); });
-    var cta = '내 일주 캐릭터 확인 →'; g.font = '700 32px ' + SANS; var cw = g.measureText(cta).width + 64;
+    var cta = '내 타고난 기질 확인 →'; g.font = '700 32px ' + SANS; var cw = g.measureText(cta).width + 64;
     g.fillStyle = p.main; rr(g, x, 522, cw, 62, 31); g.fill(); g.fillStyle = '#fffaf0'; g.fillText(cta, x + 32, 564);
     return cv.toDataURL('image/jpeg', quality || 0.86);
   }

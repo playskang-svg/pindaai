@@ -1,6 +1,6 @@
 // 글자 대비(WCAG 2.1) 계산과, 바탕에 맞춰 읽히는 색으로 고치기 (18차, docs/revamp/SITE-NOTES.md)
 // 기준: 본문 4.5:1, 큰 글자(24px 이상 또는 18.66px 이상 굵은 글자) 3:1.
-// 캐릭터·선생님 팔레트와 오행 색은 원래 그림용 색이라 종이(밝은 바탕) 위 글자나 흰 글자의 바탕으로 쓰면 흐릴 수 있다.
+// 기질·선생님 팔레트와 오행 색은 원래 그림용 색이라 종이(밝은 바탕) 위 글자나 흰 글자의 바탕으로 쓰면 흐릴 수 있다.
 // 화면에 내보낼 때 이 파일의 함수로 '읽히는 값'으로 바꿔 쓴다(색상은 그대로, 밝기만 조정).
 const rgb = h => { h = String(h).replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');

@@ -1,4 +1,4 @@
-// 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 캐릭터 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
+// 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 기질 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
 export const SITE = 'https://saju.pinda.kr';
 import { BRAND, BRAND_EN } from '../brand.js';
 import { EL_COLOR } from '../ilju/data.js';
@@ -6,7 +6,7 @@ import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사�
 import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
-export const AI_NOTE = '사주핀다 일주 도감의 캐릭터와 그림은 AI로 생성한 가상 캐릭터입니다.';
+export const AI_NOTE = '사주핀다 일주 도감의 그림은 AI로 생성한 가상 인물입니다.';
 const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -22,7 +22,7 @@ export const DARK_V = 12;   // public/css/dark.css(다크 테마·포스터형 �
 export const OG_HOME_V = 2;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
-// 캐릭터 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
+// 기질 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
 // sizes 를 실제 폭보다 작게(54vw) 적어 고해상도 휴대폰도 640 을 받게 한다. 파생 만들기: node tools/make-ilju-640.mjs
 export const ART_SIZES = '(max-width: 700px) 54vw, 320px';   // 도감 상세의 그림 칸은 PC에서 약 300px
 export const art640 = c => `/img/ilju-640/${c.id}.webp?v=${IMG_V}`;
@@ -59,7 +59,7 @@ main{padding:18px 0 40px}section{margin:0 0 28px}
 .hero{background:linear-gradient(180deg,var(--c-sub),var(--paper) 78%);border:1px solid var(--line);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--c-accent);opacity:.16}
 .hero>*{position:relative}
-/* 캐릭터 상세 첫 화면: 그림(정사각)을 제목 카드 맨 위에 크게 */
+/* 기질 상세 첫 화면: 그림(정사각)을 제목 카드 맨 위에 크게 */
 .hero.char{padding:14px 14px 20px}.hero.char:before{display:none}
 .portrait{margin:0 0 16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--c-sub)}
 .portrait img{width:100%;aspect-ratio:1/1;object-fit:cover}.portrait figcaption{font-size:11.5px;color:var(--muted);padding:5px 10px;background:var(--paper)}
@@ -81,7 +81,7 @@ fieldset.seg{border:0;margin:0;padding:0;display:grid;gap:5px;min-width:0}fields
 .chk{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--c-main)}
 .hint{font-size:13px;color:var(--muted);margin:0;text-align:center}.err{font-size:14px;color:var(--red);font-weight:700;margin:0}
 [hidden]{display:none!important}
-/* 내 캐릭터 카드 */
+/* 내 타고난 기질 카드 */
 .mycard{margin-top:16px;background:var(--paper);border:1.5px solid var(--c-main);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(90,60,20,.14)}
 .mycard .art{background:var(--c-sub)}.mycard .art img{width:100%;aspect-ratio:1/1;object-fit:cover}
 .mycard .body{padding:16px 18px 6px}.ganji{font-size:14px;font-weight:700;color:var(--c-main);margin:0 0 2px;letter-spacing:.03em}
@@ -160,14 +160,14 @@ export function header(active) {
 export function footer() {
   return `<footer class="site"><div class="wrap">
 <p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
-<p><a href="/t">사주 선생님</a><a href="/#me">내 캐릭터 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
+<p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
 <p>${sellerText()}</p>
 <p>© 2026 ${BRAND}</p></div></footer>`;
 }
 
 // 생년월일 입력창 (홈·도감 상단·궁합 공통). 실제 동작은 /js/pinda-card.js
 // compact: 도감 페이지 상단용(성별 칸 생략 — 카드 계산에는 필요 없고 궁합 초대 때만 씀)
-export function birthForm({ cta = '내 캐릭터 카드 보기', endpoint = '/api/ilju/card', token = '', auto = false, nick = false, compact = false, idp = 'b' } = {}) {
+export function birthForm({ cta = '내 타고난 기질 카드 보기', endpoint = '/api/ilju/card', token = '', auto = false, nick = false, compact = false, idp = 'b' } = {}) {
   const seg = (legend, name, opts) => `<fieldset class="seg"><legend>${legend}</legend><div>${opts.map(([v, t, on]) =>
     `<label><input type="radio" name="${name}" value="${esc(v)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
   return `<form class="birth" data-pinda-birth data-endpoint="${esc(endpoint)}"${token ? ` data-token="${esc(token)}"` : ''}${auto ? ' data-auto' : ''} novalidate>

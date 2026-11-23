@@ -1,6 +1,6 @@
 /* 결과 공유 (18차, docs/revamp/SITE-NOTES.md)
-   결과 화면(무료 미리보기·내 캐릭터 카드·궁합 케미·토정비결·오늘의 운세·유료 풀이)마다 공유 버튼을 달고, 공유 링크는 개인정보가 없는 공개 화면 /s/<11자>로 연다.
-   · 저장하는 것: 일주(캐릭터 id)·오행 비율·선생님(상품) id·가린 이름(첫 글자 + ○○, 없으면 '친구')·괘 번호·오늘의 운세 한 줄. 생년월일·이름 원문·사주 풀이 본문·재열람 링크는 저장하지도 공유하지도 않는다.
+   결과 화면(무료 미리보기·내 타고난 기질 카드·궁합 케미·토정비결·오늘의 운세·유료 풀이)마다 공유 버튼을 달고, 공유 링크는 개인정보가 없는 공개 화면 /s/<11자>로 연다.
+   · 저장하는 것: 일주(기질 id)·오행 비율·선생님(상품) id·가린 이름(첫 글자 + ○○, 없으면 '친구')·괘 번호·오늘의 운세 한 줄. 생년월일·이름 원문·사주 풀이 본문·재열람 링크는 저장하지도 공유하지도 않는다.
    · 공유할 내용은 서버가 결과를 만들 때 서명해 둔다(shareBar 의 data-share-token). 서명이 맞는 것만 저장하므로 남이 임의의 글을 우리 주소에 올릴 수 없다.
    · 기존 /s/<10자>(상담 대화 공유, worker.js)는 그대로다. 결과 카드는 11자 id 로 구분한다.
    · 화면 동작(카카오톡·기본 공유창·링크 복사·이미지 저장 9:16과 1:1): public/js/pinda-share.js
@@ -14,7 +14,7 @@ import { findTeacher, teacherName, teacherPhotoS, TODAY, TOJEONG } from './teach
 import { gwaeOf } from './tojeong-lib.js';
 
 export { SHARE_JS };   // 화면 동작 스크립트 주소(버전은 layout.js 의 SHARE_V)
-const KINDS = { preview: '무료 미리보기', card: '내 일주 캐릭터', pair: '궁합 케미', tojeong: '토정비결', today: '오늘의 운세', report: '사주 풀이' };
+const KINDS = { preview: '무료 미리보기', card: '내 타고난 기질', pair: '궁합 케미', tojeong: '토정비결', today: '오늘의 운세', report: '사주 풀이' };
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 const ID_RE = /^[A-Za-z0-9]{11}$/;
 let ENV = { secret: '', kakao: '' };
@@ -52,10 +52,10 @@ export function shareView(p) {
   const ch = x => (x ? { id: x.id, name: x.name, ko: x.ko, ganji: x.ganji, img: thumbSrc(x), line: x.oneLiner, pal: x.palette } : null);
   const base = { k: p.k, kind: KINDS[p.k], who, brand: BRAND, site: 'saju.pinda.kr', teacher: t ? { name: teacherName(t), photo: teacherPhotoS(t), product: t.product } : null, char: ch(c), char2: ch(c2), els: p.e ? ELEMENTS.map((el, i) => ({ el, pct: p.e[i] || 0, color: EL_COLOR[el] })) : null };
   const utm = `utm_source=share&utm_medium=${p.k}&utm_campaign=result`;
-  if (p.k === 'pair' && c && c2) { const chem = chemistry(c, c2); return { ...base, who2: p.w2 || '친구', head: '두 캐릭터의 케미', title: chem.title, line: chem.tip || chem.text, sub: `${c.ko}일주 × ${c2.ko}일주`, cta: { href: `/gunghap?${utm}`, label: '우리 케미도 무료로 보기' }, og: `/og/ilju/${c.id}.jpg` }; }
+  if (p.k === 'pair' && c && c2) { const chem = chemistry(c, c2); return { ...base, who2: p.w2 || '친구', head: '두 기질의 케미', title: chem.title, line: chem.tip || chem.text, sub: `${c.ko}일주 × ${c2.ko}일주`, cta: { href: `/gunghap?${utm}`, label: '우리 케미도 무료로 보기' }, og: `/og/ilju/${c.id}.jpg` }; }
   if (p.k === 'tojeong') { const g = p.g ? gwaeOf(p.g) : null; return { ...base, head: `${nim}의 ${p.y || 2027} 토정비결`, title: g?.name ? `「${g.name}」` : '올해의 괘', line: g?.summary || '', sub: p.g ? `${p.g}괘` : '', cta: { href: `/tojeong?${utm}`, label: '나도 무료로 괘 뽑아 보기' }, og: '/og/t/tojeong.jpg' }; }
   if (p.k === 'today') return { ...base, head: `${nim}의 오늘의 운세`, title: c ? `「${c.name}」` : '오늘의 운세', line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/today?${utm}`, label: '나도 오늘의 운세 무료로 보기' }, og: '/og/t/today.jpg' };
-  if (p.k === 'card' || !t) return { ...base, head: `${nim}의 일주 캐릭터`, title: c ? `「${c.name}」` : '일주 캐릭터', line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/?${utm}#me`, label: '나도 내 캐릭터 무료로 보기' }, og: c ? `/og/ilju/${c.id}.jpg` : '/og/home.jpg' };
+  if (p.k === 'card' || !t) return { ...base, head: `${nim}의 타고난 기질`, title: c ? `「${c.name}」` : '타고난 기질', line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/?${utm}#me`, label: '나도 내 타고난 기질 무료로 보기' }, og: c ? `/og/ilju/${c.id}.jpg` : '/og/home.jpg' };
   if (p.h) return { ...base, head: `${nim}의 ${t.product}`, title: `「${p.h}」`, line: c?.oneLiner || '', sub: c ? `${c.name} · ${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/${t.id}?${utm}`, label: '나도 무료로 보기' }, og: `/og/t/${t.id}.jpg` };
   return { ...base, head: `${nim}의 ${t.product}${p.k === 'preview' ? ' 미리보기' : ''}`, title: c ? `「${c.name}」` : t.product, line: c?.oneLiner || '', sub: c ? `${c.ko}일주 ${c.ganji}` : '', cta: { href: `/t/${t.id}?${utm}`, label: '나도 무료로 보기' }, og: `/og/t/${t.id}.jpg` };
 }
@@ -81,7 +81,7 @@ export function renderSharePage({ origin = SITE, id, payload, hasImage = false }
 <p class="shc-k">${esc(v.brand)} · ${esc(v.kind)}</p>
 ${v.teacher ? `<p class="shc-t"><img src="${v.teacher.photo}" alt="${esc(v.teacher.name)} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span><b>${esc(v.teacher.name)}</b>AI 사주 선생님</span></p>` : ''}
 <h1>${esc(v.head)}</h1>
-${v.char2 ? `<div class="shc-pair">${face(v.char, `${v.char.name} (${v.char.ko}일주 캐릭터)`)}<i aria-hidden="true">×</i>${face(v.char2, `${v.char2.name} (${v.char2.ko}일주 캐릭터)`)}</div><p class="shc-names">${esc(v.who)} · ${esc(v.char.name)}<br>${esc(v.who2)} · ${esc(v.char2.name)}</p>` : v.char ? face(v.char, `${v.char.name} (${v.char.ko}일주 캐릭터)`) : ''}
+${v.char2 ? `<div class="shc-pair">${face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`)}<i aria-hidden="true">×</i>${face(v.char2, `${v.char2.name} (${v.char2.ko}일주 기질)`)}</div><p class="shc-names">${esc(v.who)} · ${esc(v.char.name)}<br>${esc(v.who2)} · ${esc(v.char2.name)}</p>` : v.char ? face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`) : ''}
 <p class="shc-title">${esc(v.title)}</p>${v.sub ? `<p class="shc-sub">${esc(v.sub)}</p>` : ''}
 ${v.els ? elBars(v.els) : ''}
 ${v.line ? `<blockquote class="shc-q">${esc(v.line)}</blockquote>` : ''}

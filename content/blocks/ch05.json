@@ -4,7 +4,7 @@
  "keyPattern": "ch5.dominant.<십신10> + ch5.second.<십신10>",
  "cls": "main",
  "voice": "중립",
- "note": "중립 존댓말 해설. dominant 는 parts 4단(main), second 는 text(sub). 장 끝 캐릭터 한마디는 quip.ch5 에서 따로.",
+ "note": "중립 존댓말 해설. dominant 는 parts 4단(main), second 는 text(sub). 장 끝 기질 한마디는 quip.ch5 에서 따로.",
  "blocks": [
   {
    "key": "ch5.dominant.비견",

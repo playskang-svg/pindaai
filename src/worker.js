@@ -742,7 +742,7 @@ async function shareOgImage(req, env, ctx, id) {
   ctx.waitUntil(caches.default.put(req, res.clone()));   // 공유 내용은 바뀌지 않으므로 한 번 만들면 계속 재사용
   return res;
 }
-// 캐릭터별 OG 이미지 등 개편 페이지용: 노드 트리 → PNG (공유 카드와 같은 방식)
+// 기질별 OG 이미지 등 개편 페이지용: 노드 트리 → PNG (공유 카드와 같은 방식)
 async function renderPng(tree, ctx) {
   const t = cardText(tree);
   if (ctx) ogCache.setExecutionContext(ctx);
@@ -751,7 +751,7 @@ async function renderPng(tree, ctx) {
   return img.arrayBuffer();
 }
 async function sharePage(req, env, url, id) {
-  const page = await env.ASSETS.fetch(new Request(new URL('/ask', url), req));   // 채팅 화면은 /ask 로 옮김 (새 홈은 캐릭터 카드)
+  const page = await env.ASSETS.fetch(new Request(new URL('/ask', url), req));   // 채팅 화면은 /ask 로 옮김 (새 홈은 기질 카드)
   const row = await db(env.DB).share(id).catch(() => null);
   if (!row) return page;
   const s = shareSummary(row);

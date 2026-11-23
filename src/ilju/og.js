@@ -1,6 +1,6 @@
-// 캐릭터별 OG 이미지(1200×630) 노드 트리. 렌더링은 기존 공유 카드와 같이 @cf-wasm/og(ImageResponse) 가 하고,
-// 글자 서브셋은 og-card.mjs 의 cardText() 를 그대로 쓴다. 톤만 밝은 한지·민화 쪽(캐릭터 팔레트)으로 바꿈.
-//   art(그림 data URI, PNG·JPEG)가 있으면 오른쪽에 캐릭터 그림을 합성하고, 없으면 일주 한자 원형 패를 그린다.
+// 기질별 OG 이미지(1200×630) 노드 트리. 렌더링은 기존 공유 카드와 같이 @cf-wasm/og(ImageResponse) 가 하고,
+// 글자 서브셋은 og-card.mjs 의 cardText() 를 그대로 쓴다. 톤만 밝은 한지·민화 쪽(기질 팔레트)으로 바꿈.
+//   art(그림 data URI, PNG·JPEG)가 있으면 오른쪽에 기질 그림을 합성하고, 없으면 일주 한자 원형 패를 그린다.
 //   주의: 이 그림 엔진은 webp 를 그리지 못한다(빈 칸으로 나옴). 그래서 운영에서는 그림 합성 카드를 미리 만들어 public/og/ilju/<id>.jpg 로 두고,
 //   이 트리는 그 파일이 없을 때의 글자 카드로만 쓴다 (routes.js).
 import { mix } from './art.js';
@@ -33,6 +33,6 @@ export function iljuOgTree(c, art) {
         h('div', { display: 'flex', flexWrap: 'wrap', fontSize: art ? 29 : 32, color: '#5b4d41', marginTop: 16, lineHeight: 1.35 },
           cut(c.nickname, 34).split(' ').map(w => h('div', { display: 'flex', marginRight: 8 }, w)))),
       h('div', { display: 'flex', alignItems: 'center' },
-        h('div', { display: 'flex', padding: '14px 32px', borderRadius: 999, background: p.main, color: '#fffaf0', fontSize: 32, fontWeight: 700 }, '내 일주 캐릭터 확인 →'))),
+        h('div', { display: 'flex', padding: '14px 32px', borderRadius: 999, background: p.main, color: '#fffaf0', fontSize: 32, fontWeight: 700 }, '내 타고난 기질 확인 →'))),
     right);
 }

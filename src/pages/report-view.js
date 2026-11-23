@@ -16,7 +16,7 @@ const SCRIPT = '/js/pinda-report.js?v=10', POSTER_JS = '/js/pinda-poster.js?v=4'
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=2', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
 const FX_ASSETS = 'badge-frame,card-back,card-frame,card-frame-legend,dialog-frame,gate-left,gate-right,gold-corner,hanji-bg,hwaseonji-bg,ink-wash,lantern-off,lantern-on,map-scroll,pae-1,pae-2,pae-3,santong,seal-broken,seal-stamp,seal-talisman';
-const AI_TEACHER = '선생님은 AI 사주 선생님(가상 캐릭터)입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 사주 풀이는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
+const AI_TEACHER = '선생님은 AI 사주 선생님(가상 인물)입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 사주 풀이는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
 export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;
 export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 전에 꼭 확인해 주세요)</b><ul>
 <li>사주 풀이는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. 결제 전에 내 사주팔자와 오행, 첫 번째 풀이 전체, 나머지 풀이의 제목을 무료로 보여 드립니다.</li>
@@ -93,7 +93,7 @@ const SITE_VIDEO = false;
 export const teacherMedia = (t, { video: wantVideo = false, src = teacherPhoto(t), alt = '', w = 1024, h = 1024, hi = false, video = SITE_VIDEO && wantVideo } = {}) => (video
   ? `<div class="tvid" data-teacher-video><video muted loop playsinline autoplay preload="metadata" poster="${src}" width="${w}" height="${h}" aria-label="${esc(alt)}"><source src="${teacherVideo(t)}?v=${FX_ASSETS_V}" type="video/mp4"></video><button type="button" class="tvid-snd noprint" data-video-sound aria-pressed="false">🔇 소리 켜기</button></div>`
   : `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}"${hi ? ' fetchpriority="high"' : ''}>`);
-// 말풍선·대화창의 초상은 늘 그 상품의 선생님(실사 사진)이다. 손님의 일주 캐릭터 그림은 여기에 쓰지 않는다
+// 말풍선·대화창의 초상은 늘 그 상품의 선생님(실사 사진)이다. 손님의 타고난 기질 그림은 여기에 쓰지 않는다
 export const teacherSay = (t, text, img = '') => !text ? '' : `<div class="tsay" style="${tVars(t)}"><img src="${img || teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy"><div><b>${esc(teacherName(t))} · AI 사주 선생님</b><p>${esc(text)}</p></div></div>`;
 
 /* ---------- 입력칸 ---------- */
@@ -153,18 +153,18 @@ export function calendar2027(months) {
 
 /* ---------- 본문 조각 ---------- */
 const paras = t => String(t || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
-// 손님 일주 캐릭터 말투로 쓴 대목(1장·15장, 한마디)은 "당신 안의 ○○이 하는 말" 상자로 넣는다
-/* 손님의 일주 캐릭터 표시 규칙: 큰 사진(표지·결과 상단)과 말풍선 초상은 늘 그 상품의 선생님이다.
-   손님(또는 아이·상대)의 일주 캐릭터는 1장 안의 작은 원형 그림 + "○○님의 일주 캐릭터 · 「이름」" 라벨로만 보여 주고(점선 테두리, 선생님 사진보다 작게),
+// 손님 타고난 기질 말투로 쓴 대목(1장·15장, 한마디)은 "당신 안의 ○○이 하는 말" 상자로 넣는다
+/* 손님의 타고난 기질 표시 규칙: 큰 사진(표지·결과 상단)과 말풍선 초상은 늘 그 상품의 선생님이다.
+   손님(또는 아이·상대)의 타고난 기질은 1장 안의 작은 원형 그림 + "○○님의 타고난 기질 · 「이름」" 라벨로만 보여 주고(점선 테두리, 선생님 사진보다 작게),
    "당신 안의 ○○이 하는 말" 인용 상자에도 같은 작은 그림과 라벨을 붙인다. who: { char, name, kid, partner: { char, name } } */
-export const charLabel = (who, partner = false) => (partner ? `${who?.partner?.name ? esc(who.partner.name) + '님' : '상대'}의 일주 캐릭터` : who?.kid ? '아이의 일주 캐릭터' : `${who?.name ? esc(who.name) + '님' : '나'}의 일주 캐릭터`);
+export const charLabel = (who, partner = false) => (partner ? `${who?.partner?.name ? esc(who.partner.name) + '님' : '상대'}의 타고난 기질` : who?.kid ? '아이의 타고난 기질' : `${who?.name ? esc(who.name) + '님' : '나'}의 타고난 기질`);
 const chipImg = c => `<img class="mc-i" src="${thumbSrc(c)}" alt="" width="96" height="96" loading="lazy" decoding="async">`;
-export const charChip = (c, label) => (!c ? '' : `<div class="mychar">${chipImg(c)}<span><b>${label} · 「${esc(c.name)}」</b><small>${esc(c.ko)}일주 · 사주의 일주를 캐릭터로 그린 그림(AI 생성)이에요. 선생님 사진과 다른 그림입니다.</small></span></div>`);
-/** 1장 맨 위에 붙이는 일주 캐릭터 표시(궁합은 두 사람) */
+export const charChip = (c, label) => (!c ? '' : `<div class="mychar">${chipImg(c)}<span><b>${label} · 「${esc(c.name)}」</b><small>${esc(c.ko)}일주 · 사주의 일주를 기질로 그린 그림(AI 생성)이에요. 선생님 사진과 다른 그림입니다.</small></span></div>`);
+/** 1장 맨 위에 붙이는 타고난 기질 표시(궁합은 두 사람) */
 export const charChips = who => charChip(who?.char, charLabel(who)) + (who?.partner?.char ? charChip(who.partner.char, charLabel(who, true)) : '');
 /* ---------- 읽기 좋게 그리기 (19차) ----------
    블록의 글은 한 글자도 바꾸지 않는다. 문단을 짧게 끊고, 4단 블록(근거 → 해석 → 장면 → 처방)은 단마다 모양을 달리한다.
-   · 근거 줄(s.b): '사주 근거' 칩  · 근거 문단: 옅은 상자  · 해석: 2~3문장씩 짧은 문단  · 장면: 말풍선(선생님 또는 일주 캐릭터 얼굴)  · 처방: ✓ 체크 카드
+   · 근거 줄(s.b): '사주 근거' 칩  · 근거 문단: 옅은 상자  · 해석: 2~3문장씩 짧은 문단  · 장면: 말풍선(선생님 또는 타고난 기질 얼굴)  · 처방: ✓ 체크 카드
    · 장마다 핵심 문장 하나를 큰 인용 카드로  · 달·계절·대운처럼 나란한 풀이는 가로로 넘기는 카드 묶음(.swp, 동작은 pinda-poster.js)
    문단 수가 4·5개가 아니거나 편지·한마디는 단을 나누지 않고 짧은 문단으로만 끊는다 */
 const sentsOf = t => String(t || '').split(/(?<=[.!?…][”’"')\]]?)\s+/).map(x => x.trim()).filter(Boolean);
@@ -190,7 +190,7 @@ export function basisChips(b, skip = 0) {
 }
 const CALC3 = /\d+(?:\.\d+)?\s?%|[\u3400-\u9fff]|십신|용신|희신|득령|득지|득세|점수/;
 const SCENE = /^(예를 들어|이를테면|가령)|장면|모습|떠올려|익숙|던 (날|밤|때|순간|아침|저녁)|하루를|어느 날/;
-// 해 볼 일을 적은 문장의 끝맺음. 선생님·일주 캐릭터마다 말투가 달라(하세요·하셔요·하시오·하게·해 보세·하렴·해 보자고 …) 블록 전체의 처방 문단에서 모은 것이다
+// 해 볼 일을 적은 문장의 끝맺음. 선생님·타고난 기질마다 말투가 달라(하세요·하셔요·하시오·하게·해 보세·하렴·해 보자고 …) 블록 전체의 처방 문단에서 모은 것이다
 const ACTION = /(세요|셔요|십시오|시오|(?:하|으|히|쓰|끄|주|베|두|보|마)오|[가-힣]게|게나|봐요|줘요|둬요|해 봐|보렴|하렴|으렴|두렴|해라|어라|합시다|하자|보자|자고|보세|주세|두세|바랍니다|권합니다|좋습니다|좋아요|좋겠습니다|좋겠어요|필요합니다|필요해요|됩니다|돼요)[.!~]*[”’"']?$/;
 /** 이 섹션을 4단으로 나눠 그릴지: 문단이 4·5개이고 편지·한마디·대체 문장이 아닐 때 */
 function roleOf(s, opt = {}) {
@@ -203,7 +203,7 @@ function checklist(p) {
   const ss = sentsOf(p), act = ss.map(x => ACTION.test(x)); if (!act.some(Boolean)) act[0] = true;
   return `<ul>${ss.map((x, i) => `<li${act[i] ? ' class="on"' : ''}>${esc(x)}</li>`).join('')}</ul>`;
 }
-/** 본문: 4단이면 단마다 다른 모양, 아니면 짧은 문단. av: 장면 말풍선의 얼굴(선생님 또는 일주 캐릭터), who: 말하는 이 이름 */
+/** 본문: 4단이면 단마다 다른 모양, 아니면 짧은 문단. av: 장면 말풍선의 얼굴(선생님 또는 타고난 기질), who: 말하는 이 이름 */
 function partsHtml(s, ps, av = '', who = '') {
   if (!ps) return String(s.t || '').split(/\n{2,}/).map(x => shortPs(x)).join('');
   const [why, read, scene, todo, note] = ps, sc = SCENE.test(scene) || !CALC3.test(scene);   // 셋째 문단은 장면이다. 계산값을 풀어 쓴 문단(숫자·한자·용어)일 때만 '내 사주에서는'
@@ -215,9 +215,9 @@ export function sectionHtml(s, who, opt = {}) {
   const role = roleOf(s, opt);
   if (s.v && s.v !== '중립') {
     const st = stems.find(x => x.stem === s.v), mine = who?.char && who.char.stem === s.v, theirs = !mine && who?.partner?.char && who.partner.char.stem === s.v, c = mine ? who.char : theirs ? who.partner.char : null;
-    const nm = c?.name || '', tail = s.q ? '의 한마디' : josa(nm, '이', '가').slice(nm.length) + ' 하는 말';   // 자녀 상품은 "아이 안의 ○○", 편지는 아이 캐릭터 말투로 쓴 글임을 밝힌다
-    const label = mine ? (s.k === 'letter' ? `아이 캐릭터 「${esc(nm)}」의 말투로 쓴 편지` : `${who.kid ? '아이' : '당신'} 안의 「${esc(nm)}」${tail}`) : theirs ? `상대 안의 「${esc(nm)}」${tail}` : `${esc(st?.title || '캐릭터')} 기운의 한마디`;
-    // 초상은 손님(또는 상대)의 일주 캐릭터일 때만 작은 원형 + 라벨로. 그 밖의 한마디에는 그림을 붙이지 않는다(다른 선생님 얼굴로 보이지 않게)
+    const nm = c?.name || '', tail = s.q ? '의 한마디' : josa(nm, '이', '가').slice(nm.length) + ' 하는 말';   // 자녀 상품은 "아이 안의 ○○", 편지는 아이 기질 말투로 쓴 글임을 밝힌다
+    const label = mine ? (s.k === 'letter' ? `아이 기질 「${esc(nm)}」의 말투로 쓴 편지` : `${who.kid ? '아이' : '당신'} 안의 「${esc(nm)}」${tail}`) : theirs ? `상대 안의 「${esc(nm)}」${tail}` : `${esc(st?.title || '기질')} 기운의 한마디`;
+    // 초상은 손님(또는 상대)의 타고난 기질일 때만 작은 원형 + 라벨로. 그 밖의 한마디에는 그림을 붙이지 않는다(다른 선생님 얼굴로 보이지 않게)
     return `<div class="sec${role ? ' sx' : ''}">${s.b && !s.q ? basisChips(s.b) : ''}<div class="inner"><b${c ? ' class="mc"' : ''}>${c ? `${chipImg(c)}<span><small>${charLabel(who, theirs)}</small>${label}</span>` : label}</b>${partsHtml(s, role)}</div></div>`;
   }
   return `<div class="sec${role ? ' sx' : ''}">${s.b ? basisChips(s.b, opt.skipB || 0) : ''}${partsHtml(s, role, who?.teacher ? teacherPhotoS(who.teacher) : '', who?.teacher ? teacherName(who.teacher) : '')}</div>`;
@@ -388,7 +388,7 @@ export function renderTodayPage({ origin = SITE, user, providers = {}, video = f
 ${providers.kakao !== false ? `<a class="btn kakao" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
 ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo=${back}">구글로 로그인</a>` : ''}
 <a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 서버에 저장하지 않아요.</p>`;
-  const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 일주 캐릭터를 바로 보여 드릴게요.</p>
+  const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 타고난 기질을 바로 보여 드릴게요.</p>
 <form class="birth" data-today-form novalidate>${personFields('a_', '내 정보').replace(/<label class="f"><span>이름[\s\S]*?<\/label>/, '')}
 <label class="chk" style="margin:4px 0 10px"><input type="checkbox" name="hasChild"> <span>자녀가 있어요 <small>(선택 · 아이 풀이 안내를 함께 보여 드려요)</small></span></label>
 <button class="btn" type="submit">오늘의 운세 보기</button><p class="err" role="alert" hidden></p></form><div data-report-result aria-live="polite"></div>`;
@@ -399,7 +399,7 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
 ${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
-  const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 일주 캐릭터 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
+  const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 타고난 기질 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
   return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body,
     scripts: ['/js/pinda-card.js?v=5', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
@@ -408,8 +408,8 @@ const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head
 export const todayFragment = ({ open, close, fortune, cardHtml, banners = [], share = '' }) => `${teacherSay(TODAY, open)}
 <section class="panel"><h2>오늘의 운세</h2>${fortune}${share}</section>
 ${baitWrap(banners[0], '오늘 말고, 내 사주에서 눈에 띄는 것')}
-<h2 style="margin:22px 0 0">내 일주 캐릭터</h2>${cardHtml}
-${baitWrap(banners[1], '이 캐릭터의 사주를 더 깊이 보면')}
+<h2 style="margin:22px 0 0">내 타고난 기질</h2>${cardHtml}
+${baitWrap(banners[1], '이 기질의 사주를 더 깊이 보면')}
 <div style="margin-top:18px">${teacherSay(TODAY, close)}</div>
 ${baitWrap(banners[2], '한 가지 더')}${banners.length ? '' : otherTeachers(TODAY.up, '오늘 운세와 이어지는 선생님')}`;
 
@@ -518,7 +518,7 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
 export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null, fb = null }) {   // fb: { votes: { 장 번호: { v, reasons } } } 가 오면 장 끝에 의견 버튼
   const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c, kid: !!rep.kid, name: rep.meta.name, partner: cb ? { char: cb, name: rep.meta.partner?.name } : null, teacher: t, viz: v }, name = teacherName(t);
   const plain = `${rep.meta.name ? rep.meta.name + (rep.kid ? '의 ' : '님의 ') : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
-  // 표지의 큰 사진은 늘 이 풀이의 선생님이다(손님의 일주 캐릭터 그림을 크게 쓰면 다른 인물이 나온 것처럼 보인다). 일주 캐릭터는 1장 맨 위의 작은 표시로만
+  // 표지의 큰 사진은 늘 이 풀이의 선생님이다(손님의 타고난 기질 그림을 크게 쓰면 다른 인물이 나온 것처럼 보인다). 타고난 기질은 1장 맨 위의 작은 표시로만
   const cover = `<img class="tph" src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024">`;
   const body = `${testBanner(test)}<div class="bk" data-book style="${tVars(t)}">
 <header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>

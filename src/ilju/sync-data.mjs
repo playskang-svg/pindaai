@@ -1,7 +1,7 @@
-// 일주 캐릭터 데이터 동기화: content/ilju/*.json → src/ilju/data.gen.js (Worker 번들에 들어가는 파일)
+// 타고난 기질 데이터 동기화: content/ilju/*.json → src/ilju/data.gen.js (Worker 번들에 들어가는 파일)
 //   실행: node src/ilju/sync-data.mjs          (배포 전·데이터가 바뀔 때마다)
 //   - content/ilju/stems.json, characters.json 이 있고 형식이 맞으면 그것을 쓰고, 없거나 깨졌으면 _sample.json 으로 대체
-//   - characters.json 이 일부만 채워져 있어도 됨 (빠진 일주는 화면에서 임시 캐릭터로 채우고 noindex 처리)
+//   - characters.json 이 일부만 채워져 있어도 됨 (빠진 일주는 화면에서 임시 기질로 채우고 noindex 처리)
 //   - content/ilju/pages/<id>.md 가 있으면 도감 본문으로 같이 묶음
 //   - 끝으로 새 홈 화면을 public/index.html 로도 떨굼 (없는 주소로 들어왔을 때 보이는 대체 화면)
 import fs from 'node:fs/promises';
@@ -61,7 +61,7 @@ if (Array.isArray(list) && list.length) take(list, 'characters.json');
 const realCount = chars.length;
 if (!realCount) take(sample.characters || [], '_sample.json');
 
-// 케미 캐릭터 id가 실제로 있는지 (임시 캐릭터 id·한글·한자 표기도 화면에서 풀어 주지만, 오타는 여기서 알려 줌)
+// 케미 기질 id가 실제로 있는지 (임시 기질 id·한글·한자 표기도 화면에서 풀어 주지만, 오타는 여기서 알려 줌)
 const ROM_S = ['gap', 'eul', 'byeong', 'jeong', 'mu', 'gi', 'gyeong', 'sin', 'im', 'gye'], ROM_B = ['ja', 'chuk', 'in', 'myo', 'jin', 'sa', 'o', 'mi', 'sin', 'yu', 'sul', 'hae'];
 const known = new Set([...seenId]);
 for (let i = 0; i < 60; i++) known.add(ROM_S[i % 10] + ROM_B[i % 12]);
@@ -76,7 +76,7 @@ try {
   for (const f of await fs.readdir(path.join(DIR, 'pages'))) {
     if (!f.endsWith('.md')) continue;
     const id = f.slice(0, -3);
-    if (!seenId.has(id)) { warn.push(`pages/${f}: 같은 id의 캐릭터가 없어 건너뜀`); continue; }
+    if (!seenId.has(id)) { warn.push(`pages/${f}: 같은 id의 기질이 없어 건너뜀`); continue; }
     pages[id] = (await fs.readFile(path.join(DIR, 'pages', f), 'utf8')).replace(/^\uFEFF/, '').trim();
   }
 } catch (e) { if (e.code !== 'ENOENT') warn.push('pages: ' + e.message); }

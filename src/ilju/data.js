@@ -1,6 +1,6 @@
-// 일주 60 캐릭터 데이터 로더
+// 일주 60 기질 데이터 로더
 //  - 원본: content/ilju/stems.json · characters.json (없으면 _sample.json) → `node src/ilju/sync-data.mjs` → data.gen.js
-//  - 데이터에 없는 일주는 "천간 호칭 × 지지 시간"으로 임시 캐릭터를 만들어 60개를 항상 채움 (임시는 provisional=true → noindex, 사이트맵 제외)
+//  - 데이터에 없는 일주는 "천간 호칭 × 지지 시간"으로 임시 기질을 만들어 60개를 항상 채움 (임시는 provisional=true → noindex, 사이트맵 제외)
 import gen from './data.gen.js';
 
 export const STEMS_H = '甲乙丙丁戊己庚辛壬癸', BR_H = '子丑寅卯辰巳午未申酉戌亥';
@@ -13,7 +13,7 @@ export const EL_COLOR = { 목: '#3f8f5f', 화: '#d9512c', 토: '#b98a3e', 금: '
 const BR_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];   // 지지 본기 오행 (목0 화1 토2 금3 수4)
 const BR_MAIN = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];   // 지지 본기 천간 (子癸 丑己 寅甲 卯乙 辰戊 巳丙 午丁 未己 申庚 酉辛 戌戊 亥壬)
 
-// 지지 12: 동물·시간·배경 (임시 캐릭터와 그림 자리표시에 씀)
+// 지지 12: 동물·시간·배경 (임시 기질과 그림 자리표시에 씀)
 export const BRANCHES = [
   { animal: '쥐', emoji: '🐭', time: '자시(밤 11시~1시)', word: '한밤', sky: 'night' },
   { animal: '소', emoji: '🐮', time: '축시(새벽 1시~3시)', word: '첫새벽', sky: 'night' },
@@ -44,7 +44,7 @@ export const stems = [...STEMS_K].map((k, i) => {
     palette: s.palette || { main: d[3], sub: d[4], accent: d[5] }, voice: { ending: '', tone: '', samples: [], ...(s.voice || {}) }, index: i };
 });
 
-// 일지 본기가 일간에게 어떤 십신인지 (임시 캐릭터 본문·근거 표기에 씀)
+// 일지 본기가 일간에게 어떤 십신인지 (임시 기질 본문·근거 표기에 씀)
 const SIPSIN = [['비견', '겁재'], ['식신', '상관'], ['편재', '정재'], ['편관', '정관'], ['편인', '정인']];
 export function branchSipsin(si, bi) {
   const o = BR_MAIN[bi], rel = (Math.floor(o / 2) - Math.floor(si / 2) + 5) % 5;
@@ -102,7 +102,7 @@ export const characters = Array.from({ length: 60 }, (_, i) => {
     page: real ? gen.pages?.[real.id] || '' : '' };
 });
 
-// id·한글·한자·다른 로마자 표기 → 캐릭터
+// id·한글·한자·다른 로마자 표기 → 기질
 const alias = new Map();
 characters.forEach((c, i) => {
   for (const k of [c.id, slugOf(i), c.ko, c.ganji, c.ko + '일주']) if (!alias.has(k)) alias.set(k, c);
@@ -116,7 +116,7 @@ export function findCharacter(key) {
 export const characterByGanji = ganji => characters.find(c => c.ganji === ganji) || null;
 export const meta = { generatedAt: gen.generatedAt, source: gen.source, realCount: characters.filter(c => !c.provisional).length };
 
-// 케미 캐릭터 목록(데이터의 id를 실제 캐릭터로) — 모르는 id는 버림
+// 케미 기질 목록(데이터의 id를 실제 기질로) — 모르는 id는 버림
 export function chemistryOf(c) {
   const pick = list => [...new Set((list || []).map(findCharacter).filter(x => x && x.id !== c.id))].slice(0, 3);
   return { best: pick(c.chemistry?.best), clash: pick(c.chemistry?.clash), why: c.chemistry?.why || '' };

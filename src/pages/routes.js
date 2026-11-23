@@ -41,7 +41,7 @@ async function body(req) {
 function notFound(origin, what = '페이지') {
   return html(page({ title: `${what}를 찾을 수 없어요 | ${BRAND}`, description: '주소를 다시 확인해 주세요.', path: '/ilju', origin, robots: 'noindex, follow', active: '/ilju',
     body: `<section class="hero"><p class="eyebrow">사주핀다 일주 도감</p><h1>${esc(what)}를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
-<p style="margin-top:14px"><a class="btn" href="/ilju">일주 도감 60명 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">내 캐릭터 카드 보기</a></p></section>` }), 404, 'no-store');
+<p style="margin-top:14px"><a class="btn" href="/ilju">일주 도감 60명 보기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">내 타고난 기질 카드 보기</a></p></section>` }), 404, 'no-store');
 }
 
 /* ---------- 블로그 글 하단 → 관련 일주·도감 링크 (글 파일은 건드리지 않고 내보낼 때만 덧붙임) ---------- */
@@ -53,7 +53,7 @@ export function blogLinks(slug, n = 4) {
   if (!real.length) return [];
   let pool = BLOG_STEMS[slug] ? real.filter(c => BLOG_STEMS[slug].includes(c.si)) : BLOG_GANJI[slug] ? real.filter(c => BLOG_GANJI[slug].includes(c.ganji)) : [];
   if (pool.length < 2) pool = real;
-  const start = hash(slug) % pool.length, step = Math.max(1, Math.floor(pool.length / n));   // 글마다 다른 캐릭터로 고르게 연결
+  const start = hash(slug) % pool.length, step = Math.max(1, Math.floor(pool.length / n));   // 글마다 다른 기질로 고르게 연결
   return [...new Set(Array.from({ length: Math.min(n, pool.length) }, (_, i) => pool[(start + i * step) % pool.length]))];
 }
 export function blogBlock(slug) {
@@ -61,10 +61,10 @@ export function blogBlock(slug) {
   const pill = 'display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #e3d5bb;background:#fff;color:#2b2420;text-decoration:none;font-size:14px;font-weight:600';
   const btn = 'display:inline-block;padding:11px 18px;border-radius:12px;background:#b8402d;color:#fff;text-decoration:none;font-weight:700;font-size:15px';
   return `<aside class="pinda-ilju" style="margin:28px 0;padding:18px;border:1px solid #e3d5bb;border-radius:16px;background:#fffaf0;color:#2b2420">
-<h2 style="margin:0 0 6px;font-size:19px">내 일주 캐릭터는 누구일까요?</h2>
-<p style="margin:0 0 12px;font-size:15px;color:#5b4d41">생년월일만 넣으면 60갑자 일주 캐릭터 가운데 내 캐릭터 카드를 무료로 보여드려요.</p>
+<h2 style="margin:0 0 6px;font-size:19px">내 타고난 기질은 누구일까요?</h2>
+<p style="margin:0 0 12px;font-size:15px;color:#5b4d41">생년월일만 넣으면 60갑자 타고난 기질 가운데 내 타고난 기질 카드를 무료로 보여드려요.</p>
 ${links.length ? `<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">${links.map(c => `<a href="/ilju/${c.id}" style="${pill};display:inline-flex;align-items:center;gap:7px;padding:4px 13px 4px 4px"><img src="/img/thumb/ilju/${c.id}.webp" alt="" width="36" height="36" loading="lazy" decoding="async" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin:0;display:block">${c.ko}일주 · ${esc(c.name)}</a>`).join('')}</p>` : ''}
-<p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><a href="/" style="${btn}">내 캐릭터 카드 보기</a><a href="/ilju" style="${pill}">일주 도감 60명 보기</a>${gung ? `<a href="/gunghap" style="${pill}">💌 궁합 초대 보내기</a>` : ''}</p>
+<p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><a href="/" style="${btn}">내 타고난 기질 카드 보기</a><a href="/ilju" style="${pill}">일주 도감 60명 보기</a>${gung ? `<a href="/gunghap" style="${pill}">💌 궁합 초대 보내기</a>` : ''}</p>
 </aside>`;
 }
 
@@ -76,7 +76,7 @@ export function sitemapExtra(origin) {
   const photo = t => (t.persona || t.self ? `/img/p/${personaId(t)}.webp` : '');
   return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8', photo(t))), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
     ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7', x === '/tojeong' ? '/img/p/tojeong.webp' : '')),   // 토정비결: 괘 상세는 글이 있는 괘만
-    ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8', `/img/ilju/${c.id}.webp`))].join('\n') + '\n';   // 임시 캐릭터 페이지는 넣지 않음
+    ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8', `/img/ilju/${c.id}.webp`))].join('\n') + '\n';   // 임시 기질 페이지는 넣지 않음
 }
 /** 정적 사이트맵 + 덧붙임. 정적 쪽 고정 페이지(/·/guide 등)에 적힌 빌드 날짜는 실제 변경일로 바꾸고, 그림 사이트맵 이름공간을 단다 */
 export function sitemapXml(xml, origin) {
@@ -165,7 +165,7 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
   const il = p.match(/^\/ilju\/([^/]{1,40})\/?$/);
   if (il) {
     const c = findCharacter(il[1]);
-    if (!c) return notFound(origin, '일주 캐릭터');
+    if (!c) return notFound(origin, '타고난 기질');
     if (p !== `/ilju/${c.id}`) return moved(`/ilju/${c.id}`);   // 한글·한자·다른 표기로 들어오면 대표 주소로
     return html(renderIljuDetail(c, { origin }));
   }
@@ -225,7 +225,7 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     const c = th[1] === 'ilju' && findCharacter(th[2]);
     return c ? placeholder(c) : new Response('Not found', { status: 404 });
   }
-  // 캐릭터별 OG 카드: 그림을 합성해 미리 만들어 둔 파일(public/og/ilju/<id>.jpg)이 있으면 그것을, 없으면 글자 카드를 즉석에서 그림
+  // 기질별 OG 카드: 그림을 합성해 미리 만들어 둔 파일(public/og/ilju/<id>.jpg)이 있으면 그것을, 없으면 글자 카드를 즉석에서 그림
   // (Worker 의 그림 엔진은 webp 를 그리지 못해 즉석 합성은 하지 않음 — docs/revamp/SITE-NOTES.md 5절)
   const og = p.match(/^\/og\/ilju\/([a-z0-9-]{3,25})\.(?:png|jpg)$/);
   if (og) {

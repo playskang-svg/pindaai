@@ -92,7 +92,7 @@ const el5 = el => `<div class="el5">${ELEMENTS.map((e, i) => `<div${el[e].pct ? 
 function summaryCard(t, person, pv) {
   const [y, m, d] = String(person.date).split('-'), age = new Date(Date.now() + 9 * 3600e3).getUTCFullYear() - +y, hour = pv.pillars?.hour?.gz?.[1];
   const who = person.name ? `${esc(person.name)}님` : '손님';
-  // 결과 맨 위의 사진은 이 상품의 선생님(손님의 일주 캐릭터 그림은 1장 안의 작은 표시로만 나온다)
+  // 결과 맨 위의 사진은 이 상품의 선생님(손님의 타고난 기질 그림은 1장 안의 작은 표시로만 나온다)
   return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
 }
 /** t: 인물, pv: previewOf 결과(사주 상품) 또는 토정 미리보기(pv.html 이 들어 있음), person: 입력한 본인 */
@@ -109,7 +109,7 @@ export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test 
 <p class="cl-n">이어지는 풀이는 결제 후 열람할 수 있어요. 결제해도 열람 전에는 전액 환불돼요.</p></div>` : '';
   const main = pv.html ? `${summaryCard(t, person, pv)}<div class="paper pz-page" style="margin-top:14px">${pv.html}</div>` : `${summaryCard(t, person, pv)}
 <h2 class="pz-h">${my}의 사주팔자는?</h2><div class="paper">${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}
-<p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 캐릭터 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
+<p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 기질 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
 <h2 class="pz-h">${my}의 오행은?</h2><div class="paper">${el5(pv.elements)}${elementBars(pv.elements)}</div>
 <h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>첫 풀이를 무료로 보여 드려요</small></h2>
 <div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${pv.ziwei ? ziweiBoard(pv.ziwei) : ''}${chapterBody({ src: (pv.srcs || [])[0], title: pv.first.title, sections: pv.first.sections }, who)}${missionCard({ title: pv.first.title, sections: pv.first.sections })}

@@ -24,7 +24,7 @@ const pairs = list => list.flatMap((a, i) => list.slice(i).map(b => `${a}.${b}`)
 const QUIP_CH = [3, 5, 7, 9, 10, 11, 14];
 // cls: main 500~900자 / month 350~600자 / sub 250~450자 / quip 60~140자 / note·conn 자유
 export const SPEC = [
-  { product: 'lifetime', ch: 1, title: '나의 캐릭터와 일주', pattern: 'ch1.ilju.<일주60>', cls: 'main', voice: '일간', keys: x('ch1.ilju', ILJU60) },
+  { product: 'lifetime', ch: 1, title: '나의 기질과 일주', pattern: 'ch1.ilju.<일주60>', cls: 'main', voice: '일간', keys: x('ch1.ilju', ILJU60) },
   { product: 'lifetime', ch: 2, title: '타고난 계절과 기운(조후)', pattern: 'ch2.joohu.<일간10>.<월지12>', cls: 'main', voice: '중립', keys: x('ch2.joohu', STEMS, MONTH_BR) },
   { product: 'lifetime', ch: 2, pattern: 'ch2.has.<천간|지장간|없음>', cls: 'sub', voice: '중립', keys: x('ch2.has', ['천간', '지장간', '없음']) },
   { product: 'lifetime', ch: 3, title: '오행 균형(십신군 분포)', pattern: 'ch3.group.<십신군5>.<과다|적정|부족>', cls: 'main', voice: '중립', keys: x('ch3.group', GROUPS, LV) },
@@ -51,8 +51,8 @@ export const SPEC = [
   { product: 'lifetime', ch: 13, title: '2027 월별 흐름과 길일', pattern: 'ch13.month.<일간10>.<월지12>', cls: 'month', voice: '중립', keys: x('ch13.month', STEMS, MONTH_BR) },
   { product: 'lifetime', ch: 14, title: '행운 처방', pattern: 'ch14.yongsin.<오행5>', cls: 'main', voice: '중립', keys: x('ch14.yongsin', EL) },
   { product: 'lifetime', ch: 14, pattern: 'ch14.second.<오행5>', cls: 'sub', voice: '중립', keys: x('ch14.second', EL) },
-  { product: 'lifetime', ch: 15, title: '캐릭터의 편지', pattern: 'ch15.letter.<일주60>', cls: 'main', voice: '일간', keys: x('ch15.letter', ILJU60) },
-  { product: 'lifetime', ch: 0, title: '캐릭터 한마디', pattern: 'quip.ch<3|5|7|9|10|11|14>.<일간10>.<1~3>', cls: 'quip', voice: '일간', keys: QUIP_CH.flatMap(c => x(`quip.ch${c}`, STEMS, ['1', '2', '3'])) },
+  { product: 'lifetime', ch: 15, title: '기질의 편지', pattern: 'ch15.letter.<일주60>', cls: 'main', voice: '일간', keys: x('ch15.letter', ILJU60) },
+  { product: 'lifetime', ch: 0, title: '기질 한마디', pattern: 'quip.ch<3|5|7|9|10|11|14>.<일간10>.<1~3>', cls: 'quip', voice: '일간', keys: QUIP_CH.flatMap(c => x(`quip.ch${c}`, STEMS, ['1', '2', '3'])) },
 
   { product: 'y2027', ch: 1, title: '정미년, 나에게 어떤 해인가', pattern: 'y27.open.<일간10>', cls: 'main', voice: '중립', keys: x('y27.open', STEMS) },
   { product: 'y2027', ch: 2, title: '내 일주와 정미년', pattern: '(공유) ch12.year.<일주60> + ch12.fit.*', cls: 'main', voice: '중립', keys: [] },
@@ -65,7 +65,7 @@ export const SPEC = [
   { product: 'y2027', ch: 9, title: '겨울 석 달(해·자·축월)', pattern: '(공유) ch13.month', cls: 'month', voice: '중립', keys: [] },
   { product: 'y2027', ch: 10, title: '길일 달력 쓰는 법과 새해 편지', pattern: 'y27.days.guide + y27.days.<오행5> + y27.letter.<일간10>', cls: 'main', voice: '중립·일간', keys: ['y27.days.guide', ...x('y27.days', EL), ...x('y27.letter', STEMS)] },
 
-  { product: 'gunghap', ch: 1, title: '두 캐릭터의 만남', pattern: 'gh.pair.<일간A>.<일간B> (순서 없는 55쌍)', cls: 'main', voice: '중립', keys: pairs(STEMS).map(k => 'gh.pair.' + k) },
+  { product: 'gunghap', ch: 1, title: '두 기질의 만남', pattern: 'gh.pair.<일간A>.<일간B> (순서 없는 55쌍)', cls: 'main', voice: '중립', keys: pairs(STEMS).map(k => 'gh.pair.' + k) },
   { product: 'gunghap', ch: 2, title: '일간 오행의 생극', pattern: 'gh.elrel.<same|gen|ctl>', cls: 'main', voice: '중립', keys: x('gh.elrel', ['same', 'gen', 'ctl']) },
   { product: 'gunghap', ch: 3, title: '일지(배우자 자리)끼리', pattern: 'gh.branch.<chung.6|yukhap.6|hyeong.3|samhap.4|same|none>', cls: 'main', voice: '중립', keys: [...x('gh.branch.chung', ['자오', '축미', '인신', '묘유', '진술', '사해']), ...x('gh.branch.yukhap', ['자축', '인해', '묘술', '진유', '사신', '오미']), ...x('gh.branch.hyeong', ['인사신', '축술미', '자묘']), ...x('gh.branch.samhap', ['수', '목', '화', '금']), 'gh.branch.same', 'gh.branch.none'] },
   { product: 'gunghap', ch: 4, title: '두 원국 전체의 합과 충', pattern: 'gh.cross.<hapMore|chungMore|balanced|quiet>', cls: 'sub', voice: '중립', keys: x('gh.cross', ['hapMore', 'chungMore', 'balanced', 'quiet']) },
@@ -76,7 +76,7 @@ export const SPEC = [
   { product: 'gunghap', ch: 9, title: '부딪히는 지점과 푸는 법', pattern: 'gh.conflict.<강약A>.<강약B> (6쌍)', cls: 'main', voice: '중립', keys: pairs(ST).map(k => 'gh.conflict.' + k) },
   { product: 'gunghap', ch: 10, title: '돈과 살림', pattern: 'gh.money.<재성A>.<재성B> (6쌍)', cls: 'main', voice: '중립', keys: pairs(LV).map(k => 'gh.money.' + k) },
   { product: 'gunghap', ch: 11, title: '2027년의 두 사람', pattern: 'gh.y27.<both|one|none>', cls: 'sub', voice: '중립', keys: x('gh.y27', ['both', 'one', 'none']) },
-  { product: 'gunghap', ch: 12, title: '함께 쓰는 처방과 두 캐릭터의 한마디', pattern: 'gh.tip.<hap|chung|gen|same|ctl> + gh.word.<일간10>.<a|b>', cls: 'main·quip', voice: '중립·일간', keys: [...x('gh.tip', ['hap', 'chung', 'gen', 'same', 'ctl']), ...x('gh.word', STEMS, ['a', 'b'])] },
+  { product: 'gunghap', ch: 12, title: '함께 쓰는 처방과 두 기질의 한마디', pattern: 'gh.tip.<hap|chung|gen|same|ctl> + gh.word.<일간10>.<a|b>', cls: 'main·quip', voice: '중립·일간', keys: [...x('gh.tip', ['hap', 'chung', 'gen', 'same', 'ctl']), ...x('gh.word', STEMS, ['a', 'b'])] },
 ];
 SPEC.push(
   { product: 'common', ch: 0, title: '공통', pattern: 'note.<nohour|yaja|term>', cls: 'note', voice: '중립', keys: x('note', ['nohour', 'yaja', 'term']) },
@@ -194,7 +194,7 @@ function baseVars(f, lib, partnerName) {
     dayStem: f.dayStem.ko, dayStemHanja: f.dayStem.hanja, dayElement: f.dayStem.element, dayBranch: f.dayBranch.ko, dayBranchHanja: f.dayBranch.hanja,
     monthBranch: f.monthBranch.ko, monthBranchHanja: f.monthBranch.hanja, season: f.monthBranch.season, seasonDetail: f.monthBranch.seasonDetail,
     yearPillar: f.pillars.year.ko, monthPillar: f.pillars.month.ko, hourPillar: f.pillars.hour?.ko || '',
-    age: f.age.full, charName: ch?.name || `${f.keys.ilju} 캐릭터`, title: st?.title || '', animal: ch?.animal || '', unseong: f.pillars.day.unseong,
+    age: f.age.full, charName: ch?.name || `${f.keys.ilju} 기질`, title: st?.title || '', animal: ch?.animal || '', unseong: f.pillars.day.unseong,
     strength: f.strength.label, score: f.strength.score, yongsin: y.eokbu.element, yongGroup: y.eokbu.group, heesin: y.eokbu.heeElement, heeGroup: y.eokbu.heeGroup,
     joohu: y.joohu?.primary || '', joohuKo: y.joohu ? koGan(y.joohu.primary) : '', joohuElement: y.joohu?.primaryElement || '', joohuGist: y.joohu?.gist || '',
     gyeok: f.gyeok.name, dominant: f.dominant.sipsin, second: f.second.sipsin,

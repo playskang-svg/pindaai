@@ -1,5 +1,5 @@
-// AI 사주 선생님 목록 (docs/revamp/TEACHERS.md). 천간 10 캐릭터의 그림·말투를 선생님으로 쓴다.
-// 선생님은 모두 "AI 사주 선생님(가상 캐릭터)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
+// AI 사주 선생님 목록 (docs/revamp/TEACHERS.md). 천간 10 기질의 그림·말투를 선생님으로 쓴다.
+// 선생님은 모두 "AI 사주 선생님(가상 인물)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
 import { stems } from '../ilju/data.js';
 import PGEN from './personas.gen.js';
 import { deepNovol } from './vol.js';
@@ -49,10 +49,10 @@ export const TEACHERS = [
     caution: '합격 여부를 점치지 않아요. 나에게 맞는 공부·일의 방식을 살펴봅니다.',
     compose: [['L', 1, 5, 8], ['D', 'sd1', 'sd2'], ['L', 4, 11], ['D', 'sd3'], ['L', 14]], up: ['career', 'y2027'] },
 ];
-// 무료 미끼: 일광도령 (로그인 후 오늘의 운세 + 내 일주 캐릭터)
-export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 일주 캐릭터', product: '오늘의 운세', price: 0, free: true,
-  line: '오늘의 운세와 내 일주 캐릭터를 무료로 환하게 알려 드려요.', up: ['lifetime', 'love', 'money'] };
-// 토정대사: 토정비결 전담 선생님. 천간 선생님과 달리 일간 캐릭터가 아니라서 그림·색·말투를 self 에 따로 둔다 (docs/revamp/TOJEONG.md)
+// 무료 미끼: 일광도령 (로그인 후 오늘의 운세 + 내 타고난 기질)
+export const TODAY = { id: 'today', stem: '병', cat: '무료', topic: '오늘의 운세·내 타고난 기질', product: '오늘의 운세', price: 0, free: true,
+  line: '오늘의 운세와 내 타고난 기질을 무료로 환하게 알려 드려요.', up: ['lifetime', 'love', 'money'] };
+// 토정대사: 토정비결 전담 선생님. 천간 선생님과 달리 일간 기질이 아니라서 그림·색·말투를 self 에 따로 둔다 (docs/revamp/TOJEONG.md)
 export const TOJEONG = { id: 'tojeong', cat: '토정비결', topic: '2027 토정비결·열두 달 운세', product: '2027 토정비결', price: 19800, up: ['y2027', 'lifetime'],
   line: '태어난 해·달·날로 괘를 뽑아 2027년 한 해의 흐름을 열두 달로 풀어 드립니다.',
   self: { id: 'tojeong', stem: '토정', title: '토정대사', img: '/img/teacher/tojeong.webp', hero: '/img/teacher/tojeong-hero.webp', thumb: '/img/thumb/teacher/tojeong.webp', palette: { main: '#8A6A3B', sub: '#F6EEDD', accent: '#B5462F' },
@@ -88,7 +88,7 @@ export const NEW_TEACHERS = ALL_NEW.filter(t => !NOT_READY.has(t.id)), SOON_TEAC
 export const personaVoice = id => PDATA.voice[id] || null;
 export const stemOf = t => t.self || stems.find(s => s.stem === t.stem);
 // 선생님 표시 이름은 인물 자료(content/personas/personas.json 의 name, 이름표는 docs/revamp/NAMES.md)에서 온다.
-// 천간 호칭(stems.json 의 title: "꽃 아씨" 등)은 도감 일주 캐릭터 이름(「…의 꽃 아씨」)에만 쓰고, 선생님 이름으로는 쓰지 않는다
+// 천간 호칭(stems.json 의 title: "꽃 아씨" 등)은 도감 타고난 기질 이름(「…의 꽃 아씨」)에만 쓰고, 선생님 이름으로는 쓰지 않는다
 export const teacherName = t => t?.persona?.name || stemOf(t).title;
 export const SELLERS = [...TEACHERS, ...NEW_TEACHERS, TOJEONG];   // 유료 단품을 가진 인물 전부(23명)
 export const personaId = t => t.persona?.id || t.id;               // 인물 id (기존 선생님은 천간 id: love → eul)
@@ -152,6 +152,6 @@ export const won = n => Number(n).toLocaleString('ko-KR') + '원';
 export const freeTag = t => (t.free ? '무료' : t.soon ? '준비 중' : t.id === 'tojeong' ? '내 괘 무료로 보기' : '첫 풀이 무료');
 export const teacherCard = (t, line = '') => `<a class="tc" href="/t/${t.id}" style="${paletteStyle(stemOf(t).palette)}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy" decoding="async">
 <span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(line || t.topic)}</small><i>${freeTag(t)}</i></span></a>`;
-/** "관련 선생님" 묶음 (캐릭터 카드·도감·궁합 초대 결과 아래) */
+/** "관련 선생님" 묶음 (기질 카드·도감·궁합 초대 결과 아래) */
 export const teacherLinks = (ids, title = '더 깊이 보고 싶다면, AI 사주 선생님') => `<div class="tlinks"><h3>${esc(title)}</h3><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(t => teacherCard(t)).join('')}</div>
-<p class="note">선생님은 AI 사주 선생님(가상 캐릭터)이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;
+<p class="note">선생님은 AI 사주 선생님(가상 인물)이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;

@@ -136,7 +136,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const store = env.DB ? reportStore(env.DB) : null;
 
   /* ----- API ----- */
-  if (p === '/api/teacher/today') {   // 일광도령 무료: 로그인한 사람에게 오늘의 운세 + 내 일주 캐릭터
+  if (p === '/api/teacher/today') {   // 일광도령 무료: 로그인한 사람에게 오늘의 운세 + 내 타고난 기질
     if (m !== 'POST') return json(404, { error: 'not_found' });
     if (limited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: 'too_many' });
     const user = await site.user();

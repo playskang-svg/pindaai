@@ -1,4 +1,4 @@
-/* 사주핀다AI 일주 캐릭터 카드: 생년월일 입력 → 카드 표시 → 이미지 저장(9:16)·공유 → 궁합 초대
+/* 사주핀다AI 타고난 기질 카드: 생년월일 입력 → 카드 표시 → 이미지 저장(9:16)·공유 → 궁합 초대
    서버 렌더 페이지(/, /ilju, /ilju/<id>, /gunghap, /g/<token>)의 form[data-pinda-birth] 를 모두 연결한다.
    카드 이미지는 기존 공유 카드(/js/og-card.mjs)와 같은 방식으로 이 브라우저의 canvas 에서 그린다 (서버 CPU·저장 없음). */
 (function () {
@@ -52,14 +52,14 @@
 
   function inviteBox(inv) {
     return '<div class="panel" data-invite style="margin-top:14px"><h3 style="margin-bottom:6px">💌 궁합 초대 링크가 준비됐어요</h3>'
-      + '<p class="note">링크에는 내 일주와 별명만 담겨요. 받은 사람이 생년월일을 넣으면 두 캐릭터의 케미 카드가 나와요.</p>'
+      + '<p class="note">링크에는 내 일주와 별명만 담겨요. 받은 사람이 생년월일을 넣으면 두 기질의 케미 카드가 나와요.</p>'
       + '<label class="f"><input readonly value="' + inv.url + '" aria-label="궁합 초대 링크" onfocus="this.select()"></label>'
       + '<div class="row two" style="margin-top:8px"><button class="btn sm alt" data-act="invite-share">📤 초대 보내기</button><button class="btn sm ghost" data-act="invite-copy">🔗 링크 복사</button></div></div>';
   }
   function show(result, j, quiet) {
     last = j;
     var html = '';
-    if (j.pair) html += j.pair.html + '<h2 style="margin:24px 0 0">내 일주 캐릭터 카드</h2>';   // 저장·공유는 케미 카드 안의 공유 버튼(pinda-share.js)이 맡는다
+    if (j.pair) html += j.pair.html + '<h2 style="margin:24px 0 0">내 타고난 기질 카드</h2>';   // 저장·공유는 케미 카드 안의 공유 버튼(pinda-share.js)이 맡는다
     html += j.html;
     if (j.invite && !j.pair) html += inviteBox(j.invite);
     result.innerHTML = html; result.hidden = false;
@@ -92,7 +92,7 @@
     g.strokeStyle = c.palette.accent; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r - 10, 0, 7); g.stroke();
     g.fillStyle = '#fffaf0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(r * 0.72) + 'px ' + SERIF; g.fillText(c.ganji, x, y + 4); g.textBaseline = 'alphabetic';
   }
-  // 케미 카드의 동그란 캐릭터 그림 (못 불러오면 일주 한자 원형 패)
+  // 케미 카드의 동그란 기질 그림 (못 불러오면 일주 한자 원형 패)
   async function face(g, x, y, r, c) {
     try {
       var im = await loadImg(c.img), s = Math.max(2 * r / im.width, 2 * r / im.height);
@@ -103,13 +103,13 @@
   }
   function footerText(g, W, H) {
     g.textAlign = 'center'; g.fillStyle = '#77695b'; g.font = '700 34px ' + FONT; g.fillText('saju.pinda.kr', W / 2, H - 112);
-    g.font = '500 26px ' + FONT; g.fillText('AI로 생성한 가상 캐릭터 · 전통 명리 바탕의 재미와 참고용', W / 2, H - 70);
+    g.font = '500 26px ' + FONT; g.fillText('AI로 생성한 가상 인물 · 전통 명리 바탕의 재미와 참고용', W / 2, H - 70);
   }
   async function drawStory(d) {
     var c = d.char, p = c.palette, W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'); paper(g, W, H, p);
-    g.textAlign = 'center'; g.fillStyle = p.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 나의 일주 캐릭터', W / 2, 132);
-    var ax = 90, ay = 180, aw = 900, ah = 900;   // 캐릭터 그림은 정사각(1024). 같은 사이트의 파일이라 canvas 저장이 막히지 않음
+    g.textAlign = 'center'; g.fillStyle = p.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 나의 타고난 기질', W / 2, 132);
+    var ax = 90, ay = 180, aw = 900, ah = 900;   // 기질 그림은 정사각(1024). 같은 사이트의 파일이라 canvas 저장이 막히지 않음
     g.save(); rr(g, ax, ay, aw, ah, 48); g.clip(); g.fillStyle = p.sub; g.fillRect(ax, ay, aw, ah);
     try { var im = await loadImg(c.img); var s = Math.max(aw / im.width, ah / im.height); g.drawImage(im, ax + (aw - im.width * s) / 2, ay + (ah - im.height * s) / 2, im.width * s, im.height * s); }
     catch (e) { g.restore(); g.save(); medal(g, W / 2, ay + ah / 2, 230, c); }
@@ -135,7 +135,7 @@
   async function drawPair(pr) {
     var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d'), a = pr.a, b = pr.b; paper(g, W, H, a.palette);
-    g.textAlign = 'center'; g.fillStyle = a.palette.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 두 캐릭터의 케미', W / 2, 150);
+    g.textAlign = 'center'; g.fillStyle = a.palette.main; g.font = '700 40px ' + FONT; g.fillText('사주핀다 일주 도감 · 두 기질의 케미', W / 2, 150);
     g.fillStyle = '#2b2420'; fit(g, pr.title, '700', SERIF, 116, 900); g.fillText(pr.title, W / 2, 330);
     await face(g, 300, 640, 180, a); await face(g, 780, 640, 180, b);
     g.fillStyle = a.palette.accent; g.font = '700 90px ' + SERIF; g.fillText('×', W / 2, 668);
@@ -178,7 +178,7 @@
     var act = btn.dataset.act, d = last.card, c = d && d.char;
     try {
       if (act === 'save') { btn.disabled = true; await saveImage(await drawStory(d), 'pinda-' + c.id + '.png'); }
-      else if (act === 'share') { btn.disabled = true; await shareLink('나의 일주 캐릭터: ' + c.name, '내 일주 캐릭터는 「' + c.name + '」! 너의 캐릭터도 확인해 봐', location.origin + c.url, await drawStory(d), 'pinda-' + c.id + '.png'); }
+      else if (act === 'share') { btn.disabled = true; await shareLink('나의 타고난 기질: ' + c.name, '내 타고난 기질은 「' + c.name + '」! 너의 기질도 확인해 봐', location.origin + c.url, await drawStory(d), 'pinda-' + c.id + '.png'); }
       else if (act === 'invite') {
         btn.disabled = true;
         if (!last.invite) { var b = saved() || {}; last.invite = (await post('/api/gunghap/invite', { ilju: c.id, gender: d.gender || b.gender || '', nick: b.nick || '' })).invite; }
@@ -186,10 +186,10 @@
         holder.insertAdjacentHTML('beforeend', inviteBox(last.invite));
         holder.querySelector('[data-invite]').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      else if (act === 'invite-share') await shareLink('궁합 초대', '내 일주 캐릭터는 「' + c.name + '」! 우리 케미가 어떤지 같이 봐요!', last.invite.url);
+      else if (act === 'invite-share') await shareLink('궁합 초대', '내 타고난 기질은 「' + c.name + '」! 우리 케미가 어떤지 같이 봐요!', last.invite.url);
       else if (act === 'invite-copy') { await navigator.clipboard.writeText(last.invite.url); toast('초대 링크를 복사했어요'); }
       else if (act === 'pair-save') { btn.disabled = true; await saveImage(await drawPair(last.pair), 'pinda-chemi.png'); }
-      else if (act === 'pair-share') await shareLink('두 캐릭터의 케미: ' + last.pair.title, '우리 케미는 「' + last.pair.title + '」! 결과 같이 봐요', last.pair.url);
+      else if (act === 'pair-share') await shareLink('두 기질의 케미: ' + last.pair.title, '우리 케미는 「' + last.pair.title + '」! 결과 같이 봐요', last.pair.url);
       else if (act === 'forget') { forget(); document.querySelectorAll('form[data-pinda-birth]').forEach(function (f) { f.reset(); if (f.elements.time) f.elements.time.disabled = true; }); btn.closest('[data-pinda-result]').innerHTML = ''; last = null; toast('이 브라우저에 기억해 둔 입력 정보를 지웠어요'); }
     } catch (e) { toast(e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요'); }
     btn.disabled = false;

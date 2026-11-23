@@ -1,6 +1,6 @@
 // 자동 생성 파일입니다. 직접 고치지 말고 content/ilju/*.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.
 export default {
- "generatedAt": "2026-11-23T11:28:31.755Z",
+ "generatedAt": "2026-11-23T13:14:54.977Z",
  "source": {
   "stems": "stems.json(10)",
   "characters": "characters.json(60)",
@@ -436,7 +436,7 @@ export default {
     "갑자일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, reading a book beside a moonlit pond with thin ice, a tiny mouse perched on his shoulder holding a small water dropper. Setting: midwinter midnight under soft moonlight. Color palette: #2A594E, #E6E5DD, #DB944D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑자(甲子)는 일간 갑목(양목, 큰 나무)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 물가에 선 큰 나무'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '달밤 연못의 장승 도령'이에요.",
+   "basis": "갑자(甲子)는 일간 갑목(양목, 큰 나무)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 물가에 선 큰 나무'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 담은 기질 이름이 '달밤 연못의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -497,7 +497,7 @@ export default {
     "을축일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, kneeling by a snowy field ridge looking at a yellow adonis flower pushing through the snow, wearing fur wrist warmers, a gentle brown ox breathing steam beside her. Setting: late winter before dawn with snow on the ground. Color palette: #709A78, #F4E9E8, #D79EA6. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을축(乙丑)은 일간 을목(음목, 풀꽃·덩굴)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 뚫고 올라온 풀꽃'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 옮긴 캐릭터가 '눈밭의 꽃 아씨'예요.",
+   "basis": "을축(乙丑)은 일간 을목(음목, 풀꽃·덩굴)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 뚫고 올라온 풀꽃'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 담은 기질 이름이 '눈밭의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -558,7 +558,7 @@ export default {
     "병인일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, waving from a mountain pass as the sun rises, a magpie on a pine branch and a smiling tiger sitting nearby, holding a folding fan painted with a magpie and tiger. Setting: early spring dawn with thin mist. Color palette: #B85A3C, #F4ECCE, #F5A11C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병인(丙寅)은 일간 병화(양화, 태양)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 산 위로 떠오르는 아침 해'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '해돋이 고개의 햇살 도령'이에요.",
+   "basis": "병인(丙寅)은 일간 병화(양화, 태양)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 산 위로 떠오르는 아침 해'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 담은 기질 이름이 '해돋이 고개의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -619,7 +619,7 @@ export default {
     "정묘일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, walking along an apricot-blossom path carrying a blue-and-red silk lantern, a white rabbit hopping behind her. Setting: mid-spring early morning with fresh dew. Color palette: #A56645, #F9F5DF, #F5A789. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정묘(丁卯)는 일간 정화(음화, 등불·촛불)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 새벽 꽃나무 곁의 등불'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '새벽 꽃길의 등불 아씨'예요.",
+   "basis": "정묘(丁卯)는 일간 정화(음화, 등불·촛불)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 새벽 꽃나무 곁의 등불'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 담은 기질 이름이 '새벽 꽃길의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -680,7 +680,7 @@ export default {
     "무진일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, sitting on a dragon-shaped rock sipping tea with a dragon-head walking stick, mist around the mountain waist, a playful dragon peeking from the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #86835E, #EBEBDD, #9F9A53. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무진(戊辰)은 일간 무토(양토, 큰 산)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 안개를 두른 큰 산'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '용바위의 산 할배'예요.",
+   "basis": "무진(戊辰)은 일간 무토(양토, 큰 산)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 안개를 두른 큰 산'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '용바위의 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -741,7 +741,7 @@ export default {
     "기사일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, sorting seeds from a small pouch in a sunny vegetable garden with a hand hoe, a tiny green snake basking on a low stone wall. Setting: early summer mid-morning sunshine. Color palette: #CD912C, #F9EDD6, #73A155. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기사(己巳)는 일간 기토(음토, 논밭·텃밭)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 받는 기름진 밭'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 이 물상을 옮긴 캐릭터가 '아침볕의 텃밭 할매'예요.",
+   "basis": "기사(己巳)는 일간 기토(음토, 논밭·텃밭)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 받는 기름진 밭'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 이 물상을 담은 기질 이름이 '아침볕의 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -802,7 +802,7 @@ export default {
     "경오일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, hammering glowing iron on an anvil in an open village forge, a horse waiting patiently for a new horseshoe. Setting: midsummer high noon with bright sunlight. Color palette: #8E6A70, #F7F0E6, #D97F17. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경오(庚午)는 일간 경금(양금, 무쇠·바위)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 불에 달궈지는 무쇠'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '한낮 대장간의 작두 도령'이에요.",
+   "basis": "경오(庚午)는 일간 경금(양금, 무쇠·바위)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 불에 달궈지는 무쇠'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 담은 기질 이름이 '한낮 대장간의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -863,7 +863,7 @@ export default {
     "신미일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, sewing on a sunny wooden porch with an open sewing box and a ball of wool yarn, a fluffy white sheep in the yard. Setting: late summer warm afternoon. Color palette: #A4A397, #F9F3E3, #A07F73. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신미(辛未)는 일간 신금(음금, 보석·은)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '뜨거운 마른 흙 속의 보석'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 옮긴 캐릭터가 '늦여름 툇마루의 은장도 아씨'예요.",
+   "basis": "신미(辛未)는 일간 신금(음금, 보석·은)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '뜨거운 마른 흙 속의 보석'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 이 물상을 담은 기질 이름이 '늦여름 툇마루의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -924,7 +924,7 @@ export default {
     "임신일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, standing on a ferry boat with a long pole under a rocky cliff, a monkey eating a peach from a basket on the bow. Setting: early autumn afternoon with clear sky. Color palette: #4A5F6D, #E8EDED, #A7A884. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임신(壬申)은 일간 임수(양수, 큰 강·바다)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '바위에서 솟아 흐르는 큰 강'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '가을 나루의 뱃사공 도사'예요.",
+   "basis": "임신(壬申)은 일간 임수(양수, 큰 강·바다)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '바위에서 솟아 흐르는 큰 강'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 담은 기질 이름이 '가을 나루의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -985,7 +985,7 @@ export default {
     "계유일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, scooping spring water at a mossy rock spring fed by a bamboo spout, a rooster perched nearby. Setting: mid-autumn dusk with golden light. Color palette: #788D94, #F1EFE9, #B89D7E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계유(癸酉)는 일간 계수(음수, 이슬·샘물)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '바위틈에서 솟는 맑은 샘'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '바위틈 약수터의 샘물 보살'이에요.",
+   "basis": "계유(癸酉)는 일간 계수(음수, 이슬·샘물)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '바위틈에서 솟는 맑은 샘'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 담은 기질 이름이 '바위틈 약수터의 샘물 보살'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1046,7 +1046,7 @@ export default {
     "갑술일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, resting on a hilltop pass among silver grass with an A-frame carrier set down and straw shoes tied to it, a shaggy sapsali dog beside him, village lights below. Setting: late autumn evening with red sunset glow. Color palette: #486349, #EDE3CF, #D1683D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑술(甲戌)은 일간 갑목(양목, 큰 나무)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 마른 언덕의 큰 나무'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 옮긴 캐릭터가 '고갯마루의 장승 도령'이에요.",
+   "basis": "갑술(甲戌)은 일간 갑목(양목, 큰 나무)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 마른 언덕의 큰 나무'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 담은 기질 이름이 '고갯마루의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1107,7 +1107,7 @@ export default {
     "을해일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, picking up red camellia flowers on a moonlit island shore, a camellia hairpin in her hair, a small boat tied nearby, a sleepy piglet. Setting: early winter night with stars. Color palette: #689673, #EEE9ED, #C0B0BD. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을해(乙亥)는 일간 을목(음목, 풀꽃·덩굴)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 큰물 위에 뜬 꽃'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 옮긴 캐릭터가 '동백 섬의 꽃 아씨'예요.",
+   "basis": "을해(乙亥)는 일간 을목(음목, 풀꽃·덩굴)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 큰물 위에 뜬 꽃'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 담은 기질 이름이 '동백 섬의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -1168,7 +1168,7 @@ export default {
     "병자일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, standing on a frozen lake using a round brass mirror to reflect moonlight onto the path, a mouse pulling a tiny ice sled. Setting: midwinter midnight under soft moonlight. Color palette: #AF4837, #F1E7D5, #F6C42F. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병자(丙子)는 일간 병화(양화, 태양)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 호수에 비친 빛'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 이 물상을 옮긴 캐릭터가 '겨울 호수의 햇살 도령'이에요.",
+   "basis": "병자(丙子)는 일간 병화(양화, 태양)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤 호수에 비친 빛'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 이 물상을 담은 기질 이름이 '겨울 호수의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1229,7 +1229,7 @@ export default {
     "정축일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, roasting chestnuts over a brass brazier in a cozy small room, an ox peeking through the half-open door. Setting: late winter before dawn with snow on the ground. Color palette: #974947, #F6EDDD, #DEAA81. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정축(丁丑)은 일간 정화(음화, 등불·촛불)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 덥히는 화롯불'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '화롯가의 등불 아씨'예요.",
+   "basis": "정축(丁丑)은 일간 정화(음화, 등불·촛불)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅을 덥히는 화롯불'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '화롯가의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -1290,7 +1290,7 @@ export default {
     "무인일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, gathering herbs on a spring ridge with a mesh herb bag, a relaxed tiger napping on a rock next to a tiger-striped cushion. Setting: early spring dawn with thin mist. Color palette: #817651, #ECEAD8, #A88449. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무인(戊寅)은 일간 무토(양토, 큰 산)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '호랑이가 사는 봄 산'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '봄 산마루의 산 할배'예요.",
+   "basis": "무인(戊寅)은 일간 무토(양토, 큰 산)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '호랑이가 사는 봄 산'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 담은 기질 이름이 '봄 산마루의 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -1351,7 +1351,7 @@ export default {
     "기묘일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, picking mugwort and shepherd's purse on a dewy field ridge with a round basket and a bamboo rake, a rabbit hopping between the furrows. Setting: mid-spring early morning with fresh dew. Color palette: #B3A837, #F5F2DC, #B9A37C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기묘(己卯)는 일간 기토(음토, 논밭·텃밭)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '새싹이 돋는 봄 밭'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '봄나물 캐는 텃밭 할매'예요.",
+   "basis": "기묘(己卯)는 일간 기토(음토, 논밭·텃밭)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '새싹이 돋는 봄 밭'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '봄나물 캐는 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -1412,7 +1412,7 @@ export default {
     "경진일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, flying a shield kite painted with a dragon in front of a misty waterfall pool, a round iron pot lid at his feet, a friendly dragon rising along the falls. Setting: late spring morning with rising mist and clouds. Color palette: #64848B, #EAF1F0, #C9793D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경진(庚辰)은 일간 경금(양금, 무쇠·바위)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 습토가 감싼 큰 무쇠'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 지장간 을목과 일간이 을경합으로 안에서 손을 잡는다(암합). 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '용소 폭포의 작두 도령'이에요.",
+   "basis": "경진(庚辰)은 일간 경금(양금, 무쇠·바위)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 습토가 감싼 큰 무쇠'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 지장간 을목과 일간이 을경합으로 안에서 손을 잡는다(암합). 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 담은 기질 이름이 '용소 폭포의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1473,7 +1473,7 @@ export default {
     "신사일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, seated before a mother-of-pearl vanity mirror in a sunlit wooden hall tying a silk hair ribbon, a tiny snake curled around a pillar watching. Setting: early summer mid-morning sunshine. Color palette: #A49295, #F9F1E6, #8F7873. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신사(辛巳)는 일간 신금(음금, 보석·은)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕에 빛나는 보석'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 병화와 일간이 병신합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '자개 경대 앞의 은장도 아씨'예요.",
+   "basis": "신사(辛巳)는 일간 신금(음금, 보석·은)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕에 빛나는 보석'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 병화와 일간이 병신합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '자개 경대 앞의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -1534,7 +1534,7 @@ export default {
     "임오일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, ferrying a calm horse across a sparkling shallow river on a small boat with a horse-painted sail, a bamboo water flask at his belt. Setting: midsummer high noon with bright sunlight. Color palette: #564A63, #EEEEE7, #F9C227. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임오(壬午)는 일간 임수(양수, 큰 강·바다)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한낮 햇빛을 받는 강물'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '한낮 여울의 뱃사공 도사'예요.",
+   "basis": "임오(壬午)는 일간 임수(양수, 큰 강·바다)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한낮 햇빛을 받는 강물'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '한낮 여울의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -1595,7 +1595,7 @@ export default {
     "계미일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, on a hill path just after a summer shower, a conical bamboo hat in hand, giving water to a small flock of sheep wearing little bells. Setting: late summer warm afternoon. Color palette: #7E9E95, #F2F3E7, #949E98. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계미(癸未)는 일간 계수(음수, 이슬·샘물)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '마른 여름 땅에 내리는 비'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 이 물상을 옮긴 캐릭터가 '소나기 고개의 샘물 보살'이에요.",
+   "basis": "계미(癸未)는 일간 계수(음수, 이슬·샘물)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '마른 여름 땅에 내리는 비'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 이 물상을 담은 기질 이름이 '소나기 고개의 샘물 보살'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1656,7 +1656,7 @@ export default {
     "갑신일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, snapping a carpenter's ink line on a timber beam beneath a pine on a rocky cliff, a hand plane beside him, a curious monkey watching from a branch. Setting: early autumn afternoon with clear sky. Color palette: #55734F, #EEE8D6, #8E727A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑신(甲申)은 일간 갑목(양목, 큰 나무)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을 바위 위에 선 나무'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '바위 벼랑의 장승 도령'이에요.",
+   "basis": "갑신(甲申)은 일간 갑목(양목, 큰 나무)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을 바위 위에 선 나무'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 담은 기질 이름이 '바위 벼랑의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1717,7 +1717,7 @@ export default {
     "을유일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, trimming a potted chrysanthemum with small flower scissors in a frosty garden, a rooster standing on the garden wall. Setting: mid-autumn dusk with golden light. Color palette: #92A16C, #FAE9E4, #DD9F6E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을유(乙酉)는 일간 을목(음목, 풀꽃·덩굴)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 서리 속의 꽃'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '국화 뜰의 꽃 아씨'예요.",
+   "basis": "을유(乙酉)는 일간 을목(음목, 풀꽃·덩굴)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 서리 속의 꽃'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '국화 뜰의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -1778,7 +1778,7 @@ export default {
     "병술일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, playing a small hand drum on a hill under a red sunset, a happy yellow dog wagging its tail, a basket of ripe persimmons. Setting: late autumn evening with red sunset glow. Color palette: #CE5332, #F8E5C7, #EC9820. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병술(丙戌)은 일간 병화(양화, 태양)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 너머 지는 해'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 지장간 신금과 일간이 병신합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '노을 언덕의 햇살 도령'이에요.",
+   "basis": "병술(丙戌)은 일간 병화(양화, 태양)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 너머 지는 해'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 지장간 신금과 일간이 병신합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '노을 언덕의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -1839,7 +1839,7 @@ export default {
     "정해일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, floating paper lanterns on the water at a starry river dock, a star chart scroll beside her, a piglet sitting close. Setting: early winter night with stars. Color palette: #8F4542, #F0EDE2, #C6BC97. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정해(丁亥)는 일간 정화(음화, 등불·촛불)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '밤 큰물 위의 등불'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 임수와 일간이 정임합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '별빛 나루의 등불 아씨'예요.",
+   "basis": "정해(丁亥)는 일간 정화(음화, 등불·촛불)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '밤 큰물 위의 등불'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정관(나를 바로 세우는 기운, 규범과 명예)이 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 임수와 일간이 정임합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 담은 기질 이름이 '별빛 나루의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -1900,7 +1900,7 @@ export default {
     "무자일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, counting straw rice sacks in a snowy storehouse with a ring of old keys, a mouse holding up a small oil lamp. Setting: midwinter midnight under soft moonlight. Color palette: #79644C, #E9E5DF, #A9A85C. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무자(戊子)는 일간 무토(양토, 큰 산)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '겨울 산 아래 고인 샘'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '겨울 곳간의 산 할배'예요.",
+   "basis": "무자(戊子)는 일간 무토(양토, 큰 산)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '겨울 산 아래 고인 샘'이에요. 자의 지장간은 임·계이고 본기 계수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 계수와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '겨울 곳간의 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -1961,7 +1961,7 @@ export default {
     "기축일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, tending a steaming iron cauldron of ox feed beside a barn, an ox with a brass bell waiting calmly. Setting: late winter before dawn with snow on the ground. Color palette: #A58A39, #F1EADA, #A2A673. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기축(己丑)은 일간 기토(음토, 논밭·텃밭)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '겨울을 나는 언 밭'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '외양간 곁의 텃밭 할매'예요.",
+   "basis": "기축(己丑)은 일간 기토(음토, 논밭·텃밭)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '겨울을 나는 언 밭'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '외양간 곁의 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -2022,7 +2022,7 @@ export default {
     "경인일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, walking into a misty spring forest with a woodcutter's axe resting on his shoulder and a coil of straw rope, a friendly white tiger leading the way. Setting: early spring dawn with thin mist. Color palette: #60777E, #EBF0EB, #D26333. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경인(庚寅)은 일간 경금(양금, 무쇠·바위)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲에 든 도끼'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '새봄 숲길의 작두 도령'이에요.",
+   "basis": "경인(庚寅)은 일간 경금(양금, 무쇠·바위)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲에 든 도끼'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 담은 기질 이름이 '새봄 숲길의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2083,7 +2083,7 @@ export default {
     "신묘일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, embroidering flowers on an embroidery hoop on a garden bench among spring blossoms, a small needle pouch beside her, a rabbit rolling a ball of thread. Setting: mid-spring early morning with fresh dew. Color palette: #89A8A0, #F5F6EC, #D57A99. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신묘(辛卯)는 일간 신금(음금, 보석·은)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎 사이의 은바늘'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 옮긴 캐릭터가 '봄 꽃밭의 은장도 아씨'예요.",
+   "basis": "신묘(辛卯)는 일간 신금(음금, 보석·은)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎 사이의 은바늘'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 절(絶), 곧 한 흐름이 끝나고 새 흐름으로 갈아타는 전환의 단계예요. 이 물상을 담은 기질 이름이 '봄 꽃밭의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -2144,7 +2144,7 @@ export default {
     "임진일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, rowing on a deep misty pond, a friendly dragon rising from the water rolling a glowing pearl, a sail with cloud patterns. Setting: late spring morning with rising mist and clouds. Color palette: #2C637E, #E1EFF2, #E9BD4D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임진(壬辰)은 일간 임수(양수, 큰 강·바다)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '용이 깃든 깊은 못'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '용못의 뱃사공 도사'예요.",
+   "basis": "임진(壬辰)은 일간 임수(양수, 큰 강·바다)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '용이 깃든 깊은 못'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 담은 기질 이름이 '용못의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -2205,7 +2205,7 @@ export default {
     "계사일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, collecting morning dew into a small glass gourd bottle in a bamboo grove with lifting mist, a sprig of lily of the valley, a tiny snake on a bamboo leaf. Setting: early summer mid-morning sunshine. Color palette: #7E8C93, #F3F2EA, #839798. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계사(癸巳)는 일간 계수(음수, 이슬·샘물)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕 아래 이슬과 안개'예요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '아침 안개의 샘물 보살'이에요.",
+   "basis": "계사(癸巳)는 일간 계수(음수, 이슬·샘물)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕 아래 이슬과 안개'예요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 담은 기질 이름이 '아침 안개의 샘물 보살'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2266,7 +2266,7 @@ export default {
     "갑오일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, fanning himself with a round taegeuk fan under a giant zelkova tree, holding the reins of a horse resting in the shade. Setting: midsummer high noon with bright sunlight. Color palette: #615E45, #F4E9D1, #E08C1E. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑오(甲午)는 일간 갑목(양목, 큰 나무)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕 아래 큰 나무'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 기토와 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '여름 느티나무의 장승 도령'이에요.",
+   "basis": "갑오(甲午)는 일간 갑목(양목, 큰 나무)이 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕 아래 큰 나무'예요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 지장간 기토와 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '여름 느티나무의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2327,7 +2327,7 @@ export default {
     "을미일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, giving water to a sheep beneath orange trumpet creeper flowers climbing a sun-warmed stone wall, wearing a straw hat. Setting: late summer warm afternoon. Color palette: #98B26D, #FBEDE2, #B9A188. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을미(乙未)는 일간 을목(음목, 풀꽃·덩굴)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 마른 뜰의 넝쿨꽃'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '돌담 넝쿨의 꽃 아씨'예요.",
+   "basis": "을미(乙未)는 일간 을목(음목, 풀꽃·덩굴)이 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 마른 뜰의 넝쿨꽃'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '돌담 넝쿨의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -2388,7 +2388,7 @@ export default {
     "병신일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, spinning a ribbon hat (sangmo) in a lively market yard, a monkey doing a somersault on a taffy seller's tray with taffy scissors. Setting: early autumn afternoon with clear sky. Color palette: #DB6338, #F9EBCE, #A9A25D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병신(丙申)은 일간 병화(양화, 태양)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '초가을 오후의 해'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '장터 마당의 햇살 도령'이에요.",
+   "basis": "병신(丙申)은 일간 병화(양화, 태양)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '초가을 오후의 해'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 담은 기질 이름이 '장터 마당의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2449,7 +2449,7 @@ export default {
     "정유일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, lighting a brass candlestick and polishing a silver cup in a guest room, a chicken hopping onto its roost in the yard outside. Setting: mid-autumn dusk with golden light. Color palette: #B9513B, #FCEDD9, #E3AB49. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정유(丁酉)는 일간 정화(음화, 등불·촛불)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 저녁 금빛을 비추는 촛불'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '저녁 사랑방의 등불 아씨'예요.",
+   "basis": "정유(丁酉)는 일간 정화(음화, 등불·촛불)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을 저녁 금빛을 비추는 촛불'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 담은 기질 이름이 '저녁 사랑방의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -2510,7 +2510,7 @@ export default {
     "무술일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, closing the wooden bar of an old fortress gate among red maple leaves, wearing a quilted vest, a sturdy loyal dog on guard. Setting: late autumn evening with red sunset glow. Color palette: #976E48, #F0E3D1, #9F7B4D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무술(戊戌)은 일간 무토(양토, 큰 산)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을의 메마른 큰 산'이에요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '성곽 지기 산 할배'예요.",
+   "basis": "무술(戊戌)은 일간 무토(양토, 큰 산)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을의 메마른 큰 산'이에요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 묘(墓), 곧 기운을 창고에 갈무리해 모으는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 담은 기질 이름이 '성곽 지기 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -2571,7 +2571,7 @@ export default {
     "기해일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, burying kimchi jars in a riverside village yard under the moon, a lucky pig snoring beside a clay piggy bank. Setting: early winter night with stars. Color palette: #9E8734, #ECEADF, #8AB88A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기해(己亥)는 일간 기토(음토, 논밭·텃밭)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '큰물 곁의 젖은 밭'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강마을의 텃밭 할매'예요.",
+   "basis": "기해(己亥)는 일간 기토(음토, 논밭·텃밭)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '큰물 곁의 젖은 밭'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 정재(내가 다루는 기운, 꾸준한 재물과 알뜰함)가 돼요. 12운성은 태(胎), 곧 새 기운이 막 싹트는 구상의 단계예요. 지장간 갑목과 일간이 갑기합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '강마을의 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -2632,7 +2632,7 @@ export default {
     "경자일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, polishing a large brass bell in a snowy bell pavilion, a whetstone at his feet, a mouse hanging playfully on the bell rope. Setting: midwinter midnight under soft moonlight. Color palette: #586479, #E9ECF2, #D38746. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경자(庚子)는 일간 경금(양금, 무쇠·바위)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 찬 물에 씻긴 쇠'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 옮긴 캐릭터가 '겨울밤 종루의 작두 도령'이에요.",
+   "basis": "경자(庚子)는 일간 경금(양금, 무쇠·바위)이 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 찬 물에 씻긴 쇠'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 사(死), 곧 겉의 움직임을 줄이고 정신과 탐구로 향하는 단계예요. 이 물상을 담은 기질 이름이 '겨울밤 종루의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2693,7 +2693,7 @@ export default {
     "신축일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, brushing snow off jar lids on a snowy jar terrace, a silver hairpin in her hair, quilted mittens, an ox breathing steam over the wall. Setting: late winter before dawn with snow on the ground. Color palette: #7C8BA2, #F2EFEA, #BE7D91. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신축(辛丑)은 일간 신금(음금, 보석·은)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 속에 묻힌 보석'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 옮긴 캐릭터가 '눈 쌓인 장독대의 은장도 아씨'예요.",
+   "basis": "신축(辛丑)은 일간 신금(음금, 보석·은)이 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 속에 묻힌 보석'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 양(養), 곧 보살핌 속에서 길러지며 준비하는 단계예요. 이 물상을 담은 기질 이름이 '눈 쌓인 장독대의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -2754,7 +2754,7 @@ export default {
     "임인일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, launching a log raft on a thawing valley stream, a willow flute tucked in his belt, a tiger drinking at the bank. Setting: early spring dawn with thin mist. Color palette: #275671, #E2EEED, #F2A743. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임인(壬寅)은 일간 임수(양수, 큰 강·바다)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲을 적시며 흐르는 강'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '봄 계곡의 뱃사공 도사'예요.",
+   "basis": "임인(壬寅)은 일간 임수(양수, 큰 강·바다)가 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '봄 숲을 적시며 흐르는 강'이에요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 담은 기질 이름이 '봄 계곡의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -2815,7 +2815,7 @@ export default {
     "계묘일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, watering young sprouts with a gourd scoop in a drizzly spring meadow, a clover ring on her finger, a rabbit holding a clover. Setting: mid-spring early morning with fresh dew. Color palette: #64A39D, #EFF7EF, #C999BE. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계묘(癸卯)는 일간 계수(음수, 이슬·샘물)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎에 내리는 이슬비'예요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 옮긴 캐릭터가 '새벽 풀밭의 샘물 보살'이에요.",
+   "basis": "계묘(癸卯)는 일간 계수(음수, 이슬·샘물)가 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 풀잎에 내리는 이슬비'예요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 천을귀인이 일지에 놓인 일귀 일주로 봐요. 이 물상을 담은 기질 이름이 '새벽 풀밭의 샘물 보살'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2876,7 +2876,7 @@ export default {
     "갑진일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, planting a young sapling on a fertile misty hill beside a blue dragon banner, a friendly blue dragon peeking from the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #377860, #E8EADB, #D18744. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑진(甲辰)은 일간 갑목(양목, 큰 나무)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '물기 많은 봄 땅에 뿌리내린 거목'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '청룡 언덕의 장승 도령'이에요.",
+   "basis": "갑진(甲辰)은 일간 갑목(양목, 큰 나무)이 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '물기 많은 봄 땅에 뿌리내린 거목'이에요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 편재(내가 다루는 기운, 활동적인 재물과 사업 감각)가 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '청룡 언덕의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -2937,7 +2937,7 @@ export default {
     "을사일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, strolling along a sunny path of pink beach roses with an embroidered parasol and a small scent pouch, a little green snake peeking from the flowers. Setting: early summer mid-morning sunshine. Color palette: #98A16B, #FBECE5, #A89988. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을사(乙巳)는 일간 을목(음목, 풀꽃·덩굴)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 향해 피는 꽃'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '해당화 길의 꽃 아씨'예요.",
+   "basis": "을사(乙巳)는 일간 을목(음목, 풀꽃·덩굴)이 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름 볕을 향해 피는 꽃'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 지장간 경금과 일간이 을경합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '해당화 길의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -2998,7 +2998,7 @@ export default {
     "병오일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, waving a red horse banner in the middle of a village festival yard with a farmers' band gong, a lively red horse beside him. Setting: midsummer high noon with bright sunlight. Color palette: #E64E2E, #FFECC9, #FBBC00. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병오(丙午)는 일간 병화(양화, 태양)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 정오의 태양'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '정오 한마당의 햇살 도령'이에요.",
+   "basis": "병오(丙午)는 일간 병화(양화, 태양)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 정오의 태양'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 담은 기질 이름이 '정오 한마당의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3059,7 +3059,7 @@ export default {
     "정미일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, watching steam rise from an earthen rice-cake steamer at a kitchen hearth with a fire poker, a sheep dozing against the kitchen door. Setting: late summer warm afternoon. Color palette: #BF613C, #FDF1D7, #C0AC63. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정미(丁未)는 일간 정화(음화, 등불·촛불)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 뜨거운 흙 위의 불씨'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 옮긴 캐릭터가 '부뚜막의 등불 아씨'예요.",
+   "basis": "정미(丁未)는 일간 정화(음화, 등불·촛불)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름 뜨거운 흙 위의 불씨'예요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 담은 기질 이름이 '부뚜막의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -3120,7 +3120,7 @@ export default {
     "무신일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, playing baduk on a flat rock on an acorn-covered rocky mountain, a sack of acorns beside him, a monkey giving advice. Setting: early autumn afternoon with clear sky. Color palette: #A47E4E, #F1E9D8, #5D868A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무신(戊申)은 일간 무토(양토, 큰 산)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '쇠를 품은 가을 바위산'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 옮긴 캐릭터가 '도토리 산의 산 할배'예요.",
+   "basis": "무신(戊申)은 일간 무토(양토, 큰 산)가 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '쇠를 품은 가을 바위산'이에요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 병(病), 곧 움직임보다 생각과 공감이 깊어지는 단계예요. 이 물상을 담은 기질 이름이 '도토리 산의 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -3181,7 +3181,7 @@ export default {
     "기유일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, winnowing grain with a winnowing basket in a harvest yard at sunset, a hen pecking grains near her straw nest. Setting: mid-autumn dusk with golden light. Color palette: #C8922E, #F7EAD6, #A7A73B. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기유(己酉)는 일간 기토(음토, 논밭·텃밭)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을걷이를 마친 밭'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 옮긴 캐릭터가 '추수 마당의 텃밭 할매'예요.",
+   "basis": "기유(己酉)는 일간 기토(음토, 논밭·텃밭)가 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을걷이를 마친 밭'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 장생(長生), 곧 새로 태어나 힘차게 자라는 단계예요. 이 물상을 담은 기질 이름이 '추수 마당의 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -3242,7 +3242,7 @@ export default {
     "경술일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, fastening an iron padlock on a wooden gate with an iron door ring, fallen leaves around, a jindo dog on guard. Setting: late autumn evening with red sunset glow. Color palette: #766F74, #EFEAE4, #C95A37. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경술(庚戌)은 일간 경금(양금, 무쇠·바위)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산에 묻힌 무쇠'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 옮긴 캐릭터가 '가을 대문간의 작두 도령'이에요.",
+   "basis": "경술(庚戌)은 일간 경금(양금, 무쇠·바위)이 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산에 묻힌 무쇠'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편인(나를 생해 주는 기운, 직관과 한 분야의 깊이)이 돼요. 12운성은 쇠(衰), 곧 힘을 덜어내고 노련해지는 단계예요. 전통적으로 괴강 일주로 분류해 강단과 큰 그릇을 봐요. 이 물상을 담은 기질 이름이 '가을 대문간의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3303,7 +3303,7 @@ export default {
     "신해일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, washing jade beads in a clear moonlit stream with a white porcelain bowl, a piglet dozing on the bank. Setting: early winter night with stars. Color palette: #74879D, #ECEEEF, #A68FA7. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신해(辛亥)는 일간 신금(음금, 보석·은)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '맑은 물에 씻긴 구슬'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 옮긴 캐릭터가 '맑은 여울의 은장도 아씨'예요.",
+   "basis": "신해(辛亥)는 일간 신금(음금, 보석·은)이 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '맑은 물에 씻긴 구슬'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 상관(내가 뿜어내는 기운, 표현과 재치)이 돼요. 12운성은 목욕(沐浴), 곧 막 씻고 세상에 나서는 풋풋하고 멋을 아는 단계예요. 이 물상을 담은 기질 이름이 '맑은 여울의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -3364,7 +3364,7 @@ export default {
     "임자일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, steering a boat on a calm starry winter sea, checking a traditional round compass, wearing a fur winter cap, a mouse sitting on the mast. Setting: midwinter midnight under soft moonlight. Color palette: #1F446C, #E0E9F3, #F3CA56. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임자(壬子)는 일간 임수(양수, 큰 강·바다)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤의 큰 바다'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '겨울 밤바다의 뱃사공 도사'예요.",
+   "basis": "임자(壬子)는 일간 임수(양수, 큰 강·바다)가 일지 자수(한겨울, 자시) 위에 앉은 일주로, 물상은 '한겨울 밤의 큰 바다'예요. 자의 지장간은 임·계이고 본기 계수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 담은 기질 이름이 '겨울 밤바다의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -3425,7 +3425,7 @@ export default {
     "계축일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, drawing a wooden well bucket at a snowy village well, a wooden snow shovel nearby, an ox waiting for water. Setting: late winter before dawn with snow on the ground. Color palette: #5685A0, #EBEFED, #B29CB6. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계축(癸丑)은 일간 계수(음수, 이슬·샘물)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 위의 눈과 얼음 밑 샘'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '눈 덮인 우물가의 샘물 보살'이에요.",
+   "basis": "계축(癸丑)은 일간 계수(음수, 이슬·샘물)가 일지 축토(늦겨울, 축시) 위에 앉은 일주로, 물상은 '언 땅 위의 눈과 얼음 밑 샘'이에요. 축의 지장간은 계·신·기이고 본기 기토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '눈 덮인 우물가의 샘물 보살'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3486,7 +3486,7 @@ export default {
     "갑인일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a tall upright young nobleman (doryeong) in a deep pine-green durumagi and black gat, holding a friendly smiling carved wooden jangseung-style staff, standing beside the straightest pine in a misty pine forest with a pine-branch broom and a wooden name tag at his waist, a tiger yawning at his feet. Setting: early spring dawn with thin mist. Color palette: #336B53, #E9E9D6, #DA713A. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "갑인(甲寅)은 일간 갑목(양목, 큰 나무)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '초봄 숲의 가장 큰 나무'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '솔숲의 장승 도령'이에요.",
+   "basis": "갑인(甲寅)은 일간 갑목(양목, 큰 나무)이 일지 인목(초봄, 인시) 위에 앉은 일주로, 물상은 '초봄 숲의 가장 큰 나무'예요. 인의 지장간은 무·병·갑이고 본기 갑목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '솔숲의 장승 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3547,7 +3547,7 @@ export default {
     "을묘일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle young lady (assi) in a light green jeogori and soft pink chima, with small flowers tucked in her braided hair, frying azalea flower pancakes on a hill covered with pink azaleas, a willow basket beside her, rabbits playing in the grass. Setting: mid-spring early morning with fresh dew. Color palette: #7EB776, #F7F1EA, #EE9CAF. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "을묘(乙卯)는 일간 을목(음목, 풀꽃·덩굴)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 들판을 덮은 풀꽃'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '진달래 동산의 꽃 아씨'예요.",
+   "basis": "을묘(乙卯)는 일간 을목(음목, 풀꽃·덩굴)이 일지 묘목(봄 한가운데, 묘시) 위에 앉은 일주로, 물상은 '봄 들판을 덮은 풀꽃'이에요. 묘의 지장간은 갑·을이고 본기 을목은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '진달래 동산의 꽃 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -3608,7 +3608,7 @@ export default {
     "병진일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful laughing young man (doryeong) in a bright red-orange hanbok with a golden sun emblem on his headband, playing a dragon-head bamboo flute on a peak above a sea of clouds at sunrise, a five-colored cloud sash, a baby dragon playing among the clouds. Setting: late spring morning with rising mist and clouds. Color palette: #BC6848, #F3EDD3, #ECB726. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "병진(丙辰)은 일간 병화(양화, 태양)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 구름 위로 오르는 해'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 옮긴 캐릭터가 '아침 구름바다의 햇살 도령'이에요.",
+   "basis": "병진(丙辰)은 일간 병화(양화, 태양)가 일지 진토(늦봄, 진시) 위에 앉은 일주로, 물상은 '봄 구름 위로 오르는 해'예요. 진의 지장간은 을·계·무이고 본기 무토는 일간에게 식신(내가 낳는 기운, 재능과 먹을 복)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 이 물상을 담은 기질 이름이 '아침 구름바다의 햇살 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3669,7 +3669,7 @@ export default {
     "정사일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a soft-spoken young lady (assi) in a warm crimson jeogori and cream chima, carrying a small glowing paper lantern, lighting colorful festival lanterns hung along a village path, a red silk sash at her waist, a tiny snake watching from the lantern string. Setting: early summer mid-morning sunshine. Color palette: #BF503A, #FDF0DA, #AFA563. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "정사(丁巳)는 일간 정화(음화, 등불·촛불)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름에 크게 타오르는 불'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '연등 길의 등불 아씨'예요.",
+   "basis": "정사(丁巳)는 일간 정화(음화, 등불·촛불)가 일지 사화(초여름, 사시) 위에 앉은 일주로, 물상은 '초여름에 크게 타오르는 불'이에요. 사의 지장간은 무·경·병이고 본기 병화는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '연등 길의 등불 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -3730,7 +3730,7 @@ export default {
     "무오일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a broad-shouldered kindly grandfather (halbae) with a long white beard, in an earthy brown hanbok, with a calm wide smile, giving water to a horse at a sunny mountainside ranch, wearing a horsehair hat, a basket of yellow melons beside him. Setting: midsummer high noon with bright sunlight. Color palette: #B06943, #F7EAD3, #AFA02D. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "무오(戊午)는 일간 무토(양토, 큰 산)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕에 달궈진 산'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 옮긴 캐릭터가 '여름 목장의 산 할배'예요.",
+   "basis": "무오(戊午)는 일간 무토(양토, 큰 산)가 일지 오화(한여름, 오시) 위에 앉은 일주로, 물상은 '한여름 볕에 달궈진 산'이에요. 오의 지장간은 병·기·정이고 본기 정화는 일간에게 정인(나를 생해 주는 기운, 배움과 보살핌)이 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일지가 양인 자리라 기세가 세다고 봐요. 이 물상을 담은 기질 이름이 '여름 목장의 산 할배'예요.",
    "_from": "characters.json"
   },
   {
@@ -3791,7 +3791,7 @@ export default {
     "기미일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a warm smiling grandmother (halmae) in an ochre-yellow hanbok with a white cotton head towel and rolled-up sleeves, fanning herself with a ramie fan in a raised field lookout hut by a corn field, strings of corn hanging, a sheep grazing in the shade. Setting: late summer warm afternoon. Color palette: #CDA32E, #F8EED3, #84A855. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "기미(己未)는 일간 기토(음토, 논밭·텃밭)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름의 마른 밭'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '원두막의 텃밭 할매'예요.",
+   "basis": "기미(己未)는 일간 기토(음토, 논밭·텃밭)가 일지 미토(늦여름, 미시) 위에 앉은 일주로, 물상은 '늦여름의 마른 밭'이에요. 미의 지장간은 정·을·기이고 본기 기토는 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '원두막의 텃밭 할매'예요.",
    "_from": "characters.json"
   },
   {
@@ -3852,7 +3852,7 @@ export default {
     "경신일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a sturdy confident young man (doryeong) in a steel-gray hanbok with a red sash, carrying a traditional herb-and-straw cutter (jakdu) folded and strapped on his back as a farm tool, lifting a round village lifting stone beside a stream stepping-stone bridge, an iron pestle nearby, a monkey clapping. Setting: early autumn afternoon with clear sky. Color palette: #837F7A, #F1EFEB, #876574. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "경신(庚申)은 일간 경금(양금, 무쇠·바위)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을의 단단한 무쇠 덩어리'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '돌다리의 작두 도령'이에요.",
+   "basis": "경신(庚申)은 일간 경금(양금, 무쇠·바위)이 일지 신금(초가을, 신시) 위에 앉은 일주로, 물상은 '가을의 단단한 무쇠 덩어리'예요. 신의 지장간은 무·임·경이고 본기 경금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '돌다리의 작두 도령'이에요.",
    "_from": "characters.json"
   },
   {
@@ -3913,7 +3913,7 @@ export default {
     "신유일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. an elegant poised young lady (assi) in a pale silver-white hanbok with a plum-colored ribbon, a small sheathed ornamental silver eunjangdo charm hanging from her norigae, polishing a three-piece silver norigae in a wooden hall under the full harvest moon, a comb-shaped hairpin in her hair, a white rooster on the roof. Setting: mid-autumn dusk with golden light. Color palette: #9E9396, #F8EFE6, #C37E59. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "신유(辛酉)는 일간 신금(음금, 보석·은)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을에 벼린 순금과 은'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 옮긴 캐릭터가 '한가위 달빛의 은장도 아씨'예요.",
+   "basis": "신유(辛酉)는 일간 신금(음금, 보석·은)이 일지 유금(가을 한가운데, 유시) 위에 앉은 일주로, 물상은 '가을에 벼린 순금과 은'이에요. 유의 지장간은 경·신이고 본기 신금은 일간에게 비견(나와 같은 기운, 자립과 동료)이 돼요. 12운성은 건록(建祿), 곧 제 힘으로 서는 가장 든든한 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 이 물상을 담은 기질 이름이 '한가위 달빛의 은장도 아씨'예요.",
    "_from": "characters.json"
   },
   {
@@ -3974,7 +3974,7 @@ export default {
     "임술일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a cheerful ferryman-sage (dosa) with a long gray beard, a wide bamboo hat and a deep blue robe, mooring a small ferry boat with an anchor on a mountaintop lake among red maples, a hat-shaped lantern, a dog sitting on the gunwale. Setting: late autumn evening with red sunset glow. Color palette: #3D4E67, #E6E7E6, #E99E47. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "임술(壬戌)은 일간 임수(양수, 큰 강·바다)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 위에 고인 호수'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 옮긴 캐릭터가 '산정 호수의 뱃사공 도사'예요.",
+   "basis": "임술(壬戌)은 일간 임수(양수, 큰 강·바다)가 일지 술토(늦가을, 술시) 위에 앉은 일주로, 물상은 '늦가을 산 위에 고인 호수'예요. 술의 지장간은 신·정·무이고 본기 무토는 일간에게 편관(나를 다듬는 기운, 책임과 승부)이 돼요. 12운성은 관대(冠帶), 곧 옷을 갖춰 입고 사회로 나서는 단계예요. 지장간 정화와 일간이 정임합으로 안에서 손을 잡는다(암합). 백호 일주로도 분류해 추진력이 강하다고 봐요. 이 물상을 담은 기질 이름이 '산정 호수의 뱃사공 도사'예요.",
    "_from": "characters.json"
   },
   {
@@ -4035,7 +4035,7 @@ export default {
     "계해일주 2027 운세"
    ],
    "imagePrompt": "Korean minhwa-inspired soft illustration, warm hanji paper texture, friendly character, no text. a gentle kind-faced woman (bosal, a warm neighborhood auntie) in a soft blue-gray hanbok with neatly tied hair, holding a small gourd dipper, blowing a conch shell horn where a river meets the sea at night, a shell necklace, a happy pig rolling on the sandbar. Setting: early winter night with stars. Color palette: #4E829B, #E6EFF2, #9BAECC. Bright cheerful Korean folk-tale mood, rounded gentle shapes, soft flat colors, cute friendly animal companion, full-body character centered with clean margin. No shamanic or shrine imagery, nothing scary, no blades drawn, no letters or captions.",
-   "basis": "계해(癸亥)는 일간 계수(음수, 이슬·샘물)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 밤 바다로 모이는 물'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 옮긴 캐릭터가 '강어귀의 샘물 보살'이에요.",
+   "basis": "계해(癸亥)는 일간 계수(음수, 이슬·샘물)가 일지 해수(초겨울, 해시) 위에 앉은 일주로, 물상은 '초겨울 밤 바다로 모이는 물'이에요. 해의 지장간은 무·갑·임이고 본기 임수는 일간에게 겁재(나와 닮은 강한 기운, 경쟁과 추진)가 돼요. 12운성은 제왕(帝旺), 곧 기운이 가장 꽉 찬 정점의 단계예요. 일간과 일지가 같은 오행인 간여지동이라 제 색이 뚜렷해요. 지장간 무토와 일간이 무계합으로 안에서 손을 잡는다(암합). 이 물상을 담은 기질 이름이 '강어귀의 샘물 보살'이에요.",
    "_from": "characters.json"
   }
  ],

@@ -1,4 +1,4 @@
-// Node 전용(도구·테스트용): content/blocks/*.json 과 캐릭터 데이터를 읽어 라이브러리를 만든다.
+// Node 전용(도구·테스트용): content/blocks/*.json 과 기질 데이터를 읽어 라이브러리를 만든다.
 // 워커에서는 fs 를 쓸 수 없으므로, 사이트 쪽에서 블록을 번들에 넣을 때는 createLibrary({ files, characters, stems }) 에 직접 넘긴다.
 import fs from 'node:fs';
 import path from 'node:path';

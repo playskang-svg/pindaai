@@ -1,4 +1,4 @@
-// 캐릭터 그림 자리표시: 캐릭터 팔레트로 그리는 민화풍(일월오봉도 느낌) SVG
+// 기질 그림 자리표시: 기질 팔레트로 그리는 민화풍(일월오봉도 느낌) SVG
 // 실제 그림(/img/ilju/<id>.webp)이 public/img/ilju/ 에 올라오면 Worker 가 그 파일을 먼저 내보내고, 없을 때만 이 SVG 를 내보낸다.
 const hash = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
 function rng(seed) { let x = hash(seed) || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -17,7 +17,7 @@ export function iljuArtSvg(c, { w = 600, h = 600 } = {}) {   // 실제 그림과
   const night = c.branchInfo?.sky === 'night';
   const disc = night ? '#fff8dc' : mix(p.accent, '#f2b233', 0.35);
   const dx = 0.68 + r() * 0.14, dy = 0.17 + r() * 0.06;
-  // 다섯 봉우리: 가운데가 가장 높고 좌우로 낮아짐 (캐릭터마다 높이·폭이 조금씩 다름)
+  // 다섯 봉우리: 가운데가 가장 높고 좌우로 낮아짐 (기질마다 높이·폭이 조금씩 다름)
   const base = h * 0.74, peaks = [0.1, 0.3, 0.5, 0.7, 0.9].map((cx, i) => ({ cx: cx * w, ph: h * ([0.2, 0.3, 0.4, 0.3, 0.2][i] + (r() - 0.5) * 0.07), pw: w * (0.17 + r() * 0.05) }));
   const peak = (k, fill, op) => `<path d="M${(k.cx - k.pw).toFixed(0)} ${base} Q${(k.cx - k.pw * 0.35).toFixed(0)} ${(base - k.ph * 0.55).toFixed(0)} ${k.cx.toFixed(0)} ${(base - k.ph).toFixed(0)} Q${(k.cx + k.pw * 0.35).toFixed(0)} ${(base - k.ph * 0.55).toFixed(0)} ${(k.cx + k.pw).toFixed(0)} ${base}Z" fill="${fill}" opacity="${op}"/>`;
   const order = [0, 4, 1, 3, 2];
