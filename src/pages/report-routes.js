@@ -1,4 +1,4 @@
-// AI 사주 선생님·유료 리포트 라우트. worker.js 의 handleRevamp 가 부르고, 해당 없는 주소면 null.
+// AI 사주 선생님·유료 풀이 라우트. worker.js 의 handleRevamp 가 부르고, 해당 없는 주소면 null.
 //   화면: /t  /t/<선생님>  /t/today(일광도령 무료)  /t/allinone  /report/add(한 사람 추가)  /report/<주문>  /report/<주문>/<번호>
 //   API : POST /api/report/preview · /api/report/order · /api/report/open · /api/teacher/today,  GET /api/report/status
 //   결제 통보(/api/pay/feedback)는 worker.js 가 받아 reportFeedback() 으로 넘긴다.
@@ -68,7 +68,7 @@ async function peopleOf(store, secret, plan, b) {
   return p ? { people: [a, p], parent: null } : { error: 'invalid_partner_birth' };
 }
 const labelOf = r => isKidProduct(r.product) ? `${r.a.name || '아이'}${r.b?.name ? ` (부모 ${r.b.name})` : ''}` : r.b ? `${r.a.name || '나'} × ${r.b?.name || '상대'}` : `${r.a.name ? r.a.name + '님' : '내 사주'}`;
-// 결제 뒤 추가 구매의 바탕: 원래 주문(결제·열람을 마친 일반 주문) + 그 뒤에 추가로 산 것들. owned: 이미 가진 리포트, paid: 거기에 실제로 낸 돈
+// 결제 뒤 추가 구매의 바탕: 원래 주문(결제·열람을 마친 일반 주문) + 그 뒤에 추가로 산 것들. owned: 이미 가진 풀이, paid: 거기에 실제로 낸 돈
 async function upsellBase(store, id) {
   const base = await store.get(id);
   if (!base || base.state !== 'paid' || !base.people || !base.openedAt || base.planId === ADDON.id || base.data?.add) return null;
@@ -78,7 +78,7 @@ async function upsellBase(store, id) {
 const feat = person => { try { return person?.date ? featuresOf(person) : null; } catch { return null; } };
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
 
-/** 페이앱 결제 통보 가운데 리포트 주문(var1 이 R…)을 처리. 리포트 주문이 아니면 null */
+/** 페이앱 결제 통보 가운데 풀이 주문(var1 이 R…)을 처리. 사주 풀이 주문이 아니면 null */
 // 결제창은 페이앱 JS 방식으로 브라우저가 열기 때문에(금액·상품명이 브라우저를 거침), 통보를 받을 때 주문의 금액과 서명(var2)을 서버 값과 다시 대조한다.
 // 맞지 않으면 FAIL → 페이앱은 첫 통보(pay_state=1)에 SUCCESS 를 못 받으면 결제를 진행하지 않는다.
 // 선생님 영상(public/video/teacher/<id>.mp4)이 올라와 있는지: 정적 파일에 물어보고 10분 동안 기억한다. 없는 파일은 홈 화면(text/html)이 대신 오므로 content-type 으로 가린다
@@ -146,7 +146,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const birth = cleanPerson(b.person || b);
     const fortune = readFortune({ profile: { date: birth.date, calendar: birth.calendar, time: birth.time }, question: '오늘의 운세를 봐줘' });
     const tl = teacherLines(TODAY), vars = { name: user.name || '', charName: r.char.name, ilju: r.char.ko, teacher: teacherName(TODAY), product: TODAY.product };
-    const banners = baitBanners(feat(birth), { name: user.name || '', hasChild: b.hasChild === true }).map(baitHtml);   // 무료 미끼: 그 사람 계산값이 조건에 맞는 유료 리포트만, 근거와 함께
+    const banners = baitBanners(feat(birth), { name: user.name || '', hasChild: b.hasChild === true }).map(baitHtml);   // 무료 미끼: 그 사람 계산값이 조건에 맞는 유료 풀이만, 근거와 함께
     return json(200, { ok: true, card: cardData(r), html: todayFragment({ banners, open: fill(tl.open[0], vars), close: fill(tl.close[0], vars),
       fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r), share: shareBar('today', { ilju: r.char.id, elements: r.elements, name: user.name || '' }) }) });
   }
@@ -168,7 +168,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (!o || o.state !== 'paid' || !o.people) return json(409, { error: 'not_paid' });
       const parent = o.parentId ? await store.get(o.parentId) : null, now = new Date(o.openedAt || Date.now());
       const list = reportsOf(o, parent);
-      if (!o.openedAt) {   // 처음 여는 순간 리포트를 만들어 저장해 둔다 (다시 열 때 같은 내용)
+      if (!o.openedAt) {   // 처음 여는 순간 풀이를 만들어 저장해 둔다 (다시 열 때 같은 내용)
         const reps = list.map(r => buildReport(r, now));
         if (!reps.length || reps.some(r => r.error)) return json(422, { error: 'build_failed' });
         await Promise.all(reps.map((rep, i) => store.cachePut(o.id, i, rep)));
@@ -188,7 +188,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       const parent = o.parentId ? await store.get(o.parentId) : null, list = reportsOf(o, parent);
       if (!Number.isInteger(no) || !list[no - 1]) return json(409, { error: 'not_open' });
       let rep = await store.cacheGet(o.id, no - 1);
-      if (!rep || !blockKeysOf(rep).length) rep = buildReport(list[no - 1], new Date(o.openedAt));   // 예전에 저장한 리포트에는 블록 키가 없다 → 같은 시각 기준으로 다시 엮어 키를 얻는다
+      if (!rep || !blockKeysOf(rep).length) rep = buildReport(list[no - 1], new Date(o.openedAt));   // 예전에 저장한 풀이에는 블록 키가 없다 → 같은 시각 기준으로 다시 엮어 키를 얻는다
       const ch = rep && !rep.error ? rep.chapters.find(c => c.no === chNo) : null;
       if (!ch || rep.product === TOJEONG.id) return json(400, { error: 'bad_request' });
       try {
@@ -301,7 +301,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (!ready) return json(409, { error: 'not_ready' });
       if (!b.agreeDigital || !b.agreeTerms) return json(400, { error: 'agree_required' });
       if (!logged) return json(401, { error: 'login_required' });
-      order.data.agreedAt = iso; if (buyer) order.data.uid = buyer.id;   // 주문을 회원 계정에 잇는다(내 리포트). 휴대폰 번호는 받지도 저장하지도 않는다
+      order.data.agreedAt = iso; if (buyer) order.data.uid = buyer.id;   // 주문을 회원 계정에 잇는다(내 풀이). 휴대폰 번호는 받지도 저장하지도 않는다
       return place(order, test, iso);
     }
     return json(404, { error: 'not_found' });
@@ -311,13 +311,13 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   if (m !== 'GET' && m !== 'HEAD' && !(m === 'POST' && /\/mockpay$/.test(p))) return null;
   const tk = url.searchParams.get('test'), testKey = keyGiven(tk) ? tk : '';
 
-  if (p === '/my' || p === '/my/') {   // 내 리포트(19차): 로그인한 사람의 구매 리포트 목록. 재열람 링크 없이도 다시 볼 수 있다
+  if (p === '/my' || p === '/my/') {   // 내 풀이(19차): 로그인한 사람의 구매 풀이 목록. 재열람 링크 없이도 다시 볼 수 있다
     if (p !== '/my') return moved('/my', 301);
     const me = await site.user();
     const rows = me && store ? await store.byUser(me.id).catch(e => { console.error('[my]', e.message); return []; }) : [];
     const byId = new Map(rows.map(o => [o.id, o]));
     const items = await Promise.all(rows.map(async o => { const parent = o.parentId ? byId.get(o.parentId) || await store.get(o.parentId).catch(() => null) : null; let list = []; try { list = o.people ? reportsOf(o, parent) : []; } catch { list = []; }
-      return { id: o.id, k: orderKey(secret, o.id), name: o.data?.add ? o.data.planName : plans.find(x => x.id === o.planId)?.name || '사주 리포트', who: o.people?.[0]?.name || '', paidAt: o.paidAt || o.createdAt, opened: !!o.openedAt, gone: !o.people, test: !!o.test, products: list.map(r => r.product) }; }));
+      return { id: o.id, k: orderKey(secret, o.id), name: o.data?.add ? o.data.planName : plans.find(x => x.id === o.planId)?.name || '사주 풀이', who: o.people?.[0]?.name || '', paidAt: o.paidAt || o.createdAt, opened: !!o.openedAt, gone: !o.people, test: !!o.test, products: list.map(r => r.product) }; }));
     return html(renderMyPage({ origin, user: me, providers: site.providers, items }));
   }
   if (p === '/t/' || p === '/report' || p === '/report/' || p === '/report/preview') return moved('/t' + (testKey ? '?test=' + encodeURIComponent(testKey) : ''), p === '/t/' ? 301 : 302);
@@ -365,16 +365,16 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const parent = order.parentId ? await store.get(order.parentId) : null;
   const list = order.people ? reportsOf(order, parent) : [];
 
-  if (om[2]) {   // 리포트 한 편
+  if (om[2]) {   // 사주 풀이 한 편
     const n = +om[2];
     if (order.state !== 'paid' || !order.people || !order.openedAt || !list[n - 1]) return moved(hub);
     let rep = order.test && url.searchParams.has('refresh') ? null : await store.cacheGet(id, n - 1);
     if (!rep) {   // 저장해 둔 결과가 없으면(또는 테스트 주문의 새로 만들기) 처음 연 시각 기준으로 다시 만든다
       rep = buildReport(list[n - 1], new Date(order.openedAt));
-      if (rep.error) return msg(origin, '리포트를 만들지 못했어요', '문의 주시면 바로 확인해 드릴게요.', 500);
+      if (rep.error) return msg(origin, '사주 풀이를 만들지 못했어요', '문의 주시면 바로 확인해 드릴게요.', 500);
       await store.cachePut(id, n - 1, rep);
     }
-    // 리포트 끝: 이어서 볼 선생님 2명(그 사람 계산값으로 이유를 고름) + 가족·자녀 추가 권유
+    // 사주 풀이 끝: 이어서 볼 선생님 2명(그 사람 계산값으로 이유를 고름) + 가족·자녀 추가 권유
     const tRep = findTeacher(rep.product), baseOrder = order.data?.add ? parent : order.planId === ADDON.id ? null : order;
     const end = { rec: tRep ? upsellFor(tRep, feat(list[n - 1].a), [...planProducts(order.planId), ...(order.data?.add || []), ...planProducts(parent?.planId || '')], list[n - 1].a?.name) : [],
       more: baseOrder && (site.payOn || order.test) ? `/report/${baseOrder.id}?k=${orderKey(secret, baseOrder.id)}#more` : '',
@@ -385,13 +385,13 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
-  // 주문 화면(결제 확인 → 열람하기 → 리포트 목록·재열람 링크)
+  // 주문 화면(결제 확인 → 열람하기 → 사주 풀이 목록·재열람 링크)
   const items = order.state === 'paid' && order.openedAt ? list.map(r => ({ product: r.product, label: labelOf(r) })) : [];
   const kidsAll = order.planId === ADDON.id ? [] : await store.children(id);
   const kids = kidsAll.map(c => ({ id: c.id, k: orderKey(secret, c.id), name: c.people?.[0]?.name, add: c.data?.add ? c.data.planName : '' }));
   const sellable = order.state === 'paid' && order.openedAt && order.people && order.planId !== ADDON.id && !order.data?.add && (site.payOn || order.test);
   const addon = sellable ? ADDON : null;
-  // 함께 보면 좋은 리포트(추가 구매): 추천 2명 + 실제 묶음가로 올려 사는 길(차액). 값은 주문할 때 서버가 다시 계산한다
+  // 함께 보면 좋은 풀이(추가 구매): 추천 2명 + 실제 묶음가로 올려 사는 길(차액). 값은 주문할 때 서버가 다시 계산한다
   let ups = null;
   if (sellable && list[0]) {
     const mine = kidsAll.filter(c => c.data?.add), owned = [...new Set([...planProducts(order.planId), ...mine.flatMap(c => c.data.add)])], paid = order.price + mine.reduce((n, c) => n + c.price, 0);
@@ -399,7 +399,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (picks.length && options.length) ups = { picks, options, paid, hasPartner: planProducts(order.planId).some(needsPartnerProduct) && !!order.people[1]?.date, mode: order.test ? 'test' : site.payapp.enabled ? 'js' : 'mock' };
   }
   const pay = ['requested', 'pending'].includes(order.state) && order.data.js && site.payOn && site.payapp.enabled ? payParams(site, origin, order, k) : null;   // 결제창을 (다시) 열 때 쓸 값
-  const viewer = await site.user();   // 로그인한 사람: 추가 구매를 바로 할 수 있고, 계정에 이어지지 않은 주문은 '내 리포트에 담기'를 보여 준다
+  const viewer = await site.user();   // 로그인한 사람: 추가 구매를 바로 할 수 있고, 계정에 이어지지 않은 주문은 '내 풀이에 담기'를 보여 준다
   return html(renderHub({ origin, viewer: viewer ? { name: viewer.name || '', mine: order.data?.uid === viewer.id } : null, providers: site.providers, order, plan: order.data?.add ? { ...plan, name: order.data.planName } : plan, key: k, list: items, children: kids, addon, pay, ups, testKey: order.test ? String(site.testKey || '') : '',
     parentLink: parent ? `/report/${parent.id}?k=${orderKey(secret, parent.id)}` : '' }));
 }

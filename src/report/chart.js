@@ -1,4 +1,4 @@
-// 리포트용 명식 어댑터. 만세력 계산은 src/engine 함수를 "호출만" 한다(여기서 직접 계산하지 않음).
+// 사주 풀이용 명식 어댑터. 만세력 계산은 src/engine 함수를 "호출만" 한다(여기서 직접 계산하지 않음).
 // 엔진의 함수 이름이나 반환 모양이 바뀌면 이 파일만 고치면 된다.
 import { fourPillars, daeun, dayPillar, yearMonthPillars } from '../engine/pillars.js';
 import { lunarToSolar, kasiTermsUtc, TERM_NAMES } from '../engine/kasi-lunar.js';
@@ -24,7 +24,7 @@ export function parseBirth(input) {
 }
 
 /**
- * 입력 → 리포트 엔진이 쓰는 명식.
+ * 입력 → 사주 풀이 엔진이 쓰는 명식.
  * options 는 엔진 fourPillars 의 옵션(진태양시 solarTime, 자시 ziMode 등)을 그대로 넘긴다.
  */
 export function buildChart(input, options = {}) {

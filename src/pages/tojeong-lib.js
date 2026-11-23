@@ -1,4 +1,4 @@
-/* 토정비결(토정대사) 자료·조립: 괘 뽑기(src/tojeong 엔진 호출만 함) + 괘 글(content/tojeong → sync 로 묶은 tojeong.gen.js) + 리포트 한 편.
+/* 토정비결(토정대사) 자료·조립: 괘 뽑기(src/tojeong 엔진 호출만 함) + 괘 글(content/tojeong → sync 로 묶은 tojeong.gen.js) + 사주 풀이 한 편.
    화면은 tojeong.js, 설계는 docs/revamp/TOJEONG.md. 괘 글이 아직 없는 괘는 괘 구성 설명으로 만든 대체 문구를 쓰고 유료 판매는 막는다. */
 import { tojeong, yearGanzhi, monthGanzhi, ganzhiNumbers } from '../tojeong/calc.js';
 import { CODES, describeCode, isCode, UPPER } from '../tojeong/codes.js';
@@ -57,7 +57,7 @@ const letter = (name, g, year) => [`${hello(name)}에게.`,
   '좋은 달에는 한 걸음 더 내딛고, 조심할 달에는 한 박자 쉬어 가십시오. 괘는 길을 일러 줄 뿐이요 걷는 이는 그대이니, 서두르지 말고 그대의 걸음으로 가십시오. 이 풀이는 참고로 삼고, 큰일은 형편을 두루 살펴 정하십시오.',
   `${year}년 새해를 앞두고, 토정대사 씀.`].filter(Boolean).join('\n\n');
 
-/** 토정비결 리포트 한 편 (report-lib 의 buildReport 와 같은 모양 + tj). r: { a: 본인 } */
+/** 토정비결 풀이 한 편 (report-lib 의 buildReport 와 같은 모양 + tj). r: { a: 본인 } */
 export function buildTojeongReport(r, now = new Date(), year = TJ_YEAR) {
   const c = castTojeong(r.a, year);
   if (c.error) return { error: c.error };

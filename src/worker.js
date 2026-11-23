@@ -10,7 +10,7 @@ import { handleRevamp } from './pages/routes.js';
 import { askStore, adminAskTest, DEFAULT_REPORT_MODEL } from './pages/report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기): Claude 사용량 집계
 import { feedbackStore, feedbackCsv, FB_REASONS } from './pages/feedback.js';   // 장별 의견 집계(19차): /admin 의 블록 피드백 표
 import { notifyReportOrder, notifyPlainOrder, adminNotifyTest } from './pages/notify.js';   // 결제 알림 메일(운영자에게): 결제 완료·추가 구매·환불
-import { reportFeedback } from './pages/report-routes.js';   // 유료 리포트(AI 사주 선생님) 결제 통보 처리
+import { reportFeedback } from './pages/report-routes.js';   // 유료 풀이(AI 사주 선생님) 결제 통보 처리
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
@@ -53,7 +53,7 @@ function config(rawEnv, url) {
 }
 
 // 질문권 상품: 구매하면 질문 횟수가 그만큼 추가됨 (가격은 임시값. 페이앱 최소 결제금액 1,000원)
-// 2026-11-19: 질문권은 신규 판매를 멈추고(hidden) 보유분만 그대로 쓴다. 새로 파는 상품은 선생님별 리포트(kind:'report', src/pages/teachers.js)
+// 2026-11-19: 질문권은 신규 판매를 멈추고(hidden) 보유분만 그대로 쓴다. 새로 파는 상품은 선생님별 풀이(kind:'report', src/pages/teachers.js)
 const QUESTION_PLANS = [
   { id: 'q30',  name: '질문 30회',  questions: 30,  price: 3900,  desc: '회당 130원 · 3개월' },
   { id: 'q100', name: '질문 100회', questions: 100, price: 9900,  desc: '회당 99원 · 3개월', badge: '인기' },
@@ -312,7 +312,7 @@ const normalizePhone = p => String(p || '').replace(/\D/g, '');
 const NO_PHONE = '01000000000';   // 구매자가 번호를 안 넣었을 때 페이앱에 보내는 대체 번호
 
 // 결제요청 → 결제창 URL. 성공은 '요청 성공'일 뿐, 결제완료는 feedback에서만 확정합니다.
-// o: { memo, returnUrl } — 리포트 주문은 회원이 아니어도 사므로 user 없이 부르고, 결제 후 돌아갈 주소를 주문 화면으로 준다
+// o: { memo, returnUrl } — 사주 풀이 주문은 회원이 아니어도 사므로 user 없이 부르고, 결제 후 돌아갈 주소를 주문 화면으로 준다
 async function payappRequest(c, order, user, o = {}) {
   const r = await fetch(c.PAYAPP.endpoint, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
@@ -502,7 +502,7 @@ async function handleApi(c, store, req, url) {
     if (m === 'POST' && p === '/api/admin/notify-test') return json(200, await adminNotifyTest(c.env, c.BASE_URL));   // 알림 메일 시험 보내기(관리자 전용, 실제로 한 통 보냄)
     if (m === 'POST' && p === '/api/admin/ask-test') return json(200, await adminAskTest({ d1: c.env.DB, ai: aiConf(c.env) }));   // 운영 키로 Claude 1문항 실제 호출(관리자 전용)
     if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
-      qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 리포트 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
+      qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 사주 풀이 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
     if (m === 'GET' && (p === '/api/admin/feedback' || p === '/api/admin/feedback.csv')) {   // 블록 피드백: 블록 키별 노출·👍·👎·👎 비율·사유(?test=1 테스트 주문, CSV 는 ?all=1 이면 노출 20 미만도)
       const q = new URL(req.url).searchParams; let st;
       try { st = await feedbackStore(c.env.DB).blockStats({ test: q.get('test') === '1' ? 1 : 0 }); } catch (e) { return json(503, { error: 'feedback_off' }); }   // 표가 아직 없을 때
@@ -564,7 +564,7 @@ async function handleApi(c, store, req, url) {
     if (!c.PAY_ON) return json(403, { error: '질문권 판매는 준비 중이에요.' });
     if (!me) return json(401, { error: 'login_required' });
     const { planId } = await readBody(req);
-    const plan = PLANS.find(x => x.id === planId && x.kind === 'question' && !x.hidden);   // 리포트 상품은 /api/report/order 로 산다
+    const plan = PLANS.find(x => x.id === planId && x.kind === 'question' && !x.hidden);   // 사주 풀이 상품은 /api/report/order 로 산다
     if (!plan) return json(400, { error: '질문권을 선택해 주세요.' });
     // 휴대폰 번호는 받지 않는다(19차). 페이앱 결제요청은 번호 칸(recvphone)이 필수라 형식만 맞춘 대체 번호를 보낸다 (smsuse=n이라 요청 문자는 안 감)
     const ph = NO_PHONE;
@@ -588,7 +588,7 @@ async function handleApi(c, store, req, url) {
   // 페이앱 결제결과 통보 (서버→서버). 여러 번 올 수 있으므로 멱등하게 처리하고 반드시 'SUCCESS'로 응답
   if (m === 'POST' && p === '/api/pay/feedback') {
     const f = await readBody(req);
-    // 리포트 주문(주문번호가 R로 시작)은 따로 처리. 검증(userid·연동 KEY/VALUE·hash·금액)은 같은 함수를 쓴다
+    // 사주 풀이 주문(주문번호가 R로 시작)은 따로 처리. 검증(userid·연동 KEY/VALUE·hash·금액)은 같은 함수를 쓴다
     // 알림 메일은 응답을 보낸 뒤에 따로 돈다(waitUntil). 메일이 실패해도 여기 결제 처리와 페이앱 응답에는 영향이 없다
     const later = p => { try { const q = Promise.resolve(p).catch(e => console.error('[notify]', e?.message)); c.ctx?.waitUntil ? c.ctx.waitUntil(q) : null; } catch {} };
     const rf = await reportFeedback({ env: c.env, f, secret: c.SECRET, verify: (ff, o) => verifyFeedback(c, ff, o),
@@ -646,10 +646,10 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <h2>🧾 최근 결제·주문 <span class="guest">(최근 100건)</span></h2><div class="tbl"><table id="orders"></table></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
 <h2>👀 최근 24시간 방문자 <span class="guest">(비회원 포함, 기기별 최근 IP)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="onlyGuest" style="height:auto"> 비회원만</label></h2><div class="tbl"><table id="visitors"></table></div>
-<h2>🧑‍🏫 리포트 추가 질문 · Claude 사용량 <span class="guest">(호출마다 기록, 테스트 호출 포함, 한국 시간 기준)</span></h2><div class="cards" id="qaSum"></div>
+<h2>🧑‍🏫 사주 풀이 추가 질문 · Claude 사용량 <span class="guest">(호출마다 기록, 테스트 호출 포함, 한국 시간 기준)</span></h2><div class="cards" id="qaSum"></div>
 <p style="margin:10px 0"><button class="ghost" id="askTest" type="button">Claude 1문항 점검 (운영 키로 실제 호출 1회)</button> <span class="guest" id="askOut"></span></p>
 <div class="tbl" style="margin-top:10px"><table id="qaModels"></table></div><div class="tbl" style="margin-top:10px"><table id="qaRecent"></table></div>
-<h2>🧱 블록 피드백 <span class="guest">(리포트 장 끝의 👍/👎 · 👎 비율 = 👎 ÷ 노출 · 높은 순)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbAll" style="height:auto"> 노출 20 미만도 보기</label> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbTest" style="height:auto"> 테스트 주문 보기</label> <a id="fbCsv" href="/api/admin/feedback.csv" style="margin-left:8px;font-size:13px">CSV 내려받기</a></h2><div class="cards" id="fbSum"></div>
+<h2>🧱 블록 피드백 <span class="guest">(사주 풀이 장 끝의 👍/👎 · 👎 비율 = 👎 ÷ 노출 · 높은 순)</span> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbAll" style="height:auto"> 노출 20 미만도 보기</label> <label class="guest" style="font-weight:400;margin-left:8px"><input type="checkbox" id="fbTest" style="height:auto"> 테스트 주문 보기</label> <a id="fbCsv" href="/api/admin/feedback.csv" style="margin-left:8px;font-size:13px">CSV 내려받기</a></h2><div class="cards" id="fbSum"></div>
 <div class="tbl" style="margin-top:10px"><table id="fbBlocks"></table></div><div class="tbl" style="margin-top:10px"><table id="fbNotes"></table></div>
 <h2>🔑 최근 로그인 기록</h2><div class="tbl"><table id="logins"></table></div>
 <h2>👤 회원 (최근 접속순)</h2><div class="tbl"><table id="users"></table></div></main>
@@ -787,13 +787,13 @@ export default {
     // 개편 1차 라우트(새 홈·일주 도감·궁합 초대·사이트맵·블로그 내부 링크). 해당 없으면 null → 아래 기존 처리. 오류가 나도 기존 기능은 그대로 동작
     try {
       const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
-        // 관리자 쿠키 또는 개발자 계정(DEV_USER_IDS)이면 테스트 모드: 결제 없이 모든 리포트를 연다
+        // 관리자 쿠키 또는 개발자 계정(DEV_USER_IDS)이면 테스트 모드: 결제 없이 모든 풀이를 연다
         isAdmin: async () => { try { if (verify(c, cookies(req).pj_admin)?.admin) return true;
           const dev = String(env.DEV_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
           return dev.length > 0 && dev.includes((await currentUser(c, store, req))?.id); } catch { return false; } },
         user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
         // 결제자 자유 질문의 Claude 설정: 모델은 CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5), 그 모델을 못 쓰면 기존 CLAUDE_MODEL
-        ai: aiConf(env) };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
+        ai: aiConf(env) };   // 사주 풀이 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
       const revamp = await handleRevamp({ req, env, ctx, url, origin: c.BASE_URL, secret: c.SECRET, renderPng, site });
       if (revamp) return revamp;
     } catch (e) { console.error('[revamp]', e); }

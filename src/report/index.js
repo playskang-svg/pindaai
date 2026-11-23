@@ -1,4 +1,4 @@
-// 유료 리포트 엔진 진입점
+// 유료 풀이 엔진 진입점
 //   const chart = buildChart({ name, date, calendar, time, gender });
 //   const f = extractFeatures(chart, { today: todayKst(), y2027: context2027() });
 //   const report = assembleLifetime(f, library);   // library = createLibrary({ files, characters, stems })
@@ -18,7 +18,7 @@ export function featuresOf(input, { now = new Date(), options = {} } = {}) {
 }
 
 /**
- * 상품 하나의 리포트를 만든다.
+ * 상품 하나의 풀이를 만든다.
  * @param {'lifetime'|'y2027'|'gunghap'} product
  * @param {object} input   { name, date, calendar, time, gender }
  * @param {object} library createLibrary 결과

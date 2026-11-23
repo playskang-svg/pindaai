@@ -1,4 +1,4 @@
-// 궁합 리포트용: 두 사람의 특징(features) → 궁합 블록 키. 순수 함수.
+// 궁합 풀이용: 두 사람의 특징(features) → 궁합 블록 키. 순수 함수.
 import { GAN, ZHI, EL, stemEl, sipsinOf, koGan, koZhi, _internal } from './features.js';
 
 const { pairRelations } = _internal;

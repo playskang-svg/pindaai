@@ -80,7 +80,7 @@ for (const t of [...T.SELLERS.filter(t => !t.soon), T.TODAY]) {
 }
 const n = T.SELLERS.filter(t => !t.soon).length + 1, home = C.homeHero();
 jobs.push(['index', path.join(OUT, 'index.jpg'), { eyebrow: `AI 사주 선생님 ${n}명`, title: '어떤 고민으로\n오셨나요?', name: '', sub: '연애 · 궁합 · 재회 · 재물 · 직업 · 평생 · 2027 · 토정비결' }, ['sin', 'gyeong', 'dongbaek', 'tojeong']]);
-jobs.push([T.PACKAGE.id, path.join(OUT, T.PACKAGE.id + '.jpg'), { eyebrow: T.PACKAGE.name, title: '평생 사주 · 신년운세 · 궁합\n세 리포트를 한 번에', name: '', sub: '세 선생님의 리포트 묶음' }, T.PACKAGE.includes.map(id => T.personaId(T.findTeacher(id)))]);
+jobs.push([T.PACKAGE.id, path.join(OUT, T.PACKAGE.id + '.jpg'), { eyebrow: T.PACKAGE.name, title: '평생 사주 · 신년운세 · 궁합\n세 풀이를 한 번에', name: '', sub: '세 선생님의 풀이 묶음' }, T.PACKAGE.includes.map(id => T.personaId(T.findTeacher(id)))]);
 jobs.push(['home', path.join(ROOT, 'public', 'og', 'home.jpg'), { eyebrow: 'AI 사주 선생님 · 무료 사주팔자', title: one(home.title) || '어떤 고민으로 오셨나요?\n선생님을 골라 보세요', name: '', sub: '연애운 · 궁합 · 재물운 · 직업운 · 2027 신년운세' }, ['eul', 'gi', 'mu', 'im']]);
 
 const res = { made: [], skip: [], bad: [] };

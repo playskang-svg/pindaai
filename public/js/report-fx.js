@@ -1,6 +1,6 @@
-/* 핀다AI 리포트 프리미엄 연출 · report-fx.js  (짝: /css/report-premium.css · 의존성 없음)
+/* 핀다AI 풀이 프리미엄 연출 · report-fx.js  (짝: /css/report-premium.css · 의존성 없음)
    연결 방법: docs/revamp/PREMIUM-FX.md · 그림 소재: docs/revamp/FX-ASSETS.md
-   - 기존 리포트·미리보기 마크업(.pt .hb .chap .sec .rb .tsay .toc.lock .dt .cal [data-report-order])을 그대로 읽어 연출을 입힌다. 마크업은 고치지 않아도 된다.
+   - 기존 풀이·미리보기 마크업(.pt .hb .chap .sec .rb .tsay .toc.lock .dt .cal [data-report-order])을 그대로 읽어 연출을 입힌다. 마크업은 고치지 않아도 된다.
    - 미리보기처럼 나중에 끼워 넣는 조각은 MutationObserver 가 알아서 다시 훑는다(직접 부르려면 PindaFX.scan(el)).
    - 글은 처음부터 문서에 다 들어 있고 "보이는 것"만 늦춘다 → 화면낭독기·검색·복사는 그대로.
    - 소리는 Web Audio 합성(파일 없음). 첫 터치 뒤에만 나고, 효과음 기본 켜짐·배경음 기본 꺼짐. 설정은 localStorage('pinda_fx').
@@ -154,7 +154,7 @@
     return { play: play, unlock: unlock, bgm: function (on) { if (on) { unlock(); startBgm(); } else stopBgm(); }, live: function () { return live; }, whenLive: whenLive, decode: decode, speak: speak };
   })();
 
-  /* ---------- 선생님 목소리: 리포트를 열 때 첫 대사와 함께 /audio/teacher/<인물 id>-open.mp3 (있을 때만) ----------
+  /* ---------- 선생님 목소리: 사주 풀이를 열 때 첫 대사와 함께 /audio/teacher/<인물 id>-open.mp3 (있을 때만) ----------
      효과음 설정을 따른다(효과음 꺼짐·효과 줄이기면 목소리도 안 낸다). 첫 터치 뒤에만 난다.
      window.PINDA_VOICE = { base, list: 'gi-hello,gi-open', off: true } 로 바꿀 수 있다(히어로의 인사 버튼 hero-fx.js 와 같은 설정·같은 기억 칸). */
   var Voice = (function () {
@@ -507,7 +507,7 @@
       function said() { o.p.classList.remove('fx-hold'); ts.classList.remove('fx-talk'); }
       if (calm()) return said();
       ts.classList.add('fx-talk');
-      if (o.voice) Voice.play(o.voice, function () { return ts.classList.contains('fx-talk'); });   // 리포트 첫 대사: 선생님 목소리(파일이 있을 때만)
+      if (o.voice) Voice.play(o.voice, function () { return ts.classList.contains('fx-talk'); });   // 사주 풀이 첫 대사: 선생님 목소리(파일이 있을 때만)
       if (o.mode === 'inline') { o.p.classList.remove('fx-hold'); typeInto(o.p, { sound: 1, max: 2.6, done: said }); }
       else Dock.say({ img: o.img, name: o.name, text: o.text, src: ts, voice: o.voice, done: said });
     });
@@ -518,7 +518,7 @@
       var p = $('p', ts), img = $('img', ts), host = ts.closest('[data-fx-dialog]'), mode = host ? host.getAttribute('data-fx-dialog') : attr('data-fx-dialog', 'dock');
       if (!p || !sayIO || calm() || mode === 'off') return;
       ts._fxSay = { p: p, img: img ? (img.currentSrc || img.src) : '', name: txt($('b', ts)).split('·')[0].trim(), text: txt(p), mode: mode, voice: '' };
-      // 리포트(article.report)의 첫 대사면 여는 목소리를 미리 받아 둔다. 인물 id 는 data-fx-voice 또는 사진 주소(/img/p-640/<id>.webp)에서 읽는다
+      // 사주 풀이(article.report)의 첫 대사면 여는 목소리를 미리 받아 둔다. 인물 id 는 data-fx-voice 또는 사진 주소(/img/p-640/<id>.webp)에서 읽는다
       var rep = ts.closest('article.report, [data-fx-voice]');
       if (rep && $('.tsay', rep) === ts) {
         var vid = rep.getAttribute('data-fx-voice') || ((img && (img.getAttribute('src') || '').match(/\/img\/p(?:-640)?\/([a-z0-9-]{2,25})\.webp/)) || [])[1] || '';
@@ -534,7 +534,7 @@
   function bar(p) { if (!barEl) { barEl = mk('i', 'fx-bar'); barEl.setAttribute('aria-hidden', 'true'); D.body.appendChild(barEl); } barEl.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3)); }
   function buildMap(nodes, anchor, opt) {
     var nav = mk('nav', 'fx-map', '<div class="fx-map-head"><b>여정 지도</b><span class="fx-map-pct"></span></div><div class="fx-map-body"><div class="fx-map-scroll"><div class="fx-map-road"><svg aria-hidden="true" focusable="false"><path class="fx-road"/><path class="fx-road-lit"/></svg><i class="fx-walker" aria-hidden="true"></i></div></div></div>');
-    nav.setAttribute('aria-label', '리포트 여정 지도 (장 목록)');
+    nav.setAttribute('aria-label', '사주 풀이 여정 지도 (장 목록)');
     anchor.parentNode.insertBefore(nav, anchor);
     var road = $('.fx-map-road', nav), scroll = $('.fx-map-scroll', nav), svg = $('svg', nav), base = $('.fx-road', nav), lit = $('.fx-road-lit', nav), walker = $('.fx-walker', nav), pctEl = $('.fx-map-pct', nav);
     var n = nodes.length, PAD = 54, avail = scroll.clientWidth || 320, GAP = n > 1 ? Math.max(90, Math.min(150, (avail - PAD * 2) / (n - 1))) : 0, w = Math.max(avail, PAD * 2 + GAP * (n - 1)), x0 = (w - GAP * (n - 1)) / 2;
@@ -567,7 +567,7 @@
   }
   function chapTitle(c, i) { var h = $('h2', c), no = (txt($('h2 i', c)).match(/\d+/) || [i + 1])[0]; return { no: no, title: h ? txt(h).replace(/^\s*\d+\s*장\s*/, '').replace(/\s*무료 공개.*$/, '') : '' }; }
   function journey(root) {
-    $$('article.report, [data-fx-journey]', root).forEach(function (rep) {   // 전체 리포트
+    $$('article.report, [data-fx-journey]', root).forEach(function (rep) {   // 전체 풀이
       if (rep._fxj) return; var chaps = $$('.chap[id]', rep); if (chaps.length < 2) return; rep._fxj = 1;
       var tabs = $('nav.tabs', rep), nodes = chaps.map(function (c, i) { var t = chapTitle(c, i); t.href = '#' + c.id; return t; });
       var map = buildMap(nodes, tabs || chaps[0]); if (tabs) tabs.classList.add('fx-hide');
@@ -599,7 +599,7 @@
     });
   }
   function complete(rep, key, quiet) {   // 모든 장을 끝까지 읽으면 칭호
-    var m = (txt($('.cover', rep)).match(/「([^」]+)」/) || [])[1], title = rep.getAttribute('data-fx-title') || (m ? '「' + m + '」의 여정 완주' : '리포트 여정 완주');
+    var m = (txt($('.cover', rep)).match(/「([^」]+)」/) || [])[1], title = rep.getAttribute('data-fx-title') || (m ? '「' + m + '」의 여정 완주' : '사주 풀이 여정 완주');
     if (!$('.fx-title-badge', rep)) { var last = $$('.chap', rep).pop(), b = mk('p', 'fx-title-badge', '<i aria-hidden="true">完</i><span><small>획득한 칭호</small>' + escH(title) + '</span>'); last.parentNode.insertBefore(b, last.nextSibling); }
     var seen = null; try { seen = localStorage.getItem(key + ':done'); localStorage.setItem(key + ':done', '1'); } catch (e) {}
     if (!seen && !quiet) later(function () { award(title, '모든 장을 끝까지 읽었어요'); }, 700);

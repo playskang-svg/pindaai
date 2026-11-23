@@ -13,7 +13,7 @@ export const hasDohwa = f => { const bs = branches(f), base = [f.pillars.year?.g
 const lvOf = g => f => f.groups[g].level;
 const lvLabel = (g, name) => f => `${name || g} ${f.groups[g].pct}% ${f.groups[g].level}`;
 
-/** 계산값 → 키 조각. get(f, g) 는 값, label(f, g) 은 리포트 '근거' 줄에 쓰는 말. g 는 궁합 상대의 특징. */
+/** 계산값 → 키 조각. get(f, g) 는 값, label(f, g) 은 풀이 '근거' 줄에 쓰는 말. g 는 궁합 상대의 특징. */
 export const FEAT = {
   el: { vals: EL, get: f => f.dayStem.element, label: f => `일간 ${f.dayStem.hanja}(${f.dayStem.element})` },
   st: { vals: ST, get: f => f.strength.label, label: f => `강약 ${f.strength.label}(${f.strength.score})` },

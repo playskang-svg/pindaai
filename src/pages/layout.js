@@ -136,7 +136,7 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 ${GUARD_CSS}${MENU_CSS}`;
 
-const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그'], ['/my', '내 리포트']];
+const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그'], ['/my', '내 풀이']];
 // 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
 // 통신판매업 신고번호(BIZ_MAIL_ORDER_NO)는 값이 있을 때만 항목을 표시한다(비어 있으면 라벨도 나오지 않음)
 const SELLER = { name: '애드블스', ceo: '박서희', regNo: '479-93-02093', address: '충청남도 천안시 동남구 청수로 15, 101동 1504호', kakao: 'newtr' };

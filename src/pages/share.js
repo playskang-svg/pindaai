@@ -1,6 +1,6 @@
 /* 결과 공유 (18차, docs/revamp/SITE-NOTES.md)
-   결과 화면(무료 미리보기·내 캐릭터 카드·궁합 케미·토정비결·오늘의 운세·유료 리포트)마다 공유 버튼을 달고, 공유 링크는 개인정보가 없는 공개 화면 /s/<11자>로 연다.
-   · 저장하는 것: 일주(캐릭터 id)·오행 비율·선생님(상품) id·가린 이름(첫 글자 + ○○, 없으면 '친구')·괘 번호·오늘의 운세 한 줄. 생년월일·이름 원문·리포트 본문·재열람 링크는 저장하지도 공유하지도 않는다.
+   결과 화면(무료 미리보기·내 캐릭터 카드·궁합 케미·토정비결·오늘의 운세·유료 풀이)마다 공유 버튼을 달고, 공유 링크는 개인정보가 없는 공개 화면 /s/<11자>로 연다.
+   · 저장하는 것: 일주(캐릭터 id)·오행 비율·선생님(상품) id·가린 이름(첫 글자 + ○○, 없으면 '친구')·괘 번호·오늘의 운세 한 줄. 생년월일·이름 원문·사주 풀이 본문·재열람 링크는 저장하지도 공유하지도 않는다.
    · 공유할 내용은 서버가 결과를 만들 때 서명해 둔다(shareBar 의 data-share-token). 서명이 맞는 것만 저장하므로 남이 임의의 글을 우리 주소에 올릴 수 없다.
    · 기존 /s/<10자>(상담 대화 공유, worker.js)는 그대로다. 결과 카드는 11자 id 로 구분한다.
    · 화면 동작(카카오톡·기본 공유창·링크 복사·이미지 저장 9:16과 1:1): public/js/pinda-share.js
@@ -14,7 +14,7 @@ import { findTeacher, teacherName, teacherPhotoS, TODAY, TOJEONG } from './teach
 import { gwaeOf } from './tojeong-lib.js';
 
 export { SHARE_JS };   // 화면 동작 스크립트 주소(버전은 layout.js 의 SHARE_V)
-const KINDS = { preview: '무료 미리보기', card: '내 일주 캐릭터', pair: '궁합 케미', tojeong: '토정비결', today: '오늘의 운세', report: '리포트' };
+const KINDS = { preview: '무료 미리보기', card: '내 일주 캐릭터', pair: '궁합 케미', tojeong: '토정비결', today: '오늘의 운세', report: '사주 풀이' };
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 const ID_RE = /^[A-Za-z0-9]{11}$/;
 let ENV = { secret: '', kakao: '' };
@@ -66,7 +66,7 @@ export function shareBar(kind, opts = {}) {
   const card = { k: v.k, kind: v.kind, head: v.head, title: v.title, sub: v.sub, line: v.line, who: v.who, who2: v.who2 || '', brand: v.brand, site: v.site, tName: v.teacher?.name || '', tPhoto: v.teacher?.photo || '', cImg: v.char?.img || '', cPal: v.char?.pal || null, c2Img: v.char2?.img || '', c2Name: v.char2?.name || '', cName: v.char?.name || '', els: v.els || [], cta: v.cta.label };
   const btn = (act, label, icon) => `<button type="button" class="shr-b" data-shr="${act}"><i aria-hidden="true">${icon}</i>${label}</button>`;
   return `<section class="shr noprint" data-share data-share-token="${esc(shareToken(p))}" data-share-card="${esc(JSON.stringify(card))}"${ENV.kakao ? ` data-kakao="${esc(ENV.kakao)}"` : ''} aria-label="결과 공유">
-<h3>${p.h ? '이 장 공유하기' : '결과 공유하기'}</h3><p class="shr-n">${p.h ? '장 제목과 요약 카드만 공유돼요. 본문은 공유되지 않아요.' : p.k === 'report' ? '표지와 요약 카드만 공유돼요. 리포트 본문과 다시 보기 링크는 공유되지 않아요.' : '생년월일과 이름은 공유되지 않아요. 요약 카드만 보여요.'}</p>
+<h3>${p.h ? '이 장 공유하기' : '결과 공유하기'}</h3><p class="shr-n">${p.h ? '장 제목과 요약 카드만 공유돼요. 본문은 공유되지 않아요.' : p.k === 'report' ? '표지와 요약 카드만 공유돼요. 사주 풀이 본문과 다시 보기 링크는 공유되지 않아요.' : '생년월일과 이름은 공유되지 않아요. 요약 카드만 보여요.'}</p>
 <div class="shr-row">${ENV.kakao ? btn('kakao', '카카오톡', '💬') : ''}${btn('native', '공유하기', '📤')}${btn('copy', '링크 복사', '🔗')}</div>
 ${p.h ? '' : `<div class="shr-row two">${btn('story', '이미지 저장 (스토리 9:16)', '📥')}${btn('square', '이미지 저장 (정사각 1:1)', '📥')}</div>`}<p class="shr-s" role="status" aria-live="polite"></p></section>`;
 }

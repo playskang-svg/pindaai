@@ -23,14 +23,14 @@ const mask = e => String(e || '').replace(/^(.{3}).*(@.*)$/, '$1***$2');
 const one = id => { const t = SELLERS.find(x => x.id === id) || findTeacher(id); return t ? `${teacherName(t)} ${shortProduct(t.id)}` : String(id); };
 export function productLabel(order, parent = null) {
   if (!order) return '';
-  if (order.data?.add?.length) return order.data.add.map(one).join(' + ');                                   // 결제 뒤 추가 구매: 새로 받는 리포트
+  if (order.data?.add?.length) return order.data.add.map(one).join(' + ');                                   // 결제 뒤 추가 구매: 새로 받는 풀이
   if (order.planId === ADDON.id) return `${ADDON.name}${parent ? ` (${productLabel(parent)})` : ''}`;      // 가족·연인 추가
   if (order.planId === PACKAGE.id) return `${PACKAGE.name} (${PACKAGE.includes.map(one).join(' + ')})`;
   const inc = planIncludes(order.planId);
   return inc ? inc.map(one).join(' + ') : one(order.planId);
 }
 
-/* ---------- 오늘 누적(한국 시각 오늘, 결제 완료, 테스트 제외, 리포트 주문 기준) ---------- */
+/* ---------- 오늘 누적(한국 시각 오늘, 결제 완료, 테스트 제외, 사주 풀이 주문 기준) ---------- */
 export async function todayTotals(d1, now = new Date()) {
   const { from, to } = kstDay(now);
   try {
@@ -103,7 +103,7 @@ export async function sendNotify(env, { subject, text }, o = {}) {
 export async function recentNotify(d1, n = 8) { try { return (await d1.prepare('SELECT at, kind, order_id, subject, ok, error FROM notify_log ORDER BY id DESC LIMIT ?').bind(n).all()).results; } catch { return null; } }
 
 /** 주문 하나의 알림을 만들어 보낸다(결제 통보 처리 뒤에 waitUntil 로 부른다). 테스트 주문은 보내지 않는다. 예외를 던지지 않는다.
-    o: { kind, order(리포트 주문), parent(추가 구매·가족 추가의 원래 주문, 없으면 찾아 본다), payType, amount, origin, store, mailer } */
+    o: { kind, order(사주 풀이 주문), parent(추가 구매·가족 추가의 원래 주문, 없으면 찾아 본다), payType, amount, origin, store, mailer } */
 export async function notifyReportOrder(env, o) {
   try {
     const order = o.order;
@@ -117,7 +117,7 @@ export async function notifyReportOrder(env, o) {
     return await sendNotify(env, notifyContent(info), { kind: o.kind, orderId: order.id, mailer: o.mailer });
   } catch (e) { console.error('[notify] 알림을 만들지 못함:', e?.message); return { ok: false, code: 'build_failed', error: String(e?.message || e).slice(0, 200) }; }
 }
-/** 리포트가 아닌 주문(예전 질문권 등)의 알림. o: { kind, label, amount, orderId, payType, name, origin } */
+/** 사주 풀이가 아닌 주문(예전 질문권 등)의 알림. o: { kind, label, amount, orderId, payType, name, origin } */
 export async function notifyPlainOrder(env, o) {
   try { return await sendNotify(env, notifyContent({ ...o, at: new Date(), totals: await todayTotals(env.DB) }), { kind: o.kind, orderId: o.orderId, mailer: o.mailer }); }
   catch (e) { console.error('[notify] 알림을 만들지 못함:', e?.message); return { ok: false, code: 'build_failed' }; }

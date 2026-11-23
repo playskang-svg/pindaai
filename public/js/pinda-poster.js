@@ -1,6 +1,6 @@
 /* 사주핀다AI 포스터형 화면 동작 (docs/revamp/VIDEO2-FLOW.md)
    · 인물 상세(/t/<id>, /tojeong): 하단 고정 바, 태어난 시간(시진) 고르기, 결제 판(상품 고르기·결제 금액·상대 정보)
-   · 주문 화면: "리포트 열람하기" 뒤의 분석 중 화면 (window.PindaAnalyze, pinda-report.js 가 부른다)
+   · 주문 화면: "사주 풀이 열람하기" 뒤의 분석 중 화면 (window.PindaAnalyze, pinda-report.js 가 부른다)
    · 결과: 책장 넘김(◀ ▶·밀어 넘기기·방향키) + 목차 + 전체 보기
    주문·결제·열람 요청 자체는 pinda-report.js 가 한다. 이 파일이 없어도 글은 전부 보인다. */
 (function () {
@@ -80,7 +80,7 @@
   swpInit(); D.addEventListener('pinda:preview', function () { setTimeout(swpInit, 30); });
 
   /* ---------- 분석 중: 실제 생성(열람 요청)이 끝나고, 최소 4초가 지나야 넘어간다 ---------- */
-  var STEPS = [['만세력 계산', '태어난 해·달·날·시를 간지로 바꾸고 있어요'], ['오행 분석', '여덟 글자의 오행과 십신 균형을 살피고 있어요'], ['대운 흐름', '10년 단위 대운과 2027년의 흐름을 겹쳐 보고 있어요'], ['리포트 작성', '선생님이 풀이를 한 장씩 엮고 있어요']];
+  var STEPS = [['만세력 계산', '태어난 해·달·날·시를 간지로 바꾸고 있어요'], ['오행 분석', '여덟 글자의 오행과 십신 균형을 살피고 있어요'], ['대운 흐름', '10년 단위 대운과 2027년의 흐름을 겹쳐 보고 있어요'], ['사주 풀이 작성', '선생님이 풀이를 한 장씩 엮고 있어요']];
   window.PindaAnalyze = function (promise) {
     return new Promise(function (ok, fail) {
       var done = null, err = null; promise.then(function (j) { done = j; }, function (e) { err = e; });

@@ -1,5 +1,5 @@
-/* 토정비결(토정대사) 화면: /tojeong(2027 무료 보기) · /t/tojeong(선생님 페이지) · /tojeong/<년도> · /tojeong/2027/<띠> · /tojeong/gwae/<코드> · 유료 리포트.
-   자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 리포트 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
+/* 토정비결(토정대사) 화면: /tojeong(2027 무료 보기) · /t/tojeong(선생님 페이지) · /tojeong/<년도> · /tojeong/2027/<띠> · /tojeong/gwae/<코드> · 유료 풀이.
+   자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 풀이 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
 import { BRAND } from '../brand.js';
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, won } from './teachers.js';
@@ -62,7 +62,7 @@ export function tojeongYearHtml(person, year) {
     + `<section class="panel"><h2>${TJ_YEAR}년 토정비결은 열두 달까지</h2><p>${TJ_YEAR}년 토정비결에서는 총운 전체와 열두 달 풀이, 좋은 일과 조심할 일, 토정대사의 편지까지 볼 수 있어요.</p><a class="btn" href="/tojeong">${TJ_YEAR} 토정비결 보러 가기</a></section>`;
 }
 
-/* ---------- 유료 리포트 화면 (/report/<주문>/1) ---------- */
+/* ---------- 유료 풀이 화면 (/report/<주문>/1) ---------- */
 export function renderTojeongReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null }) {
   const x = rep.tj, plain = `${rep.meta.name ? rep.meta.name + '님의 ' : ''}${rep.title}`, title = esc(plain), li = v => `<li>${esc(v)}</li>`, say = v => teacherSay(T, v, teacherPhotoS(T));
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
@@ -91,7 +91,7 @@ ${end ? endSection(T, end) : `<div class="noprint" style="margin-top:26px">${oth
 const FAQ = [
   ['토정비결 괘는 어떻게 뽑나요?', '음력 생년월일과 보는 해의 간지로 상괘(1~8), 중괘(1~6), 하괘(1~3)를 구합니다. 세 숫자를 이은 것이 괘 번호이고 모두 144가지예요. 상괘는 세는 나이와 그 해의 태세수, 중괘는 그 해 음력 생월의 날수와 월건수, 하괘는 음력 생일과 그날의 일진수로 정합니다.'],
   ['양력 생일만 알아도 볼 수 있나요?', '네. 양력으로 넣으면 한국천문연구원 음양력 자료를 기준으로 음력 날짜로 바꿔서 계산합니다. 윤달에 태어났다면 "음력 윤달"을 골라 주세요. 윤달은 같은 번호의 평달로 봅니다.'],
-  ['태어난 시간이 필요한가요?', '아니요. 토정비결은 태어난 해·달·날만 씁니다. 태어난 시간까지 넣어 보는 풀이는 사주 선생님들의 리포트에서 볼 수 있어요.'],
+  ['태어난 시간이 필요한가요?', '아니요. 토정비결은 태어난 해·달·날만 씁니다. 태어난 시간까지 넣어 보는 풀이는 사주 선생님들의 풀이에서 볼 수 있어요.'],
   ['무료와 유료는 무엇이 다른가요?', `무료로는 내 괘의 이름과 한 줄 요약, 총운의 앞부분을 봅니다. 유료 풀이는 총운 전체, 음력 열두 달의 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지가 들어 있고, 읽은 뒤 토정대사(AI)에게 질문 3개를 더 물어볼 수 있어요.`],
   ['토정비결과 사주는 어떻게 다른가요?', '사주는 태어난 해·달·날·시의 여덟 글자로 타고난 기질과 큰 흐름을 봅니다. 토정비결은 해마다 새로 괘를 뽑아 그 한 해의 열두 달 흐름을 보는 세시 풍속이에요. 그래서 같은 사람도 해가 바뀌면 괘가 달라집니다.'],
 ];

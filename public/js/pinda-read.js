@@ -103,7 +103,7 @@
       $$('[data-zw-d]', bd).forEach(function (d) { d.hidden = d.getAttribute('data-zw-d') !== no; }); }
   });
 
-  /* ---------- ⑤ 말하는 영상(/video/talk/<인물 id>.mp4 가 있을 때만): 리포트 첫 대화창의 선생님 얼굴을 누르면 그 자리에서 작게 재생, 끝나면 사진으로 ---------- */
+  /* ---------- ⑤ 말하는 영상(/video/talk/<인물 id>.mp4 가 있을 때만): 사주 풀이 첫 대화창의 선생님 얼굴을 누르면 그 자리에서 작게 재생, 끝나면 사진으로 ---------- */
   function talkInit() {
     var say = $('.report .tsay'); if (!say || say._t || !W.fetch) return; say._t = 1;
     var img = $('img', say), m = img && (img.getAttribute('src') || '').match(/\/img\/(?:p|p-640|teacher-photo)\/([a-z0-9]+)\.webp/); if (!m) return;

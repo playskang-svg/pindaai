@@ -1,4 +1,4 @@
-// 유료 리포트 자동 검사: 무작위 생일 1,000건으로 리포트를 만들어
+// 유료 풀이 자동 검사: 무작위 생일 1,000건으로 풀이를 만들어
 //   누락 키, 빈칸 미치환, 금지어, 반복 문장, 장별 분량을 집계하고 docs/revamp/REPORT.md 끝(TEST 표시 사이)에 적는다.
 // 실행: node tools/test-report.mjs            (REPORT.md 갱신)
 //       node tools/test-report.mjs --no-write (화면에만 출력)   --n=200 (건수)   --seed=7
@@ -28,7 +28,7 @@ export const FORBIDDEN = [
 const forbiddenIn = text => FORBIDDEN.flatMap(([label, re]) => { const m = String(text).match(re); return m ? [`${label}: ${m[0]}`] : []; });
 const ALLOWED_VARS = new Set(('name partner ilju iljuHanja dayStem dayStemHanja dayElement dayBranch dayBranchHanja monthBranch monthBranchHanja season seasonDetail yearPillar monthPillar hourPillar age charName title animal unseong strength score yongsin yongGroup heesin heeGroup joohu joohuKo joohuElement joohuGist gyeok dominant second seunSipsin seunBranchSipsin daeunYear daeunEndYear daeunAge daeunGanji daeunSipsin daeunFit daeunDir daeunStart group groupPct groupLevel groupElement element elementPct elementLevel spouseGroup spouseLevel famSipsin famPos joohuWhere seunFit mGanji mBranch mLabel mTerm mSipsin mBranchSipsin mFit relLabel relType area bestMonths charA charB iljuA iljuB stemA stemB elA elB titleA titleB giver receiver role topic hapCount chungCount').split(' '));
 const ZW_VARS = new Set('mainStar borrowStar sahwaStar gung daehanAge'.split(' '));   // 자미두수 블록(zw.*)만 쓰는 빈칸. src/pages/report-lib.js 의 ziweiParts 가 채운다(docs/revamp/ZIWEI-CONTENT.md 의 빈칸 6종 = name + 이 5개)
-// 자미두수 블록 가운데 한 리포트에 하나만 나오는 묶음(별·궁·오행국 중 하나를 고르는 자리). 사주 쪽 SPEC 의 '같은 패턴'과 같은 뜻으로 본다. 함께 나올 수 있는 zw.sahwa.* 는 넣지 않는다
+// 자미두수 블록 가운데 한 풀이에 하나만 나오는 묶음(별·궁·오행국 중 하나를 고르는 자리). 사주 쪽 SPEC 의 '같은 패턴'과 같은 뜻으로 본다. 함께 나올 수 있는 zw.sahwa.* 는 넣지 않는다
 const zwFamily = k => (String(k).match(/^zw\.(?:char|ming\.with|ming|guk|shin|gung\.[^.]+|daehan|y27\.ming|letter)(?=\.)/) || [''])[0];
 const CLS_RANGE = { main: [500, 900], month: [350, 600], sub: [250, 450], quip: [60, 140] };
 
@@ -95,7 +95,7 @@ while (feats.length < N) {
 for (let i = 0; i + 1 < feats.length; i += 2) check('gunghap', assembleGunghap(feats[i], feats[i + 1], lib));
 
 /* ---------- 블록 파일 정적 검사 ---------- */
-const patternOf = new Map(SPEC.flatMap((s, i) => s.keys.map(k => [k, i])));   // 같은 패턴의 블록은 한 리포트에 함께 나오지 않는다(예: 일주 60개 중 하나)
+const patternOf = new Map(SPEC.flatMap((s, i) => s.keys.map(k => [k, i])));   // 같은 패턴의 블록은 한 풀이에 함께 나오지 않는다(예: 일주 60개 중 하나)
 const lint = { total: 0, byFile: {}, forbidden: [], badVars: [], badParts: [], badLen: [], voice: [], crossRepeat: [], samePattern: 0, duplicates: lib.duplicates };
 const sentOwner = new Map();
 for (const key of lib.keys()) {
@@ -132,11 +132,11 @@ L.push(`입력 구성: 시간 모름 ${dist.noHour}건 · 성별 없음 ${dist.n
 L.push('');
 L.push('### 1) 블록 보유 현황');
 L.push('| 구분 | 필요 | 작성 | 비율 |', '|---|---:|---:|---:|');
-for (const p of ['lifetime', 'y2027', 'gunghap', 'common']) { const req = requiredKeys(p); L.push(`| ${{ lifetime: '평생 리포트', y2027: '2027 리포트(고유분)', gunghap: '궁합 리포트', common: '공통(안내·연결)' }[p]} | ${req.length} | ${req.filter(k => lib.has(k)).length} | ${pctTxt(req.filter(k => lib.has(k)).length, req.length)} |`); }
+for (const p of ['lifetime', 'y2027', 'gunghap', 'common']) { const req = requiredKeys(p); L.push(`| ${{ lifetime: '평생 풀이', y2027: '2027 풀이(고유분)', gunghap: '궁합 풀이', common: '공통(안내·연결)' }[p]} | ${req.length} | ${req.filter(k => lib.has(k)).length} | ${pctTxt(req.filter(k => lib.has(k)).length, req.length)} |`); }
 L.push(`| 합계 | ${required.size} | ${written.length} | ${pctTxt(written.length, required.size)} |`);
 L.push('', `블록 파일: ${Object.entries(lint.byFile).map(([f, n]) => `${f} ${n}개`).join(', ')} (fb·fbquip 대체 블록 포함 총 ${lint.total}개)`);
 L.push('');
-L.push('### 2) 리포트 생성 결과');
+L.push('### 2) 사주 풀이 생성 결과');
 L.push('| 항목 | 평생 | 2027 | 궁합 |', '|---|---:|---:|---:|');
 const row = (name, f) => L.push(`| ${name} | ${f(S.lifetime)} | ${f(S.y2027)} | ${f(S.gunghap)} |`);
 row('생성 건수', s => s.n);
@@ -145,14 +145,14 @@ row('그중 SPEC 에 없는 키(규칙 오류)', s => s.unknown.size);
 row('그중 블록이 없는 키(누락)', s => s.missing.size);
 row('대체 블록으로 채운 섹션 비율', s => pctTxt(s.fallbackSections, s.sections));
 row('대체 블록조차 없던 섹션', s => s.noBlock);
-row('빈칸 미치환 리포트', s => s.unfilledReports);
+row('빈칸 미치환 풀이', s => s.unfilledReports);
 row('본문에 {{ }} 가 남은 섹션', s => s.rawBraces);
 row('금지어 검출(섹션)', s => [...s.forbidden.values()].reduce((a, b) => a + b, 0));
 row('조립 중 걸러 낸 반복 문장(전체)', s => [...s.dedup.values()].reduce((a, b) => a + b, 0));
 row('그중 작성 완료 블록끼리의 반복', s => [...s.dedupWritten.values()].reduce((a, b) => a + b, 0));
 row('최종 본문에 남은 반복 문장', s => s.finalRepeats);
-row('리포트 평균 글자 수', s => avg(s.chars));
-row('리포트 최소~최대 글자 수', s => `${Math.min(...s.chars)}~${Math.max(...s.chars)}`);
+row('사주 풀이 평균 글자 수', s => avg(s.chars));
+row('사주 풀이 최소~최대 글자 수', s => `${Math.min(...s.chars)}~${Math.max(...s.chars)}`);
 L.push('');
 for (const p of ['lifetime', 'y2027', 'gunghap']) {
   const s = S[p];
@@ -162,14 +162,14 @@ for (const p of ['lifetime', 'y2027', 'gunghap']) {
   if (s.dedupWritten.size) L.push(`- ${p} 작성 블록끼리 반복: ${top(s.dedupWritten, 5).map(([k, n]) => `${k} ${n}회`).join(' / ')}`);
   if (s.finalRepeatSamples.length) L.push(`- ${p} 남은 반복 예: ${s.finalRepeatSamples.join(' / ')}`);
 }
-L.push('', '### 3) 장별 분량(평생 리포트)');
+L.push('', '### 3) 장별 분량(평생 풀이)');
 L.push('| 장 | 제목 | 섹션 평균 | 글자 최소 | 평균 | 최대 | 대체 블록 섹션 |', '|---:|---|---:|---:|---:|---:|---:|');
 for (const [no, c] of [...S.lifetime.chapters].sort((a, b) => a[0] - b[0])) L.push(`| ${no} | ${c.title} | ${(c.sections / c.n).toFixed(1)} | ${c.min} | ${Math.round(c.sum / c.n)} | ${c.max} | ${pctTxt(c.fallback, c.sections)} |`);
-L.push('', '2027 리포트 장별 평균 글자: ' + [...S.y2027.chapters].sort((a, b) => a[0] - b[0]).map(([no, c]) => `${no}장 ${Math.round(c.sum / c.n)}`).join(' · '));
-L.push('궁합 리포트 장별 평균 글자: ' + [...S.gunghap.chapters].sort((a, b) => a[0] - b[0]).map(([no, c]) => `${no}장 ${Math.round(c.sum / c.n)}`).join(' · '));
-L.push('', `읽는 법: 1장과 15장은 블록이 모두 있어 실제 분량이다. 나머지 장은 대체 블록(짧은 중립 문장)으로 채운 분량이라 블록 작성이 끝나면 장마다 500~2,500자로 늘어난다(목표: 평생 리포트 2만 5천~3만 5천 자).`);
+L.push('', '2027 풀이 장별 평균 글자: ' + [...S.y2027.chapters].sort((a, b) => a[0] - b[0]).map(([no, c]) => `${no}장 ${Math.round(c.sum / c.n)}`).join(' · '));
+L.push('궁합 풀이 장별 평균 글자: ' + [...S.gunghap.chapters].sort((a, b) => a[0] - b[0]).map(([no, c]) => `${no}장 ${Math.round(c.sum / c.n)}`).join(' · '));
+L.push('', `읽는 법: 1장과 15장은 블록이 모두 있어 실제 분량이다. 나머지 장은 대체 블록(짧은 중립 문장)으로 채운 분량이라 블록 작성이 끝나면 장마다 500~2,500자로 늘어난다(목표: 평생 풀이 2만 5천~3만 5천 자).`);
 L.push('', '### 4) 블록 파일 정적 검사');
-L.push(`- 키 중복 ${lint.duplicates.length}건 · 금지어 ${lint.forbidden.length}건 · 허용 목록 밖 빈칸 ${lint.badVars.length}건 · main 블록 4단 아님 ${lint.badParts.length}건 · 분량 기준 밖 ${lint.badLen.length}건 · 말투 규칙 위반 ${lint.voice.length}건 · 한 리포트에 함께 나올 수 있는 블록 사이의 같은 문장 ${lint.crossRepeat.length}건 (함께 나오지 않는 같은 패턴 안의 같은 문장 ${lint.samePattern}건은 허용)`);
+L.push(`- 키 중복 ${lint.duplicates.length}건 · 금지어 ${lint.forbidden.length}건 · 허용 목록 밖 빈칸 ${lint.badVars.length}건 · main 블록 4단 아님 ${lint.badParts.length}건 · 분량 기준 밖 ${lint.badLen.length}건 · 말투 규칙 위반 ${lint.voice.length}건 · 한 풀이에 함께 나올 수 있는 블록 사이의 같은 문장 ${lint.crossRepeat.length}건 (함께 나오지 않는 같은 패턴 안의 같은 문장 ${lint.samePattern}건은 허용)`);
   L.push(`- 분량은 빈칸 표기({{name}} 등)를 포함한 원문 기준이다. 이름이 짧으면 화면에 나오는 글자 수는 20~60자 줄어든다.`);
 for (const [name, list] of [['금지어', lint.forbidden], ['빈칸', lint.badVars], ['4단', lint.badParts], ['분량', lint.badLen], ['말투', lint.voice], ['블록 간 같은 문장', lint.crossRepeat]]) if (list.length) L.push(`  - ${name}: ${list.slice(0, 8).join(' / ')}${list.length > 8 ? ` 외 ${list.length - 8}건` : ''}`);
 L.push('', '### 5) 계산 규칙의 분포(판정 기준 점검용)');

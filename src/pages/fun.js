@@ -6,7 +6,7 @@ import { FB_REASONS, FB_NOTE_MAX } from './feedback.js';
 
 const SIP2G = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
 const G_ICON = { 비겁: '🤝', 식상: '🎨', 재성: '💰', 관성: '🛡', 인성: '📚' };
-export const statLv = pct => Math.min(5, Math.floor((+pct || 0) / 10) + 1);   // 리포트 위쪽 십신군 그림(FX)의 Lv 과 같은 셈
+export const statLv = pct => Math.min(5, Math.floor((+pct || 0) / 10) + 1);   // 사주 풀이 위쪽 십신군 그림(FX)의 Lv 과 같은 셈
 /** 이 장의 근거 줄에 나온 십신(군)을 앞에서부터 세 개까지 골라 작은 스탯으로. 지장간 나열(괄호 안)은 세지 않는다. 없으면 '' */
 export function miniStats(ch, viz, kid = false) {
   if (!viz?.groups) return '';
@@ -18,7 +18,7 @@ export function miniStats(ch, viz, kid = false) {
     return `<span class="mst-i"><em><i aria-hidden="true">${G_ICON[g] || ''}</i>${g}</em><span class="mst-p" aria-hidden="true">${`<u style="background:${EL_COLOR[v.element] || '#8a7a5c'}"></u>`.repeat(lv)}${'<u class="off"></u>'.repeat(5 - lv)}</span><small>Lv.${lv} · ${v.pct}% ${esc(v.level)}</small></span>`; }).join('')}</div>`;
 }
 
-/** 장 끝 의견 버튼. state: { v: 1|-1, reasons: [] } (이미 누른 것). 결제해 열람한 리포트에만 붙인다 */
+/** 장 끝 의견 버튼. state: { v: 1|-1, reasons: [] } (이미 누른 것). 결제해 열람한 풀이에만 붙인다 */
 export function fbBar(chNo, state = null) {
   const v = state?.v || 0, rs = state?.reasons || [];
   return `<div class="fbk noprint" data-fb="${chNo}"${v ? ` data-fb-done="${v}"` : ''}><p>이 풀이, 내 얘기 같았나요?</p>

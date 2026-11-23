@@ -1,7 +1,7 @@
-// 장별 의견(19차, docs/revamp/SITE-NOTES.md): 리포트 각 장 끝의 "내 얘기 같아요 👍 / 아니에요 👎"
+// 장별 의견(19차, docs/revamp/SITE-NOTES.md): 사주 풀이 각 장 끝의 "내 얘기 같아요 👍 / 아니에요 👎"
 // 저장하는 것: 주문번호의 일방향 변환값(주문을 되찾을 수 없음), 상품, 장 번호, 그 장에 실제로 쓰인 블록 키, 계산값 요약(일주·강약·용신 등 조건 키만),
-//             👍/👎, 고른 사유, 100자 이내 글(선택). 생년월일·이름·주문번호 원문·리포트 본문은 저장하지 않는다.
-// 표: report_feedback(장별 의견 1줄 = 주문·상품·장마다 하나, 다시 누르면 덮어씀) · report_block_stats(블록이 열람된 리포트에 몇 번 들어갔는지)
+//             👍/👎, 고른 사유, 100자 이내 글(선택). 생년월일·이름·주문번호 원문·사주 풀이 본문은 저장하지 않는다.
+// 표: report_feedback(장별 의견 1줄 = 주문·상품·장마다 하나, 다시 누르면 덮어씀) · report_block_stats(블록이 열람된 풀이에 몇 번 들어갔는지)
 import crypto from 'node:crypto';
 
 export const FB_REASONS = { generic: '너무 일반적', mismatch: '내 상황과 다름', hard: '어려운 말', long: '너무 길어요' };
@@ -13,13 +13,13 @@ const CALC_KEYS = ['ilju', 'monthBranch', 'strength', 'yongGroup', 'yongElement'
 export const calcSummary = keys => { const o = {}; for (const k of CALC_KEYS) if (keys && keys[k] != null && String(keys[k]).length <= 12) o[k] = String(keys[k]); return o; };
 export const cleanReasons = v => [...new Set((Array.isArray(v) ? v : []).map(String).filter(x => x in FB_REASONS))].slice(0, 4);
 export const cleanNote = v => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, FB_NOTE_MAX);
-/** 리포트 한 편에 쓰인 블록 키(겹치지 않게) */
+/** 사주 풀이 한 편에 쓰인 블록 키(겹치지 않게) */
 export const blockKeysOf = rep => [...new Set((rep?.chapters || []).flatMap(c => (c.sections || []).map(s => s.k).filter(Boolean)))];
 
 export function feedbackStore(d1) {
   const all = async (sql, ...a) => (await d1.prepare(sql).bind(...a).all()).results || [];
   return {
-    /** 열람을 시작한 리포트에 들어간 블록마다 노출 수 +1 */
+    /** 열람을 시작한 풀이에 들어간 블록마다 노출 수 +1 */
     async shown(keys, test = 0) {
       if (!keys.length) return; const now = new Date().toISOString();
       const st = d1.prepare('INSERT INTO report_block_stats (block, test, shown, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(block, test) DO UPDATE SET shown = shown + 1, updated_at = excluded.updated_at');

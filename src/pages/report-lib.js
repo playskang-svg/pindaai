@@ -1,17 +1,17 @@
-// 유료 리포트: 사이트 쪽 공통 로직 (선생님별 장 구성, 블록 라이브러리, 선생님 말투, 미리보기·본문 생성, 주문 저장소, 재열람 토큰)
-// 리포트 조립은 src/report 엔진(makeReport, featuresOf)을 호출만 한다. 운영 중 AI 호출 없음.
-// 선생님별 리포트는 엔진이 만든 평생·2027·궁합 리포트에서 TEACHERS.md 표의 장만 골라 엮는다(장 구성은 teachers.js 의 compose).
+// 유료 풀이: 사이트 쪽 공통 로직 (선생님별 장 구성, 블록 라이브러리, 선생님 말투, 미리보기·본문 생성, 주문 저장소, 재열람 토큰)
+// 사주 풀이 조립은 src/report 엔진(makeReport, featuresOf)을 호출만 한다. 운영 중 AI 호출 없음.
+// 선생님별 풀이는 엔진이 만든 평생·2027·궁합 풀이에서 TEACHERS.md 표의 장만 골라 엮는다(장 구성은 teachers.js 의 compose).
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { makeReport, featuresOf, createLibrary, fill, splitSentences, parseBirth } from '../report/index.js';
-import { ziweiFeaturesOf } from '../report/ziwei-features.js';   // 자미두수 리포트 키·근거(엔진, 호출만)
+import { ziweiFeaturesOf } from '../report/ziwei-features.js';   // 자미두수 풀이 키·근거(엔진, 호출만)
 import { buildZiwei } from '../engine/ziwei.js';                   // 명반 12궁(명반 그림용)
 import { characters, stems } from '../ilju/data.js';
 import { cleanBirth } from '../ilju/calc.js';
 import { TEACHERS, NEW_TEACHERS, PACKAGE, TOJEONG, findTeacher, stemOf, teacherName, planIncludes, needsPartnerProduct, personaVoice } from './teachers.js';
 import { buildTojeongReport, tojeongPreview } from './tojeong-lib.js';   // 토정비결(토정대사)은 사주 엔진이 아니라 괘(src/tojeong)로 만든다
 import BLOCKS from './report-blocks.gen.js';
-import { chapterCopy, mapKeyOf } from './cro.js';   // 장 제목은 카피(cro.json tocTeasers)의 제목이 있으면 그것을 쓴다(상세 화면 목차와 리포트가 같은 제목)
+import { chapterCopy, mapKeyOf } from './cro.js';   // 장 제목은 카피(cro.json tocTeasers)의 제목이 있으면 그것을 쓴다(상세 화면 목차와 풀이가 같은 제목)
 
 /* ---------- 블록 라이브러리 (번들에 넣은 JSON 을 처음 쓸 때 한 번만 풀어 둠) ---------- */
 let lib = null;
@@ -80,12 +80,12 @@ export function cleanPerson(p) {   // 이름(선택, 20자) + 생년월일·달�
   return { name, date: b.date, calendar: b.calendar, time: b.time, gender: b.gender };
 }
 
-/* ---------- 주문에 들어 있는 리포트 목록 ---------- */
-export const planProducts = planId => planIncludes(planId) || (planId === TOJEONG.id || TEACHERS.some(t => t.id === planId) || NEW_TEACHERS.some(t => t.id === planId) ? [planId] : []);   // 묶음(올인원·2종·3종)은 든 리포트 목록
-// 휴대폰 번호 다듬기: 19차부터 리포트 주문에서는 번호를 받지 않는다(예전 주문의 값 정리용으로만 남겨 둠)
+/* ---------- 주문에 들어 있는 풀이 목록 ---------- */
+export const planProducts = planId => planIncludes(planId) || (planId === TOJEONG.id || TEACHERS.some(t => t.id === planId) || NEW_TEACHERS.some(t => t.id === planId) ? [planId] : []);   // 묶음(올인원·2종·3종)은 든 풀이 목록
+// 휴대폰 번호 다듬기: 19차부터 풀이 주문에서는 번호를 받지 않는다(예전 주문의 값 정리용으로만 남겨 둠)
 export const cleanPhone = p => { const d = String(p || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; };
 export const needsPartner = planId => planProducts(planId).some(needsPartnerProduct);
-// order.people: 일반 주문 [본인, (궁합 상대)], 추가 주문 [추가한 사람]. 추가 주문은 원래 주문(parent)의 리포트를 그 사람 기준으로 한 번 더(궁합은 구매자 × 추가한 사람)
+// order.people: 일반 주문 [본인, (궁합 상대)], 추가 주문 [추가한 사람]. 추가 주문은 원래 주문(parent)의 풀이를 그 사람 기준으로 한 번 더(궁합은 구매자 × 추가한 사람)
 export const isKidProduct = id => NEW_TEACHERS.some(t => t.id === id && t.base === 'child');
 export const isKidPlan = planId => planProducts(planId).some(isKidProduct);
 /** 부모 정보(자녀 상품, 선택): 생년월일을 넣었으면 사람 한 명, 이름만 넣었으면 { name }, 비었으면 null, 생년월일이 틀리면 { error } */
@@ -99,13 +99,13 @@ export function cleanParent(p) {
 const secondOf = (product, P) => (needsPartnerProduct(product) ? (P[1]?.date ? P[1] : null) : isKidProduct(product) ? P[1] || null : null);
 export function reportsOf(order, parent) {
   const P = order.people || [];
-  if (order.data?.add) return order.data.add.map(product => ({ product, a: P[0], b: secondOf(product, P) }));   // 추가 구매(결제 뒤 업셀): 새로 산 리포트만
+  if (order.data?.add) return order.data.add.map(product => ({ product, a: P[0], b: secondOf(product, P) }));   // 추가 구매(결제 뒤 업셀): 새로 산 풀이만
   if (order.planId !== 'addon') return planProducts(order.planId).map(product => ({ product, a: P[0], b: secondOf(product, P) }));
   const buyer = parent?.people?.[0];
   return planProducts(parent?.planId).map(product => needsPartnerProduct(product) ? { product, a: buyer, b: P[0] } : { product, a: P[0], b: isKidProduct(product) ? parent?.people?.[1] || null : null }).filter(r => r.a);
 }
 
-/* ---------- 리포트 생성 ---------- */
+/* ---------- 사주 풀이 생성 ---------- */
 const AREA_TITLE = { love: '2027년 관계의 흐름', money: '2027년 돈의 흐름', work: '2027년 일의 흐름' };
 const isQuip = key => /^(quip\.|fbquip\.|gh\.word\.)/.test(key || '');
 const vizOf = f => f && ({
@@ -116,18 +116,18 @@ const vizOf = f => f && ({
   months: (f.months || []).map(m => ({ no: m.no, ko: m.ko, gz: m.ganzhi, label: m.label, tone: m.tone, lucky: m.luckyDays.map(d => d.date), rest: m.restDays.map(d => d.date) })),
 });
 
-/** 선생님 리포트 한 편을 만들어 화면·저장용으로 간추린다. r: { product(선생님 id), a(본인), b(궁합 상대) }. 실패하면 { error } */
-/* 신규 인물 리포트: 인물 자료의 product.chapters(ch1 · y27.5 · gh.3 …)를 엔진이 만든 평생·2027·궁합 리포트의 장으로 엮는다.
+/** 선생님 풀이 한 편을 만들어 화면·저장용으로 간추린다. r: { product(선생님 id), a(본인), b(궁합 상대) }. 실패하면 { error } */
+/* 신규 인물 풀이: 인물 자료의 product.chapters(ch1 · y27.5 · gh.3 …)를 엔진이 만든 평생·2027·궁합 풀이의 장으로 엮는다.
    장 제목은 인물의 toc 로 덮어쓰고 본문은 중립 블록 그대로다. 분야별 2027(y27.5)은 상품 주제에 맞는 한 분야만 넣는다(기존 선생님과 같은 규칙).
    동행도사(관계 궁합)은 연애 표현이 든 대목을 뺀다. 자녀(kid.*)·토정 쉬운 말판(tj.*)은 본문이 없어 만들지 않는다(not_ready). */
 const croTitles = (t, chapters) => { const cc = chapterCopy(t); if (cc.size) for (const ch of chapters) { const x = cc.get(mapKeyOf(ch.src)); if (x?.title) ch.title = x.title; } };
-// 인물 자료의 장 가운데 같은 블록을 두 번 쓰게 되는 것 바로잡기: 양지도사 6장(ch12)은 4장(y27.2)과 같은 글이라 2027 리포트 3장(원국과 정미년의 합·충)으로 바꾼다
+// 인물 자료의 장 가운데 같은 블록을 두 번 쓰게 되는 것 바로잡기: 양지도사 6장(ch12)은 4장(y27.2)과 같은 글이라 2027 풀이 3장(원국과 정미년의 합·충)으로 바꾼다
 const CHAPTER_REMAP = { yangji: { ch12: 'y27.3' } };
 const AREA_OF = { love: 'love', reunion: 'love', relation: 'love', wealth: 'money', career: 'work', study: 'work' };
 const ROMANCE = /연인|연애|애정|사랑|결혼|배우자|부부|스킨십|데이트|이성|썸|설레|고백|애인/;
-/* ---------- 자미두수: 자미선인의 명반 리포트(zw.1~zw.12)와 평생 리포트의 '자미두수로 한 번 더 보기' (docs/revamp/ZIWEI.md · ZIWEI-CONTENT.md) ----------
+/* ---------- 자미두수: 자미선인의 명반 풀이(zw.1~zw.12)와 평생 풀이의 '자미두수로 한 번 더 보기' (docs/revamp/ZIWEI.md · ZIWEI-CONTENT.md) ----------
    계산은 엔진이 한다(src/engine/ziwei.js, src/report/ziwei-features.js: 호출만). 기본값 그대로: 시진 경계는 정시(30분 보정 끔), 23시대 출생은 다음 날 자시.
-   태어난 시간이 없으면 명반을 그릴 수 없다 → 자미선인 리포트는 time_required, 평생 리포트는 그 장만 빠진다.
+   태어난 시간이 없으면 명반을 그릴 수 없다 → 자미선인 풀이는 time_required, 평생 풀이는 그 장만 빠진다.
    엔진 키 → 블록 키. 블록(content/blocks/ziwei.json)은 엔진 문서보다 먼저 써서 이름이 조금 다르다. 파일은 고치지 않고 여기서 잇는다:
      zw.ming.<단성>           → zw.ming.<별>                    zw.ming.<쌍성>     → zw.ming.<대표 별> + zw.ming.with.<곁별> (빈칸 mainStar)
      zw.star.<궁>.<대표 별>   → zw.gung.<궁>.<별>               주성이 없는 궁     → zw.ming.공궁 · zw.gung.<궁>.공궁 (빈칸 borrowStar = 맞은편 궁의 별)
@@ -205,7 +205,7 @@ function buildZiweiReport(t, r, now) {
 /* ---------- 신살(기운의 결) 블록 넣기 (19차). 글은 content/blocks/sinsal.json, 판정은 엔진(src/report/features.js sinsalOf: 역마·화개·도화는 연지·일지 기준, 천을귀인·문창귀인은 일간 기준) ----------
    평생 계열: 5장(성격의 강점과 보완점) 끝에 있는 신살 최대 2개, 하나도 없으면 '모두 없음' 1개.
    주제별: 그 주제와 이어진 신살 가운데 있는 것만 최대 2개(없으면 넣지 않음). 성격·적성을 다루는 장 끝에 붙인다. 무료로 여는 1장은 건드리지 않는다.
-   두 사람 리포트(궁합)는 사람마다 1개씩, '있음' 블록만. 연애 표현이 든 블록이라 동료·친구용(산막 동행)에는 넣지 않는다. */
+   두 사람 풀이(궁합)는 사람마다 1개씩, '있음' 블록만. 연애 표현이 든 블록이라 동료·친구용(산막 동행)에는 넣지 않는다. */
 const SINSAL_FOR = { 평생: null, 연애: ['dohwa', 'cheoneul'], 궁합: ['dohwa', 'cheoneul'], 재회: ['dohwa', 'cheoneul'], 직업: ['yeokma', 'munchang', 'hwagae'], 진로: ['yeokma', 'munchang', 'hwagae'],
   재물: ['yeokma', 'cheoneul'], 자녀: ['munchang', 'hwagae'], 2027: ['yeokma'], '2027 신년': ['yeokma'] };
 const SINSAL_AT = ['ch5', 'ch8', 'kid.temper', 'ch6', 'ch3', 'ch4', 'g5', 'g3', 'y2', 'y5'];
@@ -213,7 +213,7 @@ const SN_POS = { year: '연지', month: '월지', day: '일지', hour: '시지' 
 function addSinsal(t, chapters, r, now) {
   const want = SINSAL_FOR[t.cat];
   if (want === undefined || t.id === 'donghaeng') return;
-  const pair = needsPartnerProduct(t.id), at = pair ? ['g5', 'g3'] : SINSAL_AT;   // 두 사람 리포트는 '서로에게 나는 어떤 사람' 장 끝에
+  const pair = needsPartnerProduct(t.id), at = pair ? ['g5', 'g3'] : SINSAL_AT;   // 두 사람 풀이는 '서로에게 나는 어떤 사람' 장 끝에
   const src = at.find(s => chapters.some((c, i) => i > 0 && c.src === s)), ch = src && chapters.find((c, i) => i > 0 && c.src === src);
   if (!ch) return;
   const lib = library();
@@ -273,7 +273,7 @@ function buildPersonaReport(t, r, now) {
 }
 
 /* ---------- 자녀 상품(도담보살·해솔선생·온새미보살): 아이 사주로 만들고 부모가 읽는다 (docs/revamp/PERSONAS.md 4절·7절) ----------
-   ch1·ch3·ch4·ch5 는 평생 리포트의 장을 쓰되, 어른 전제가 든 블록은 자녀용 대체 블록(kid.<원본 키>)이 있으면 그것으로 바꾼다(엔진에 넘기는 글 창고만 바꿔 끼움).
+   ch1·ch3·ch4·ch5 는 평생 풀이의 장을 쓰되, 어른 전제가 든 블록은 자녀용 대체 블록(kid.<원본 키>)이 있으면 그것으로 바꾼다(엔진에 넘기는 글 창고만 바꿔 끼움).
    나머지 장은 아이 계산값으로 kid.* 블록을 고른다. 부모 생년월일이 없으면 결 맞추기 장을, 성별이 없거나 대운 전이면 대운 장을 뺀다. */
 let kidLib = null;
 const kidLibrary = () => (kidLib ||= (l => ({ ...l, get: k => (/^ch[345]\./.test(k) && l.get('kid.' + k)) || l.get(k) }))(library()));
@@ -353,7 +353,7 @@ export function buildReport(r, now = new Date()) {
     else if (kind === 'A') push('y27', AREA_TITLE[args[0]], Y.chapters.flatMap(c => c.sections).filter(s => s.key.startsWith(`y27.area.${args[0]}.`)));
   }
   addSinsal(t, chapters, r, now);
-  // 평생 리포트: 태어난 시간이 있으면 맨 끝에 '자미두수로 한 번 더 보기'(명반 그림 + 별 캐릭터 한 줄 + 명궁 풀이)를 덧붙인다. 시간이 없으면 넣지 않는다. 상세 화면의 목차에는 세지 않는다(opt)
+  // 평생 풀이: 태어난 시간이 있으면 맨 끝에 '자미두수로 한 번 더 보기'(명반 그림 + 별 캐릭터 한 줄 + 명궁 풀이)를 덧붙인다. 시간이 없으면 넣지 않는다. 상세 화면의 목차에는 세지 않는다(opt)
   const zwx = t.id === 'lifetime' && r.a?.time ? ziweiParts(r.a, now) : null;
   if (zwx && zwx.S[2]?.length) chapters.push({ src: 'zw.x', title: '자미두수로 한 번 더 보기', opt: 1, sections: [...zwx.S[1], ...zwx.S[2]] });
   croTitles(t, chapters);
@@ -388,7 +388,7 @@ export function previewOf(rep) {
   };
 }
 
-// 선생님 상세페이지용: 가상 인물로 만든 리포트의 목차와 샘플 1장 (블록이 아직 없어 대체 문장만 있는 장은 샘플로 쓰지 않음)
+// 선생님 상세페이지용: 가상 인물로 만든 풀이의 목차와 샘플 1장 (블록이 아직 없어 대체 문장만 있는 장은 샘플로 쓰지 않음)
 export const SAMPLE = { a: { name: '홍길동', date: '1990-02-15', calendar: '양력', time: '07:30', gender: '남성' }, b: { name: '김영희', date: '1992-06-06', calendar: '양력', time: '', gender: '여성' } };
 const sampleCache = new Map();
 export function sampleOf(productId) {
@@ -418,13 +418,13 @@ const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 864e5).toISOS
 export const reportStore = d1 => ({
   get: async id => toOrder(await d1.prepare('SELECT * FROM report_orders WHERE id = ?').bind(id).first()),
   children: async id => (await d1.prepare("SELECT * FROM report_orders WHERE parent_id = ? AND state = 'paid' ORDER BY created_at").bind(id).all()).results.map(toOrder),
-  // 내 리포트(19차): 로그인한 사람의 결제 완료 주문. 주문의 data.uid 에 회원 id 를 적어 둔다(표 구조는 그대로, 색인은 migrations/20261123_report_orders_uid.sql)
+  // 내 풀이(19차): 로그인한 사람의 결제 완료 주문. 주문의 data.uid 에 회원 id 를 적어 둔다(표 구조는 그대로, 색인은 migrations/20261123_report_orders_uid.sql)
   byUser: async uid => (await d1.prepare("SELECT * FROM report_orders WHERE json_extract(data, '$.uid') = ? AND state = 'paid' ORDER BY created_at DESC LIMIT 100").bind(String(uid)).all()).results.map(toOrder),
   save: o => d1.prepare(`INSERT INTO report_orders (id, plan_id, state, price, mul_no, parent_id, test, created_at, paid_at, opened_at, purge_at, people, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET state = excluded.state, mul_no = excluded.mul_no, paid_at = excluded.paid_at, opened_at = excluded.opened_at, purge_at = excluded.purge_at, people = excluded.people, data = excluded.data`)
     .bind(o.id, o.planId, o.state, o.price, o.mulNo || null, o.parentId || null, o.test ? 1 : 0, o.createdAt, o.paidAt || null, o.openedAt || null, o.purgeAt || null,
       o.people ? JSON.stringify(o.people) : null, JSON.stringify(o.data || {})).run(),
-  // 결제 완료(테스트 제외) 건수: 상품·추가 구매 구성별. "리포트를 본 분 N명" 표시에 쓴다(cro.js, 30건 이상일 때만)
+  // 결제 완료(테스트 제외) 건수: 상품·추가 구매 구성별. "사주 풀이를 본 분 N명" 표시에 쓴다(cro.js, 30건 이상일 때만)
   paidCounts: async () => (await d1.prepare("SELECT plan_id, json_extract(data, '$.add') AS added, COUNT(*) AS n FROM report_orders WHERE state = 'paid' AND test = 0 AND plan_id != 'addon' GROUP BY plan_id, added").all()).results,
   cacheGet: async (id, idx) => parse((await d1.prepare('SELECT body FROM report_cache WHERE order_id = ? AND idx = ?').bind(id, idx).first())?.body, null),
   cachePut: (id, idx, rep) => d1.prepare('INSERT OR REPLACE INTO report_cache (order_id, idx, product, lib, created_at, body) VALUES (?, ?, ?, ?, ?, ?)')
@@ -438,7 +438,7 @@ export const reportStore = d1 => ({
 export const keepUntil = (o, now) => addDays(now, o.test ? KEEP_TEST_DAYS : o.state === 'paid' ? KEEP_DAYS : KEEP_UNPAID_DAYS);
 
 const tocCache = new Map();
-/** 그 상품 리포트의 실제 장 제목들(예시 인물로 한 번 만들어 본 것). 상세 화면의 목차·장 수는 이것을 쓴다. 만들 수 없는 상품(토정비결·준비 중)은 null */
+/** 그 상품 풀이의 실제 장 제목들(예시 인물로 한 번 만들어 본 것). 상세 화면의 목차·장 수는 이것을 쓴다. 만들 수 없는 상품(토정비결·준비 중)은 null */
 /** 상세 화면 목차용: 장 제목과 예시 인물 기준 분량(자). 만들 수 없는 상품은 null */
 export function tocInfo(productId) {
   if (!tocInfoCache.has(productId)) {

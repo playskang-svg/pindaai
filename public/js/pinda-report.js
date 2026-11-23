@@ -1,4 +1,4 @@
-/* 사주핀다AI 사주 선생님·리포트 화면: 무료 미리보기 → 결제 → 열람 → 다시 보기.
+/* 사주핀다AI 사주 선생님·사주 풀이 화면: 무료 미리보기 → 결제 → 열람 → 다시 보기.
    /t/<선생님>, /t/allinone, /t/today, /report/add, /report/<주문> 에서 쓴다. 생년월일은 결제 전에는 서버에 저장하지 않는다. */
 (function () {
   'use strict';
@@ -11,9 +11,9 @@
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
     pay_failed: '결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     not_paid: '아직 결제가 확인되지 않았어요.',
-    build_failed: '리포트를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.',
+    build_failed: '사주 풀이를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.',
     login_required: '구매는 로그인한 뒤에 할 수 있어요. 화면을 새로고침한 뒤 다시 시도해 주세요.',
-    claimed: '이미 다른 계정의 내 리포트에 담긴 주문이에요.',
+    claimed: '이미 다른 계정의 내 풀이에 담긴 주문이에요.',
     too_many: '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.',
     not_ready: '이 괘의 전체 풀이는 준비 중이에요. 준비되면 바로 볼 수 있어요.',
     invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.', time_required: '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 넣어 주세요.',
@@ -21,7 +21,7 @@
     too_long: '질문은 300자까지 쓸 수 있어요. 조금 줄여 주세요.',
     no_left: '이 주문의 질문을 모두 사용했어요.',
     busy: '앞선 질문의 답을 쓰는 중이에요. 잠시 뒤 화면을 새로고침해 주세요.',
-    not_open: '리포트를 열람한 뒤에 질문할 수 있어요. 화면을 새로고침해 주세요.',
+    not_open: '사주 풀이를 열람한 뒤에 질문할 수 있어요. 화면을 새로고침해 주세요.',
     ai_off: '지금은 질문을 받을 수 없어요. 잠시 뒤 다시 시도해 주세요. 질문 횟수는 줄지 않았어요.',
     ai_failed: '답을 만들지 못했어요. 잠시 뒤 다시 보내 주세요. 질문 횟수는 줄지 않았어요.',
     ai_refused: '이 질문에는 답하기 어려워요. 다른 질문을 보내 주세요. 질문 횟수는 줄지 않았어요.'
@@ -172,7 +172,7 @@
     btn.disabled = false; btn.textContent = label;
   });
 
-  /* ---------- 결제 뒤 추가 구매 (주문 화면의 "함께 보면 좋은 리포트"). 값은 서버가 다시 계산한다 ---------- */
+  /* ---------- 결제 뒤 추가 구매 (주문 화면의 "함께 보면 좋은 풀이"). 값은 서버가 다시 계산한다 ---------- */
   document.querySelectorAll('form[data-upsell-order]').forEach(function (form) {
     var pbox = form.querySelector('[data-ck-partner]');
     if (form.elements['b_date']) wirePerson(form, 'b_', null);
@@ -232,7 +232,7 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }   // 동작 줄이기 설정이면 멈춘 그림으로 두고, 소리 버튼을 누르면 재생
   });
 
-  /* ---------- 리포트 화면: 선생님께 더 물어보기 (결제자 자유 질문) ---------- */
+  /* ---------- 사주 풀이 화면: 선생님께 더 물어보기 (결제자 자유 질문) ---------- */
   document.querySelectorAll('[data-ask]').forEach(function (sec) {
     var form = sec.querySelector('form[data-ask-form]'); if (!form) return;
     var ta = form.elements.q, btn = form.querySelector('button[type=submit]'), cnt = sec.querySelector('[data-ask-count]'), list = sec.querySelector('[data-ask-list]'), busy = false;
@@ -271,9 +271,9 @@
     var bo = ev.target.closest('[data-buy-open]');
     if (bo) { var bx = openBuyBox(bo); if (bx) setTimeout(function () { bx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60); return; }   // '구매하기'·'추가 구매하기': 금액이 든 구매 칸을 연다
     var claim = ev.target.closest('[data-report-claim]');
-    if (claim) {   // 로그인 전에 산 주문을 내 리포트에 담는다
+    if (claim) {   // 로그인 전에 산 주문을 내 풀이에 담는다
       var ce = claim.parentElement.parentElement.querySelector('.err'); claim.disabled = true;
-      try { await api('POST', '/api/report/claim', { id: claim.dataset.id, k: claim.dataset.k }); toast('내 리포트에 담았어요'); var ln = document.createElement('a'); ln.className = 'btn ghost'; ln.href = '/my'; ln.textContent = '내 리포트에서 보기'; claim.replaceWith(ln); }
+      try { await api('POST', '/api/report/claim', { id: claim.dataset.id, k: claim.dataset.k }); toast('내 풀이에 담았어요'); var ln = document.createElement('a'); ln.className = 'btn ghost'; ln.href = '/my'; ln.textContent = '내 풀이에서 보기'; claim.replaceWith(ln); }
       catch (e) { if (ce) { ce.textContent = e.message; ce.hidden = false; } claim.disabled = false; }
       return;
     }

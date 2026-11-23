@@ -1,4 +1,4 @@
-// 리포트 조립기: 특징(features) → 장별 블록 키 결정 → content/blocks 에서 찾아 빈칸 채움 → {chapters, meta}
+// 사주 풀이 조립기: 특징(features) → 장별 블록 키 결정 → content/blocks 에서 찾아 빈칸 채움 → {chapters, meta}
 // 운영 중 AI 호출 없음. 블록이 없으면 fallback 블록(fb.*)을 쓰고 meta.missing 에 남긴다.
 // 장 구성과 키 규칙은 docs/revamp/REPORT.md 와 아래 SPEC 이 같은 내용이다(SPEC 이 기준).
 import { GAN_KO, ZHI_KO, EL, GROUPS, SIPSIN_LIST, POS_KO, koGan, koZhi, koGZ } from './features.js';
@@ -6,9 +6,9 @@ import { pairFeatures } from './pair.js';
 import { DEEP, FEAT, QUARTERS, QUARTER_TAIL, deepSpecs, sectionVals, quarterTone } from './deep.js';
 
 export const PRODUCTS = {
-  lifetime: { id: 'lifetime', name: '평생 사주 리포트', price: 39800, chapters: 15 },
-  y2027: { id: 'y2027', name: '2027 정미년 신년 리포트', price: 29800, chapters: 10 },
-  gunghap: { id: 'gunghap', name: '궁합 리포트', price: 39800, chapters: 12 },
+  lifetime: { id: 'lifetime', name: '평생 사주 풀이', price: 39800, chapters: 15 },
+  y2027: { id: 'y2027', name: '2027 정미년 신년 풀이', price: 29800, chapters: 10 },
+  gunghap: { id: 'gunghap', name: '궁합 풀이', price: 39800, chapters: 12 },
   allinone: { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 },
   addon: { id: 'addon', name: '가족·연인 추가 1인', price: 19800 },
 };
@@ -165,7 +165,7 @@ class Composer {
     let block = this.lib.get(o.key), fallback = false;
     if (!block) {
       this.meta.missing.push(o.key);
-      if (o.once && this.usedKeys.has(o.fb)) return null;   // 같은 fallback 을 한 리포트에 두 번 쓰지 않는 섹션
+      if (o.once && this.usedKeys.has(o.fb)) return null;   // 같은 fallback 을 한 풀이에 두 번 쓰지 않는 섹션
       block = this.lib.get(o.fb) || this.lib.get('fb.generic'); fallback = true;
       if (!block) { this.meta.noBlock.push(o.key); return null; }
       this.meta.fallbackUsed.push(block.key);
@@ -242,7 +242,7 @@ function finish(product, f, c, chapters, extra = {}) {
   };
 }
 
-/* ---------- 평생 사주 리포트 15장 ---------- */
+/* ---------- 평생 사주 풀이 15장 ---------- */
 export function assembleLifetime(f, lib) {
   const c = new Composer(lib, baseVars(f, lib), 'life|' + Object.values(f.pillars).map(p => p?.ganzhi || '--').join('') + (f.gender || 'X'));
   const k = f.keys, y = f.yongsin, P = f.pillars, T = n => SPEC.find(s => s.product === 'lifetime' && s.ch === n).title;
@@ -346,7 +346,7 @@ export function assembleLifetime(f, lib) {
   return finish(PRODUCTS.lifetime, f, c, chapters, { daeunTimeline: timeline, yongsin: { eokbu: y.eokbu.element, joohu: j.primaryElement, agree: y.agree } });
 }
 
-/* ---------- 2027 정미년 신년 리포트 ---------- */
+/* ---------- 2027 정미년 신년 풀이 ---------- */
 export function assemble2027(f, lib) {
   const c = new Composer(lib, baseVars(f, lib), 'y27|' + Object.values(f.pillars).map(p => p?.ganzhi || '--').join('') + (f.gender || 'X'));
   const k = f.keys, y = f.yongsin, se = f.seun, T = n => SPEC.find(s => s.product === 'y2027' && s.ch === n).title;
@@ -391,7 +391,7 @@ export function assemble2027(f, lib) {
   return finish(PRODUCTS.y2027, f, c, chapters, { calendar });
 }
 
-/* ---------- 궁합 리포트 ---------- */
+/* ---------- 궁합 풀이 ---------- */
 export function assembleGunghap(fa, fb, lib) {
   const pf = pairFeatures(fa, fb), A = fa.name || '첫째 분', B = fb.name || '둘째 분';
   const va = baseVars(fa, lib, B), vb = baseVars(fb, lib, A);

@@ -1,4 +1,4 @@
-// 유료 리포트용 특징 추출: 사주 계산값(네 기둥·대운·2027 달력) → 리포트 블록 키
+// 유료 풀이용 특징 추출: 사주 계산값(네 기둥·대운·2027 달력) → 사주 풀이 블록 키
 // 순수 함수만 둔다. 만세력 계산(기둥·대운·일진)은 여기서 하지 않고 chart.js 가 엔진을 호출해 넘겨준다.
 // 규칙과 배점의 근거는 docs/revamp/REPORT.md 2장에 적어 두었다. 숫자를 바꾸면 그 문서도 같이 고친다.
 import JOOHU from './data/joohu.json' with { type: 'json' };
@@ -224,7 +224,7 @@ function fitOf(el, y) {   // el: 오행 이름
 const FIT_SCORE = { 용신: 2, 희신: 1, 중립: 0, 기신: -2 };
 
 /**
- * 사주 계산값 → 리포트 특징.
+ * 사주 계산값 → 사주 풀이 특징.
  * @param {object} chart  chart.js 의 buildChart 결과
  *   { name, gender:'M'|'F'|null, birth:{y,mo,d,h,mi,hasTime}, pillars:{year,month,day,hour|null}(한자 2글자), daeun: 엔진 daeun() 결과|null, notes:[], boundary, lateZi }
  * @param {object} ctx    { today:{y,mo,d}, y2027: context2027() 결과 }

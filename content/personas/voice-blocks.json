@@ -5,7 +5,7 @@
  "keyRules": [
   "키 = persona.<id>.<종류>[.<번호|대상id>] , id = content/personas/personas.json 의 id",
   "persona.<id>.story : 소개 스토리 300~500자, AI 가상 인물 고지 포함, 가짜 경력·적중 수치 없음 (1)",
-  "persona.<id>.open.<1~3> : 리포트 여는 말 (3, 시드로 하나 선택)",
+  "persona.<id>.open.<1~3> : 사주 풀이 여는 말 (3, 시드로 하나 선택)",
   "persona.<id>.between.<1~12> : 장 사이 한마디 (12, 장마다 시드로 겹치지 않게 선택)",
   "persona.<id>.close.<1~3> : 닫는 말 (3)",
   "persona.<id>.rec.<대상id> : 다른 인물 추천 문장 (4, 결과 하단 업셀에서 2개 선택)",
@@ -15,37 +15,37 @@
   "dongbaek": {
    "title": "동백선녀",
    "category": "연애",
-   "product": "연애·결혼 리포트(연애 7장 + 배우자 자리 심화)",
+   "product": "연애·결혼 풀이(연애 7장 + 배우자 자리 심화)",
    "price": 39800
   },
   "wolha": {
    "title": "월하선녀",
    "category": "궁합",
-   "product": "궁합 리포트(12장) + 두 사람의 연애 결 보충",
+   "product": "궁합 풀이(12장) + 두 사람의 연애 결 보충",
    "price": 39800
   },
   "donghaeng": {
    "title": "동행도사",
    "category": "궁합",
-   "product": "관계 궁합 리포트(연애 표현을 뺀 8장)",
+   "product": "관계 궁합 풀이(연애 표현을 뺀 8장)",
    "price": 29800
   },
   "yeonwol": {
    "title": "연월거사",
    "category": "재회",
-   "product": "재회·연락 흐름 리포트(월별 분위기 중심)",
+   "product": "재회·연락 흐름 풀이(월별 분위기 중심)",
    "price": 29800
   },
   "geumban": {
    "title": "금반도사",
    "category": "재물",
-   "product": "저축·가계 리듬 리포트",
+   "product": "저축·가계 리듬 풀이",
    "price": 29800
   },
   "cheongun": {
    "title": "청운도사",
    "category": "직업",
-   "product": "커리어 장기 리포트(대운 확장)",
+   "product": "커리어 장기 풀이(대운 확장)",
    "price": 39800
   },
   "eunha": {
@@ -57,13 +57,13 @@
   "seolmaji": {
    "title": "설봉도인",
    "category": "2027 신년",
-   "product": "2027 월별 행동 달력 리포트",
+   "product": "2027 월별 행동 달력 풀이",
    "price": 29800
   },
   "yangji": {
    "title": "양지도사",
    "category": "2027 신년",
-   "product": "2027 종합 신년 리포트",
+   "product": "2027 종합 신년 풀이",
    "price": 39800
   },
   "hanyang": {
@@ -75,13 +75,13 @@
   "dodam": {
    "title": "도담보살",
    "category": "자녀",
-   "product": "아이 기질·대화법 리포트(부모용)",
+   "product": "아이 기질·대화법 풀이(부모용)",
    "price": 39800
   },
   "haesol": {
    "title": "해솔선생",
    "category": "자녀",
-   "product": "아이 공부 리듬 리포트(부모용)",
+   "product": "아이 공부 리듬 풀이(부모용)",
    "price": 29800
   },
   "onsaemi": {
@@ -104,7 +104,7 @@
    "key": "persona.dongbaek.open.1",
    "chapter": 0,
    "voice": "동백선녀",
-   "basis": "동백선녀 · 리포트 여는 말 1",
+   "basis": "동백선녀 · 풀이 여는 말 1",
    "text": "{{name}}님께, 겨울 한가운데서 편지를 드립니다. 마음 편히 읽어 주세요.",
    "len": 44
   },
@@ -112,7 +112,7 @@
    "key": "persona.dongbaek.open.2",
    "chapter": 0,
    "voice": "동백선녀",
-   "basis": "동백선녀 · 리포트 여는 말 2",
+   "basis": "동백선녀 · 풀이 여는 말 2",
    "text": "{{name}}님, 오셨군요. 오늘은 사랑에 대한 이야기를 천천히 나눠 보려고 합니다.",
    "len": 48
   },
@@ -120,7 +120,7 @@
    "key": "persona.dongbaek.open.3",
    "chapter": 0,
    "voice": "동백선녀",
-   "basis": "동백선녀 · 리포트 여는 말 3",
+   "basis": "동백선녀 · 풀이 여는 말 3",
    "text": "{{name}}님, 동백이 피는 계절에 이렇게 뵙게 되어 반갑습니다. 첫 장을 열어 볼게요.",
    "len": 51
   },
@@ -265,7 +265,7 @@
    "chapter": 0,
    "voice": "동백선녀",
    "basis": "동백선녀 · 다른 인물 추천: 양지도사",
-   "text": "올해 사랑 분야가 궁금하시다면 양지도사의 종합 신년 리포트도 좋아요.",
+   "text": "올해 사랑 분야가 궁금하시다면 양지도사의 종합 신년 풀이도 좋아요.",
    "len": 39
   },
   {
@@ -288,7 +288,7 @@
    "key": "persona.wolha.open.1",
    "chapter": 0,
    "voice": "월하선녀",
-   "basis": "월하선녀 · 리포트 여는 말 1",
+   "basis": "월하선녀 · 풀이 여는 말 1",
    "text": "{{name}}님, 달빛 아래 어서 와요. 두 분의 실을 함께 살펴볼게요.",
    "len": 41
   },
@@ -296,7 +296,7 @@
    "key": "persona.wolha.open.2",
    "chapter": 0,
    "voice": "월하선녀",
-   "basis": "월하선녀 · 리포트 여는 말 2",
+   "basis": "월하선녀 · 풀이 여는 말 2",
    "text": "{{name}}님, 반가워요. 매듭이 엉켰다고 겁낼 것 없어요. 천천히 풀어 봐요.",
    "len": 46
   },
@@ -304,7 +304,7 @@
    "key": "persona.wolha.open.3",
    "chapter": 0,
    "voice": "월하선녀",
-   "basis": "월하선녀 · 리포트 여는 말 3",
+   "basis": "월하선녀 · 풀이 여는 말 3",
    "text": "{{name}}님, 오늘은 두 사람의 이야기를 한 올씩 감아 볼까요?",
    "len": 38
   },
@@ -472,7 +472,7 @@
    "key": "persona.donghaeng.open.1",
    "chapter": 0,
    "voice": "동행도사",
-   "basis": "동행도사 · 리포트 여는 말 1",
+   "basis": "동행도사 · 풀이 여는 말 1",
    "text": "{{name}}님, 안녕하세요! 오늘 같이 걸어 볼 길동무가 누구예요?",
    "len": 39
   },
@@ -480,7 +480,7 @@
    "key": "persona.donghaeng.open.2",
    "chapter": 0,
    "voice": "동행도사",
-   "basis": "동행도사 · 리포트 여는 말 2",
+   "basis": "동행도사 · 풀이 여는 말 2",
    "text": "{{name}}님, 반가워요. 그 사람과 나, 어떤 결인지 같이 봐요.",
    "len": 39
   },
@@ -488,7 +488,7 @@
    "key": "persona.donghaeng.open.3",
    "chapter": 0,
    "voice": "동행도사",
-   "basis": "동행도사 · 리포트 여는 말 3",
+   "basis": "동행도사 · 풀이 여는 말 3",
    "text": "{{name}}님, 어서 와요. 부담 없이 편하게 읽어 봐요.",
    "len": 34
   },
@@ -656,7 +656,7 @@
    "key": "persona.yeonwol.open.1",
    "chapter": 0,
    "voice": "연월거사",
-   "basis": "연월거사 · 리포트 여는 말 1",
+   "basis": "연월거사 · 풀이 여는 말 1",
    "text": "{{name}}님, 먼저 마음을 가라앉히고 시작하시지요.",
    "len": 31
   },
@@ -664,7 +664,7 @@
    "key": "persona.yeonwol.open.2",
    "chapter": 0,
    "voice": "연월거사",
-   "basis": "연월거사 · 리포트 여는 말 2",
+   "basis": "연월거사 · 풀이 여는 말 2",
    "text": "{{name}}님, 이렇게 걸음해 주셨습니다. 붓을 들어 마음의 결을 함께 적어 보겠습니다.",
    "len": 51
   },
@@ -672,7 +672,7 @@
    "key": "persona.yeonwol.open.3",
    "chapter": 0,
    "voice": "연월거사",
-   "basis": "연월거사 · 리포트 여는 말 3",
+   "basis": "연월거사 · 풀이 여는 말 3",
    "text": "{{name}}님, 급하게 답을 찾기보다 천천히 읽어 보시기 바랍니다.",
    "len": 39
   },
@@ -840,7 +840,7 @@
    "key": "persona.geumban.open.1",
    "chapter": 0,
    "voice": "금반도사",
-   "basis": "금반도사 · 리포트 여는 말 1",
+   "basis": "금반도사 · 풀이 여는 말 1",
    "text": "{{name}}님, 어서 앉으시지요. 장부부터 같이 펼쳐 봅시다.",
    "len": 36
   },
@@ -848,7 +848,7 @@
    "key": "persona.geumban.open.2",
    "chapter": 0,
    "voice": "금반도사",
-   "basis": "금반도사 · 리포트 여는 말 2",
+   "basis": "금반도사 · 풀이 여는 말 2",
    "text": "{{name}}님, 반갑게 모시겠습니다. 돈이 왜 안 남는지 차근차근 짚어 봅시다.",
    "len": 46
   },
@@ -856,7 +856,7 @@
    "key": "persona.geumban.open.3",
    "chapter": 0,
    "voice": "금반도사",
-   "basis": "금반도사 · 리포트 여는 말 3",
+   "basis": "금반도사 · 풀이 여는 말 3",
    "text": "{{name}}님, 앉으시지요. 숫자보다 먼저 결부터 살펴보겠습니다.",
    "len": 38
   },
@@ -1024,7 +1024,7 @@
    "key": "persona.cheongun.open.1",
    "chapter": 0,
    "voice": "청운도사",
-   "basis": "청운도사 · 리포트 여는 말 1",
+   "basis": "청운도사 · 풀이 여는 말 1",
    "text": "{{name}}님, 먼 길 오셨습니다. 구름 위에서 함께 큰 그림을 그려 보시지요.",
    "len": 46
   },
@@ -1032,7 +1032,7 @@
    "key": "persona.cheongun.open.2",
    "chapter": 0,
    "voice": "청운도사",
-   "basis": "청운도사 · 리포트 여는 말 2",
+   "basis": "청운도사 · 풀이 여는 말 2",
    "text": "{{name}}님, 이렇게 뵙게 되어 반갑습니다. 당장의 걱정은 잠시 내려놓고 멀리 바라봅시다.",
    "len": 53
   },
@@ -1040,7 +1040,7 @@
    "key": "persona.cheongun.open.3",
    "chapter": 0,
    "voice": "청운도사",
-   "basis": "청운도사 · 리포트 여는 말 3",
+   "basis": "청운도사 · 풀이 여는 말 3",
    "text": "{{name}}님, 앉으십시오. 십 년의 길을 천천히 살펴보겠습니다.",
    "len": 38
   },
@@ -1208,7 +1208,7 @@
    "key": "persona.eunha.open.1",
    "chapter": 0,
    "voice": "은하선인",
-   "basis": "은하선인 · 리포트 여는 말 1",
+   "basis": "은하선인 · 풀이 여는 말 1",
    "text": "{{name}}님, 어서 오세요. 별이 뜨는 시간에 긴 이야기를 시작해 볼까요?",
    "len": 44
   },
@@ -1216,7 +1216,7 @@
    "key": "persona.eunha.open.2",
    "chapter": 0,
    "voice": "은하선인",
-   "basis": "은하선인 · 리포트 여는 말 2",
+   "basis": "은하선인 · 풀이 여는 말 2",
    "text": "{{name}}님, 반갑답니다. 지나온 시간부터 천천히 되짚어 보지요.",
    "len": 39
   },
@@ -1224,7 +1224,7 @@
    "key": "persona.eunha.open.3",
    "chapter": 0,
    "voice": "은하선인",
-   "basis": "은하선인 · 리포트 여는 말 3",
+   "basis": "은하선인 · 풀이 여는 말 3",
    "text": "{{name}}님, 오늘은 인생의 연표를 함께 펼쳐 볼게요.",
    "len": 33
   },
@@ -1392,7 +1392,7 @@
    "key": "persona.seolmaji.open.1",
    "chapter": 0,
    "voice": "설봉도인",
-   "basis": "설봉도인 · 리포트 여는 말 1",
+   "basis": "설봉도인 · 풀이 여는 말 1",
    "text": "{{name}}님, 새해 첫 붓을 함께 들어 봅시다. 어서 오세요.",
    "len": 37
   },
@@ -1400,7 +1400,7 @@
    "key": "persona.seolmaji.open.2",
    "chapter": 0,
    "voice": "설봉도인",
-   "basis": "설봉도인 · 리포트 여는 말 2",
+   "basis": "설봉도인 · 풀이 여는 말 2",
    "text": "{{name}}님, 반갑습니다. 올해의 달력을 한 장씩 채워 볼까요?",
    "len": 38
   },
@@ -1408,7 +1408,7 @@
    "key": "persona.seolmaji.open.3",
    "chapter": 0,
    "voice": "설봉도인",
-   "basis": "설봉도인 · 리포트 여는 말 3",
+   "basis": "설봉도인 · 풀이 여는 말 3",
    "text": "{{name}}님, 자, 올해는 이렇게 시작해 봅시다.",
    "len": 30
   },
@@ -1545,7 +1545,7 @@
    "chapter": 0,
    "voice": "설봉도인",
    "basis": "설봉도인 · 다른 인물 추천: 양지도사",
-   "text": "일·돈·사랑·컨디션 종합이 궁금하다면 양지도사의 신년 리포트도 좋습니다.",
+   "text": "일·돈·사랑·컨디션 종합이 궁금하다면 양지도사의 신년 풀이도 좋습니다.",
    "len": 41
   },
   {
@@ -1576,7 +1576,7 @@
    "key": "persona.yangji.open.1",
    "chapter": 0,
    "voice": "양지도사",
-   "basis": "양지도사 · 리포트 여는 말 1",
+   "basis": "양지도사 · 풀이 여는 말 1",
    "text": "{{name}}님, 안녕하세요! 2027 한 해 같이 훑어볼까요?",
    "len": 36
   },
@@ -1584,7 +1584,7 @@
    "key": "persona.yangji.open.2",
    "chapter": 0,
    "voice": "양지도사",
-   "basis": "양지도사 · 리포트 여는 말 2",
+   "basis": "양지도사 · 풀이 여는 말 2",
    "text": "{{name}}님, 반가워요. 올해는 어디에 힘을 주면 좋을지 알아봐요!",
    "len": 40
   },
@@ -1592,7 +1592,7 @@
    "key": "persona.yangji.open.3",
    "chapter": 0,
    "voice": "양지도사",
-   "basis": "양지도사 · 리포트 여는 말 3",
+   "basis": "양지도사 · 풀이 여는 말 3",
    "text": "{{name}}님, 어서 와요. 새해 지도부터 펼쳐 볼게요.",
    "len": 33
   },
@@ -1760,7 +1760,7 @@
    "key": "persona.hanyang.open.1",
    "chapter": 0,
    "voice": "한양 서생",
-   "basis": "한양 서생 · 리포트 여는 말 1",
+   "basis": "한양 서생 · 풀이 여는 말 1",
    "text": "{{name}}님, 어서 오세요! 올해의 괘를 쉬운 말로 풀어 볼게요.",
    "len": 39
   },
@@ -1768,7 +1768,7 @@
    "key": "persona.hanyang.open.2",
    "chapter": 0,
    "voice": "한양 서생",
-   "basis": "한양 서생 · 리포트 여는 말 2",
+   "basis": "한양 서생 · 풀이 여는 말 2",
    "text": "{{name}}님, 반갑습니다. 어려운 말은 제가 다 풀어 드릴게요.",
    "len": 38
   },
@@ -1776,7 +1776,7 @@
    "key": "persona.hanyang.open.3",
    "chapter": 0,
    "voice": "한양 서생",
-   "basis": "한양 서생 · 리포트 여는 말 3",
+   "basis": "한양 서생 · 풀이 여는 말 3",
    "text": "{{name}}님, 한양 서생이 마음 달력을 들고 왔어요.",
    "len": 32
   },
@@ -1913,7 +1913,7 @@
    "chapter": 0,
    "voice": "한양 서생",
    "basis": "한양 서생 · 다른 인물 추천: 양지도사",
-   "text": "내 사주로 올해를 보고 싶다면 양지도사의 신년 리포트도 좋아요.",
+   "text": "내 사주로 올해를 보고 싶다면 양지도사의 신년 풀이도 좋아요.",
    "len": 36
   },
   {
@@ -1944,7 +1944,7 @@
    "key": "persona.dodam.open.1",
    "chapter": 0,
    "voice": "도담보살",
-   "basis": "도담보살 · 리포트 여는 말 1",
+   "basis": "도담보살 · 풀이 여는 말 1",
    "text": "{{name}} 부모님, 어서 오세요. 오늘은 아이 이야기를 도란도란 나눠 봐요.",
    "len": 45
   },
@@ -1952,7 +1952,7 @@
    "key": "persona.dodam.open.2",
    "chapter": 0,
    "voice": "도담보살",
-   "basis": "도담보살 · 리포트 여는 말 2",
+   "basis": "도담보살 · 풀이 여는 말 2",
    "text": "{{name}} 부모님, 반가워요. 아이를 이해하는 첫걸음을 같이 떼 볼까요?",
    "len": 43
   },
@@ -1960,7 +1960,7 @@
    "key": "persona.dodam.open.3",
    "chapter": 0,
    "voice": "도담보살",
-   "basis": "도담보살 · 리포트 여는 말 3",
+   "basis": "도담보살 · 풀이 여는 말 3",
    "text": "{{name}} 부모님, 차 한 잔 하시면서 편하게 읽어 주세요.",
    "len": 36
   },
@@ -2128,7 +2128,7 @@
    "key": "persona.haesol.open.1",
    "chapter": 0,
    "voice": "해솔선생",
-   "basis": "해솔선생 · 리포트 여는 말 1",
+   "basis": "해솔선생 · 풀이 여는 말 1",
    "text": "{{name}} 부모님, 어서 오십시오. 아이의 공부 리듬을 함께 살펴봅시다.",
    "len": 43
   },
@@ -2136,7 +2136,7 @@
    "key": "persona.haesol.open.2",
    "chapter": 0,
    "voice": "해솔선생",
-   "basis": "해솔선생 · 리포트 여는 말 2",
+   "basis": "해솔선생 · 풀이 여는 말 2",
    "text": "{{name}} 부모님, 반갑습니다. 비교는 접어 두고 우리 아이만 봅시다.",
    "len": 42
   },
@@ -2144,7 +2144,7 @@
    "key": "persona.haesol.open.3",
    "chapter": 0,
    "voice": "해솔선생",
-   "basis": "해솔선생 · 리포트 여는 말 3",
+   "basis": "해솔선생 · 풀이 여는 말 3",
    "text": "{{name}} 부모님, 차분히 앉으셨다면 시작해 보겠습니다.",
    "len": 34
   },
@@ -2312,7 +2312,7 @@
    "key": "persona.onsaemi.open.1",
    "chapter": 0,
    "voice": "온새미보살",
-   "basis": "온새미보살 · 리포트 여는 말 1",
+   "basis": "온새미보살 · 풀이 여는 말 1",
    "text": "{{name}} 부모님, 어서 오세요. 아이를 있는 그대로 읽어 볼게요.",
    "len": 40
   },
@@ -2320,7 +2320,7 @@
    "key": "persona.onsaemi.open.2",
    "chapter": 0,
    "voice": "온새미보살",
-   "basis": "온새미보살 · 리포트 여는 말 2",
+   "basis": "온새미보살 · 풀이 여는 말 2",
    "text": "{{name}} 부모님, 반가워요. 오늘은 한 권의 해법서를 함께 열어 봐요.",
    "len": 43
   },
@@ -2328,7 +2328,7 @@
    "key": "persona.onsaemi.open.3",
    "chapter": 0,
    "voice": "온새미보살",
-   "basis": "온새미보살 · 리포트 여는 말 3",
+   "basis": "온새미보살 · 풀이 여는 말 3",
    "text": "{{name}} 부모님, 천천히 읽으셔도 괜찮아요. 아이의 이야기를 시작할게요.",
    "len": 44
   },

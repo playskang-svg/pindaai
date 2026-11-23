@@ -91,8 +91,8 @@ await fs.writeFile(OUT, '// 자동 생성 파일입니다. 직접 고치지 말�
 console.log(`[ilju] 천간 ${stems.length}/10 (${data.source.stems}), 일주 ${chars.length}/60 (${data.source.characters}), 본문 ${data.source.pages}편 → src/ilju/data.gen.js`);
 if (warn.length) console.log('[ilju] 확인 필요:\n - ' + warn.join('\n - '));
 
-// 유료 리포트 문장 블록(content/blocks/*.json) → src/pages/report-blocks.gen.js (Worker 에는 fs 가 없어 번들에 넣음)
-//   한 덩어리 JSON 문자열로 넣고 리포트를 처음 만들 때만 JSON.parse 한다 (Worker 시작 시간을 늘리지 않게).
+// 유료 풀이 문장 블록(content/blocks/*.json) → src/pages/report-blocks.gen.js (Worker 에는 fs 가 없어 번들에 넣음)
+//   한 덩어리 JSON 문자열로 넣고 풀이를 처음 만들 때만 JSON.parse 한다 (Worker 시작 시간을 늘리지 않게).
 //   작성 중이라 깨진 파일은 건너뛰고 알려 준다. 조립에 안 쓰는 항목(basis·len 등 작성 메모)은 빼서 용량을 줄인다.
 {
   const BDIR = path.join(ROOT, 'content', 'blocks'), bwarn = [], files = [];
@@ -195,7 +195,7 @@ if (!process.argv.includes('--no-home')) {
   await fs.writeFile(path.join(ROOT, 'src', 'pages', 'cro.gen.js'), '// 자동 생성 파일입니다. content/personas/cro.json · cro-common.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.\n' + `export default { count: ${Object.keys(personas).length}, json: ${JSON.stringify(out)} };\n`);
   console.log(`[cro] 인물 카피 ${Object.keys(personas).length}명, 공통 카피 ${cc ? '있음' : '없음(기본 문구)'} → src/pages/cro.gen.js (${(out.length / 1024).toFixed(0)}KB)`);
 
-/* ---------- 용어 사전(content/glossary.json) → public/js/glossary.gen.js. 리포트·미리보기 본문에서 누르면 뜨는 쉬운 말 풀이(19차, 화면 동작은 public/js/pinda-read.js) ---------- */
+/* ---------- 용어 사전(content/glossary.json) → public/js/glossary.gen.js. 사주 풀이·미리보기 본문에서 누르면 뜨는 쉬운 말 풀이(19차, 화면 동작은 public/js/pinda-read.js) ---------- */
 {
   const gl = JSON.parse(await fs.readFile(path.join(ROOT, 'content', 'glossary.json'), 'utf8')).terms || [];
   const empty = gl.filter(g => !g.t || !g.easy || !g.like), dup = gl.map(g => g.t).filter((t, i, a) => a.indexOf(t) !== i);

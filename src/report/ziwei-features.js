@@ -1,4 +1,4 @@
-// 자미두수 명반 → 리포트 블록 키 (순수 함수). 명반 계산은 src/engine/ziwei.js 가 하고 여기서는 읽기만 한다.
+// 자미두수 명반 → 사주 풀이 블록 키 (순수 함수). 명반 계산은 src/engine/ziwei.js 가 하고 여기서는 읽기만 한다.
 // 키 목록과 개수는 ziweiKeyCatalog() 로 뽑는다(docs/revamp/ZIWEI.md 6장에 같은 표).
 //
 // 키 규칙
@@ -13,7 +13,7 @@
 import { buildZiwei, daehanAt, yearlyOf, MAIN_STARS, PALACE_NAMES, HUA_TYPES } from '../engine/ziwei.js';
 import { parseBirth } from './chart.js';
 
-/** 리포트에서 풀이하는 주요 6궁 */
+/** 사주 풀이에서 풀이하는 주요 6궁 */
 export const ZW_KEY_PALACES = ['명궁', '부처', '재백', '관록', '천이', '복덕'];
 /** 한 궁에 함께 앉을 수 있는 주성 쌍 24가지(자미계 + 천부계) */
 export const ZW_PAIRS = ['자미천부', '자미탐랑', '자미천상', '자미칠살', '자미파군', '천기태음', '천기거문', '천기천량', '태양태음', '태양거문', '태양천량',
@@ -41,7 +41,7 @@ function palaceFeature(chart, name) {
 }
 
 /**
- * 명반 → 리포트 특징과 블록 키.
+ * 명반 → 사주 풀이 특징과 블록 키.
  * @param {object} chart  buildZiwei / ziweiFromClock 결과
  * @param {{now?:Date, targetYear?:number}} o  now 를 주면 그 시점의 대한, 없으면 chart.current(명반을 만들 때의 시점)
  */

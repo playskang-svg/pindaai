@@ -9,7 +9,7 @@
    · 말하는 영상: /video/talk/<인물 id>.mp4 가 있으면 '인사 듣기'를 누를 때 사진 자리에서 영상이 나온다(끝나면 사진으로)
    · 목소리 버튼: /audio/teacher/<인물 id>-hello.mp3 (또는 위 영상)이 있을 때만 사진 아래에 "○○의 인사 듣기"를 붙인다(없으면 아무것도 안 보임)
    · 하단 버튼 손가락 탭 유도 1회, 스크롤 힌트
-   '동작 줄이기'(prefers-reduced-motion)나 리포트 연출의 '효과 줄이기'(localStorage pinda_fx.m = 0)면 움직임을 얹지 않는다. 목소리 버튼은 그대로 쓸 수 있다. */
+   '동작 줄이기'(prefers-reduced-motion)나 풀이 연출의 '효과 줄이기'(localStorage pinda_fx.m = 0)면 움직임을 얹지 않는다. 목소리 버튼은 그대로 쓸 수 있다. */
 (function () {
   'use strict';
   var W = window, D = document, R = D.documentElement;
