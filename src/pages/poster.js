@@ -81,7 +81,7 @@ ${extra?.html || ''}
 <p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님(가상 인물)이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 가상 인물이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
-<div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b></p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
+<div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b>${p.career ? `<small>${esc(p.career)}</small>` : ''}</p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
   return pageOf({ title, description, path, origin, palette: t.self?.palette, body, ogImage: ogT(origin, t.id), robots: test ? 'noindex, nofollow' : t.soon ? 'noindex, follow' : undefined, keywords: extra?.keywords,
     ld: teacherLd({ origin, t, path, title, description, faq: faqShown, image: ogT(origin, t.id), crumbs: tj ? [['홈', '/'], ['토정비결', '/tojeong']] : null }),
     inlineHeadExtra: `\n<link rel="preload" as="image" href="${teacherPhoto(t)}" fetchpriority="high">${HERO_HEAD}` });
