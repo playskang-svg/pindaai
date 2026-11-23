@@ -787,7 +787,10 @@ export default {
     // 개편 1차 라우트(새 홈·일주 도감·궁합 초대·사이트맵·블로그 내부 링크). 해당 없으면 null → 아래 기존 처리. 오류가 나도 기존 기능은 그대로 동작
     try {
       const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
-        isAdmin: async () => { try { return !!verify(c, cookies(req).pj_admin)?.admin; } catch { return false; } },
+        // 관리자 쿠키 또는 개발자 계정(DEV_USER_IDS)이면 테스트 모드: 결제 없이 모든 리포트를 연다
+        isAdmin: async () => { try { if (verify(c, cookies(req).pj_admin)?.admin) return true;
+          const dev = String(env.DEV_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+          return dev.length > 0 && dev.includes((await currentUser(c, store, req))?.id); } catch { return false; } },
         user: async () => { try { return await currentUser(c, store, req); } catch { return null; } },
         // 결제자 자유 질문의 Claude 설정: 모델은 CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5), 그 모델을 못 쓰면 기존 CLAUDE_MODEL
         ai: aiConf(env) };   // 리포트 결제는 페이앱 JS 방식(브라우저가 결제창을 염)이라 서버에서 결제요청을 보내지 않는다
