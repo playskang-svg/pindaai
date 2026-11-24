@@ -204,3 +204,13 @@ CREATE TABLE IF NOT EXISTS notify_log (
   error TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notify_log_at ON notify_log (at);
+
+-- 유입 집계 (src/traffic.js): 날짜(한국)·출처·utm_medium·첫 페이지별 방문 수. IP·기기·쿠키는 남기지 않는다
+CREATE TABLE IF NOT EXISTS traffic_daily (
+  day TEXT NOT NULL,
+  src TEXT NOT NULL,
+  medium TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, src, medium, page)
+);

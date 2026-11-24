@@ -38,7 +38,7 @@ export const menuList = (active = '') => `<ul class="smn-list">${MENU.map(m => m
 export const menuPanel = (active = '') => `<div class="smn" id="site-menu" data-menu><a class="smn-dim" href="#_" tabindex="-1" aria-hidden="true" data-menu-close></a>
 <div class="smn-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴" tabindex="-1"><div class="smn-head"><b><i></i>${BRAND}</b><a class="smn-x" href="#_" role="button" aria-label="메뉴 닫기" data-menu-close><span aria-hidden="true">✕</span></a></div>
 <nav aria-label="전체 메뉴">${menuList(active)}</nav></div></div>`;
-export const menuScript = () => `<script src="/js/menu.js?v=${MENU_V}" defer></script>`;
+export const menuScript = () => `<script src="/js/menu.js?v=${MENU_V}" defer></script><script src="/js/hit.js?v=1" defer></script>`;   // hit.js: 유입 집계(src/traffic.js)
 /* 사이트 공통 상단 후킹 띠(2026-11-23 사용자 지시): 헤더 바로 아래, 모든 페이지에 같은 고민 한 줄 → 선생님 고르기 */
 export const hookBar = () => `<p class="hookbar"><a href="/t?utm_source=site&amp;utm_medium=hookbar">열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b></a></p>`;
 

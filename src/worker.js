@@ -1,6 +1,7 @@
 // Cloudflare Workers 버전 PindaAI 서버 (server.js와 같은 API, 저장소는 D1)
 // 비밀값은 `wrangler secret put` 으로, 공개 설정은 wrangler.toml [vars] 로 넣습니다.
 import { BRAND } from './brand.js';
+import { recordHit, trafficStats } from './traffic.js';   // 유입 집계(/api/hit · /admin 유입 표)
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { consultation } from './reading.js';
@@ -374,6 +375,10 @@ async function readBody(req, max = 1e5) {
 
 async function handleApi(c, store, req, url) {
   const p = url.pathname, m = req.method;
+  if (m === 'POST' && p === '/api/hit') {   // 유입 집계(src/traffic.js). 실패해도 화면에는 영향 없음
+    try { await recordHit(c.env.DB, await readBody(req, 2000), { ua: req.headers.get('user-agent') || '', host: url.hostname }); } catch (e) { console.error('[hit]', e.message); }
+    return new Response(null, { status: 204 });
+  }
   const me = await currentUser(c, store, req);
 
   if (m === 'GET' && p === '/api/auth/me') return json(200, { user: publicUser(c, me), providers: c.PROVIDERS, guestLimit: c.GUEST_LIMIT, guestLeft: me ? 0 : guestLeft(c, req), biz: c.BIZ, payEnabled: c.PAY_ON && QUESTION_SALE, reportPayEnabled: c.PAY_ON, appBonusEnabled: c.APP_BONUS > 0 });
@@ -509,6 +514,7 @@ async function handleApi(c, store, req, url) {
     if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
     if (m === 'POST' && p === '/api/admin/notify-test') return json(200, await adminNotifyTest(c.env, c.BASE_URL));   // 알림 메일 시험 보내기(관리자 전용, 실제로 한 통 보냄)
     if (m === 'POST' && p === '/api/admin/ask-test') return json(200, await adminAskTest({ d1: c.env.DB, ai: aiConf(c.env) }));   // 운영 키로 Claude 1문항 실제 호출(관리자 전용)
+    if (m === 'GET' && p === '/api/admin/traffic') return json(200, await trafficStats(c.env.DB, Math.min(90, Math.max(1, +url.searchParams.get('days') || 14))));
     if (m === 'GET' && p === '/api/admin/stats') return json(200, { ...(await store.adminStats(Date.now())),
       qa: await askStore(c.env.DB).stats(Date.now()).catch(() => null) });   // 사주 풀이 추가 질문의 Claude 호출 수·토큰 합계 (표가 아직 없으면 null)
     if (m === 'GET' && (p === '/api/admin/feedback' || p === '/api/admin/feedback.csv')) {   // 블록 피드백: 블록 키별 노출·👍·👎·👎 비율·사유(?test=1 테스트 주문, CSV 는 ?all=1 이면 노출 20 미만도)
@@ -649,7 +655,9 @@ button{height:40px;border:0;border-radius:10px;background:var(--brand);color:#ff
 <form id="login" hidden><b>${BRAND} 관리자</b><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" autofocus><button>로그인</button><div id="err"></div></form>
 <main id="app" hidden><h1>${BRAND} 관리자 <small id="upd"></small><button class="ghost" id="out">로그아웃</button></h1>
 <div class="cards" id="sum"></div>
-<h2>💳 결제 현황 <span class="guest">(테스트 결제 제외, 한국 시간 기준)</span></h2><div class="cards" id="paySum"></div>
+<h2>📈 유입 <span class="guest">(브라우저 탭 세션당 1회 · 출처는 utm_source 우선, 없으면 들어온 사이트 · direct = 주소 직접 입력·앱 내 열기 · 한국 날짜)</span> <select id="trDays" style="height:30px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option><option value="90">90일</option></select></h2>
+<div class="cards" id="trSum"></div><div class="tbl" style="margin-top:10px"><table id="trDay"></table></div><div class="tbl" style="margin-top:10px"><table id="trPage"></table></div>
+<h2>💳 결제 현황<span class="guest">(테스트 결제 제외, 한국 시간 기준)</span></h2><div class="cards" id="paySum"></div>
 <p style="margin:10px 0"><button class="ghost" id="notifyTest" type="button">알림 메일 시험 보내기</button> <span class="guest" id="notifyOut">결제 완료·추가 구매·환불 때 운영자 메일로 알림이 가요.</span></p><div class="tbl" id="notifyLogW" hidden><table id="notifyLog"></table></div>
 <h2>🧾 최근 결제·주문 <span class="guest">(최근 100건)</span></h2><div class="tbl"><table id="orders"></table></div>
 <h2>🟢 현재 접속자 <span class="guest">(최근 5분 안에 화면을 연 기기)</span></h2><div class="tbl"><table id="online"></table></div>
@@ -674,7 +682,7 @@ async function load(){
   const r=await fetch('/api/admin/stats');if(r.status===401){$('#app').hidden=true;$('#login').hidden=false;return}
   const d=await r.json();$('#login').hidden=true;$('#app').hidden=false;$('#upd').textContent='갱신 '+kst(Date.now())+' · 30초마다 자동';
   const mem=d.online.filter(x=>x.user_id).length;
-  last=d;loadFb();
+  last=d;loadFb();loadTr();
   $('#sum').innerHTML=[['현재 접속자',d.online.length],['그중 회원',mem],['그중 비회원',d.online.length-mem],['최근 24시간 기기',d.today.n],['최근 24시간 회원',d.today.members],['최근 24시간 비회원 기기',d.today.guests||0],['비회원 IP 수(24시간)',d.today.guest_ips||0],['전체 회원',d.users.length]].map(([k,v])=>'<div class="card"><span>'+k+'</span><b>'+v+'</b></div>').join('');
   table($('#online'),['사용자','IP','지역','기기','보는 화면','들어온 시각','마지막 신호'],d.online.map(x=>'<tr><td><span class="on"></span>'+who(x)+'</td><td>'+esc(x.ip||'-')+'</td><td>'+place(x)+'</td><td>'+esc(x.ua)+'</td><td>'+esc(x.page)+'</td><td>'+kst(x.first_seen)+'</td><td>'+ago(x.last_seen)+'</td></tr>'));
   renderVisitors();
@@ -707,6 +715,14 @@ async function loadFb(){
   table($('#fbNotes'),['최근 한마디(👎)','상품','장','사유','때'],d.notes.map(x=>{let rs=[];try{rs=JSON.parse(x.reasons||'[]')}catch(e){}return'<tr><td>'+esc(x.note)+'</td><td>'+esc(x.product)+'</td><td>'+x.chapter+'</td><td>'+esc(rs.map(k=>d.reasons[k]||k).join(', '))+'</td><td>'+kst(x.updated_at)+'</td></tr>'}));
 }
 $('#fbAll').onchange=loadFb;$('#fbTest').onchange=loadFb;
+async function loadTr(){
+  const r=await fetch('/api/admin/traffic?days='+$('#trDays').value);if(!r.ok){$('#trSum').innerHTML='<div class="card"><span>유입 표(traffic_daily)를 읽지 못했어요</span><b>-</b></div>';return}
+  const d=await r.json(),srcs=d.bySrc.map(x=>x.src),tot=d.bySrc.reduce((a,x)=>a+x.n,0),days=[...new Set(d.byDay.map(x=>x.day))];
+  $('#trSum').innerHTML=[['전체 ('+d.days+'일)',tot]].concat(d.bySrc.slice(0,9).map(x=>[x.src,x.n])).map(([k,v])=>'<div class="card"><span>'+esc(k)+'</span><b>'+v+'</b></div>').join('');
+  table($('#trDay'),['날짜','합계'].concat(srcs.map(esc)),days.map(dy=>{const row=d.byDay.filter(x=>x.day===dy),get=s=>(row.find(x=>x.src===s)||{}).n||0;return'<tr><td>'+dy+'</td><td><b>'+row.reduce((a,x)=>a+x.n,0)+'</b></td>'+srcs.map(s=>'<td>'+(get(s)||'<span class="guest">0</span>')+'</td>').join('')+'</tr>'}));
+  table($('#trPage'),['첫 페이지','출처','방문'],d.byPage.map(x=>'<tr><td>'+esc(x.page)+'</td><td>'+esc(x.src)+'</td><td>'+x.n+'</td></tr>'));
+}
+$('#trDays').onchange=loadTr;
 $('#notifyTest').onclick=async()=>{const o=$('#notifyOut');o.textContent='보내는 중…';try{const r=await fetch('/api/admin/notify-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('보냈어요 → '+j.to+' (메일함과 스팸함을 확인해 주세요)'):('실패 · '+(j.code||'')+(j.hint?' · '+j.hint:(j.error?' · '+j.error:'')));if(j.recent&&j.recent.length){$('#notifyLogW').hidden=false;table($('#notifyLog'),['시각','구분','주문','제목','결과'],j.recent.map(x=>'<tr><td>'+kst(x.at)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(String(x.order_id||'').slice(0,9))+'</td><td>'+esc(x.subject)+'</td><td>'+(x.ok?'보냄':'실패 '+esc(x.error||''))+'</td></tr>'))}}catch(e){o.textContent='실패 · '+e.message}};
 $('#askTest').onclick=async()=>{const o=$('#askOut');o.textContent='호출 중… (10~40초)';try{const r=await fetch('/api/admin/ask-test',{method:'POST'});const j=await r.json();o.textContent=j.ok?('성공 · '+j.model+' · 입력 '+j.inTok+' / 출력 '+j.outTok+' 토큰 · '+(j.ms/1000).toFixed(1)+'초 · '+String(j.answer||'').slice(0,160)+'…'):('실패 · '+(j.error||j.stop||'')+(j.status?' ('+j.status+')':''));load()}catch(e){o.textContent='실패 · '+e.message}};
 $('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
