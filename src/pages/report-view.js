@@ -498,7 +498,7 @@ export function previewFragment({ plan, previews, canBuy, test, parent, mode = t
     const cp = t ? posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })) }) : null;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄
     return `<section style="${c ? paletteStyle(c.palette) : ''}">${teacherSay(t, pv.open)}
 <div class="cover mini"><img class="tph" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="384" height="384"><div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
-<h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '그대'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
+<h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '당신'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
 ${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}${elementBars(pv.elements)}
 <section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${chapterBody({ src: (pv.srcs || [])[0], title: pv.first.title, sections: pv.first.sections }, who)}
 <p class="lock">✅ 첫 풀이는 여기까지 전체예요. 🔒 이어지는 풀이는 결제 후 열람할 수 있어요.</p></section>

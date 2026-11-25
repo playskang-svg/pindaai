@@ -41,7 +41,7 @@ export function gwaeOf(code) {
   if (g) return { code, parts, fallback: false, name: g.name, summary: g.summary, total: g.total, months: g.months, good: g.good || [], care: g.care || [], keywords: g.keywords || [] };
   return { code, parts, fallback: true, name: `${parts.upper.image}의 기운을 받은 ${code}괘`, months: null, good: [], care: [], keywords: [],
     summary: `상괘 ${parts.upper.name}(${parts.upper.image}) · 중괘 ${parts.middle.name} · 하괘 ${parts.lower.name}의 괘.`,
-    total: `그대의 괘는 ${code}괘입니다. 위에 적은 상괘·중괘·하괘의 뜻을 먼저 살펴 두십시오.\n\n이 괘의 자세한 풀이는 지금 붓을 들어 쓰고 있습니다. 머지않아 이 자리에 채워 두겠습니다.` };
+    total: `당신의 괘는 ${code}괘입니다. 위에 적은 상괘·중괘·하괘의 뜻을 먼저 살펴 두세요.\n\n이 괘의 자세한 풀이는 지금 붓을 들어 쓰고 있습니다. 머지않아 이 자리에 채워 두겠습니다.` };
 }
 /** 무료로 보여 주는 총운 앞부분: 문장 단위로 전체의 40%쯤(최소 220자) */
 export function headOf(total, ratio = 0.4, min = 220) {
@@ -50,11 +50,11 @@ export function headOf(total, ratio = 0.4, min = 220) {
   for (const s of flat.split(/(?<=[.!?])\s+/)) { if (out.length >= want) break; out += (out ? ' ' : '') + s; }
   return out;
 }
-const hello = name => (name ? `${name} 그대` : '그대');
+const hello = name => (name ? `${name}님` : '당신');
 const letter = (name, g, year) => [`${hello(name)}에게.`,
-  `${year}년 그대의 괘는 「${g.name}」입니다. ${end(g.summary)}`,
+  `${year}년 당신의 괘는 「${g.name}」입니다. ${end(g.summary)}`,
   [g.good[0] ? `반길 일을 하나 꼽자면, ${end(g.good[0])}` : '', g.care[0] ? `마음에 새겨 둘 일도 하나 적어 둡니다. ${end(g.care[0])}` : ''].filter(Boolean).join(' '),
-  '좋은 달에는 한 걸음 더 내딛고, 조심할 달에는 한 박자 쉬어 가십시오. 괘는 길을 일러 줄 뿐이요 걷는 이는 그대이니, 서두르지 말고 그대의 걸음으로 가십시오. 이 풀이는 참고로 삼고, 큰일은 형편을 두루 살펴 정하십시오.',
+  '좋은 달에는 한 걸음 더 내딛고, 조심할 달에는 한 박자 쉬어 가세요. 괘는 길을 알려 줄 뿐이고 걷는 사람은 당신이니, 서두르지 말고 당신의 걸음으로 가세요. 이 풀이는 참고로 삼고, 큰일은 형편을 두루 살펴 정하세요.',
   `${year}년 새해를 앞두고, 토정대사 씀.`].filter(Boolean).join('\n\n');
 
 /** 토정비결 풀이 한 편 (report-lib 의 buildReport 와 같은 모양 + tj). r: { a: 본인 } */
@@ -68,7 +68,7 @@ export function buildTojeongReport(r, now = new Date(), year = TJ_YEAR) {
   if (!g.fallback) chapters.push({ src: 'tj-letter', title: '토정대사의 편지', sections: sec(letter(name, g, year)) });
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
   return { v: 2, product: 'tojeong', title: `${year} 토정비결`, teacher: '토정', lib: TJ_VERSION, at: now.toISOString(), chapters,
-    voice: { open: `${hello(name)}, 어서 오십시오. ${year}년 그대의 괘는 「${g.name}」입니다. 한 해의 흐름을 차례로 짚어 드리겠습니다.`, close: '괘는 길을 일러 줄 뿐, 걷는 이는 그대입니다. 좋은 달엔 나아가고 조심할 달엔 쉬어 가십시오.', between: {}, written: !g.fallback },
+    voice: { open: `${hello(name)}, 어서 오세요. ${year}년 당신의 괘는 「${g.name}」입니다. 한 해의 흐름을 차례로 짚어 드리겠습니다.`, close: '괘는 길을 일러 줄 뿐, 걷는 사람은 당신입니다. 좋은 달엔 나아가고 조심할 달엔 쉬어 가세요.', between: {}, written: !g.fallback },
     meta: { name, ilju: '', character: '', chars: chapters.reduce((n, ch) => n + ch.chars, 0), sections: chapters.length, noHour: true, noGender: true, daeun: null, partner: null, fallback: g.fallback ? chapters.length : 0 },
     viz: null, vizB: null,
     tj: { year, code: c.code, upper: c.upper, middle: c.middle, lower: c.lower, age: c.age, lunar: c.lunar, taese: c.taese, notes: c.notes, name: g.name, summary: g.summary, good: g.good, care: g.care, keywords: g.keywords, fallback: g.fallback } };

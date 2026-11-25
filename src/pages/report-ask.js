@@ -120,7 +120,7 @@ export function buildSystem({ rep, f, fb = null, now = new Date() }) {
 /* 토정대사: 사주 계산값 대신 손님의 괘와 그 풀이(총운·열두 달·좋은 일/조심할 일)를 근거로 준다 */
 const TJ_RULE1 = '1. 근거는 위 괘와 풀이 안에서만 찾는다. 토정비결은 태어난 해·달·날로 뽑은 괘로 한 해의 흐름을 보는 것이라, 사주팔자 풀이(십신·용신·대운)는 이 자리에서 하지 않는다. 풀이에 없는 사실(다른 사람의 괘, 특정 날짜의 길흉)을 지어내지 않고, 다른 사람의 생일을 주며 봐 달라고 하면 손님 본인의 괘만 볼 수 있다고 알린다.';
 function buildTojeongSystem({ rep, now = new Date() }) {
-  const v = TOJEONG.self.voice, name = TOJEONG.self.title, tj = rep.tj, who = rep.meta.name ? `${rep.meta.name} 그대` : '그대';
+  const v = TOJEONG.self.voice, name = TOJEONG.self.title, tj = rep.tj, who = rep.meta.name ? `${rep.meta.name}님` : '당신';
   const k = new Date(now.getTime() + 9 * 3600e3), today = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
   const body = src => rep.chapters.filter(c => src.test(c.src)).map(c => `- ${c.title}: ${c.sections.map(x => x.t).join(' ').replace(/\s+/g, ' ')}`);
   return [

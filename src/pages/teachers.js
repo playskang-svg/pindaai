@@ -57,7 +57,7 @@ export const TOJEONG = { id: 'tojeong', cat: '토정비결', topic: '2027 토정
   line: '태어난 해·달·날로 괘를 뽑아 2027년 한 해의 흐름을 열두 달로 풀어 드립니다.',
   self: { id: 'tojeong', stem: '토정', title: '토정대사', img: '/img/teacher/tojeong.webp', hero: '/img/teacher/tojeong-hero.webp', thumb: '/img/thumb/teacher/tojeong.webp', palette: { main: '#8A6A3B', sub: '#F6EEDD', accent: '#B5462F' },
     voice: { ending: '~합니다 / ~하십시오 / ~이지요(존댓말)', tone: '점잖고 담백한 노선비의 존댓말. "다만 ~이니" 하고 짚어 준 뒤 처방으로 맺는다',
-      samples: ['서두르지 마십시오. 물이 차면 배는 절로 뜨는 법입니다.', '다만 말이 앞서면 일이 그르치니, 이 달은 귀를 먼저 열어 두십시오.'],
+      samples: ['서두르지 마세요. 물이 차면 배는 절로 뜨는 법입니다.', '다만 말이 앞서면 일이 그르치니, 이 달은 귀를 먼저 열어 두세요.'],
       do: ['괘의 모양을 먼저 일러 주고 흐름을 짚는다', '달(月)과 철에 빗대어 말한다', '할 수 있는 처방 한두 가지로 맺는다'], dont: ['길흉을 단정하거나 겁을 주지 않는다', '실존 인물 토정 이지함 본인이라고 말하지 않는다', '반말·하게체·하오체를 쓰지 않는다(옛 선비의 결은 어휘로만)'] } } };
 export const PACKAGE = { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 };
 export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 19800 };

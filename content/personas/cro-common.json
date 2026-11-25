@@ -10,7 +10,7 @@
     "임신·질병·투자·합격·사망·이별·재회 확정 표현, 공포 표현을 쓰지 않는다."
   ],
   "placeholders": {
-    "name": "이름. 없으면 \"그대\"(assemble.js 규칙)",
+    "name": "이름. 없으면 \"당신\"(assemble.js 규칙)",
     "partner": "궁합 상대 이름",
     "age": "f.age (만 나이 아님, features.js age)",
     "dayBranchKo": "f.dayBranch.ko 일지 한글(예: 오)",

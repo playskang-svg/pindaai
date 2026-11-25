@@ -115,10 +115,10 @@ const NIM_JOSA = { 은: '는', 이: '가', 을: '를', 과: '와' };
 /** {{key}} 와 {{key|은/는}}(받침에 따라 조사 선택)을 채운다. 없는 키는 지우고 unfilled 에 적는다. */
 export function fill(text, vars, unfilled = []) {
   let t = String(text);
-  // 이름이 없으면 '그대'로 부른다: "우리 {{name}}", "{{name}}님은" → "그대", "그대는"
-  if (!vars.name) t = t.replace(/우리 (?=\{\{name)/g, '').replace(/\{\{name\}\}님(?:(은|이|을|과)(?=[\s,.!?]|$))?/g, (_, j) => '그대' + (j ? NIM_JOSA[j] : ''));
+  // 이름이 없으면 '당신'으로 부른다(2026-11-25 요즘 말투): "우리 {{name}}", "{{name}}님은" → "당신", "당신은" (당신은 받침이 있어 '님'과 조사가 같다)
+  if (!vars.name) t = t.replace(/우리 (?=\{\{name)/g, '').replace(/\{\{name\}\}님(?:(은|이|을|과)(?=[\s,.!?]|$))?/g, (_, j) => '당신' + (j || ''));
   return t.replace(/\{\{\s*([A-Za-z0-9_]+)\s*(?:\|\s*([^}/]*)\/([^}]*))?\}\}/g, (_, k, j1, j2) => {
-    const v = k === 'name' && !vars.name ? '그대' : vars[k];
+    const v = k === 'name' && !vars.name ? '당신' : vars[k];
     if (v == null || v === '') { unfilled.push(k); return ''; }
     if (j1 == null) return String(v);
     const jg = jong(v);
