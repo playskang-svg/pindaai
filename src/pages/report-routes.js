@@ -9,7 +9,8 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct, personaId } from './teachers.js';
+import { speak, inReport } from './report-tts.js';   // 풀이 음성 듣기(MonoGPT TTS)
 import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, renderTojeongLanding, tojeongPosterExtra } from './tojeong.js';   // 토정비결(토정대사)
 import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
 import { renderPosterPage, posterPreview } from './poster.js';   // 포스터형 인물 상세 + 입력 뒤 결과 + 결제 판
@@ -156,6 +157,22 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (!ORDER_ID.test(id) || !keyOk(secret, id, url.searchParams.get('k'))) return json(404, { error: 'not_found' });
       const o = await store.get(id);
       return o ? json(200, { state: o.state, opened: !!o.openedAt }) : json(404, { error: 'not_found' });
+    }
+    if (m === 'POST' && p === '/api/report/tts') {   // 풀이 음성 듣기: 결제하고 열람한 주문의 풀이 글만, 그 선생님 목소리로(문단마다 요청이 많아 한도를 따로 둔다)
+      if (!site.tts?.key) return json(503, { error: 'tts_off' });
+      if (limited('tts:' + (req.headers.get('cf-connecting-ip') || ''), 600)) return json(429, { error: 'too_many' });
+      const b = await body(req), no = Number(b?.no) || 1, text = String(b?.t || '');
+      if (!b || !ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
+      if (!text.trim() || text.length > 400) return json(400, { error: 'bad_request' });
+      const o = await store.get(b.id);
+      if (!o || o.state !== 'paid' || !o.people || !o.openedAt) return json(409, { error: 'not_open' });
+      const parent = o.parentId ? await store.get(o.parentId) : null, list = reportsOf(o, parent);
+      if (!Number.isInteger(no) || !list[no - 1]) return json(409, { error: 'not_open' });
+      const rep = await store.cacheGet(o.id, no - 1) || buildReport(list[no - 1], new Date(o.openedAt));
+      if (!rep || rep.error) return json(409, { error: 'not_open' });
+      if (!inReport(rep, text)) return json(403, { error: 'not_in_report' });
+      const t = findTeacher(rep.product), res = await speak({ key: site.tts.key, base: site.tts.base, teacherId: t ? personaId(t) : '', text, ctx }).catch(e => (console.error('[tts]', e.message), null));
+      return res || json(502, { error: 'tts_failed' });
     }
     if (m !== 'POST') return json(404, { error: 'not_found' });
     if (limited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: 'too_many' });
@@ -382,7 +399,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       name: list[n - 1].a?.name || '', kind: rep.kid ? 'child' : rep.product === TOJEONG.id ? 'tojeong' : needsPartnerProduct(rep.product) ? 'gunghap' : /신년/.test(tRep?.cat || '') || rep.product === 'y2027' ? 'y2027' : '' };
     const fbv = rep.product === TOJEONG.id ? null : await feedbackStore(env.DB).mine(fbHash(secret, id), rep.product).catch(() => null);   // 표가 없으면 null → 의견 버튼을 숨김
     const ask = await askState(env.DB, order, n - 1);   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
-    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, tts: site.tts?.key ? { id, k, no: n } : null, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 사주 풀이 목록·재열람 링크)
