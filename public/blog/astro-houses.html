@@ -116,6 +116,9 @@ html,body{max-width:100%}body{overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 html,body{touch-action:pan-y pinch-zoom}
 
+.hookbar{margin:0;padding:9px 14px;text-align:center;font-size:14px;line-height:1.45;background:linear-gradient(90deg,#0e1a40,#1a2a58,#0e1a40);border-bottom:1px solid rgba(217,182,106,.45)}
+.hookbar a{color:#f6e7bd!important;text-decoration:none;font-weight:600}.hookbar b{display:inline-block;margin-left:4px;color:#ffd36e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media print{.hookbar{display:none}}
 .smn-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;place-items:center;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .smn-btn span,.smn-btn span::before,.smn-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
 .smn-btn span{position:relative}.smn-btn span::before,.smn-btn span::after{content:"";position:absolute;left:0}.smn-btn span::before{top:-7px}.smn-btn span::after{top:7px}
@@ -167,7 +170,7 @@ nav.site,table{overscroll-behavior-x:contain}
     <a href="/about">소개</a>
     <a href="/" class="cta">무료 운세 보기</a>
   </nav><!--smn:btn--><a class="smn-btn" href="#site-menu" role="button" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-open><span aria-hidden="true"></span></a><!--/smn:btn-->
-</div></header>
+</div></header><p class="hookbar"><a href="/t?utm_source=site&amp;utm_medium=hookbar">열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b></a></p>
 <main><div class="wrap">
 <article>
   <div class="meta"><a class="badge" href="/blog/category/astro">✦ 별자리</a>
@@ -266,9 +269,9 @@ nav.site,table{overscroll-behavior-x:contain}
     <img src="/blog/art/astro-natal-intro-cover.svg" alt="네이탈 차트(출생 차트) 읽기 입문: 별자리 그 너머" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">✦ 별자리</span>
     <h3>네이탈 차트(출생 차트) 읽기 입문: 별자리 그 너머</h3><p>네이탈 차트(출생 차트)는 태어난 순간의 하늘을 그린 지도로, 행성·별자리·하우스·어스펙트의 네 층으로 읽습니다. 출생 점성술의 역사와 차트를 뽑는 준비물, 입문자를 위한 읽기 5단계, 흔한 오해까지 체계적으로 안내합니다.</p></div></a><a class="card" href="/blog/astro-venus">
-    <img src="/blog/art/astro-venus-cover.svg" alt="금성 별자리로 보는 연애 스타일: 나는 어떻게 사랑하는 사람일까" width="1200" height="675" loading="lazy" decoding="async">
+    <img src="/blog/art/astro-venus-cover.svg" alt="금성 별자리로 보는 연애 스타일: 나는 어떻게 사랑하는 사람일까요" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">✦ 별자리</span>
-    <h3>금성 별자리로 보는 연애 스타일: 나는 어떻게 사랑하는 사람일까</h3><p>금성 별자리는 사랑에 끌리는 방식, 애정 표현, 관계에서 중시하는 가치를 보여주는 출생 차트 지표입니다. 금성 관측의 역사와 태양 별자리와의 관계, 원소별 연애 스타일, 확인하는 3단계와 흔한 오해까지 정리했습니다.</p></div></a><a class="card" href="/blog/astro-saturn-return">
+    <h3>금성 별자리로 보는 연애 스타일: 나는 어떻게 사랑하는 사람일까요</h3><p>금성 별자리는 사랑에 끌리는 방식, 애정 표현, 관계에서 중시하는 가치를 보여주는 출생 차트 지표입니다. 금성 관측의 역사와 태양 별자리와의 관계, 원소별 연애 스타일, 확인하는 3단계와 흔한 오해까지 정리했습니다.</p></div></a><a class="card" href="/blog/astro-saturn-return">
     <img src="/blog/art/astro-saturn-return-cover.svg" alt="토성 회귀(새턴 리턴): 29살 전후, 인생이 흔들리는 이유" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">✦ 별자리</span>
     <h3>토성 회귀(새턴 리턴): 29살 전후, 인생이 흔들리는 이유</h3><p>토성 회귀는 공전 주기 약 29.5년의 토성이 출생 당시 자리로 돌아오는 시기로, 20대 후반의 진로 고민과 관계 재편을 설명하는 점성술 개념입니다. 토성 상징의 역사와 주기표, 통과하는 자세, 사례와 흔한 오해까지 다룹니다.</p></div></a><a class="card" href="/blog/astro-mercury-retro">
@@ -283,5 +286,5 @@ nav.site,table{overscroll-behavior-x:contain}
 <a class="fab" href="/">🔮 무료로 운세 보기</a>
 <!--smn:panel--><div class="smn" id="site-menu" data-menu><a class="smn-dim" href="#_" tabindex="-1" aria-hidden="true" data-menu-close></a>
 <div class="smn-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴" tabindex="-1"><div class="smn-head"><b><i></i>사주핀다AI</b><a class="smn-x" href="#_" role="button" aria-label="메뉴 닫기" data-menu-close><span aria-hidden="true">✕</span></a></div>
-<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><!--/smn:panel-->
+<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><script src="/js/hit.js?v=1" defer></script><!--/smn:panel-->
 </body></html>

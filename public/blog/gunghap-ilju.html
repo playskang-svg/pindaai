@@ -116,6 +116,9 @@ html,body{max-width:100%}body{overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 html,body{touch-action:pan-y pinch-zoom}
 
+.hookbar{margin:0;padding:9px 14px;text-align:center;font-size:14px;line-height:1.45;background:linear-gradient(90deg,#0e1a40,#1a2a58,#0e1a40);border-bottom:1px solid rgba(217,182,106,.45)}
+.hookbar a{color:#f6e7bd!important;text-decoration:none;font-weight:600}.hookbar b{display:inline-block;margin-left:4px;color:#ffd36e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media print{.hookbar{display:none}}
 .smn-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;place-items:center;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .smn-btn span,.smn-btn span::before,.smn-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
 .smn-btn span{position:relative}.smn-btn span::before,.smn-btn span::after{content:"";position:absolute;left:0}.smn-btn span::before{top:-7px}.smn-btn span::after{top:7px}
@@ -167,7 +170,7 @@ nav.site,table{overscroll-behavior-x:contain}
     <a href="/about">소개</a>
     <a href="/" class="cta">무료 운세 보기</a>
   </nav><!--smn:btn--><a class="smn-btn" href="#site-menu" role="button" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-open><span aria-hidden="true"></span></a><!--/smn:btn-->
-</div></header>
+</div></header><p class="hookbar"><a href="/t?utm_source=site&amp;utm_medium=hookbar">열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b></a></p>
 <main><div class="wrap">
 <article>
   <div class="meta"><a class="badge" href="/blog/category/gunghap">💞 궁합</a>
@@ -175,7 +178,7 @@ nav.site,table{overscroll-behavior-x:contain}
   <h1>일주(日柱) 궁합 보는 법: 띠보다 정확한 속궁합의 핵심</h1>
   <p class="lede">일주(日柱) 궁합은 띠 궁합보다 두 사람의 실제 관계 양상을 훨씬 정밀하게 보여줍니다. 일간의 천간합과 오행 상생, 일지의 합·충 관계를 중심으로 일주 궁합을 읽는 순서와 해석의 주의점을 차분히 정리했습니다.</p>
   <aside class="topcta"><div><b>내 사주로 직접 물어보면 어떤 답이 나올까요?</b><p>은월보살이 두 사람의 궁합을 내 사주로 풀어 드려요. 사주팔자와 첫 풀이는 무료예요.</p></div><a href="/t/gunghap?utm_source=blog&amp;utm_campaign=gunghap-ilju&amp;utm_medium=top">무료로 내 사주 보기</a></aside>
-  <nav class="toc"><b>이 글의 순서</b><ol><li><a href="#h1">일주란 무엇인가: 60개의 &#39;나&#39;</a></li><li><a href="#h2">일간 중심 간법의 유래: 연해자평 이후의 전환</a></li><li><a href="#h3">일주 궁합을 읽는 두 축: 일간의 합과 일지의 합충</a></li><li><a href="#h4">실습: 두 사람의 일주 궁합 확인하는 3단계</a></li><li><a href="#h5">사례로 보는 일주 궁합</a></li><li><a href="#h6">흔한 오해 바로잡기: 일지충이면 헤어져야 할까</a></li><li><a href="#h7">자주 묻는 질문</a></li></ol></nav>
+  <nav class="toc"><b>이 글의 순서</b><ol><li><a href="#h1">일주란 무엇인가: 60개의 &#39;나&#39;</a></li><li><a href="#h2">일간 중심 간법의 유래: 연해자평 이후의 전환</a></li><li><a href="#h3">일주 궁합을 읽는 두 축: 일간의 합과 일지의 합충</a></li><li><a href="#h4">실습: 두 사람의 일주 궁합 확인하는 3단계</a></li><li><a href="#h5">사례로 보는 일주 궁합</a></li><li><a href="#h6">흔한 오해 바로잡기: 일지충이면 헤어져야 할까요</a></li><li><a href="#h7">자주 묻는 질문</a></li></ol></nav>
   <div class="adslot"></div>
   <p>일주(日柱) 궁합은 띠가 아니라 태어난 '날'의 두 글자를 비교하는 방법으로, 전통 명리학(命理學)이 속궁합의 중심으로 삼는 간법입니다. 띠는 같은 해에 태어난 모든 사람이 공유하지만, 일주는 60일 주기로 바뀌기 때문에 두 사람의 내밀한 관계를 훨씬 정밀하게 보여줍니다. 보는 순서는 두 사람의 일간(日干) 관계를 먼저, 일지(日支)의 합(合)·충(沖)을 그다음에 확인하는 것이 핵심입니다.</p>
 <p>궁합 이야기가 나오면 많은 분들이 띠부터 떠올리지만, 명리학자들이 "겉궁합은 띠로 보고 속궁합은 일주로 본다"고 말해 온 데에는 이유가 있습니다. 일주는 사주 여덟 글자 가운데 '나 자신'을 가장 직접적으로 나타내는 자리이기 때문입니다.</p>
@@ -220,7 +223,7 @@ nav.site,table{overscroll-behavior-x:contain}
 <p><b>사례 1, 갑자(甲子)일주 여성과 기축(己丑)일주 남성.</b> 일간은 갑기합, 일지는 자축합으로 두 축이 모두 합인 조합입니다. 두 사람은 만난 지 6개월 만에 결혼을 결정할 만큼 처음부터 편안함을 느꼈지만, 합이 많은 관계 특유의 '서로에게 묶이는 답답함'이 3년 차에 찾아왔습니다. 해석상 합은 결속이지 구속이 아니므로, 각자의 취미 시간을 명시적으로 확보하라는 조언이 주효했던 경우입니다.</p>
 <p><b>사례 2, 병오(丙午)일주 남성과 임자(壬子)일주 여성.</b> 일간은 병임 상극, 일지는 자오충으로 자극이 큰 조합입니다. 연애 2년 동안 다툼이 잦았지만 서로에게 느끼는 끌림도 강했습니다. 수화(水火)의 충은 파국이 아니라 역동이므로, 생활 규칙을 문서처럼 구체적으로 합의하고 다툼 후 회복 절차를 정해 두는 방향을 권한 사례입니다.</p>
 <p><b>사례 3, 정묘(丁卯)일주 여성과 신미(辛未)일주 남성.</b> 일간은 정화가 신금을 극하고, 일지는 묘미 반합(半合)인 조합입니다. 여성 쪽이 주도하는 관계 역학이 뚜렷했는데, 남성이 이를 편안해해 오히려 균형이 맞았습니다. 상극이 있어도 당사자들이 그 역학에 만족하면 좋은 궁합으로 작동한다는 것을 보여주는 예시입니다.</p>
-<h2 id="h6">흔한 오해 바로잡기: 일지충이면 헤어져야 할까</h2>
+<h2 id="h6">흔한 오해 바로잡기: 일지충이면 헤어져야 할까요</h2>
 <p>결론부터 말씀드리면, 일지충이나 상극이 나왔다고 헤어질 이유는 전혀 없습니다. 명리학에서 충은 '변화와 자극'이지 '파국'이 아니며, 오래 해로하는 부부 가운데에도 일지충 조합은 얼마든지 있습니다.</p>
 <p>"궁합이 나쁘면 헤어져야 한다"는 통념은 궁합의 목적을 거꾸로 이해한 것입니다. 궁합은 관계의 합격·불합격을 판정하는 시험이 아니라, 두 사람이 어디에서 부딪히기 쉬운지를 미리 알려 주는 지도입니다. 충이 나왔다면 생활 리듬의 차이를, 상극이 나왔다면 기운의 방향 차이를 미리 알고 조율하면 됩니다. 지도를 보고 길을 포기하는 사람은 없습니다. 지도는 길을 더 잘 가라고 있는 것입니다.</p>
 <h2 id="h7">자주 묻는 질문</h2>
@@ -260,9 +263,9 @@ nav.site,table{overscroll-behavior-x:contain}
     <img src="/blog/art/gunghap-contact-style-cover.svg" alt="썸 탈 때 연락이 뜸해지는 이유, 사주로 보면 달라 보여요: 일간별 연락 스타일" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">💞 궁합</span>
     <h3>썸 탈 때 연락이 뜸해지는 이유, 사주로 보면 달라 보여요: 일간별 연락 스타일</h3><p>연락 빈도 때문에 서운하고 헷갈릴 때, 상대가 식은 걸까요 원래 그런 사람일까요. 사주의 일간(타고난 기질)으로 보는 연락 스타일 다섯 가지와, 서운함을 싸움 대신 대화로 바꾸는 법을 정리했습니다.</p></div></a><a class="card" href="/blog/lover-breakup-signals">
-    <img src="/blog/art/lover-breakup-signals-cover.svg" alt="헤어질 커플의 사주 신호 3가지, 지금 우리 사랑은 어디쯤일까" width="1200" height="675" loading="lazy" decoding="async">
+    <img src="/blog/art/lover-breakup-signals-cover.svg" alt="헤어질 커플의 사주 신호 3가지, 지금 우리 사랑은 어디쯤일까요" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">💞 궁합</span>
-    <h3>헤어질 커플의 사주 신호 3가지, 지금 우리 사랑은 어디쯤일까</h3><p>요즘 따라 대화가 줄고 작은 일에 서운하다면. 연인 궁합에서 이별로 이어지기 쉬운 사주 신호 세 가지와, 그 시기를 넘기는 커플들의 공통점을 짧게 정리했습니다.</p></div></a><a class="card" href="/blog/lover-marriage-or-not">
+    <h3>헤어질 커플의 사주 신호 3가지, 지금 우리 사랑은 어디쯤일까요</h3><p>요즘 따라 대화가 줄고 작은 일에 서운하다면. 연인 궁합에서 이별로 이어지기 쉬운 사주 신호 세 가지와, 그 시기를 넘기는 커플들의 공통점을 짧게 정리했습니다.</p></div></a><a class="card" href="/blog/lover-marriage-or-not">
     <img src="/blog/art/lover-marriage-or-not-cover.svg" alt="이 사람과 결혼해도 될까, 연애 궁합과 결혼 궁합은 다르다" width="1200" height="675" loading="lazy" decoding="async">
     <div class="b"><span class="c">💞 궁합</span>
     <h3>이 사람과 결혼해도 될까, 연애 궁합과 결혼 궁합은 다르다</h3><p>연애할 때는 좋았는데 결혼을 생각하면 망설여진다면. 사주에서 연애 궁합과 결혼 궁합이 다르게 나오는 이유와, 결혼 전에 꼭 봐야 할 세 가지를 짧게 정리했습니다.</p></div></a><a class="card" href="/blog/friend-cut-off">
@@ -277,5 +280,5 @@ nav.site,table{overscroll-behavior-x:contain}
 <a class="fab" href="/">🔮 무료로 운세 보기</a>
 <!--smn:panel--><div class="smn" id="site-menu" data-menu><a class="smn-dim" href="#_" tabindex="-1" aria-hidden="true" data-menu-close></a>
 <div class="smn-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴" tabindex="-1"><div class="smn-head"><b><i></i>사주핀다AI</b><a class="smn-x" href="#_" role="button" aria-label="메뉴 닫기" data-menu-close><span aria-hidden="true">✕</span></a></div>
-<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><!--/smn:panel-->
+<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><script src="/js/hit.js?v=1" defer></script><!--/smn:panel-->
 </body></html>

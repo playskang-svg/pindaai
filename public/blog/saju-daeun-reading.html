@@ -116,6 +116,9 @@ html,body{max-width:100%}body{overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 html,body{touch-action:pan-y pinch-zoom}
 
+.hookbar{margin:0;padding:9px 14px;text-align:center;font-size:14px;line-height:1.45;background:linear-gradient(90deg,#0e1a40,#1a2a58,#0e1a40);border-bottom:1px solid rgba(217,182,106,.45)}
+.hookbar a{color:#f6e7bd!important;text-decoration:none;font-weight:600}.hookbar b{display:inline-block;margin-left:4px;color:#ffd36e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media print{.hookbar{display:none}}
 .smn-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;place-items:center;border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .smn-btn span,.smn-btn span::before,.smn-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
 .smn-btn span{position:relative}.smn-btn span::before,.smn-btn span::after{content:"";position:absolute;left:0}.smn-btn span::before{top:-7px}.smn-btn span::after{top:7px}
@@ -167,7 +170,7 @@ nav.site,table{overscroll-behavior-x:contain}
     <a href="/about">소개</a>
     <a href="/" class="cta">무료 운세 보기</a>
   </nav><!--smn:btn--><a class="smn-btn" href="#site-menu" role="button" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-open><span aria-hidden="true"></span></a><!--/smn:btn-->
-</div></header>
+</div></header><p class="hookbar"><a href="/t?utm_source=site&amp;utm_medium=hookbar">열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b></a></p>
 <main><div class="wrap">
 <article>
   <div class="meta"><a class="badge" href="/blog/category/saju">🪧 사주</a>
@@ -190,16 +193,16 @@ nav.site,table{overscroll-behavior-x:contain}
 <h2 id="h3">10년을 읽는 기술 — 천간 5년, 지지 5년</h2>
 <p>실전에서 한 대운 10년은 보통 천간이 주도하는 전반 5년과 지지가 주도하는 후반 5년으로 나누어 읽습니다. 천간은 겉으로 드러나는 사회적 환경과 심리적 지향을, 지지는 현실의 바닥 조건과 결과를 보여주기 때문입니다. 다만 간지는 한 묶음이므로 끊어 읽되 분리하지는 않습니다. 천간이 지지에 뿌리를 두면(통근) 그 대운의 주제가 10년 내내 일관되게 흐릅니다.</p><figure class="fig"><img src="/blog/art/saju-daeun-reading-s1.svg" alt="10년을 읽는 기술 — 천간 5년, 지지 5년" width="1200" height="675" loading="lazy" decoding="async">
       <figcaption>▲ 10년을 읽는 기술 — 천간 5년, 지지 5년</figcaption></figure>
-<p>대운을 읽는 우선순위는 다음과 같습니다. 첫째, 대운 지지가 원국의 조후와 억부에 어떤 영향을 주는가. 겨울 사주에 화운(火運)이 오는 식의 조후 개선이 가장 체감이 큽니다. 둘째, 대운이 원국의 용신을 돕는가 극하는가. 셋째, 대운 지지가 원국 지지와 합·충을 일으키는가. 특히 월지나 일지와의 충은 거주지, 직장, 관계의 구조 변동으로 나타나는 경우가 많습니다.</p>
+<p>대운을 읽는 우선순위는 다음과 같습니다. 첫째, 대운 지지가 원국의 조후와 억부에 어떤 영향을 주는지. 겨울 사주에 화운(火運)이 오는 식의 조후 개선이 가장 체감이 큽니다. 둘째, 대운이 원국의 용신을 돕는지 극하는지. 셋째, 대운 지지가 원국 지지와 합·충을 일으키는지. 특히 월지나 일지와의 충은 거주지, 직장, 관계의 구조 변동으로 나타나는 경우가 많습니다.</p>
 <table>
 <thead>
 <tr><th>구분</th><th>보는 것</th><th>주요 질문</th></tr>
 </thead>
 <tbody>
-<tr><td>대운 천간 (전반 5년)</td><td>사회적 환경, 심리 지향</td><td>어떤 십신이 들어와 무엇을 지향하게 되는가</td></tr>
-<tr><td>대운 지지 (후반 5년)</td><td>현실 조건, 결과</td><td>조후가 개선되는가, 뿌리가 생기는가</td></tr>
-<tr><td>합충 관계</td><td>구조 변동</td><td>월지·일지와 충·합이 있는가</td></tr>
-<tr><td>세운과의 조합</td><td>그해의 사건</td><td>대운이 켠 무대 위에 세운이 어떤 장면을 올리는가</td></tr>
+<tr><td>대운 천간 (전반 5년)</td><td>사회적 환경, 심리 지향</td><td>어떤 십신이 들어와 무엇을 지향하게 되는지</td></tr>
+<tr><td>대운 지지 (후반 5년)</td><td>현실 조건, 결과</td><td>조후가 개선되는지, 뿌리가 생기는지</td></tr>
+<tr><td>합충 관계</td><td>구조 변동</td><td>월지·일지와 충·합이 있는지</td></tr>
+<tr><td>세운과의 조합</td><td>그해의 사건</td><td>대운이 켠 무대 위에 세운이 어떤 장면을 올리는지</td></tr>
 </tbody>
 </table>
 <h2 id="h4">실습 — 내 대운 확인 3단계 체크리스트</h2>
@@ -272,5 +275,5 @@ nav.site,table{overscroll-behavior-x:contain}
 <a class="fab" href="/">🔮 무료로 운세 보기</a>
 <!--smn:panel--><div class="smn" id="site-menu" data-menu><a class="smn-dim" href="#_" tabindex="-1" aria-hidden="true" data-menu-close></a>
 <div class="smn-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴" tabindex="-1"><div class="smn-head"><b><i></i>사주핀다AI</b><a class="smn-x" href="#_" role="button" aria-label="메뉴 닫기" data-menu-close><span aria-hidden="true">✕</span></a></div>
-<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><!--/smn:panel-->
+<nav aria-label="전체 메뉴"><ul class="smn-list"><li><a class="smn-a" href="/t"><span>사주 선생님<small>고민에 맞는 AI 선생님 고르기</small></span></a><div class="smn-cats" role="group" aria-label="고민별 바로가기"><a href="/t#c1">연애</a><a href="/t#c2">궁합</a><a href="/t#c3">재회</a><a href="/t#c4">재물</a><a href="/t#c5">직업</a><a href="/t#c6">평생</a><a href="/t#c7">2027 신년</a><a href="/t#c8">토정비결</a><a href="/t#c9">자녀</a></div></li><li><a class="smn-a" href="/my"><span>내 풀이<small>구매한 풀이 다시 보기</small></span></a></li><li class="smn-two"><a href="/t/y2027">2027 신년 풀이</a><a href="/tojeong">토정비결</a></li><li><a class="smn-a" href="/ilju"><span>일주 도감</span></a></li><li><a class="smn-a" href="/gunghap"><span>궁합 초대</span></a></li><li><a class="smn-a" href="/t/today"><span>오늘의 운세<em>무료</em></span></a></li><li><a class="smn-a" href="/blog/" aria-current="page"><span>블로그</span></a></li><li><a class="smn-a" href="/ask"><span>사주 질문하기</span></a></li><li><a class="smn-a" href="/guide"><span>이용안내</span></a></li></ul></nav></div></div><script src="/js/menu.js?v=1" defer></script><script src="/js/hit.js?v=1" defer></script><!--/smn:panel-->
 </body></html>

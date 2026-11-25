@@ -76,7 +76,7 @@ const one = s => String(s || '').trim();
 const jobs = [];
 for (const t of [...T.SELLERS.filter(t => !t.soon), T.TODAY]) {
   const title = one(C.croOf(t).hero?.title || t.persona?.title || t.product);
-  jobs.push([t.id, path.join(OUT, t.id + '.jpg'), { eyebrow: t === T.TOJEONG ? '2027 토정비결' : t.free ? '무료 · 오늘의 운세' : t.product, title, name: T.teacherName(t), sub: t.free ? '내 일주 캐릭터도 함께' : `${t.cat} · AI 사주 선생님` }, [T.personaId(t)]]);
+  jobs.push([t.id, path.join(OUT, t.id + '.jpg'), { eyebrow: t === T.TOJEONG ? '2027 토정비결' : t.free ? '무료 · 오늘의 운세' : t.product, title, name: T.teacherName(t), sub: t.free ? '내 타고난 기질도 함께' : `${t.cat} · AI 사주 선생님` }, [T.personaId(t)]]);
 }
 const n = T.SELLERS.filter(t => !t.soon).length + 1, home = C.homeHero();
 jobs.push(['index', path.join(OUT, 'index.jpg'), { eyebrow: `AI 사주 선생님 ${n}명`, title: '어떤 고민으로\n오셨나요?', name: '', sub: '연애 · 궁합 · 재회 · 재물 · 직업 · 평생 · 2027 · 토정비결' }, ['sin', 'gyeong', 'dongbaek', 'tojeong']]);
