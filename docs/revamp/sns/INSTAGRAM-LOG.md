@@ -25,3 +25,12 @@
 
 - 2026-11-22 직접 발행: saju-002 https://www.instagram.com/saju.pinda.kr/p/DgDFcM8D026/ (로그인 @saju.pinda.kr 재확인, AI 레이블 켬, Facebook/Threads 공유 끔, 프로필 게시물 2개 확인). saju-003은 11/23 직접 발행 예정.
 - 스레드(브라우저 @saju.pinda.kr 세션, threads.com, 비밀번호·보안 확인 없음): sjt-01 https://www.threads.com/@saju.pinda.kr/post/DgDFkl-kpbz , sjt-02 https://www.threads.com/@saju.pinda.kr/post/DgDFwpQEsDm (링크 없음, 약 1분 간격 게시). 링크 있는 글은 내일부터.
+- 2026-11-23 릴스 10편 합성 완료(assets-src/video/reels/final/, 1080x1920, 약 13~18초, 엔드카드 3초, tools/compose-reels.js). 음성은 사용자 결정으로 현재 그대로 사용. reel-08 자막은 실제 녹음 문장("내 한 해의 운은 생년월일로 열려요").
+- 발행(계정 @saju.pinda.kr 재확인, AI 레이블 켬, 스레드 공유 끔): reel-01 https://www.instagram.com/saju.pinda.kr/reel/DgEGECpvIJo/ , saju-003 https://www.instagram.com/saju.pinda.kr/p/DgEGTSuD_y-/ . 프로필 게시물 4개 확인. 나머지 릴스 9편은 하루 1편 직접 발행 대기(11/24~).
+
+## 2026-11-25 (SNS 유입 발행, 사용자 요청)
+- 스레드 @saju.pinda.kr: sjt-04(https://www.threads.com/@saju.pinda.kr/post/DgJuTmOEvT9), sjt-05(https://www.threads.com/@saju.pinda.kr/post/DgJuXlHEtPT), sjt-03(https://www.threads.com/@saju.pinda.kr/post/DgJuZKWkgnP, 링크 답글 1개). 링크 답글은 utm 붙인 주소에서 게시가 막혀 `https://saju.pinda.kr/`로 올림(utm 없음).
+- 인스타 @saju.pinda.kr: 릴스 reel-02 연화보살 공유 완료(프로필 게시물 5). AI 레이블 토글은 공유 직전 조작이 확실하지 않아 확인 필요. 공유 옵션 확인 중 '공유하기' 버튼을 잘못 눌러 바로 공유됨.
+- X @mC7FIVKUg06c5iP: 2125454604905373951(본문), 2125454653290844252(링크 답글, saju.pinda.kr).
+- 블로그: saju.pinda.kr 새 글 2편 발행(/blog/saju-no-birth-time, /blog/dream-ancestor), 커밋 95db554.
+- 네이버 stillsk: "사주 볼 때 태어난 시간 모르면 어떻게 하나요? 생년월일만으로 보는 법", https://blog.naver.com/stillsk/224491455324 (카테고리 사주·운세 풀이, 태그 10개, 2026-11-25 14:12 KST 즉시 발행).
