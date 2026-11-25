@@ -275,6 +275,18 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }   // 동작 줄이기 설정이면 멈춘 그림으로 두고, 소리 버튼을 누르면 재생
   });
 
+  /* ---------- 질문 시트: 플로팅 버튼·장 끝 버튼으로 열고(닫기: ✕·바깥·Esc), 추천 질문 칩은 입력칸에 채운다 ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest && ev.target.closest('[data-ask-fab],[data-ask-open],[data-ask-close],[data-ask-pick]'), sec = document.querySelector('[data-ask]');
+    if (!el || !sec) return;
+    var root = document.documentElement, ta = sec.querySelector('textarea[name=q]');
+    if (el.hasAttribute('data-ask-close')) { root.classList.remove('ask-open'); return; }
+    if (!el.hasAttribute('data-ask-pick')) root.classList.add('ask-open');
+    var text = el.getAttribute('data-ask-pick') || el.getAttribute('data-ask-stem');
+    if (text && ta && !ta.readOnly) { ta.value = text; ta.dispatchEvent(new Event('input')); ta.focus(); ta.setSelectionRange(text.length, text.length); }
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') document.documentElement.classList.remove('ask-open'); });
+
   /* ---------- 사주 풀이 화면: 선생님께 더 물어보기 (결제자 자유 질문) ---------- */
   document.querySelectorAll('[data-ask]').forEach(function (sec) {
     var form = sec.querySelector('form[data-ask-form]'); if (!form) return;
@@ -291,6 +303,7 @@
         list.insertAdjacentHTML('beforeend', j.html); sec.classList.remove('noprint');
         ta.value = ''; if (cnt) cnt.textContent = '0';
         var left = sec.querySelector('[data-ask-left]'); if (left) left.textContent = '남은 질문 ' + j.left + '개';
+        var fabLeft = document.querySelector('[data-ask-fab-left]'); if (fabLeft) fabLeft.textContent = j.left ? '남은 ' + j.left + '개' : '문답 보기';
         if (!j.left) { form.hidden = true; var done = sec.querySelector('[data-ask-done]'); if (done) done.hidden = false; }
         var last = list.lastElementChild; if (last) setTimeout(function () { last.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) {

@@ -11,7 +11,7 @@ import { shareBar } from './share.js';   // 결과 공유 버튼(18차)   // 잠
 import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
-const SCRIPT = '/js/pinda-report.js?v=10', POSTER_JS = '/js/pinda-poster.js?v=4', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=11', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=2', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -76,6 +76,17 @@ export const REPORT_CSS = `
 .ask{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 16px}.ask h2{margin:0 0 6px;font-size:20px}.ask .left{display:inline-block;background:var(--c-main);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
 .qa{border-top:1px dashed var(--line);padding:14px 0}.qa .q{font-weight:700;margin:0 0 8px}.qa .q i{font-style:normal;color:var(--c-main);margin-right:6px}.qa .a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.qa .a b{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}.qa .a b img{width:28px;height:28px;border-radius:50%}.qa .a p{margin:0 0 10px;line-height:1.75}.qa .a p:last-child{margin:0}
 .ask textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:500 16px/1.6 var(--sans);background:#fff;color:var(--ink);resize:vertical}.ask textarea:focus{outline:2px solid var(--c-main);outline-offset:1px}.ask form.birth{margin-top:6px}
+.ask-fab{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--c-main);color:#fff;font:700 15px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}.ask-fab small{background:#fff;color:var(--c-main);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px}
+html.bk-on.ask-open:not(.bk-all):not(.bk-last) .bk-after{display:block}html.ask-open .bk-after>:not(.ask):not(.ask-bd){display:none}
+.rv-seg{display:flex;gap:4px;max-width:320px;margin:0 auto 12px;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid #33477a}.rv-seg button{flex:1;height:38px;border:0;border-radius:999px;background:none;color:#c9d5ee;font:700 14px var(--sans);cursor:pointer}.rv-seg button[aria-pressed=true]{background:#f4d58a;color:#2b2420}
+html:not(.rv-sum) .pg[data-v="sum"],html.rv-sum .pg[data-v="full"]{display:none!important}
+.sm-head h2{margin:0 0 6px;font:700 21px var(--serif);color:#2b2420}.sm-head p{margin:0 0 14px;font-size:15px;line-height:1.7;color:#4a3f36}.sm-list{display:grid;gap:10px}
+.sm-card{display:flex;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1px solid #e9dcc0}.sm-card>div{min-width:0}.sm-card small{display:block;font-size:12px;font-weight:700;color:#8a7a66}.sm-card b{display:block;font:700 16.5px/1.4 var(--serif);color:#2b2420}
+.sm-q{margin:4px 0 0;font-size:14.5px;line-height:1.6;color:#4a3f36;word-break:keep-all}.sm-do{margin:7px 0 0;padding:6px 10px;border-radius:10px;background:#fff7df;font-size:13.5px;line-height:1.55;color:#5a4710}.sm-do i{font-style:normal;margin-right:4px}.sm-card a{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c-main)}
+.sm-ic,.ch-art span,.stk{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:linear-gradient(160deg,#fff6dc,#ffe2a0);border:1px solid #ecd49a}.sm-ic{width:48px;height:48px;font-size:26px}.ch-art{display:flex;align-items:center;gap:12px;margin:0 0 14px}.ch-art:before,.ch-art:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#dcc994)}.ch-art:after{transform:scaleX(-1)}.ch-art span{width:54px;height:54px;font-size:30px}.stk{float:left;width:40px;height:40px;font-size:22px;margin:2px 10px 4px 0}.sx-read:after{content:"";display:block;clear:both}
+.ask-bd,.ask-x{display:none}html.ask-open .ask-fab{display:none}@media print{.pg[data-v="sum"]{display:none!important}html.rv-sum .pg[data-v="full"]{display:block!important}}html.ask-open .ask-bd{display:block;position:fixed;inset:0;z-index:59;border:0;background:rgba(0,0,0,.55)}
+html.ask-open .ask{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:560px;margin:0 auto;max-height:84vh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}html.ask-open .ask-x{display:block;position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}
+.ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ask-chips button,.ask-nudge button{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);padding:7px 12px;font:600 13.5px/1.4 var(--sans);text-align:left;cursor:pointer}.ask-nudge{margin:14px 0 0}.ask-nudge button{border-color:var(--c-main);color:var(--c-main)}
 .tvid{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--paper)}.tvid video{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
 .tvid-snd{position:absolute;right:8px;bottom:8px;border:0;border-radius:999px;background:rgba(30,22,14,.74);color:#fff;font:600 13px var(--sans);padding:7px 12px;cursor:pointer}.tvid-snd[aria-pressed=true]{background:var(--c-main,#8A6A3B)}
 .thero .tvid{width:min(100%,360px);margin:0 auto 14px}.cover>.tvid{width:min(100%,400px);margin:0 auto 14px}.tscene{margin:0 0 14px}.tscene .tvid{width:min(100%,420px);margin:0 auto}
@@ -207,7 +218,7 @@ function checklist(p) {
 function partsHtml(s, ps, av = '', who = '') {
   if (!ps) return String(s.t || '').split(/\n{2,}/).map(x => shortPs(x)).join('');
   const [why, read, scene, todo, note] = ps, sc = SCENE.test(scene) || !CALC3.test(scene);   // 셋째 문단은 장면이다. 계산값을 풀어 쓴 문단(숫자·한자·용어)일 때만 '내 사주에서는'
-  return `<div class="sx-why">${shortPs(why)}</div><div class="sx-read">${shortPs(read)}</div>
+  return `<div class="sx-why">${shortPs(why)}</div><div class="sx-read"><span class="stk" aria-hidden="true">${wordIcon(read, '🔎')}</span>${shortPs(read)}</div>
 <div class="sx-scene${av ? '' : ' noav'}">${av ? `<img class="sx-av" src="${av}" alt="${esc(who)}" width="80" height="80" loading="lazy" decoding="async">` : ''}<div class="sx-bub"><b>${sc ? (/^이런 (장면|일|모습|하루|날)/.test(scene) ? '💭 이런 장면' : '💭 이런 장면, 익숙하지 않나요?') : '🔎 내 사주에서는'}</b>${shortPs(scene)}</div></div>
 <div class="sx-do"><b>✅ 이렇게 해 보세요</b>${checklist(todo)}</div>${note ? `<p class="sx-note">📌 ${esc(note)}</p>` : ''}`;
 }
@@ -284,33 +295,59 @@ export function tipsDeck(chapters) {
     if (acts.length) cards.push(`<header><i aria-hidden="true">✅</i><div><b>${esc(ch.title)}</b><small>${ch.no}장에서</small></div></header><div class="sx-do bare"><ul>${acts.map(x => `<li class="on">${esc(x)}</li>`).join('')}</ul></div>`); }
   return cards.length >= 3 ? `<section class="tips noprint"><h3>한눈에 보는 처방 모음</h3><p class="note" style="margin:0 0 10px">사주 풀이 곳곳의 '이렇게 해 보세요'를 한 장씩 모았어요. 옆으로 넘겨 보세요.</p>${swp('처방 모음', cards)}</section>` : '';
 }
+/* ---------- 그림 요소(스티커)와 요약 쪽 ----------
+   글은 그대로 두고, 장 제목 앞과 풀이 문단 앞에 내용과 맞는 작은 그림(이모지)을 붙인다. 문단 글에서 낱말을 찾고, 없으면 기본 그림 */
+const TOPIC_ICON = [[/봄 석/, '🌱'], [/여름 석/, '☀️'], [/가을 석/, '🍂'], [/겨울 석/, '❄️'], [/궁합|두 사람|서로|함께/, '💞'], [/재회|속마음/, '💌'], [/연애|인연|사랑|배우자/, '💕'], [/재물|돈|살림|곳간/, '💰'], [/직업|일터|일의|일과|일 분야|적성|결단|이직/, '💼'], [/공부|진로|시험/, '📚'], [/생활 리듬|건강|지치|회복/, '🌿'], [/대운/, '⏳'], [/달력|월별|분기|2027|정미년/, '🗓'], [/가족|부모|자녀|아이/, '🏠'], [/오행|균형|계절|조후|용신/, '☯️'], [/성격|기질|일주|강점/, '🧭'], [/처방|행운/, '🍀'], [/돕는|귀인|사람|거리/, '🤝'], [/말/, '💬'], [/감정|마음/, '🫧'], [/자리|순서|속도/, '🧩'], [/편지/, '💌'], [/자미두수/, '⭐']];
+export const topicIcon = ch => (TOPIC_ICON.find(([re]) => re.test(ch.title || '')) || [0, '✨'])[1];
+const WORD_ICON = [[/돈|지출|소비|저축|통장|월급/, '💰'], [/연락|말투|대화|말을|말이/, '💬'], [/잠|휴식|피로|지치/, '😴'], [/직장|회사|업무|야근|일터/, '💼'], [/친구|동료|사람들|거리/, '🤝'], [/가족|부모/, '🏠'], [/감정|서운|불안|속마음/, '🫧'], [/결정|선택|고민|망설/, '⚖️'], [/시작|도전|새로/, '🚀'], [/계획|준비|정리/, '📝'], [/불꽃|열정|뜨거/, '🔥'], [/물처럼|흐름|유연/, '💧'], [/나무|성장|자라/, '🌳']];
+const wordIcon = (txt, fb) => (WORD_ICON.find(([re]) => re.test(String(txt || ''))) || [0, fb])[1];
+const clip = (x, n = 70) => ([...x].length > n ? [...x].slice(0, n - 1).join('') + '…' : x);
+const firstSent = ch => { const s = (ch.sections || []).find(x => !x.q && x.t); return s ? sentsOf(String(s.t).split(/\n{2,}/)[0])[0] || '' : ''; };
+/** 장 끝 '오늘 해볼 것'의 글(없으면 ''). missionCard 와 요약 쪽이 같이 쓴다 */
+function missionText(ch) {
+  if (/편지/.test(ch.title || '')) return '';
+  for (const s of ch.sections || []) { const r = roleOf(s); if (!r) continue; const a = sentsOf(r[3]).find(x => ACTION.test(x) && [...x].length <= 70); if (a) return a; }
+  return '';
+}
+/** 요약 쪽: 장마다 그림·한 줄 요지·해 볼 것 하나. '자세히 보기'는 그 장으로 가서 자세히보기로 바뀐다(pinda-poster.js) */
+function summaryPage(rep, name) {
+  const cards = rep.chapters.map(ch => { const q = /편지/.test(ch.title || '') ? firstSent(ch) : keyQuote(ch) || firstSent(ch), a = missionText(ch);
+    return `<article class="sm-card"><span class="sm-ic" aria-hidden="true">${topicIcon(ch)}</span><div><small>${ch.no}장</small><b>${esc(ch.title)}</b>${q ? `<p class="sm-q">${esc(clip(q))}</p>` : ''}${a ? `<p class="sm-do"><i aria-hidden="true">🎯</i>${esc(a)}</p>` : ''}<a href="#c${ch.no}">자세히 보기 →</a></div></article>`; }).join('');
+  return bookPage('요약', '한눈에 보는 요약', `<header class="sm-head"><h2>한눈에 보는 요약</h2><p>${esc(name)}이(가) 장마다 핵심만 골랐어요. 궁금한 장은 '자세히 보기'로 이어서 읽어 보세요.</p></header><div class="sm-list">${cards}</div><button class="btn noprint" type="button" data-rv="full" style="margin-top:14px">자세히보기로 처음부터 읽기</button>`, 'sum');
+}
+const rvSeg = '<div class="rv-seg noprint" role="group" aria-label="보기 방식"><button type="button" data-rv="sum" aria-pressed="false">요약보기</button><button type="button" data-rv="full" aria-pressed="true">자세히보기</button></div>';
 /** 장 끝의 '오늘 해볼 것 1가지': 그 장 처방 문단에서 처음 나오는 해 볼 일 한 문장(본문에 있는 문장 그대로). 없으면 '' */
 export function missionCard(ch) {
   if (/편지/.test(ch.title || '')) return '';
-  for (const s of ch.sections || []) { const r = roleOf(s); if (!r) continue; const a = sentsOf(r[3]).find(x => ACTION.test(x) && [...x].length <= 70);
+  { const a = missionText(ch);
     if (a) return `<aside class="msn"><b><i aria-hidden="true">🎯</i>오늘 해볼 것 1가지</b><p>${esc(a)}</p><button type="button" class="msn-b noprint" data-msn aria-pressed="false">해 볼게요</button></aside>`; }
   return '';
 }
 // 장 한 쪽: 제목 → (큰 그림 또는 작은 스탯) → 한 줄로 말하면 → 본문 → 오늘 해볼 것 → 의견 버튼(tail). 큰 그림이 있는 장·두 사람 풀이에는 작은 스탯을 붙이지 않는다
-const chapterHtml = (ch, who, extra = '', tail = '') => `<section class="chap" id="c${ch.no}"><h2><i>${ch.no}장</i>${esc(ch.title)}</h2>${extra}${VIZ_AT[ch.src] || who?.partner ? '' : miniStats(ch, who?.viz, who?.kid)}${chapterBody(ch, who)}${missionCard(ch)}${tail}</section>`;
+const chapterHtml = (ch, who, extra = '', tail = '') => `<section class="chap" id="c${ch.no}"><h2><i>${ch.no}장</i>${esc(ch.title)}</h2><div class="ch-art" aria-hidden="true"><span>${topicIcon(ch)}</span></div>${extra}${VIZ_AT[ch.src] || who?.partner ? '' : miniStats(ch, who?.viz, who?.kid)}${chapterBody(ch, who)}${missionCard(ch)}${tail}</section>`;
 const VIZ_AT = { 'zw.1': (v, r) => ziweiBoard(r.ziwei), 'zw.x': (v, r) => ziweiBoard(r.ziwei), ch3: v => groupBars(v.groups), ch4: v => strengthGauge(v.strength), ch11: (v, r) => daeunTimeline(r.meta.daeun, v.daeun), ch13: v => calendar2027(v.months), y10: v => calendar2027(v.months) };
 /* ---------- 선생님께 더 물어보기 (결제자 자유 질문). ask: { id, k, no, quota, left, items:[{question, answer}], on } ---------- */
 export const qaItemHtml = (t, it, i) => `<div class="qa"><p class="q"><i>Q${i}.</i>${esc(it.question).replace(/\n/g, '<br>')}</p><div class="a"><b><img src="${teacherPhotoS(t)}" alt="" width="56" height="56" loading="lazy">${esc(teacherName(t))}의 답</b>${paras(it.answer)}</div></div>`;
+/* 풀이 중 어디서든 질문 시트를 여는 둥근 버튼(결제·열람을 마친 주문 화면). 시트는 아래 #ask 칸을 화면 아래에서 올려 보여 준다(pinda-report.js) */
+/* 책 모양 화면에서는 .bk-after 가 마지막 쪽에서만 보이므로, 이 버튼은 .bk-after 밖(책 바로 뒤)에 둔다 */
+export const askFab = (t, ask) => (ask?.on ? `<button class="ask-fab noprint" type="button" data-ask-fab style="${tVars(t)}" aria-label="${esc(teacherName(t))}에게 질문하기">✍ ${esc(teacherName(t))}에게 질문 <small data-ask-fab-left>${ask.left ? `남은 ${ask.left}개` : '문답 보기'}</small></button>` : '');
+/* 장 끝에서 그 장 얘기로 바로 질문하게 하는 한 줄. 질문 시작 말머리(「장 제목」에서)만 채우고 뒤는 손님이 잇는다 */
+const askNudge = (name, ask, ch) => (ask?.on && ask.left ? `<p class="ask-nudge noprint"><button type="button" data-ask-open data-ask-stem="${esc(`「${ch.title}」 이야기에서, `)}">이 장이 더 궁금하면 ${esc(name)}에게 물어보기 →</button></p>` : '');
 function askSection(t, ask) {
   if (!ask) return '';
-  const name = teacherName(t), n = ask.items.length;
-  return `<section class="ask${n ? '' : ' noprint'}" id="ask" style="${tVars(t)}" data-ask data-id="${esc(ask.id)}" data-k="${esc(ask.k)}" data-no="${ask.no}" data-count="${n}">
-<h2>${esc(name)}에게 더 물어보기</h2>
+  const name = teacherName(t), n = ask.items.length, chips = (t?.persona?.questions || []).slice(0, 4);
+  return `<button class="ask-bd noprint" type="button" data-ask-close aria-label="질문창 닫기" tabindex="-1"></button><section class="ask${n ? '' : ' noprint'}" id="ask" style="${tVars(t)}" data-ask data-id="${esc(ask.id)}" data-k="${esc(ask.k)}" data-no="${ask.no}" data-count="${n}">
+<button class="ask-x noprint" type="button" data-ask-close aria-label="닫기">✕</button><h2>${esc(name)}에게 더 물어보기</h2>
 <p class="basis" style="margin:0 0 10px">사주 풀이를 읽고 더 궁금한 점을 물어보세요. ${esc(name)}(AI)의 답은 내 사주 계산값과 이 풀이를 바탕으로 해요. 이 주문으로 모두 ${ask.quota}개까지 물어볼 수 있어요. <span class="left" data-ask-left>남은 질문 ${ask.left}개</span></p>
 <div data-ask-list>${ask.items.map((it, i) => qaItemHtml(t, it, i + 1)).join('')}</div>
 ${ask.on ? `<form class="birth noprint" data-ask-form novalidate${ask.left ? '' : ' hidden'}>
-<label class="f"><span>질문 <small>(${ASK_MAX}자까지)</small></span><textarea name="q" maxlength="${ASK_MAX}" rows="3" placeholder="예: 내년 상반기에 이직을 준비해도 괜찮을까요?"></textarea></label>
+${chips.length ? `<p class="basis" style="margin:0 0 6px">이런 게 궁금하신가요? 눌러서 질문으로 써 보세요.</p><div class="ask-chips">${chips.map(q => `<button type="button" data-ask-pick="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}<label class="f"><span>질문 <small>(${ASK_MAX}자까지)</small></span><textarea name="q" maxlength="${ASK_MAX}" rows="3" placeholder="예: 내년 상반기에 이직을 준비해도 괜찮을까요?"></textarea></label>
 <button class="btn" type="submit">질문 보내기</button><p class="hint"><span data-ask-count>0</span>/${ASK_MAX}자 · 답이 오기까지 20~40초쯤 걸려요. 창을 닫지 말고 기다려 주세요.</p><p class="err" role="alert" hidden></p></form>
 <p class="basis noprint" data-ask-done${ask.left ? ' hidden' : ''}>질문 ${ask.quota}개를 모두 사용했어요. 위 문답은 풀이와 함께 다시 볼 수 있어요.</p>` : '<p class="basis noprint">지금은 질문을 받을 수 없어요. 잠시 뒤 다시 열어 주세요.</p>'}
 <p class="note">답변은 AI가 작성하는 참고용 풀이예요. 건강·법률·투자에 관한 판단은 전문가와 상의해 주세요. 답변을 만들기 위해 질문과 사주 계산값(생년월일 원문은 제외)이 AI 서비스 제공사 Anthropic(미국)으로 전송되고, 질문과 답변은 이 주문에 저장되어 재열람 기간 동안 다시 볼 수 있어요.</p></section>`;
 }
 /* 결과 화면을 책처럼: 표지·장·맺음을 한 쪽(.pg)씩 넘겨 본다. 넘김·목차·전체 보기는 pinda-poster.js. 스크립트가 없으면 전부 이어서 보인다 */
-export const bookPage = (no, title, html) => `<section class="pg" data-pg data-no="${esc(no)}" data-title="${esc(title)}">${html}</section>`;
+export const bookPage = (no, title, html, v = '') => `<section class="pg" data-pg${v ? ` data-v="${v}"` : ''} data-no="${esc(no)}" data-title="${esc(title)}">${html}</section>`;
 export const bookBar = () => `<nav class="bk-bar noprint" aria-label="책장 넘기기"><div><button type="button" data-bk-toc>☰ 목차</button><button type="button" data-bk-all aria-pressed="false">전체 보기</button><span class="now" data-bk-now></span><button type="button" class="nav" data-bk-prev aria-label="이전 장">◀</button><span class="pos" data-bk-pos></span><button type="button" class="nav" data-bk-next aria-label="다음 장">▶</button></div></nav>
 <div class="bk-toc noprint" data-bk-list hidden><div><h3>목차</h3></div></div>`;
 export { askSection, pageOf, paras, testBanner, tVars };   // 토정비결 화면(tojeong.js)에서 같이 쓴다
@@ -522,6 +559,7 @@ export function renderReport({ origin = SITE, rep, back = '', test = false, ask 
   const cover = `<img class="tph" src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024">`;
   const body = `${testBanner(test)}<div class="bk" data-book style="${tVars(t)}">
 <header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
+${rvSeg}
 <article class="report">
 ${bookPage('표지', plain, `<header class="cover">${cover}
 <p class="eyebrow">${esc(name)} · AI 사주 선생님</p><h1>${title}</h1>
@@ -529,15 +567,16 @@ ${bookPage('표지', plain, `<header class="cover">${cover}
 ${say(rep.voice.open)}
 <nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
 ${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}`)}
-${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), (fb ? fbBar(ch.no, fb.votes?.[ch.no]) : '') + (c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements, chapter: `제${ch.no}장 ${ch.title}` }) : '')))).join('\n')}
-${rep.ziwei && !rep.chapters.some(ch => ch.src === 'zw.1' || ch.src === 'zw.x') ? bookPage('자미두수', '열두 궁 명반', ziweiBoard({ owner: rep.meta.name ? rep.meta.name + (rep.kid ? '' : '님') : '', ...rep.ziwei })) : ''}
+${summaryPage(rep, name)}
+${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), askNudge(name, ask, ch) + (fb ? fbBar(ch.no, fb.votes?.[ch.no]) : '') +(c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements, chapter: `제${ch.no}장 ${ch.title}` }) : '')), 'full')).join('\n')}
+${rep.ziwei && !rep.chapters.some(ch => ch.src === 'zw.1' || ch.src === 'zw.x') ? bookPage('자미두수', '열두 궁 명반', ziweiBoard({ owner: rep.meta.name ? rep.meta.name + (rep.kid ? '' : '님') : '', ...rep.ziwei }), 'full') : ''}
 ${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
 ${tipsDeck(rep.chapters)}
 ${c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements }) : ''}
 <p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(name, '은', '는'))} AI 사주 선생님(가상 인물)이고, 이 풀이는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
-<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
+${askFab(t, ask)}<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
 <p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요. 휴대폰은 인쇄 미리보기에서 공유 → 파일에 저장.</p>
 ${askSection(t, ask)}
 ${endSection(t, end)}</div>`;

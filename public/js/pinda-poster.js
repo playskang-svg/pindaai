@@ -105,7 +105,7 @@
   /* ---------- 결과: 책장 넘김 ---------- */
   var bk = $('[data-book]');
   if (bk) {
-    var pgs = $$('[data-pg]', bk), last = pgs.length - 1, cur = 0, KEY = 'pinda_bk:' + location.pathname;
+    var allPgs = $$('[data-pg]', bk), pgs = allPgs, last = pgs.length - 1, cur = 0, KEY = 'pinda_bk:' + location.pathname, rv = 'full';   // rv: 보기 방식 — 'full' 자세히(기존), 'sum' 요약 쪽만(data-v)
     var noEl = $('[data-bk-no]', bk), ttl = $('[data-bk-title]', bk), pos = $('[data-bk-pos]', bk), nowEl = $('[data-bk-now]', bk), prev = $('[data-bk-prev]', bk), next = $('[data-bk-next]', bk), allBtn = $('[data-bk-all]', bk), list = $('[data-bk-list]', bk);
     var isAll = function () { return R.classList.contains('bk-all'); };
     var show = function (i, dir, keep) {
@@ -114,13 +114,27 @@
       pgs[i].style.setProperty('--pgx', (dir < 0 ? -12 : 12) + 'px');   // 화면 옆 여백(16px)보다 짧게: 넘기는 동안 책장이 화면 밖으로 나가지 않는다(17차)
       cur = i; noEl.textContent = pgs[i].dataset.no; ttl.textContent = pgs[i].dataset.title; pos.textContent = (i + 1) + ' / ' + pgs.length; nowEl.textContent = pgs[i].dataset.no + ' · ' + pgs[i].dataset.title;
       prev.disabled = i === 0; next.disabled = i === last; R.classList.toggle('bk-last', i === last);
-      try { sessionStorage.setItem(KEY, String(i)); } catch (e) {}
+      try { sessionStorage.setItem(KEY + rv, String(i)); } catch (e) {}
       if (!keep && !isAll()) window.scrollTo(0, Math.max(0, bk.getBoundingClientRect().top + window.pageYOffset - 64));
     };
     var go = function (i, dir) { if (isAll()) { pgs[Math.max(0, Math.min(last, i))].scrollIntoView({ behavior: 'smooth', block: 'start' }); } else show(i, dir); };
     var pageOf = function (el) { for (var k = 0; k < pgs.length; k++) if (pgs[k].contains(el)) return k; return -1; };
     R.classList.add('bk-on');
-    list.firstElementChild.insertAdjacentHTML('beforeend', pgs.map(function (p, k) { return '<button type="button" data-i="' + k + '"><small>' + p.dataset.no + '</small>' + p.dataset.title.replace(/</g, '&lt;') + '</button>'; }).join(''));
+    var buildList = function () {
+      var box = list.firstElementChild; $$('button', box).forEach(function (b) { box.removeChild(b); });
+      box.insertAdjacentHTML('beforeend', pgs.map(function (p, k) { return '<button type="button" data-i="' + k + '"><small>' + p.dataset.no + '</small>' + p.dataset.title.replace(/</g, '&lt;') + '</button>'; }).join(''));
+    };
+    var setMode = function (m, i, init) {   // 요약보기 ↔ 자세히보기: 맞는 쪽만 책장으로 넘긴다
+      rv = m === 'sum' ? 'sum' : 'full'; R.classList.toggle('rv-sum', rv === 'sum');
+      pgs = allPgs.filter(function (p) { return !p.dataset.v || p.dataset.v === rv; }); last = pgs.length - 1;
+      $$('.rv-seg button', bk).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.rv === rv ? 'true' : 'false'); });
+      buildList(); if (init) return;
+      try { localStorage.setItem('pinda_rv_mode', rv); } catch (e) {}
+      allPgs.forEach(function (p) { p.classList.remove('is-on'); }); show(i || 0, 1, isAll());
+    };
+    var m0 = 'full'; try { m0 = localStorage.getItem('pinda_rv_mode') === 'sum' ? 'sum' : 'full'; } catch (e) {}
+    setMode(m0, 0, true);
+    bk.addEventListener('click', function (ev) { var b = ev.target.closest('[data-rv]'); if (b) setMode(b.dataset.rv); });
     prev.addEventListener('click', function () { show(cur - 1, -1); });
     next.addEventListener('click', function () { show(cur + 1, 1); });
     $('[data-bk-toc]', bk).addEventListener('click', function () { $$('button', list).forEach(function (b) { b.classList.toggle('on', +b.dataset.i === cur); }); list.hidden = false; });
@@ -132,7 +146,9 @@
     });
     bk.addEventListener('click', function (ev) {   // 본문 안의 장 링크(#c3) → 그 장이 든 쪽으로
       var a = ev.target.closest('a[href^="#"]'); if (!a) return;
-      var t = D.getElementById(a.getAttribute('href').slice(1)), k = t ? pageOf(t) : -1; if (k < 0) return;
+      var t = D.getElementById(a.getAttribute('href').slice(1)), k = t ? pageOf(t) : -1;
+      if (k < 0 && t && rv === 'sum' && allPgs.some(function (p) { return p.contains(t); })) { ev.preventDefault(); setMode('full'); k = pageOf(t); if (k >= 0) show(k, 1); return; }   // 요약에서 '자세히 보기' → 자세히보기로 바꿔 그 장으로
+      if (k < 0) return;
       if (!isAll()) { ev.preventDefault(); show(k, k < cur ? -1 : 1); }
     });
     D.addEventListener('keydown', function (ev) { if (isAll() || /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''))) return; if (ev.key === 'ArrowRight') show(cur + 1, 1); else if (ev.key === 'ArrowLeft') show(cur - 1, -1); });
@@ -142,8 +158,10 @@
       if (!st || isAll()) return; var t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Date.now() - st < 700 && Math.abs(dx) > 70 && Math.abs(dy) < 50) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     }, { passive: true });
-    var start = 0; try { start = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
-    if (location.hash) { var h = D.getElementById(location.hash.slice(1)), hk = h ? pageOf(h) : -1; if (hk >= 0) start = hk; }
+    var start = 0; try { start = +sessionStorage.getItem(KEY + rv) || 0; } catch (e) {}
+    if (location.hash) { var h = D.getElementById(location.hash.slice(1)), hk = h ? pageOf(h) : -1;
+      if (hk < 0 && h && rv === 'sum' && allPgs.some(function (p) { return p.contains(h); })) { setMode('full', 0, true); hk = pageOf(h); }
+      if (hk >= 0) start = hk; }
     show(start, 1, true);
     var mode = null; try { mode = localStorage.getItem('pinda_bk_mode'); } catch (e) {}
     if (mode === 'all') allBtn.click();
