@@ -14,7 +14,7 @@ import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요�
 const SCRIPT = '/js/pinda-report.js?v=11', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
-const FX = '/js/report-fx.js?v=2', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
+const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
 const FX_ASSETS = 'badge-frame,card-back,card-frame,card-frame-legend,dialog-frame,gate-left,gate-right,gold-corner,hanji-bg,hwaseonji-bg,ink-wash,lantern-off,lantern-on,map-scroll,pae-1,pae-2,pae-3,santong,seal-broken,seal-stamp,seal-talisman';
 const AI_TEACHER = '선생님은 AI 사주 선생님입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 사주 풀이는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
 export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;

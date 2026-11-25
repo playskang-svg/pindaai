@@ -507,23 +507,38 @@
       function said() { o.p.classList.remove('fx-hold'); ts.classList.remove('fx-talk'); }
       if (calm()) return said();
       ts.classList.add('fx-talk');
-      if (o.voice) Voice.play(o.voice, function () { return ts.classList.contains('fx-talk'); });   // 사주 풀이 첫 대사: 선생님 목소리(파일이 있을 때만)
       if (o.mode === 'inline') { o.p.classList.remove('fx-hold'); typeInto(o.p, { sound: 1, max: 2.6, done: said }); }
       else Dock.say({ img: o.img, name: o.name, text: o.text, src: ts, voice: o.voice, done: said });
     });
   }, { threshold: [0, 0.6] }) : null;
+  /* 첫 대사 아래 '인사 듣기' 버튼: 파일이 있을 때만 붙인다. 효과음 설정과 상관없이 누르면 난다 */
+  function hiButton(ts, name) {
+    if (ts.querySelector('.tsay-hi')) return;
+    var url = (W.PINDA_VOICE && W.PINDA_VOICE.base || '/audio/teacher/') + name + '.mp3', a = null;
+    fetch(url, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok || !/^audio\//i.test(r.headers.get('content-type') || '')) return;
+      var b = D.createElement('button'); b.type = 'button'; b.className = 'tsay-hi noprint'; b.textContent = '🔊 인사 듣기';
+      b.style.cssText = 'margin:8px 0 0;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:.85em;cursor:pointer;opacity:.85';
+      b.addEventListener('click', function () {
+        if (!a) { a = new Audio(url); a.addEventListener('ended', function () { b.textContent = '🔊 인사 듣기'; }); }
+        if (!a.paused) { a.pause(); a.currentTime = 0; b.textContent = '🔊 인사 듣기'; return; }
+        var p = a.play(); b.textContent = '⏹ 멈추기'; if (p && p.catch) p.catch(function () { b.textContent = '🔊 인사 듣기'; });
+      });
+      (ts.querySelector('p') || ts).insertAdjacentElement('afterend', b);
+    }, function () {});
+  }
   function says(root) {
     $$('.tsay', root).forEach(function (ts) {
       if (ts._fx) return; ts._fx = 1;
       var p = $('p', ts), img = $('img', ts), host = ts.closest('[data-fx-dialog]'), mode = host ? host.getAttribute('data-fx-dialog') : attr('data-fx-dialog', 'dock');
+      // 사주 풀이(article.report)의 첫 대사면 '인사 듣기' 버튼. 인물 id 는 data-fx-voice 또는 사진 주소(/img/p-640/<id>.webp)에서 읽는다
+      var rep = ts.closest('article.report, [data-fx-voice]');
+      if (p && rep && $('.tsay', rep) === ts) {
+        var vid = rep.getAttribute('data-fx-voice') || ((img && (img.getAttribute('src') || '').match(/\/img\/p(?:-640)?\/([a-z0-9-]{2,25})\.webp/)) || [])[1] || '';
+        if (vid && vid !== 'off') hiButton(ts, vid + '-open');   // 목소리는 저절로 내지 않고, 누르면 튼다(2026-11-25 사용자 지시)
+      }
       if (!p || !sayIO || calm() || mode === 'off') return;
       ts._fxSay = { p: p, img: img ? (img.currentSrc || img.src) : '', name: txt($('b', ts)).split('·')[0].trim(), text: txt(p), mode: mode, voice: '' };
-      // 사주 풀이(article.report)의 첫 대사면 여는 목소리를 미리 받아 둔다. 인물 id 는 data-fx-voice 또는 사진 주소(/img/p-640/<id>.webp)에서 읽는다
-      var rep = ts.closest('article.report, [data-fx-voice]');
-      if (rep && $('.tsay', rep) === ts) {
-        var vid = rep.getAttribute('data-fx-voice') || ((img && (img.getAttribute('src') || '').match(/\/img\/p(?:-640)?\/([a-z0-9-]{2,25})\.webp/)) || [])[1] || '';
-        if (vid && vid !== 'off') { ts._fxSay.voice = vid + '-open'; Voice.warm(ts._fxSay.voice); }
-      }
       p.classList.add('fx-hold'); sayIO.observe(ts);
       used('say');
     });
