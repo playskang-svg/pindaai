@@ -149,9 +149,10 @@ let BIZ = {};
 export const setSite = s => { BIZ = s?.biz || {}; };
 export const seller = () => ({ name: BIZ.name || SELLER.name, ceo: BIZ.ceo || SELLER.ceo, regNo: BIZ.regNo || SELLER.regNo, address: BIZ.address || SELLER.address,
   mailOrderNo: BIZ.mailOrderNo || '', kakao: BIZ.kakao || SELLER.kakao, phone: BIZ.phone || '', email: BIZ.email || '' });
-export function sellerText() {
+// address:false → 주소 없이(사이트 푸터. 2026-11-25 사용자 지시). 결제 전 '판매자 정보'에는 주소를 그대로 둔다
+export function sellerText({ address = true } = {}) {
   const s = seller();
-  return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)}${s.mailOrderNo ? ` · 통신판매업 신고번호: ${esc(s.mailOrderNo)}` : ''}<br>사업장 주소 ${esc(s.address)} · 문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
+  return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)}${s.mailOrderNo ? ` · 통신판매업 신고번호: ${esc(s.mailOrderNo)}` : ''}<br>${address ? `사업장 주소 ${esc(s.address)} · ` : ''}문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
 }
 export function header(active) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
@@ -161,7 +162,7 @@ export function footer() {
   return `<footer class="site"><div class="wrap">
 <p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
 <p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
-<p>${sellerText()}</p>
+<p>${sellerText({ address: false })}</p>
 <p>© 2026 ${BRAND}</p></div></footer>`;
 }
 
