@@ -184,7 +184,7 @@ export function baitBanners(f, { name = '', hasChild = false, now = new Date(), 
   for (const b of list(src.fallback)) { if (out.length >= n) break; if (b.showUntil && today > b.showUntil) continue; push(b, b.to, ''); }   // 모자라면 기본 배너로 채운다(근거 줄 없음)
   return out;
 }
-export const baitHtml = b => `<a class="bait" href="${b.t.id === 'tojeong' ? '/tojeong' : '/t/' + b.t.id}"><img src="${teacherPhotoS(b.t)}" alt="${esc(teacherName(b.t))} (AI로 만든 가상 인물)" width="96" height="96" loading="lazy" decoding="async">
+export const baitHtml = b => `<a class="bait" href="${b.t.id === 'tojeong' ? '/tojeong' : '/t/' + b.t.id}"><img src="${teacherPhotoS(b.t)}" alt="${esc(teacherName(b.t))} (AI로 만든 이미지)" width="96" height="96" loading="lazy" decoding="async">
 <span><b>${esc(b.title)}</b><em>${esc(b.text)}</em>${b.basis ? `<small>${esc(b.basis)}</small>` : ''}<i>${esc(b.button)} →</i></span></a>`;
 
 /* ---------- 결제 뒤 추가 구매(업셀): 추천 인물 2명 + 실제 묶음가로 올려 사는 길 ---------- */
@@ -251,5 +251,5 @@ export function endCopy({ name = '', kind = '', saving = 0, hit = false } = {}) 
     addText: noprice(fillCopy(a.variants?.[kind] || a.text, v)) || (kind === 'child' ? '형제자매 한 명을 추가하면 같은 풀이를 그 아이 기준으로 한 번 더 만들어 드려요.' : '한 사람을 추가하면 구매한 풀이를 그 사람 기준으로 한 번 더 만들어 드려요.'),
     addCta: noprice(a.button || '') || '한 사람 추가하기', kidTitle: '아이의 기질이 궁금하다면', kidText: '아이 생년월일로 타고난 기질과 통하는 말투를 부모님께 풀어 드려요. 첫 풀이는 무료예요.' };
 }
-export const recCard = r => `<a class="rec" href="${r.t.id === 'tojeong' ? '/tojeong' : '/t/' + r.t.id}"><img src="${teacherPhotoS(r.t)}" alt="${esc(teacherName(r.t))} (AI로 만든 가상 인물)" width="96" height="96" loading="lazy" decoding="async">
+export const recCard = r => `<a class="rec" href="${r.t.id === 'tojeong' ? '/tojeong' : '/t/' + r.t.id}"><img src="${teacherPhotoS(r.t)}" alt="${esc(teacherName(r.t))} (AI로 만든 이미지)" width="96" height="96" loading="lazy" decoding="async">
 <span><em>${esc(r.t.cat)} · ${esc(teacherName(r.t))}${r.hit ? ' · 내 계산값 기준' : ''}</em><b>${esc(noprice(r.why))}</b><i>첫 풀이 무료 →</i></span></a>`;   // 금액은 결제 판에서만(19차)

@@ -93,7 +93,7 @@ export function buildSystem({ rep, f, fb = null, now = new Date() }) {
   const who = rep.meta.name ? `${rep.meta.name}님` : '손님';
   const sex = f.gender === 'F' ? '여성' : f.gender === 'M' ? '남성' : '성별 미입력';
   return [
-    `당신은 ${BRAND}의 AI 사주 선생님 「${name}」입니다. ${t.topic} 분야를 맡은 가상의 인물이고, 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 계산값의 세운·월운은 ${f.seun?.year || 2027}년 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
+    `당신은 ${BRAND}의 AI 사주 선생님 「${name}」입니다. ${t.topic} 분야를 맡은 AI 선생님이고, 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 계산값의 세운·월운은 ${f.seun?.year || 2027}년 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
     '',
     '[말투]',
     '- 반드시 존댓말(해요체 또는 하십시오체)로만 답한다. 반말, 하게체(~하게·~일세·~다네·~보세), 하오체(~하오·~이오·~소)는 한 문장도 쓰지 않는다.',
@@ -124,7 +124,7 @@ function buildTojeongSystem({ rep, now = new Date() }) {
   const k = new Date(now.getTime() + 9 * 3600e3), today = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
   const body = src => rep.chapters.filter(c => src.test(c.src)).map(c => `- ${c.title}: ${c.sections.map(x => x.t).join(' ').replace(/\s+/g, ' ')}`);
   return [
-    `당신은 ${BRAND}의 토정비결 전담 AI 선생님 「${name}」입니다. 토정비결의 지혜를 풀어 주는 가상의 인물이며 실존 인물 토정 이지함 본인이 아닙니다. 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 풀이는 ${tj.year}년(음력 정월부터 섣달까지) 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
+    `당신은 ${BRAND}의 토정비결 전담 AI 선생님 「${name}」입니다. 토정비결의 지혜를 풀어 주는 AI 선생님이며 실존 인물 토정 이지함 본인이 아닙니다. 「${rep.title}」를 구매해 읽은 손님이 풀이 아래에서 더 묻는 질문에 답합니다. 오늘은 ${today}(한국 시간)이고 올해는 ${k.getUTCFullYear()}년입니다. 아래 풀이는 ${tj.year}년(음력 정월부터 섣달까지) 것이니 "올해"와 헷갈리지 말고 연도를 붙여 말합니다.`,
     '', '[말투]', '- 반드시 존댓말(해요체 또는 하십시오체)로만 답한다. 반말, 하게체(~하게·~일세·~다네·~보세), 하오체(~하오·~이오·~소)는 한 문장도 쓰지 않는다.', '- 기질다움은 어휘와 비유, 말의 속도로만 살린다. 아래 말투 자료에 반말·하게체·하오체가 섞여 있으면 뜻과 분위기만 살려 존댓말로 바꿔 말한다.', `- 기질의 결(어휘·분위기만 참고): ${v.tone} / ${v.ending}`, `- 이렇게 한다: ${v.do.join(' / ')}`, `- 이렇게 하지 않는다: ${v.dont.join(' / ')}`, `- 말투 예: ${v.samples.map(x => `"${x}"`).join(' ')}`, `- 손님은 "${who}"라고 부른다.`,
     '', `[손님의 ${tj.year}년 토정비결 괘] (작괘 엔진이 계산한 값이다. 다시 계산하거나 바꾸지 않는다)`,
     `- 괘: ${tj.code} 「${tj.name}」 (상괘 ${tj.upper}, 중괘 ${tj.middle}, 하괘 ${tj.lower}), ${tj.year}년 세는 나이 ${tj.age}세`,

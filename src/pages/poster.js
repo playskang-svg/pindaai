@@ -1,7 +1,7 @@
 /* 포스터형 인물 상세(/t/<id>, /tojeong) + 입력 뒤 같은 화면 아래에 붙는 결과(요약 → 사주표 → 오행 → 1장 미리보기) + 결제 화면(판).
    문구(띠·큰 제목·월계관 배지·궁금증·목차·자주 묻는 질문·묶음)는 인물 자료(content/personas/personas.json)에서 온다.
    설계: docs/revamp/VIDEO2-FLOW.md, PERSONAS.md. 모양: public/css/dark.css, 동작: public/js/pinda-poster.js + pinda-report.js
-   지키는 것: 가짜 정가·카운트다운 없음(묶음은 단품 합계를 근거로 실제 할인만), 근거 없는 권위 문구 없음, "AI로 만든 가상 인물" 표기. */
+   지키는 것: 가짜 정가·카운트다운 없음(묶음은 단품 합계를 근거로 실제 할인만), 근거 없는 권위 문구 없음, "AI 사주 선생님" 표기. */
 import { BRAND } from '../brand.js';
 import { esc, SITE, AI_NOTE } from './layout.js';
 import { EL_COLOR, ELEMENTS, josa } from '../ilju/data.js';
@@ -52,7 +52,7 @@ ${kid ? lab('아이 정보') : pair ? lab('내 정보') : ''}${personBlock('a_',
 ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:-8px 0 0">부모 생년월일을 넣으면 '부모와 아이의 결 맞추기' 풀이가 함께 들어가요.</p>${personBlock('b_', { gender: false, time: false, nameLabel: '부모 이름', optional: true })}` : pair ? `${lab('상대 정보', true)}${personBlock('b_')}` : ''}
 <button class="pz-go" type="submit">${esc(go)}</button><p class="err" role="alert" hidden></p>
 <p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : (t.base === 'ziwei' ? '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 꼭 넣어 주세요. ' : '') + '입력한 정보는 결제 전에는 저장하지 않아요(로그인한 뒤 \'내 계정에 저장\'을 고른 경우만 계정에 저장). 무료 풀이는 로그인 없이 볼 수 있어요.'}</p></form>`;
-  const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI로 만든 가상 인물 ${name}의 연출이에요.`)}</small></section>`
+  const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI 선생님 ${name}의 연출이에요.`)}</small></section>`
     : cp.storyFallback ? `<section class="pz-story plain"><p class="pz-story-e">${esc(name)}의 이야기</p><p>${esc(fixJosa(cp.storyFallback))}</p></section>` : '';
   const soldText = soldLine(t, sold);
   // 히어로 v2: 제목은 한 글자씩(강조 구절은 카피의 hero.em, 없으면 물음표 줄), 무료 칩은 실제로 결제 없이 보여 주는 것만(준비 중 상품은 빼 둔다)
@@ -62,8 +62,8 @@ ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:
 ${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
 <h1 class="pz-title" data-hv-title>${ht.html}</h1>${cp.subtitle ? `
 <p class="pz-sub">${esc(cp.subtitle)}</p>` : ''}
-${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 가상 인물)" width="1024" height="1024" fetchpriority="high"></div>`)}
-<p class="pz-ai">${esc(name)} · AI로 만든 가상 인물이에요</p>${soldText ? `
+${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 이미지)" width="1024" height="1024" fetchpriority="high"></div>`)}
+<p class="pz-ai">${esc(name)} · AI 사주 선생님이에요</p>${soldText ? `
 <p class="pz-sold">${esc(soldText)} <small>결제 완료 기준</small></p>` : ''}
 ${p.badges?.length ? `<div class="pz-badges">${p.badges.slice(0, 2).map(b => `<div class="pz-badge"><b>${esc(b.title)}</b><ul>${(b.items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
 <p class="pz-lead">${tj ? '내 생일에 담긴 2027년의 괘를 열어 보세요' : kid ? `${esc(name)}에게 아이 사주를 맡겨 보세요` : `${esc(name)}에게 내 사주를 맡겨 보세요`}</p>
@@ -78,7 +78,7 @@ ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqSho
 ${seoSection(t)}
 ${extra?.html || ''}
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}
-<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님(가상 인물)이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 가상 인물이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
+<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 이미지이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
 <div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b>${p.career ? `<small>${esc(p.career)}</small>` : ''}</p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
@@ -93,7 +93,7 @@ function summaryCard(t, person, pv) {
   const [y, m, d] = String(person.date).split('-'), age = new Date(Date.now() + 9 * 3600e3).getUTCFullYear() - +y, hour = pv.pillars?.hour?.gz?.[1];
   const who = person.name ? `${esc(person.name)}님` : '손님';
   // 결과 맨 위의 사진은 이 상품의 선생님(손님의 타고난 기질 그림은 1장 안의 작은 표시로만 나온다)
-  return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
+  return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
 }
 /** t: 인물, pv: previewOf 결과(사주 상품) 또는 토정 미리보기(pv.html 이 들어 있음), person: 입력한 본인 */
 export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test = false, mode = 'js', askOn = true, logged = true, providers = {}, back = '' }) {

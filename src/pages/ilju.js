@@ -91,7 +91,7 @@ export function renderIljuDetail(c, opts = {}) {
 <p>${esc(c.name)}의 가장 큰 강점은 ${esc(c.strengths[0])}${pt(c.strengths[0], '이에요', '예요')}. ${c.strengths.length > 1 ? `여기에 ${esc(c.strengths.slice(1).join(', '))}도 함께 갖춘 편으로 봐요.` : ''} 반대로 ${esc(c.cautions[0])} 같은 점은 미리 살펴 두면 좋아요.</p>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/ilju">일주 도감</a> › ${c.ko}일주</p>
 <section class="hero char">
-<figure class="portrait"><img ${artImg(c, opts)} alt="${esc(c.name)} (${c.ko}일주 기질 그림)" width="1024" height="1024" fetchpriority="high" decoding="async"><figcaption>AI로 생성한 가상 인물 그림입니다</figcaption></figure>
+<figure class="portrait"><img ${artImg(c, opts)} alt="${esc(c.name)} (${c.ko}일주 기질 그림)" width="1024" height="1024" fetchpriority="high" decoding="async"><figcaption>AI로 생성한 그림입니다</figcaption></figure>
 <div class="in"><p class="eyebrow">일주 도감 No.${no(c)} · ${c.ganji} · ${c.yinyang}${c.element} × ${c.branchElement}</p>
 <h1>${c.ko}일주, ${esc(c.name)}</h1>
 <p class="lead">${esc(c.nickname)}</p>

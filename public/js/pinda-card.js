@@ -103,7 +103,7 @@
   }
   function footerText(g, W, H) {
     g.textAlign = 'center'; g.fillStyle = '#77695b'; g.font = '700 34px ' + FONT; g.fillText('saju.pinda.kr', W / 2, H - 112);
-    g.font = '500 26px ' + FONT; g.fillText('AI로 생성한 가상 인물 · 전통 명리 바탕의 재미와 참고용', W / 2, H - 70);
+    g.font = '500 26px ' + FONT; g.fillText('AI로 생성한 이미지 · 전통 명리 바탕의 재미와 참고용', W / 2, H - 70);
   }
   async function drawStory(d) {
     var c = d.char, p = c.palette, W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;

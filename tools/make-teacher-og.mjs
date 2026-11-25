@@ -1,6 +1,6 @@
 // 공유 미리보기 카드(1200×630 JPG) 만들기: 선생님 상세·토정비결·오늘의 운세·목록·묶음·홈
 //   public/og/t/<주소 id>.jpg (예: /t/money → money.jpg, /tojeong → tojeong.jpg, 목록 /t → index.jpg, 묶음 → allinone.jpg), 홈은 public/og/home.jpg
-//   모양: 짙은 남색 바탕, 왼쪽에 주제·큰 제목·선생님 이름·사이트 이름, 오른쪽에 실사 사진(AI로 만든 가상 인물이라고 적는다)
+//   모양: 짙은 남색 바탕, 왼쪽에 주제·큰 제목·선생님 이름·사이트 이름, 오른쪽에 실사 사진(AI 사주 선생님이라고 적는다)
 //   카카오톡·네이버·페이스북 미리보기는 webp 를 못 읽는 곳이 있어 JPG 로 만든다. 글꼴은 시스템의 한글 글꼴(맑은 고딕)을 쓴다.
 //   실행: node tools/make-teacher-og.mjs [--force] [id …]   (이름·제목·사진이 바뀌면 --force 로 다시 만들고 src/pages/seo.js 의 OG_T_V 를 올린다)
 import fs from 'node:fs/promises';
@@ -49,7 +49,7 @@ ${lines.map((l, i) => `<text x="62" y="${top + size * 0.82 + i * lh}" ${FONT} fo
 ${name ? `<text x="64" y="${after + 44}" ${FONT} font-size="33" font-weight="700" fill="#f6e7bd">${esc(name)}</text>` : ''}
 ${sub ? `<text x="64" y="${after + (name ? 88 : 44)}" ${FONT} font-size="24" fill="#b9c7e4">${esc(sub)}</text>` : ''}
 <text x="64" y="${H - 66}" ${FONT} font-size="26" font-weight="700" fill="#c9d5ee">${esc(BRAND)} · saju.pinda.kr</text>
-<text x="64" y="${H - 36}" ${FONT} font-size="19" fill="#7f93bd">사진은 AI로 만든 가상 인물이에요</text></svg>`);
+<text x="64" y="${H - 36}" ${FONT} font-size="19" fill="#7f93bd">사진은 AI로 만든 이미지예요</text></svg>`);
 };
 // 둥근 모서리 사진 조각
 const tile = async (file, w, h, r = 24) => sharp(file).resize(w, h, { fit: 'cover', position: 'top' })

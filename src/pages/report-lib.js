@@ -388,7 +388,7 @@ export function previewOf(rep) {
   };
 }
 
-// 선생님 상세페이지용: 가상 인물로 만든 풀이의 목차와 샘플 1장 (블록이 아직 없어 대체 문장만 있는 장은 샘플로 쓰지 않음)
+// 선생님 상세페이지용: 예시 인물로 만든 풀이의 목차와 샘플 1장 (블록이 아직 없어 대체 문장만 있는 장은 샘플로 쓰지 않음)
 export const SAMPLE = { a: { name: '홍길동', date: '1990-02-15', calendar: '양력', time: '07:30', gender: '남성' }, b: { name: '김영희', date: '1992-06-06', calendar: '양력', time: '', gender: '여성' } };
 const sampleCache = new Map();
 export function sampleOf(productId) {

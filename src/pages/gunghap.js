@@ -49,7 +49,7 @@ export function renderInvite(inv, token, opts = {}) {
   const body = `<section class="hero"><p class="eyebrow">💌 궁합 초대가 도착했어요</p>
 <h1>${name}의 기질은 「${esc(c.name)}」</h1>
 <p class="lead">${c.ko}일주 · ${esc(c.nickname)}</p>
-<figure class="figure" style="max-width:340px;margin:14px auto 0"><img ${artImg(c, opts, '(max-width: 700px) 54vw, 340px')} alt="${esc(c.name)} (${c.ko}일주 기질 그림)" width="1024" height="1024" decoding="async"><figcaption>AI로 생성한 가상 인물입니다</figcaption></figure></section>
+<figure class="figure" style="max-width:340px;margin:14px auto 0"><img ${artImg(c, opts, '(max-width: 700px) 54vw, 340px')} alt="${esc(c.name)} (${c.ko}일주 기질 그림)" width="1024" height="1024" decoding="async"><figcaption>AI 사주 선생님입니다</figcaption></figure></section>
 <section class="panel"><h2>내 생년월일을 넣고 케미 카드 받기</h2>
 <p>두 기질의 케미와 내 타고난 기질 카드를 함께 보여드려요. ${name}에게 내 생년월일은 전달되지 않아요.</p>
 ${birthForm({ cta: '두 기질 케미 보기', endpoint: '/api/gunghap/match', token, nick: true, idp: 'i' })}</section>

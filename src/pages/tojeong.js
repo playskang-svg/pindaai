@@ -8,7 +8,7 @@ import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upp
 import { renderMd } from './md.js';
 import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 
-const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이며, 풀이는 재미와 참고용입니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님(가상 인물)이고 실존 인물 토정 이지함 본인이 아닙니다.';
+const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이며, 풀이는 재미와 참고용입니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.';
 const OG = origin => `${origin}/og/tojeong.jpg`;
 const CSS = `<style>.tjhero{display:grid;gap:16px;align-items:center}.tjhero img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}@media(min-width:760px){.tjhero{grid-template-columns:1.1fr 1fr}}
 .tjbox{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}.tjbox .code{font:700 26px var(--serif);color:var(--t-main,#8A6A3B);margin-right:8px}
@@ -68,7 +68,7 @@ export function renderTojeongReport({ origin = SITE, rep, back = '', test = fals
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
   const body = `${CSS}${testBanner(test)}<div class="bk" data-book style="${tVars(T)}"><header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
 <article class="report" data-fx-title="${x.year} 토정비결 완독">
-${bookPage('표지', plain, `<header class="cover"><img src="${teacherPhoto(T)}" alt="토정대사 (AI로 만든 가상 인물)" width="1024" height="1024">
+${bookPage('표지', plain, `<header class="cover"><img src="${teacherPhoto(T)}" alt="토정대사 (AI로 만든 이미지)" width="1024" height="1024">
 <p class="eyebrow">토정대사 · 토정비결 AI 선생님</p><h1>${title}</h1><p class="nick" style="margin:8px 0 0">${x.code}괘 「${esc(x.name)}」<br>${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
 ${say(rep.voice.open)}
 ${tjBox(x, { who: rep.meta.name ? esc(rep.meta.name) + '님' : '그대', after: x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : '' })}`)}

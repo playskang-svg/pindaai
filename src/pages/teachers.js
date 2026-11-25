@@ -1,5 +1,5 @@
 // AI 사주 선생님 목록 (docs/revamp/TEACHERS.md). 천간 10 기질의 그림·말투를 선생님으로 쓴다.
-// 선생님은 모두 "AI 사주 선생님(가상 인물)"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
+// 선생님은 모두 "AI 사주 선생님"이다. 경력·적중 건수·이용자 수 같은 문구는 쓰지 않는다.
 import { stems } from '../ilju/data.js';
 import PGEN from './personas.gen.js';
 import { deepNovol } from './vol.js';
@@ -154,4 +154,4 @@ export const teacherCard = (t, line = '') => `<a class="tc" href="/t/${t.id}" st
 <span class="tx"><em>${esc(t.cat)}</em><b>${esc(teacherName(t))}</b><small>${esc(line || t.topic)}</small><i>${freeTag(t)}</i></span></a>`;
 /** "관련 선생님" 묶음 (기질 카드·도감·궁합 초대 결과 아래) */
 export const teacherLinks = (ids, title = '더 깊이 보고 싶다면, AI 사주 선생님') => `<div class="tlinks"><h3>${esc(title)}</h3><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(t => teacherCard(t)).join('')}</div>
-<p class="note">선생님은 AI 사주 선생님(가상 인물)이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;
+<p class="note">선생님은 AI 사주 선생님이에요. 무료 미리보기로 사주팔자와 오행을 먼저 볼 수 있어요.</p></div>`;

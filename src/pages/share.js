@@ -79,7 +79,7 @@ export function renderSharePage({ origin = SITE, id, payload, hasImage = false }
   const title = `${v.head} ${v.title} | ${BRAND}`.replace(/\s+/g, ' '), description = `${v.line ? v.line + ' ' : ''}${v.cta.label.replace(/^(나도|우리 케미도) /, '')}: 생년월일만 넣으면 바로 볼 수 있어요.`.slice(0, 150);
   const body = `<article class="shc" data-share-page>
 <p class="shc-k">${esc(v.brand)} · ${esc(v.kind)}</p>
-${v.teacher ? `<p class="shc-t"><img src="${v.teacher.photo}" alt="${esc(v.teacher.name)} (AI로 만든 가상 인물)" width="640" height="800" decoding="async"><span><b>${esc(v.teacher.name)}</b>AI 사주 선생님</span></p>` : ''}
+${v.teacher ? `<p class="shc-t"><img src="${v.teacher.photo}" alt="${esc(v.teacher.name)} (AI로 만든 이미지)" width="640" height="800" decoding="async"><span><b>${esc(v.teacher.name)}</b>AI 사주 선생님</span></p>` : ''}
 <h1>${esc(v.head)}</h1>
 ${v.char2 ? `<div class="shc-pair">${face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`)}<i aria-hidden="true">×</i>${face(v.char2, `${v.char2.name} (${v.char2.ko}일주 기질)`)}</div><p class="shc-names">${esc(v.who)} · ${esc(v.char.name)}<br>${esc(v.who2)} · ${esc(v.char2.name)}</p>` : v.char ? face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`) : ''}
 <p class="shc-title">${esc(v.title)}</p>${v.sub ? `<p class="shc-sub">${esc(v.sub)}</p>` : ''}
