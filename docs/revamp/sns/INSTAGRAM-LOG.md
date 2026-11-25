@@ -34,3 +34,10 @@
 - X @mC7FIVKUg06c5iP: 2125454604905373951(본문), 2125454653290844252(링크 답글, saju.pinda.kr).
 - 블로그: saju.pinda.kr 새 글 2편 발행(/blog/saju-no-birth-time, /blog/dream-ancestor), 커밋 95db554.
 - 네이버 stillsk: "사주 볼 때 태어난 시간 모르면 어떻게 하나요? 생년월일만으로 보는 법", https://blog.naver.com/stillsk/224491455324 (카테고리 사주·운세 풀이, 태그 10개, 2026-11-25 14:12 KST 즉시 발행).
+
+## 2026-11-25 저녁 (SNS 홍보 2차, 사용자 요청)
+- 스레드 @saju.pinda.kr: sjt-06 https://www.threads.com/@saju.pinda.kr/post/DgKh9vckrXy + 링크 답글(utm_campaign=saju_2027 포함, 이번엔 정상 게시) https://www.threads.com/@saju.pinda.kr/post/DgKh-MuEiVi
+- 인스타 @saju.pinda.kr: reel-03 은월보살 공유 완료 https://www.instagram.com/saju.pinda.kr/reel/DgKiUvFh5iz/ (AI 레이블 켬 확인). 프로필 릴스 3개.
+- X @mC7FIVKUg06c5iP: 입춘 새해 글 https://x.com/mC7FIVKUg06c5iP/status/2125567526000349682 + 링크 답글 https://x.com/mC7FIVKUg06c5iP/status/2125567667759423641 (utm_source=x)
+- 확인: 스레드 활동·X 알림에 사주 관련 댓글/멘션 없음(답글할 것 없음). 스레드 30일 조회 104.
+- 네이버 stillsk·사이트 블로그는 오후에 이미 발행(하루 1편/2편 기준 충족)이라 추가 없음.
