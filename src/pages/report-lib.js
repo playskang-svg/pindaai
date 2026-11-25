@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { makeReport, featuresOf, createLibrary, fill, splitSentences, parseBirth } from '../report/index.js';
 import { ziweiFeaturesOf } from '../report/ziwei-features.js';   // 자미두수 풀이 키·근거(엔진, 호출만)
+import { honestChapter } from '../report/honest.js';              // 솔직한 총평(좋은 점·나쁜 점·풀리는 때·조심할 때·해법)
 import { buildZiwei } from '../engine/ziwei.js';                   // 명반 12궁(명반 그림용)
 import { characters, stems } from '../ilju/data.js';
 import { cleanBirth } from '../ilju/calc.js';
@@ -230,6 +231,18 @@ function addSinsal(t, chapters, r, now) {
   ch.sections.push(...[...of(r.a, pair ? 1 : 2, ''), ...(pair && r.b ? of(r.b, 1, '상대') : [])].filter(Boolean));
 }
 
+/* ---------- 솔직한 총평(2026-11-25 사용자 지시): 한 사람 사주 풀이의 2장 자리(1장 무료 미리보기 바로 뒤)에 넣는다 ----------
+   두 사람 풀이(궁합·동행), 자녀, 자미두수, 토정비결에는 넣지 않는다. 글은 src/report/honest.js 가 계산값으로 만든다. */
+const HONEST_TOPIC = { love: 'love', reunion: 'love', money: 'money', career: 'work', study: 'work', y2027: 'year' };
+function addHonest(t, chapters, r, now) {
+  if (needsPartnerProduct(t.id) || chapters.length < 2) return;
+  let f = null; try { f = featuresOf(r.a, { now }); } catch { return; }
+  if (!f) return;
+  const area = AREA_OF[t.base], topic = HONEST_TOPIC[t.id] || (area === 'love' ? 'love' : area === 'money' ? 'money' : area === 'work' ? 'work' : /2027/.test(t.cat || '') ? 'year' : 'life');
+  const ch = honestChapter(f, { topic, now });
+  if (ch.sections.length) chapters.splice(1, 0, { src: ch.src, title: ch.title, sections: ch.sections });
+}
+
 function buildPersonaReport(t, r, now) {
   if (t.base === 'ziwei') return buildZiweiReport(t, r, now);
   if (t.base === 'child') return buildKidReport(t, r, now);
@@ -257,6 +270,7 @@ function buildPersonaReport(t, r, now) {
   if (!chapters.length) return { error: 'not_ready' };
   addSinsal(t, chapters, r, now);
   croTitles(t, chapters);
+  addHonest(t, chapters, r, now);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
   const m = (L || Y || G || D).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   const pv = personaVoice(t.id) || { open: [], between: [], close: [] }, seed = (m.ilju || '가').charCodeAt(0);
@@ -357,13 +371,14 @@ export function buildReport(r, now = new Date()) {
   const zwx = t.id === 'lifetime' && r.a?.time ? ziweiParts(r.a, now) : null;
   if (zwx && zwx.S[2]?.length) chapters.push({ src: 'zw.x', title: '자미두수로 한 번 더 보기', opt: 1, sections: [...zwx.S[1], ...zwx.S[2]] });
   croTitles(t, chapters);
+  addHonest(t, chapters, r, now);
   chapters.forEach((ch, i) => { ch.no = i + 1; ch.chars = ch.sections.reduce((n, s) => n + s.t.length, 0); });
   const m = (L || Y || G || D).meta, fa = featuresOf(r.a, { now }), fb = r.b ? featuresOf(r.b, { now }) : null;
   // 선생님 말투: 여는 말, 장 사이 한마디(2장부터 장 앞에 한 줄), 닫는 말. 만든 순간 정해 저장해 두므로 다시 열어도 같다
   const tl = teacherLines(t), vars = { name: m.name, charName: m.character, ilju: m.ilju, teacher: teacherName(t), product: t.product }, used = new Set();
   const pick = (pool, seed) => { const free = pool.filter(x => !used.has(x)); const p = free.length ? free : pool; const x = p[seed % p.length]; used.add(x); return x; };
   const between = {};
-  chapters.forEach((ch, i) => { if (i) { const key = ch.src.startsWith('ch') ? ch.src : ch.src.startsWith('g') ? 'gunghap' : ch.src.startsWith('dp.') ? 'any' : 'y27'; const line = pick(tl.map[key]?.length ? tl.map[key] : tl.any, i + m.ilju.charCodeAt(0)); if (line) between[ch.no] = fill(line, vars); } });
+  chapters.forEach((ch, i) => { if (i) { const key = ch.src.startsWith('ch') ? ch.src : ch.src.startsWith('g') ? 'gunghap' : ch.src.startsWith('dp.') || ch.src === 'honest' ? 'any' : 'y27'; const line = pick(tl.map[key]?.length ? tl.map[key] : tl.any, i + m.ilju.charCodeAt(0)); if (line) between[ch.no] = fill(line, vars); } });
   return {
     v: 2, product: t.id, title: t.product, teacher: t.stem, lib: LIB_VERSION, at: now.toISOString(), chapters,
     voice: { open: fill(tl.open[0], vars), close: fill(tl.close[0], vars), between, written: tl.written },
