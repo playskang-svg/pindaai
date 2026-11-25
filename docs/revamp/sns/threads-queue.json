@@ -1,228 +1,235 @@
 {
- "version": 1,
- "updated": "2026-11-22",
- "account": "saju.pinda.kr",
- "note": "스레드 앱 로그인 후(또는 API 토큰 등록 후) 바로 쓰는 큐. 하루 3편(09:10/13:40/21:10 KST), 80분 이상 간격. 게시는 사용자가 시작한 세션에서만. 링크 답글은 3편 중 1편.",
- "slots": [
-  {
-   "id": "sjt-01",
-   "slot": "2026-11-24 09:10 KST",
-   "kind": "R",
-   "format": "chemi",
-   "text": "안 맞는 사람일수록 오래 남는다는 말, 반은 맞아요.\n갑목과 경금처럼 부딪히는 조합은 배울 점이 커서 그렇게 풀어요.\n살면서 제일 안 맞았던 사람은 누구였나요?",
-   "reply": null,
-   "status": "posted",
-   "url": "https://www.threads.com/@saju.pinda.kr/post/DgDFkl-kpbz",
-   "postedAt": "2026-11-23 00:05~00:10 KST"
-  },
-  {
-   "id": "sjt-02",
-   "slot": "2026-11-24 13:40 KST",
-   "kind": "R",
-   "format": "iljutrait",
-   "text": "밝은 사람이 고민 없는 사람은 아니에요.\n병화 일간은 분위기를 살리느라 혼자 지치는 날이 많다고 풀어요.\n오늘 그런 친구에게 밥 한 끼 사 주세요.",
-   "reply": null,
-   "status": "posted",
-   "url": "https://www.threads.com/@saju.pinda.kr/post/DgDFwpQEsDm",
-   "postedAt": "2026-11-23 00:05~00:10 KST"
-  },
-  {
-   "id": "sjt-03",
-   "slot": "2026-11-24 21:10 KST",
-   "kind": "R",
-   "format": "mychar",
-   "text": "사주는 어렵다는 말은 반만 맞아요.\n생년월일만 있으면 60가지 캐릭터 중 하나로 정해져요.\n태어난 시간을 몰라도 일주는 대부분 나와요.",
-   "reply": "내 캐릭터 카드는 여기서 무료로 볼 수 있어요.\n생년월일만 넣으면 돼요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_mychar",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-04",
-   "slot": "2026-11-25 09:10 KST",
-   "kind": "R",
-   "format": "iljutrait",
-   "text": "말이 세다는 건 오해일 수 있어요.\n경금 일간은 돌려 말하는 게 서툰 것뿐이라고 풀어요.\n단칼에 말하고 혼자 후회한 적, 있으신가요?",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-05",
-   "slot": "2026-11-25 13:40 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "2027 운세는 무서워할 필요가 없어요.\n정미년은 촛불과 양의 이미지라 따뜻하게 풀리는 해예요.\n내 띠가 궁금하시면 댓글에 띠만 남겨 주세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-06",
-   "slot": "2026-11-25 21:10 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "새해 계획은 1월 1일에 세우는 게 아니에요.\n사주의 새해는 입춘부터라 2027년은 2월 4일 무렵에 시작해요.\n그 전에 내 흐름을 가볍게 훑어 두면 계획이 쉬워져요.",
-   "reply": "일주별 2027 흐름은 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-07",
-   "slot": "2026-11-26 09:10 KST",
-   "kind": "R",
-   "format": "daily",
-   "text": "일주 한 줄 운세는 믿지 않으셔도 돼요.\n대신 오늘 컨디션을 비춰 보는 거울로 쓰면 꽤 재밌어요.\n갑목이면 곧게, 을목이면 유연하게 보내 보세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-08",
-   "slot": "2026-11-26 13:40 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "양띠가 2027년에 불안하다는 말은 반만 맞아요.\n본띠의 해는 변화가 많다는 뜻으로 풀 뿐 좋고 나쁨을 정하지 않아요.\n이 말, 들어 보셨나요?",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-09",
-   "slot": "2026-11-26 21:10 KST",
-   "kind": "R",
-   "format": "iljutrait",
-   "text": "순해 보인다고 만만한 사람은 아니에요.\n을목 일간은 덩굴처럼 어디서든 길을 찾는 쪽으로 풀어요.\n주변에도 돌담을 타고 넘는 분이 있나요?",
-   "reply": "일주 60가지 캐릭터는 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_iljutrait",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-10",
-   "slot": "2026-11-27 09:10 KST",
-   "kind": "R",
-   "format": "chemi",
-   "text": "불과 물은 안 맞는다는 말, 사주에서는 다르게 봐요.\n정화와 임수는 합으로 보는 조합이라 큰 강 위에 뜬 촛불로 풀어요.\n이 조합, 주변에 있으신가요?",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-11",
-   "slot": "2026-11-27 13:40 KST",
-   "kind": "R",
-   "format": "chemi",
-   "text": "정반대라서 끌린다는 말, 사주에도 있어요.\n무토와 계수는 합으로 보는 조합이라 산 밑에서 샘이 솟는 그림이에요.\n이런 사람, 만나 보셨나요?",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-12",
-   "slot": "2026-11-27 21:10 KST",
-   "kind": "R",
-   "format": "chemi",
-   "text": "궁합이 안 좋다는 말에 흔들리지 마세요.\n충이나 합은 관계의 결을 보는 힌트일 뿐 둘의 결말을 정하지 않아요.\n두 사람의 일간만 알아도 재미로 볼 수 있어요.",
-   "reply": "두 사람 궁합 그림은 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_chemi",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-13",
-   "slot": "2026-11-28 09:10 KST",
-   "kind": "R",
-   "format": "mychar",
-   "text": "내 캐릭터가 마음에 안 들어도 괜찮아요.\n60가지 캐릭터마다 장점과 아쉬운 점이 함께 있다고 풀어요.\n무료 카드로 한 번 확인해 보세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-14",
-   "slot": "2026-11-28 13:40 KST",
-   "kind": "R",
-   "format": "iljutrait",
-   "text": "엄마가 기토 일간이면 이 글에서 웃으실 거예요.\n밭은 뭐든 키워 내는데 정작 자기는 안 챙기는 쪽으로 풀거든요.\n이번 주에 먼저 밥 드셨냐고 물어봐 주세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-15",
-   "slot": "2026-11-28 21:10 KST",
-   "kind": "R",
-   "format": "daily",
-   "text": "하루가 꼬이는 날엔 사주보다 비유를 떠올려 보세요.\n큰 나무는 흔들려도 뿌리가 버티는 쪽으로 푸는 것처럼요.\n나는 어떤 비유가 제일 맞나요?",
-   "reply": "내 일주가 궁금하시면 여기서 무료로 확인할 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_daily",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-16",
-   "slot": "2026-11-29 09:10 KST",
-   "kind": "R",
-   "format": "iljutrait",
-   "text": "깔끔한 게 아니라 기준이 높은 거예요.\n신금 일간은 보석처럼 다듬어질수록 빛난다고 풀어요.\n정리는 내가 한다는 분, 손 들어 주세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-17",
-   "slot": "2026-11-29 13:40 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "2027년 연애운이 좋다는 말은 믿지 않으셔도 돼요.\n운은 흐름일 뿐이고 움직이는 건 결국 사람이에요.\n정미년은 따뜻한 해라고 풀어서 마음 열 핑계로는 좋아요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-18",
-   "slot": "2026-11-29 21:10 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "올해 못 한 일을 후회하는 건 이제 그만해도 돼요.\n사주의 새해는 입춘부터라 아직 한 해가 시작되기 전이에요.\n2027년에는 무엇부터 해 보고 싶으세요?",
-   "reply": "입춘 전에 내 흐름을 무료로 미리 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-19",
-   "slot": "2026-11-30 09:10 KST",
-   "kind": "R",
-   "format": "money",
-   "text": "월급이 늘면 저축도 는다는 말은 반만 맞아요.\n사주에서는 돈이 들어오는 힘과 남는 힘을 따로 읽어요.\n통장이 늘 제자리라면 남는 힘 쪽일 수도 있어요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-20",
-   "slot": "2026-11-30 13:40 KST",
-   "kind": "R",
-   "format": "career",
-   "text": "이직은 용기의 문제가 아니라 순서의 문제일 수 있어요.\n사주에서는 결단의 순서가 사람마다 다르다고 풀어요.\n지금 고민은 어느 단계인가요?",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-21",
-   "slot": "2026-11-30 21:10 KST",
-   "kind": "R",
-   "format": "mychar",
-   "text": "혈액형보다 사주가 정확하다는 말은 하지 않을게요.\n대신 생년월일만 있으면 되니 해 보는 부담은 훨씬 적어요.\n친구와 캐릭터를 비교하면 은근히 재밌어요.",
-   "reply": "내 캐릭터 카드는 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_mychar",
-   "status": "queued"
-  },
-  {
-   "id": "sjt-22",
-   "slot": "2026-12-01 09:10 KST",
-   "kind": "R",
-   "format": "family",
-   "text": "아이가 말을 안 듣는 게 아닐 수 있어요.\n말이 닿는 결이 아이마다 달라서 어긋나는 것일 수 있어요.\n오늘은 한 번만 눈높이를 맞춰 말을 걸어 보세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-23",
-   "slot": "2026-12-01 13:40 KST",
-   "kind": "R",
-   "format": "heart",
-   "text": "연락이 안 오는 이유를 사주로 찾는 건 반만 맞는 방법이에요.\n사주는 그 사람보다 내 마음의 순서를 정리하는 데 더 잘 맞아요.\n오늘 밤은 휴대폰 말고 마음부터 살펴보세요.",
-   "reply": null,
-   "status": "queued"
-  },
-  {
-   "id": "sjt-24",
-   "slot": "2026-12-01 21:10 KST",
-   "kind": "R",
-   "format": "2027",
-   "text": "토정비결은 맞히는 책이 아니에요.\n한 해를 달과 계절로 나눠 읽으며 한 계절씩 걸어가게 돕는 읽을거리예요.\n2027년 괘는 생년월일로 열려요.",
-   "reply": "2027 토정비결 괘는 여기서 무료로 열어 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
-   "status": "queued"
-  }
- ]
+  "version": 1,
+  "updated": "2026-11-22",
+  "account": "saju.pinda.kr",
+  "note": "스레드 앱 로그인 후(또는 API 토큰 등록 후) 바로 쓰는 큐. 하루 3편(09:10/13:40/21:10 KST), 80분 이상 간격. 게시는 사용자가 시작한 세션에서만. 링크 답글은 3편 중 1편.",
+  "slots": [
+    {
+      "id": "sjt-01",
+      "slot": "2026-11-24 09:10 KST",
+      "kind": "R",
+      "format": "chemi",
+      "text": "안 맞는 사람일수록 오래 남는다는 말, 반은 맞아요.\n갑목과 경금처럼 부딪히는 조합은 배울 점이 커서 그렇게 풀어요.\n살면서 제일 안 맞았던 사람은 누구였나요?",
+      "reply": null,
+      "status": "posted",
+      "url": "https://www.threads.com/@saju.pinda.kr/post/DgDFkl-kpbz",
+      "postedAt": "2026-11-23 00:05~00:10 KST"
+    },
+    {
+      "id": "sjt-02",
+      "slot": "2026-11-24 13:40 KST",
+      "kind": "R",
+      "format": "iljutrait",
+      "text": "밝은 사람이 고민 없는 사람은 아니에요.\n병화 일간은 분위기를 살리느라 혼자 지치는 날이 많다고 풀어요.\n오늘 그런 친구에게 밥 한 끼 사 주세요.",
+      "reply": null,
+      "status": "posted",
+      "url": "https://www.threads.com/@saju.pinda.kr/post/DgDFwpQEsDm",
+      "postedAt": "2026-11-23 00:05~00:10 KST"
+    },
+    {
+      "id": "sjt-03",
+      "slot": "2026-11-24 21:10 KST",
+      "kind": "R",
+      "format": "mychar",
+      "text": "사주는 어렵다는 말은 반만 맞아요.\n생년월일만 있으면 60가지 캐릭터 중 하나로 정해져요.\n태어난 시간을 몰라도 일주는 대부분 나와요.",
+      "reply": "내 캐릭터 카드는 여기서 무료로 볼 수 있어요.\n생년월일만 넣으면 돼요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_mychar",
+      "status": "posted",
+      "url": "https://www.threads.com/@saju.pinda.kr/post/DgJuZKWkgnP",
+      "postedAt": "2026-11-25 (수동 발행, 사용자 요청)",
+      "replyPosted": "https://saju.pinda.kr/ (짧은 링크, utm 없음: utm 붙인 링크는 게시 실패)"
+    },
+    {
+      "id": "sjt-04",
+      "slot": "2026-11-25 09:10 KST",
+      "kind": "R",
+      "format": "iljutrait",
+      "text": "말이 세다는 건 오해일 수 있어요.\n경금 일간은 돌려 말하는 게 서툰 것뿐이라고 풀어요.\n단칼에 말하고 혼자 후회한 적, 있으신가요?",
+      "reply": null,
+      "status": "posted",
+      "url": "https://www.threads.com/@saju.pinda.kr/post/DgJuTmOEvT9",
+      "postedAt": "2026-11-25 (수동 발행, 사용자 요청)"
+    },
+    {
+      "id": "sjt-05",
+      "slot": "2026-11-25 13:40 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "2027 운세는 무서워할 필요가 없어요.\n정미년은 촛불과 양의 이미지라 따뜻하게 풀리는 해예요.\n내 띠가 궁금하시면 댓글에 띠만 남겨 주세요.",
+      "reply": null,
+      "status": "posted",
+      "url": "https://www.threads.com/@saju.pinda.kr/post/DgJuXlHEtPT",
+      "postedAt": "2026-11-25 (수동 발행, 사용자 요청)"
+    },
+    {
+      "id": "sjt-06",
+      "slot": "2026-11-25 21:10 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "새해 계획은 1월 1일에 세우는 게 아니에요.\n사주의 새해는 입춘부터라 2027년은 2월 4일 무렵에 시작해요.\n그 전에 내 흐름을 가볍게 훑어 두면 계획이 쉬워져요.",
+      "reply": "일주별 2027 흐름은 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-07",
+      "slot": "2026-11-26 09:10 KST",
+      "kind": "R",
+      "format": "daily",
+      "text": "일주 한 줄 운세는 믿지 않으셔도 돼요.\n대신 오늘 컨디션을 비춰 보는 거울로 쓰면 꽤 재밌어요.\n갑목이면 곧게, 을목이면 유연하게 보내 보세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-08",
+      "slot": "2026-11-26 13:40 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "양띠가 2027년에 불안하다는 말은 반만 맞아요.\n본띠의 해는 변화가 많다는 뜻으로 풀 뿐 좋고 나쁨을 정하지 않아요.\n이 말, 들어 보셨나요?",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-09",
+      "slot": "2026-11-26 21:10 KST",
+      "kind": "R",
+      "format": "iljutrait",
+      "text": "순해 보인다고 만만한 사람은 아니에요.\n을목 일간은 덩굴처럼 어디서든 길을 찾는 쪽으로 풀어요.\n주변에도 돌담을 타고 넘는 분이 있나요?",
+      "reply": "일주 60가지 캐릭터는 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_iljutrait",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-10",
+      "slot": "2026-11-27 09:10 KST",
+      "kind": "R",
+      "format": "chemi",
+      "text": "불과 물은 안 맞는다는 말, 사주에서는 다르게 봐요.\n정화와 임수는 합으로 보는 조합이라 큰 강 위에 뜬 촛불로 풀어요.\n이 조합, 주변에 있으신가요?",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-11",
+      "slot": "2026-11-27 13:40 KST",
+      "kind": "R",
+      "format": "chemi",
+      "text": "정반대라서 끌린다는 말, 사주에도 있어요.\n무토와 계수는 합으로 보는 조합이라 산 밑에서 샘이 솟는 그림이에요.\n이런 사람, 만나 보셨나요?",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-12",
+      "slot": "2026-11-27 21:10 KST",
+      "kind": "R",
+      "format": "chemi",
+      "text": "궁합이 안 좋다는 말에 흔들리지 마세요.\n충이나 합은 관계의 결을 보는 힌트일 뿐 둘의 결말을 정하지 않아요.\n두 사람의 일간만 알아도 재미로 볼 수 있어요.",
+      "reply": "두 사람 궁합 그림은 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_chemi",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-13",
+      "slot": "2026-11-28 09:10 KST",
+      "kind": "R",
+      "format": "mychar",
+      "text": "내 캐릭터가 마음에 안 들어도 괜찮아요.\n60가지 캐릭터마다 장점과 아쉬운 점이 함께 있다고 풀어요.\n무료 카드로 한 번 확인해 보세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-14",
+      "slot": "2026-11-28 13:40 KST",
+      "kind": "R",
+      "format": "iljutrait",
+      "text": "엄마가 기토 일간이면 이 글에서 웃으실 거예요.\n밭은 뭐든 키워 내는데 정작 자기는 안 챙기는 쪽으로 풀거든요.\n이번 주에 먼저 밥 드셨냐고 물어봐 주세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-15",
+      "slot": "2026-11-28 21:10 KST",
+      "kind": "R",
+      "format": "daily",
+      "text": "하루가 꼬이는 날엔 사주보다 비유를 떠올려 보세요.\n큰 나무는 흔들려도 뿌리가 버티는 쪽으로 푸는 것처럼요.\n나는 어떤 비유가 제일 맞나요?",
+      "reply": "내 일주가 궁금하시면 여기서 무료로 확인할 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_daily",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-16",
+      "slot": "2026-11-29 09:10 KST",
+      "kind": "R",
+      "format": "iljutrait",
+      "text": "깔끔한 게 아니라 기준이 높은 거예요.\n신금 일간은 보석처럼 다듬어질수록 빛난다고 풀어요.\n정리는 내가 한다는 분, 손 들어 주세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-17",
+      "slot": "2026-11-29 13:40 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "2027년 연애운이 좋다는 말은 믿지 않으셔도 돼요.\n운은 흐름일 뿐이고 움직이는 건 결국 사람이에요.\n정미년은 따뜻한 해라고 풀어서 마음 열 핑계로는 좋아요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-18",
+      "slot": "2026-11-29 21:10 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "올해 못 한 일을 후회하는 건 이제 그만해도 돼요.\n사주의 새해는 입춘부터라 아직 한 해가 시작되기 전이에요.\n2027년에는 무엇부터 해 보고 싶으세요?",
+      "reply": "입춘 전에 내 흐름을 무료로 미리 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-19",
+      "slot": "2026-11-30 09:10 KST",
+      "kind": "R",
+      "format": "money",
+      "text": "월급이 늘면 저축도 는다는 말은 반만 맞아요.\n사주에서는 돈이 들어오는 힘과 남는 힘을 따로 읽어요.\n통장이 늘 제자리라면 남는 힘 쪽일 수도 있어요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-20",
+      "slot": "2026-11-30 13:40 KST",
+      "kind": "R",
+      "format": "career",
+      "text": "이직은 용기의 문제가 아니라 순서의 문제일 수 있어요.\n사주에서는 결단의 순서가 사람마다 다르다고 풀어요.\n지금 고민은 어느 단계인가요?",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-21",
+      "slot": "2026-11-30 21:10 KST",
+      "kind": "R",
+      "format": "mychar",
+      "text": "혈액형보다 사주가 정확하다는 말은 하지 않을게요.\n대신 생년월일만 있으면 되니 해 보는 부담은 훨씬 적어요.\n친구와 캐릭터를 비교하면 은근히 재밌어요.",
+      "reply": "내 캐릭터 카드는 여기서 무료로 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_mychar",
+      "status": "queued"
+    },
+    {
+      "id": "sjt-22",
+      "slot": "2026-12-01 09:10 KST",
+      "kind": "R",
+      "format": "family",
+      "text": "아이가 말을 안 듣는 게 아닐 수 있어요.\n말이 닿는 결이 아이마다 달라서 어긋나는 것일 수 있어요.\n오늘은 한 번만 눈높이를 맞춰 말을 걸어 보세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-23",
+      "slot": "2026-12-01 13:40 KST",
+      "kind": "R",
+      "format": "heart",
+      "text": "연락이 안 오는 이유를 사주로 찾는 건 반만 맞는 방법이에요.\n사주는 그 사람보다 내 마음의 순서를 정리하는 데 더 잘 맞아요.\n오늘 밤은 휴대폰 말고 마음부터 살펴보세요.",
+      "reply": null,
+      "status": "queued"
+    },
+    {
+      "id": "sjt-24",
+      "slot": "2026-12-01 21:10 KST",
+      "kind": "R",
+      "format": "2027",
+      "text": "토정비결은 맞히는 책이 아니에요.\n한 해를 달과 계절로 나눠 읽으며 한 계절씩 걸어가게 돕는 읽을거리예요.\n2027년 괘는 생년월일로 열려요.",
+      "reply": "2027 토정비결 괘는 여기서 무료로 열어 볼 수 있어요.\n재미와 참고용이에요.\nhttps://saju.pinda.kr/?utm_source=threads&utm_medium=social&utm_campaign=saju_2027",
+      "status": "queued"
+    }
+  ]
 }
