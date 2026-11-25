@@ -24,6 +24,7 @@ export const MENU = [
   { href: '/blog/', label: '블로그' },
   { href: '/ask', label: '사주 질문하기' },
   { href: '/guide', label: '이용안내' },
+  { href: 'https://taro.pinda.kr/', label: '타로핀다', tag: '오픈 예정', note: '장르별 AI 타로 선생님' },
 ];
 const cur = (href, active) => (href === active ? ' aria-current="page"' : '');
 

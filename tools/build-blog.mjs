@@ -350,7 +350,7 @@ ${ads}
 <main><div class="wrap">${body}</div></main>
 <footer class="site"><div class="wrap">
   <p style="margin-bottom:8px">${BRAND} · 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서</p>
-  <p style="margin:0"><a href="/">운세 보기</a>·<a href="/blog/">블로그</a>·<a href="/guide">이용안내</a>·<a href="/about">소개</a>·<a href="/terms">이용약관</a>·<a href="/privacy">개인정보처리방침</a></p>
+  <p style="margin:0"><a href="/">운세 보기</a>·<a href="/blog/">블로그</a>·<a href="/guide">이용안내</a>·<a href="/about">소개</a>·<a href="/terms">이용약관</a>·<a href="/privacy">개인정보처리방침</a><a href="https://taro.pinda.kr/">타로핀다</a></p>
   <p style="margin:10px 0 0;font-size:12.5px">애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p>
 </div></footer>
 <a class="fab" href="/">🔮 무료로 운세 보기</a>

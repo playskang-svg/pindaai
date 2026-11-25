@@ -161,7 +161,7 @@ export function header(active) {
 export function footer() {
   return `<footer class="site"><div class="wrap">
 <p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
-<p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
+<p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="https://taro.pinda.kr/">타로핀다</a></p>
 <p>${sellerText({ address: false })}</p>
 <p>© 2026 ${BRAND}</p></div></footer>`;
 }
