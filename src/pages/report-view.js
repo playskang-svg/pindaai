@@ -441,7 +441,7 @@ ${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 타고난 기질 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
   return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body,
-    scripts: ['/js/pinda-card.js?v=6', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
+    scripts: ['/js/pinda-card.js?v=7', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
 // banners: 그 사람 계산값이 조건에 맞는 유료 풀이 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
 const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');

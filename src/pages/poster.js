@@ -78,7 +78,7 @@ ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqSho
 ${seoSection(t)}
 ${extra?.html || ''}
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}
-<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.'} ${esc(name)}의 사진은 AI로 만든 이미지이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
+<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리학을 바탕으로 한 해석입니다. 운의 흐름을 미리 읽어 좋은 기운은 더 살리고, 나쁜 기운은 피해 갈 수 있도록 돕습니다.'} ${esc(name)}의 사진은 AI로 만든 이미지이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
 <div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b>${p.career ? `<small>${esc(p.career)}</small>` : ''}</p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;

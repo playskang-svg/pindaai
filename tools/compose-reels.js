@@ -42,7 +42,7 @@ const page=(inner,bg)=>`<!doctype html><html><head><meta charset="utf-8"><style>
   await shot(page(`<div class="chip">${esc(c2)}</div>`),TMP+r.id+'_c2.png'); ov.push([TMP+r.id+'_c2.png',times[2].a,times[2].b]);
   const e=r.compose.endCard;
   const bg='file:///'+BASE+'public/img/'+e.bg.replace('poster-bg/','poster-bg/');
-  await shot(page(`<div class="end" style="background-image:url('${bg}')"></div><div class="endv"></div><div class="endt"><h1>무료로 <b>내 사주팔자</b>부터<br>보세요</h1><h2>프로필 링크 · 사주핀다AI</h2><p>${esc(e.small)}<br>재미와 참고용 읽을거리예요</p></div>`),TMP+r.id+'_end.png');
+  await shot(page(`<div class="end" style="background-image:url('${bg}')"></div><div class="endv"></div><div class="endt"><h1>무료로 <b>내 사주팔자</b>부터<br>보세요</h1><h2>프로필 링크 · 사주핀다AI</h2><p>${esc(e.small)}<br>전통 명리학으로 미리 보는 내 운의 흐름</p></div>`),TMP+r.id+'_end.png');
   const inputs=['-i',src,...ov.flatMap(o=>['-i',o[0]]),'-loop','1','-t','3','-i',TMP+r.id+'_end.png','-f','lavfi','-t','3','-i','anullsrc=r=44100:cl=stereo'];
   let f='[0:v]scale=1080:1920:flags=lanczos,setsar=1,fps=30[v0];';
   let last='v0';

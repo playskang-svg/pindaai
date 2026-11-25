@@ -5,13 +5,13 @@ import { EL_COLOR } from '../ilju/data.js';
 import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사이트 이름은 src/brand.js 한 곳에서 정한다
 import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
-export const DISCLAIMER = '전통 명리를 바탕으로 한 해석이며 재미와 참고용입니다.';
+export const DISCLAIMER = '전통 명리학을 바탕으로 한 해석입니다. 운의 흐름을 미리 읽어 좋은 기운은 더 살리고, 나쁜 기운은 피해 갈 수 있도록 돕습니다.';
 export const AI_NOTE = '사주핀다 일주 도감의 그림은 AI로 생성한 이미지입니다.';
 const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
-export const SHARE_V = 2;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
+export const SHARE_V = 3;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
 export const SHARE_JS = `/js/pinda-share.js?v=${SHARE_V}`;
 // 팔레트 색은 종이 위 글자·흰 글자의 바탕으로 쓰이므로 읽히는 값으로 바꿔 내보낸다(18차 대비 점검). 원래 색은 --c-raw
 export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};--c-accent:${ink(p.accent)};--c-raw:${p.main}` : '';
@@ -225,7 +225,7 @@ ${body}
 </div></main>
 ${footer()}
 ${menuPanel(active)}
-${scripts === true ? '<script src="/js/pinda-card.js?v=6" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
+${scripts === true ? '<script src="/js/pinda-card.js?v=7" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
 </body></html>`;
 }
 

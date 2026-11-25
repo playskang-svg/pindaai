@@ -8,7 +8,7 @@ import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upp
 import { renderMd } from './md.js';
 import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 
-const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이며, 풀이는 재미와 참고용입니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.';
+const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속입니다. 한 해의 운을 미리 읽어 좋은 달은 더 살리고, 조심할 달은 피해 갈 수 있도록 돕습니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.';
 const OG = origin => `${origin}/og/tojeong.jpg`;
 const CSS = `<style>.tjhero{display:grid;gap:16px;align-items:center}.tjhero img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}@media(min-width:760px){.tjhero{grid-template-columns:1.1fr 1fr}}
 .tjbox{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}.tjbox .code{font:700 26px var(--serif);color:var(--t-main,#8A6A3B);margin-right:8px}

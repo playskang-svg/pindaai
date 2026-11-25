@@ -85,7 +85,7 @@
     if (c.els && c.els.length) { bars(g, c.els, story ? 150 : 190, y + (story ? 26 : 16), Wd - (story ? 300 : 380), story ? 62 : 40, story ? 34 : 24); y += c.els.length * (story ? 62 : 40) + (story ? 34 : 14); }
     if (c.line) y += quote(g, c.line, story ? 100 : 130, y, Wd - (story ? 200 : 260), story ? 38 : 30, story ? 3 : 2) + (story ? 40 : 20);
     g.textAlign = 'center'; g.fillStyle = GOLD; g.font = '700 ' + (story ? 40 : 32) + 'px ' + FONT; g.fillText(c.cta + ' · ' + c.site, cx, H - (story ? 128 : 84));
-    g.fillStyle = SUB; g.font = '500 ' + (story ? 26 : 22) + 'px ' + FONT; g.fillText('기질과 선생님 사진은 AI로 만든 이미지예요 · 재미와 참고용', cx, H - (story ? 80 : 48));
+    g.fillStyle = SUB; g.font = '500 ' + (story ? 26 : 22) + 'px ' + FONT; g.fillText('기질과 선생님 사진은 AI로 만든 이미지예요 · 전통 명리학 바탕', cx, H - (story ? 80 : 48));
     return cv;
   }
   W.PindaShare = { draw: draw };
