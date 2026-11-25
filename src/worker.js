@@ -210,6 +210,10 @@ const cookies = req => Object.fromEntries((req.headers.get('cookie') || '').spli
 const cookie = (c, name, val, maxAgeSec) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${c.SECURE ? '; Secure' : ''}`;
 const SESSION_DAYS = 30;
+// 운영자 본인 접속은 접속자·유입 집계에서 뺀다: 관리자 로그인 때 심는 pj_owner 쿠키(1년) 또는 개발자 계정(DEV_USER_IDS)
+const OWNER_DAYS = 365;
+const isOwner = (c, req, me) => !!(verify(c, cookies(req).pj_owner)?.owner || verify(c, cookies(req).pj_admin)?.admin
+  || (me && String(c.env.DEV_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean).includes(me.id)));
 const sessionCookie = (c, u) => cookie(c, 'pj_sess', sign(c, { uid: u.id, exp: Date.now() + SESSION_DAYS * 864e5 }), SESSION_DAYS * 86400);
 // 이 브라우저에서 한 번이라도 로그인(가입)했으면 비로그인 무료 질문을 닫습니다 (m=1).
 // 로그아웃 뒤 게스트 몫으로 다시 질문하는 누수를 막기 위해 로그인·가입·로그아웃 때 모두 심습니다.
@@ -376,6 +380,7 @@ async function readBody(req, max = 1e5) {
 async function handleApi(c, store, req, url) {
   const p = url.pathname, m = req.method;
   if (m === 'POST' && p === '/api/hit') {   // 유입 집계(src/traffic.js). 실패해도 화면에는 영향 없음
+    if (isOwner(c, req, null)) return new Response(null, { status: 204 });
     try { await recordHit(c.env.DB, await readBody(req, 2000), { ua: req.headers.get('user-agent') || '', host: url.hostname }); } catch (e) { console.error('[hit]', e.message); }
     return new Response(null, { status: 204 });
   }
@@ -490,6 +495,7 @@ async function handleApi(c, store, req, url) {
     const b = await readBody(req);
     const vid = String(b.vid || '');
     if (!/^[a-z0-9]{8,32}$/.test(vid)) return json(400, { error: 'bad vid' });
+    if (isOwner(c, req, me)) return json(200, { ok: true });   // 운영자 본인은 접속자로 세지 않음
     const ua = req.headers.get('user-agent') || '';
     const dev = `${/iPhone|iPad/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : 'PC'}${/KAKAOTALK/i.test(ua) ? '·카톡' : ''}${b.app ? '·앱' : ''}`;
     const ip = (req.headers.get('cf-connecting-ip') || '').slice(0, 45) || null;
@@ -508,7 +514,8 @@ async function handleApi(c, store, req, url) {
       const pw = String((await readBody(req)).password || '');
       const ok = pw.length === ADMIN.length && crypto.timingSafeEqual(Buffer.from(pw), Buffer.from(ADMIN));
       if (!ok) return json(401, { error: '비밀번호가 맞지 않아요.' });
-      return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', sign(c, { admin: 1, exp: Date.now() + 12 * 3600e3 }), 12 * 3600) });
+      return json(200, { ok: true }, { 'set-cookie': [cookie(c, 'pj_admin', sign(c, { admin: 1, exp: Date.now() + 12 * 3600e3 }), 12 * 3600),
+        cookie(c, 'pj_owner', sign(c, { owner: 1, exp: Date.now() + OWNER_DAYS * 864e5 }), OWNER_DAYS * 86400)] });   // 내 기기 표시: 접속·유입 집계에서 제외
     }
     if (m === 'POST' && p === '/api/admin/logout') return json(200, { ok: true }, { 'set-cookie': cookie(c, 'pj_admin', '', 0) });
     if (!verify(c, cookies(req).pj_admin)?.admin) return json(401, { error: 'admin_required' });
