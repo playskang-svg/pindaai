@@ -11,7 +11,7 @@ import { shareBar } from './share.js';   // 결과 공유 버튼(18차)   // 잠
 import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
-const SCRIPT = '/js/pinda-report.js?v=11', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=11', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=1';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=2', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -84,6 +84,7 @@ html:not(.rv-sum) .pg[data-v="sum"],html.rv-sum .pg[data-v="full"]{display:none!
 .sm-card{display:flex;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1px solid #e9dcc0}.sm-card>div{min-width:0}.sm-card small{display:block;font-size:12px;font-weight:700;color:#8a7a66}.sm-card b{display:block;font:700 16.5px/1.4 var(--serif);color:#2b2420}
 .sm-q{margin:4px 0 0;font-size:14.5px;line-height:1.6;color:#4a3f36;word-break:keep-all}.sm-do{margin:7px 0 0;padding:6px 10px;border-radius:10px;background:#fff7df;font-size:13.5px;line-height:1.55;color:#5a4710}.sm-do i{font-style:normal;margin-right:4px}.sm-card a{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c-main)}
 .sm-ic,.ch-art span,.stk{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:linear-gradient(160deg,#fff6dc,#ffe2a0);border:1px solid #ecd49a}.sm-ic{width:48px;height:48px;font-size:26px}.ch-art{display:flex;align-items:center;gap:12px;margin:0 0 14px}.ch-art:before,.ch-art:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#dcc994)}.ch-art:after{transform:scaleX(-1)}.ch-art span{width:54px;height:54px;font-size:30px}.stk{float:left;width:40px;height:40px;font-size:22px;margin:2px 10px 4px 0}.sx-read:after{content:"";display:block;clear:both}
+.tts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:#f6efdd;border:1px solid #eadfc4;font-size:13px;color:#4a3f36}.tts[hidden]{display:none}.tts label{display:flex;align-items:center;gap:6px}.tts button{height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--c-main);color:#fff;font:700 14px var(--sans);cursor:pointer}.tts.on button{background:#8a3b2e}.tts select{height:34px;border:1px solid #d9c9a3;border-radius:8px;background:#fff;color:#2b2420;font:600 13px var(--sans)}.tts-now{background:rgba(244,213,138,.5);border-radius:6px;box-shadow:0 0 0 4px rgba(244,213,138,.5)}
 .ask-bd,.ask-x{display:none}html.ask-open .ask-fab{display:none}@media print{.pg[data-v="sum"]{display:none!important}html.rv-sum .pg[data-v="full"]{display:block!important}}html.ask-open .ask-bd{display:block;position:fixed;inset:0;z-index:59;border:0;background:rgba(0,0,0,.55)}
 html.ask-open .ask{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:560px;margin:0 auto;max-height:84vh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}html.ask-open .ask-x{display:block;position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}
 .ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ask-chips button,.ask-nudge button{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);padding:7px 12px;font:600 13.5px/1.4 var(--sans);text-align:left;cursor:pointer}.ask-nudge{margin:14px 0 0}.ask-nudge button{border-color:var(--c-main);color:var(--c-main)}
@@ -315,6 +316,8 @@ function summaryPage(rep, name) {
     return `<article class="sm-card"><span class="sm-ic" aria-hidden="true">${topicIcon(ch)}</span><div><small>${ch.no}장</small><b>${esc(ch.title)}</b>${q ? `<p class="sm-q">${esc(clip(q))}</p>` : ''}${a ? `<p class="sm-do"><i aria-hidden="true">🎯</i>${esc(a)}</p>` : ''}<a href="#c${ch.no}">자세히 보기 →</a></div></article>`; }).join('');
   return bookPage('요약', '한눈에 보는 요약', `<header class="sm-head"><h2>한눈에 보는 요약</h2><p>${esc(name)}이(가) 장마다 핵심만 골랐어요. 궁금한 장은 '자세히 보기'로 이어서 읽어 보세요.</p></header><div class="sm-list">${cards}</div><button class="btn noprint" type="button" data-rv="full" style="margin-top:14px">자세히보기로 처음부터 읽기</button>`, 'sum');
 }
+/** 장마다 붙는 '이 장 듣기' 막대. 음성을 못 쓰는 브라우저에서는 pinda-tts.js 가 열지 않아 숨은 채로 있다 */
+const TTS_BAR = `<div class="tts noprint" data-tts hidden><button type="button" data-tts-play aria-pressed="false">🔊 이 장 듣기</button><label>속도 <select data-tts-rate aria-label="읽는 속도">${[0.8, 1, 1.25, 1.5, 1.75, 2].map(x => `<option value="${x}">${x}배</option>`).join('')}</select></label><label><input type="checkbox" data-tts-next> 이어서 듣기</label></div>`;
 const rvSeg = '<div class="rv-seg noprint" role="group" aria-label="보기 방식"><button type="button" data-rv="sum" aria-pressed="false">요약보기</button><button type="button" data-rv="full" aria-pressed="true">자세히보기</button></div>';
 /** 장 끝의 '오늘 해볼 것 1가지': 그 장 처방 문단에서 처음 나오는 해 볼 일 한 문장(본문에 있는 문장 그대로). 없으면 '' */
 export function missionCard(ch) {
@@ -324,7 +327,7 @@ export function missionCard(ch) {
   return '';
 }
 // 장 한 쪽: 제목 → (큰 그림 또는 작은 스탯) → 한 줄로 말하면 → 본문 → 오늘 해볼 것 → 의견 버튼(tail). 큰 그림이 있는 장·두 사람 풀이에는 작은 스탯을 붙이지 않는다
-const chapterHtml = (ch, who, extra = '', tail = '') => `<section class="chap" id="c${ch.no}"><h2><i>${ch.no}장</i>${esc(ch.title)}</h2><div class="ch-art" aria-hidden="true"><span>${topicIcon(ch)}</span></div>${extra}${VIZ_AT[ch.src] || who?.partner ? '' : miniStats(ch, who?.viz, who?.kid)}${chapterBody(ch, who)}${missionCard(ch)}${tail}</section>`;
+const chapterHtml = (ch, who, extra = '', tail = '') => `<section class="chap" id="c${ch.no}"><h2><i>${ch.no}장</i>${esc(ch.title)}</h2><div class="ch-art" aria-hidden="true"><span>${topicIcon(ch)}</span></div>${TTS_BAR}${extra}${VIZ_AT[ch.src] || who?.partner ? '' : miniStats(ch, who?.viz, who?.kid)}${chapterBody(ch, who)}${missionCard(ch)}${tail}</section>`;
 const VIZ_AT = { 'zw.1': (v, r) => ziweiBoard(r.ziwei), 'zw.x': (v, r) => ziweiBoard(r.ziwei), ch3: v => groupBars(v.groups), ch4: v => strengthGauge(v.strength), ch11: (v, r) => daeunTimeline(r.meta.daeun, v.daeun), ch13: v => calendar2027(v.months), y10: v => calendar2027(v.months) };
 /* ---------- 선생님께 더 물어보기 (결제자 자유 질문). ask: { id, k, no, quota, left, items:[{question, answer}], on } ---------- */
 export const qaItemHtml = (t, it, i) => `<div class="qa"><p class="q"><i>Q${i}.</i>${esc(it.question).replace(/\n/g, '<br>')}</p><div class="a"><b><img src="${teacherPhotoS(t)}" alt="" width="56" height="56" loading="lazy">${esc(teacherName(t))}의 답</b>${paras(it.answer)}</div></div>`;
@@ -352,7 +355,7 @@ export const bookBar = () => `<nav class="bk-bar noprint" aria-label="책장 넘
 <div class="bk-toc noprint" data-bk-list hidden><div><h3>목차</h3></div></div>`;
 export { askSection, pageOf, paras, testBanner, tVars };   // 토정비결 화면(tojeong.js)에서 같이 쓴다
 export const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><div class="tgrid">${ids.map(findTeacher).filter(Boolean).map(t => teacherCard(t)).join('')}</div></section>`;
-const pageOf = ({ inlineHeadExtra = '', ...o }) => page({ inlineHead: head + inlineHeadExtra, scripts: [SCRIPT, POSTER_JS, GLOSS_JS, READ_JS, FX], active: '/t', ...o });
+const pageOf = ({ inlineHeadExtra = '', ...o }) => page({ inlineHead: head + inlineHeadExtra, scripts: [SCRIPT, POSTER_JS, GLOSS_JS, READ_JS, TTS_JS, FX], active: '/t', ...o });
 
 /* ---------- /t : 선생님 목록 ---------- */
 import { croOf, categoryIntro, soldLine, seasonBanner, endCopy, recCard, quoteLabel, trustBlock } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
