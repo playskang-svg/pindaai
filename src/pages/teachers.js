@@ -61,6 +61,8 @@ export const TOJEONG = { id: 'tojeong', cat: '토정비결', topic: '2027 토정
       do: ['괘의 모양을 먼저 일러 주고 흐름을 짚는다', '달(月)과 철에 빗대어 말한다', '할 수 있는 처방 한두 가지로 맺는다'], dont: ['길흉을 단정하거나 겁을 주지 않는다', '실존 인물 토정 이지함 본인이라고 말하지 않는다', '반말·하게체·하오체를 쓰지 않는다(옛 선비의 결은 어휘로만)'] } } };
 export const PACKAGE = { id: 'allinone', name: '올인원 패키지', price: 69800, includes: ['lifetime', 'y2027', 'gunghap'], listSum: 109400 };
 export const ADDON = { id: 'addon', name: '가족·연인 추가 1인', price: 19800 };
+// 오늘의 운세 질문권: 3회 2,900원(2026-11-26 결정). 다 쓰면 같은 질문 줄기에 3회씩 더 산다(src/pages/today.js)
+export const TQA = { id: 'tqa', name: '오늘의 운세 질문 3회', price: 2900, ask: 3 };
 /* ---------- 인물 라인업 (content/personas/personas.json → personas.gen.js, docs/revamp/PERSONAS.md) ----------
    기존 선생님 11명(천간 10 + 토정대사)은 지금 상품·주소(/t/love 등)를 그대로 쓰고 문구(띠·제목·배지·궁금증·목차·묶음)만 인물 자료에서 가져온다.
    신규 13명은 인물 id 가 곧 상품 id·주소(/t/dongbaek 등)이고, 장 구성은 product.chapters(ch1 · y27.5 · gh.3 …)를 report-lib.js 가 엔진 장으로 엮는다. */
@@ -122,6 +124,7 @@ export const REPORT_PLANS = [
   ...TEACHERS.map(t => ({ id: t.id, kind: 'report', name: t.product, price: t.price, teacher: t.stem })),
   { id: PACKAGE.id, kind: 'report', name: PACKAGE.name, price: PACKAGE.price, includes: PACKAGE.includes, listSum: PACKAGE.listSum },
   { id: ADDON.id, kind: 'report', name: ADDON.name, price: ADDON.price },
+  { id: TQA.id, kind: 'report', name: TQA.name, price: TQA.price },
   { id: TOJEONG.id, kind: 'report', name: TOJEONG.product, price: TOJEONG.price },
   ...NEW_TEACHERS.map(t => ({ id: t.id, kind: 'report', name: `${teacherName(t)}의 ${t.product}`, price: t.price, soon: t.soon || undefined })),
   ...PACKS.map(p => ({ id: p.id, kind: 'report', name: p.name, price: p.price, includes: p.includes, listSum: p.listSum })),

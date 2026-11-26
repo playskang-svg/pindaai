@@ -15,6 +15,7 @@ import { myCardHtml, cardData, publicChar } from './card.js';
 import { page, esc, setSite } from './layout.js';
 import { handleReport } from './report-routes.js';
 import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
+import { DDI } from '../ddi.js';
 import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName, personaId } from './teachers.js';
 import { lastmodOf, lastmodMap, feedItems } from './seo.js';   // 실제 변경일·RSS 목록(tools/build-seo.mjs 가 만든다)
 import { handleShare, setShareEnv } from './share.js';   // 결과 공유(18차): /s/<11자>, /api/share/card, /api/share/hit, /og/s/<11자>.jpg
@@ -74,7 +75,8 @@ export function sitemapExtra(origin) {
   const day = (meta.generatedAt || new Date().toISOString()).slice(0, 10);
   const u = (p, freq, pri, img = '') => `<url><loc>${origin}${p}</loc><lastmod>${lastmodOf(p) || day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority>${img ? `<image:image><image:loc>${origin}${img}</image:loc></image:image>` : ''}</url>`;
   const photo = t => (t.persona || t.self ? `/img/p/${personaId(t)}.webp` : '');
-  return [u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8', photo(t))), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
+  const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), daily = p => `<url><loc>${origin}${p}</loc><lastmod>${kst}</lastmod><changefreq>daily</changefreq><priority>${p === '/today' ? '0.9' : '0.7'}</priority></url>`;   // 띠별 오늘의 운세는 날마다 바뀐다
+  return [daily('/today'), ...DDI.map(d => daily(`/today/${d.id}`)), u('/t', 'weekly', '0.9'), ...[...TEACHERS, ...NEW_TEACHERS.filter(t => !t.soon), TODAY, PACKAGE].map(t => u(`/t/${t.id}`, 'weekly', '0.8', photo(t))), u('/ilju', 'weekly', '0.9'), u('/gunghap', 'monthly', '0.7'),
     ...tojeongPaths().map(x => u(x, 'weekly', x === '/tojeong' ? '0.9' : x.startsWith('/tojeong/gwae/') ? '0.6' : '0.7', x === '/tojeong' ? '/img/p/tojeong.webp' : '')),   // 토정비결: 괘 상세는 글이 있는 괘만
     ...characters.filter(c => !c.provisional).map(c => u(`/ilju/${c.id}`, 'monthly', '0.8', `/img/ilju/${c.id}.webp`))].join('\n') + '\n';   // 임시 기질 페이지는 넣지 않음
 }

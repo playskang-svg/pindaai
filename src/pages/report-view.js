@@ -11,7 +11,8 @@ import { shareBar } from './share.js';   // 결과 공유 버튼(18차)   // 잠
 import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
-const SCRIPT = '/js/pinda-report.js?v=11', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+import { TODAY_CSS } from './today-css.js';
+const SCRIPT = '/js/pinda-report.js?v=12', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -338,16 +339,16 @@ export const askFab = (t, ask) => (ask?.on ? `<button class="ask-fab noprint" ty
 const askNudge = (name, ask, ch) => (ask?.on && ask.left ? `<p class="ask-nudge noprint"><button type="button" data-ask-open data-ask-stem="${esc(`「${ch.title}」 이야기에서, `)}">이 장이 더 궁금하면 ${esc(name)}에게 물어보기 →</button></p>` : '');
 function askSection(t, ask) {
   if (!ask) return '';
-  const name = teacherName(t), n = ask.items.length, chips = (t?.persona?.questions || []).slice(0, 4);
+  const name = teacherName(t), n = ask.items.length, chips = (ask.chips || t?.persona?.questions || []).slice(0, 4);
   return `<button class="ask-bd noprint" type="button" data-ask-close aria-label="질문창 닫기" tabindex="-1"></button><section class="ask${n ? '' : ' noprint'}" id="ask" style="${tVars(t)}" data-ask data-id="${esc(ask.id)}" data-k="${esc(ask.k)}" data-no="${ask.no}" data-count="${n}">
 <button class="ask-x noprint" type="button" data-ask-close aria-label="닫기">✕</button><h2>${esc(name)}에게 더 물어보기</h2>
-<p class="basis" style="margin:0 0 10px">사주 풀이를 읽고 더 궁금한 점을 물어보세요. ${esc(name)}(AI)의 답은 내 사주 계산값과 이 풀이를 바탕으로 해요. 이 주문으로 모두 ${ask.quota}개까지 물어볼 수 있어요. <span class="left" data-ask-left>남은 질문 ${ask.left}개</span></p>
+<p class="basis" style="margin:0 0 10px">${esc(ask.lead || `사주 풀이를 읽고 더 궁금한 점을 물어보세요. ${name}(AI)의 답은 내 사주 계산값과 이 풀이를 바탕으로 해요.`)} ${esc(ask.unit || '이 주문으로')} 모두 ${ask.quota}개까지 물어볼 수 있어요. <span class="left" data-ask-left>남은 질문 ${ask.left}개</span></p>
 <div data-ask-list>${ask.items.map((it, i) => qaItemHtml(t, it, i + 1)).join('')}</div>
 ${ask.on ? `<form class="birth noprint" data-ask-form novalidate${ask.left ? '' : ' hidden'}>
 ${chips.length ? `<p class="basis" style="margin:0 0 6px">이런 게 궁금하신가요? 눌러서 질문으로 써 보세요.</p><div class="ask-chips">${chips.map(q => `<button type="button" data-ask-pick="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}<label class="f"><span>질문 <small>(${ASK_MAX}자까지)</small></span><textarea name="q" maxlength="${ASK_MAX}" rows="3" placeholder="예: 내년 상반기에 이직을 준비해도 괜찮을까요?"></textarea></label>
 <button class="btn" type="submit">질문 보내기</button><p class="hint"><span data-ask-count>0</span>/${ASK_MAX}자 · 답이 오기까지 20~40초쯤 걸려요. 창을 닫지 말고 기다려 주세요.</p><p class="err" role="alert" hidden></p></form>
-<p class="basis noprint" data-ask-done${ask.left ? ' hidden' : ''}>질문 ${ask.quota}개를 모두 사용했어요. 위 문답은 풀이와 함께 다시 볼 수 있어요.</p>` : '<p class="basis noprint">지금은 질문을 받을 수 없어요. 잠시 뒤 다시 열어 주세요.</p>'}
-<p class="note">답변은 AI가 작성하는 참고용 풀이예요. 건강·법률·투자에 관한 판단은 전문가와 상의해 주세요. 답변을 만들기 위해 질문과 사주 계산값(생년월일 원문은 제외)이 AI 서비스 제공사 Anthropic(미국)으로 전송되고, 질문과 답변은 이 주문에 저장되어 재열람 기간 동안 다시 볼 수 있어요.</p></section>`;
+<p class="basis noprint" data-ask-done${ask.left ? ' hidden' : ''}>${esc(ask.done || `질문 ${ask.quota}개를 모두 사용했어요. 위 문답은 풀이와 함께 다시 볼 수 있어요.`)}</p>` : '<p class="basis noprint">지금은 질문을 받을 수 없어요. 잠시 뒤 다시 열어 주세요.</p>'}
+<p class="note">답변은 AI가 작성하는 참고용 풀이예요. 건강·법률·투자에 관한 판단은 전문가와 상의해 주세요. 답변을 만들기 위해 질문과 사주 계산값(생년월일 원문은 제외)이 AI 서비스 제공사 Anthropic(미국)으로 전송되고, 질문과 답변은 ${ask.unit ? '이 질문권' : '이 주문'}에 저장되어 재열람 기간 동안 다시 볼 수 있어요.</p></section>`;
 }
 /* 결과 화면을 책처럼: 표지·장·맺음을 한 쪽(.pg)씩 넘겨 본다. 넘김·목차·전체 보기는 pinda-poster.js. 스크립트가 없으면 전부 이어서 보인다 */
 export const bookPage = (no, title, html, v = '') => `<section class="pg" data-pg${v ? ` data-v="${v}"` : ''} data-no="${esc(no)}" data-title="${esc(title)}">${html}</section>`;
@@ -424,10 +425,10 @@ export function renderAddonPage({ origin = SITE, parent, parentPlan, test, testK
 /* ---------- /t/today : 일광도령 (로그인 후 무료) ---------- */
 export function renderTodayPage({ origin = SITE, user, providers = {}, video = false }) {
   const t = TODAY, st = stemOf(t), name = teacherName(t), back = encodeURIComponent('/t/today');
-  const login = `<p>오늘의 운세는 로그인한 분께 무료로 보여 드려요.</p><div class="row" style="margin-top:6px">
+  const login = `<p>오늘의 운세는 로그인한 분께 무료로 보여 드려요. 로그인하고 생년월일을 한 번 저장해 두면 다음부터는 열자마자 바로 보여요.</p><p style="margin:6px 0 10px"><a href="/today">로그인 없이 띠별 오늘의 운세 먼저 보기 →</a></p><div class="row" style="margin-top:6px">
 ${providers.kakao !== false ? `<a class="btn kakao" href="/api/auth/kakao/start?returnTo=${back}">카카오로 1초 로그인</a>` : ''}
 ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo=${back}">구글로 로그인</a>` : ''}
-<a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 서버에 저장하지 않아요.</p>`;
+<a class="btn ghost" href="/welcome?loginOptions=all">다른 방법으로 로그인</a></div><p class="hint" style="margin-top:8px">로그인에는 닉네임 정도만 쓰이고, 생년월일은 '내 계정에 저장'을 직접 고른 경우에만 저장해요.</p>`;
   const form = `<p>${esc(user?.name || '회원')}님, 생년월일을 넣으면 오늘의 운세와 내 타고난 기질을 바로 보여 드릴게요.</p>
 <form class="birth" data-today-form novalidate>${personFields('a_', '내 정보').replace(/<label class="f"><span>이름[\s\S]*?<\/label>/, '')}
 <label class="chk" style="margin:4px 0 10px"><input type="checkbox" name="hasChild"> <span>자녀가 있어요 <small>(선택 · 아이 풀이 안내를 함께 보여 드려요)</small></span></label>
@@ -440,13 +441,14 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 ${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 타고난 기질 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
-  return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body,
+  return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body, inlineHeadExtra: TODAY_CSS,
     scripts: ['/js/pinda-card.js?v=7', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
 // banners: 그 사람 계산값이 조건에 맞는 유료 풀이 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
 const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');
-export const todayFragment = ({ open, close, fortune, cardHtml, banners = [], share = '' }) => `${teacherSay(TODAY, open)}
-<section class="panel"><h2>오늘의 운세</h2>${fortune}${share}</section>
+export const todayFragment = ({ open, close, fortune, cardHtml, banners = [], share = '', cta = '' }) => `<div class="reveal">${teacherSay(TODAY, open)}
+<section class="panel"><h2>오늘의 운세</h2>${fortune}${share}</section>${cta}
+<div class="ddi-cta"><a class="btn ghost" href="/today">띠별 오늘의 운세 보기</a><a class="btn" href="/t">사주 풀이 보러 가기</a></div></div>
 ${baitWrap(banners[0], '오늘 말고, 내 사주에서 눈에 띄는 것')}
 <h2 style="margin:22px 0 0">내 타고난 기질</h2>${cardHtml}
 ${baitWrap(banners[1], '이 기질의 사주를 더 깊이 보면')}

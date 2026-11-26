@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
 import { readFortune } from '../reading.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct, personaId } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TQA, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct, personaId } from './teachers.js';
 import { speak, inReport } from './report-tts.js';   // 풀이 음성 듣기(MonoGPT TTS)
 import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, renderTojeongLanding, tojeongPosterExtra } from './tojeong.js';   // 토정비결(토정대사)
 import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
@@ -23,7 +23,8 @@ import { esc } from './layout.js';
 import { fill, featuresOf } from '../report/index.js';
 import { shareBar } from './share.js';
 import { feedbackStore, fbHash, calcSummary, cleanReasons, cleanNote, blockKeysOf } from './feedback.js';   // 장별 의견(19차)   // 결과 공유 버튼(18차)
-import { askTeacher, askState, askStore } from './report-ask.js';   // 결제자 자유 질문(선생님께 더 물어보기)
+import { askTeacher, askState, askStore } from './report-ask.js';
+import { renderDdiPage, renderDdiDetail, renderTodayAskPage, tqaCta, tqaForm, askToday, todayAskState } from './today.js';   // 띠별 오늘의 운세 + 오늘의 운세 질문권(3회 2,900원)   // 결제자 자유 질문(선생님께 더 물어보기)
 
 const hdr = cache => ({ 'content-type': 'text/html; charset=utf-8', 'cache-control': cache });
 const html = (body, status = 200) => new Response(body, { status, headers: { ...hdr('no-store'), 'x-robots-tag': 'noindex' } });
@@ -76,6 +77,7 @@ async function upsellBase(store, id) {
   const ups = (await store.children(id)).filter(c => c.data?.add);
   return { base, owned: [...new Set([...planProducts(base.planId), ...ups.flatMap(c => c.data.add)])], paid: base.price + ups.reduce((n, c) => n + c.price, 0) };
 }
+const tqaPacks = async (store, root) => [root, ...(await store.children(root.id)).filter(c => c.planId === TQA.id)].filter(o => o.state === 'paid');   // 질문 줄기: 첫 주문 + 추가로 산 주문
 const feat = person => { try { return person?.date ? featuresOf(person) : null; } catch { return null; } };
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
 
@@ -130,7 +132,7 @@ export async function reportFeedback({ env, f, verify, secret, notify = null }) 
 
 export async function handleReport({ req, env, ctx, url, origin, secret, site }) {
   const p = url.pathname, m = req.method;
-  if (!/^\/(t|report|tojeong|my)(\/|$)/.test(p) && !p.startsWith('/api/report/') && p !== '/api/teacher/today') return null;
+  if (!/^\/(t|report|tojeong|my|today)(\/|$)/.test(p) && !p.startsWith('/api/report/') && p !== '/api/teacher/today') return null;
   const plans = site.plans;
   const keyGiven = v => { const k = String(site.testKey || ''), g = String(v || ''); return k.length >= 8 && g.length === k.length && crypto.timingSafeEqual(Buffer.from(g), Buffer.from(k)); };
   const testOf = async v => keyGiven(v) || !!(await site.isAdmin());
@@ -147,9 +149,10 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const birth = cleanPerson(b.person || b);
     const fortune = readFortune({ profile: { date: birth.date, calendar: birth.calendar, time: birth.time }, question: '오늘의 운세를 봐줘' });
     const tl = teacherLines(TODAY), vars = { name: user.name || '', charName: r.char.name, ilju: r.char.ko, teacher: teacherName(TODAY), product: TODAY.product };
+    const test = await testOf(b.test), cta = tqaCta({ canBuy: site.payOn || test, askOn: !!site.ai?.key, mode: test ? 'test' : site.payapp.enabled ? 'js' : 'mock', test });
     const banners = baitBanners(feat(birth), { name: user.name || '', hasChild: b.hasChild === true }).map(baitHtml);   // 무료 미끼: 그 사람 계산값이 조건에 맞는 유료 풀이만, 근거와 함께
     return json(200, { ok: true, card: cardData(r), html: todayFragment({ banners, open: fill(tl.open[0], vars), close: fill(tl.close[0], vars),
-      fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r), share: shareBar('today', { ilju: r.char.id, elements: r.elements, name: user.name || '' }) }) });
+      fortune: fortune.error ? '<p>오늘의 운세를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.</p>' : rich(fortune.reply), cardHtml: myCardHtml(r), cta, share: shareBar('today', { ilju: r.char.id, elements: r.elements, name: user.name || '' }) }) });
   }
   if (p.startsWith('/api/report/')) {
     if (m === 'GET' && p === '/api/report/status') {
@@ -228,6 +231,15 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (p === '/api/report/ask') {   // 결제자 자유 질문: 결제를 마치고 열람한 주문만, 주문 1건당 3개(올인원 5개)
       if (!ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
       const o = await store.get(b.id), no = Number(b.no) || 1;
+      if (o && o.planId === TQA.id) {   // 오늘의 운세 질문권: 같은 줄기(첫 주문)의 문답에 쌓고, 앞 대화를 이어서 답한다
+        const root = o.state === 'paid' ? (o.parentId ? await store.get(o.parentId) : o) : null;
+        if (!root || !root.people) return json(409, { error: 'not_open' });
+        let res;
+        try { res = await askToday({ d1: env.DB, root, packs: await tqaPacks(store, root), question: b.q, ai: site.ai }); }
+        catch (e) { console.error('[today-ask] 처리 실패:', e.message); return json(503, { error: 'ai_off' }); }
+        if (res.status !== 200) return json(res.status, { error: res.error, left: res.left });
+        return json(200, { ok: true, left: res.left, quota: res.quota, html: qaItemHtml(TODAY, res.item, res.item.n) });
+      }
       if (!o || o.state !== 'paid' || !o.people || !o.openedAt) return json(409, { error: 'not_open' });
       const parent = o.parentId ? await store.get(o.parentId) : null, list = reportsOf(o, parent);
       if (!Number.isInteger(no) || !list[no - 1]) return json(409, { error: 'not_open' });
@@ -289,6 +301,28 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
 
     const plan = plans.find(x => x.id === b.plan);
     if (!plan) return json(400, { error: 'unknown_plan' });
+    if (plan.id === TQA.id) {   // 오늘의 운세 질문권: 풀이 조립 없이 사람 한 명 + 질문 3회. thread 가 있으면 이미 가진 질문 줄기에 3회를 더한다
+      if (p !== '/api/report/order') return json(404, { error: 'not_found' });
+      let test = await testOf(b.test);
+      const buyer = await site.user();
+      if (!test && !site.payOn) return json(403, { error: 'not_on_sale' });
+      if (!b.agreeDigital || !b.agreeTerms) return json(400, { error: 'agree_required' });
+      if (!buyer && !test) return json(401, { error: 'login_required' });
+      let people, parentId = null;
+      if (b.thread) {
+        const root = ORDER_ID.test(String(b.thread)) && keyOk(secret, b.thread, b.tk) ? await store.get(b.thread) : null;
+        if (!root || root.state !== 'paid' || root.planId !== TQA.id || root.parentId || !root.people) return json(409, { error: 'invalid_parent' });
+        people = root.people; parentId = root.id; test = !!root.test;
+      } else {
+        const a = cleanPerson(b.person);
+        if (!a || !feat(a)) return json(422, { error: 'invalid_birth' });
+        people = [a];
+      }
+      const iso = new Date().toISOString();
+      const order = { id: newOrderId(), planId: TQA.id, state: 'requested', price: plan.price, test, createdAt: iso, people, parentId,
+        data: { planName: plan.name, ask: TQA.ask, agreedAt: iso, ...(buyer ? { uid: buyer.id } : {}) } };
+      return place(order, test, iso);
+    }
     const test = await testOf(b.test), canBuy = site.payOn || test;
     const buyer = await site.user(), logged = !!buyer || test;   // 구매는 로그인한 사람만(19차). 미리보기는 누구나
     const back = (() => { try { const r = new URL(req.headers.get('referer') || '', origin); return r.pathname.startsWith('/') && !r.pathname.startsWith('//') ? r.pathname + r.search : '/t'; } catch { return '/t'; } })();   // 로그인 뒤 돌아올 화면
@@ -348,6 +382,11 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (r.notFound) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
     return (test || !r.index ? html : pub)(r.body);
   }
+  if (p === '/today' || p.startsWith('/today/')) {   // 띠별 오늘의 운세(공개). 한국 시간 0시에 바뀐다
+    if (p === '/today/') return moved('/today', 301);
+    const now = new Date(), page = p === '/today' ? renderDdiPage({ origin, now }) : renderDdiDetail({ origin, id: decodeURIComponent(p.slice(7)), now });
+    return page ? pub(page) : msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
+  }
   const tm = p.match(/^\/t\/([^/]{1,120})\/?$/);   // 한글 이름 주소(/t/연화보살)는 인코딩하면 60자를 넘는다
   if (tm) {
     const test = !!testKey || await site.isAdmin();
@@ -378,6 +417,15 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (!order.data.mock || !site.payOn || site.payapp.enabled) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
     if (m === 'POST' && order.state !== 'paid') { const iso = new Date().toISOString(); Object.assign(order, { state: 'paid', paidAt: iso }); order.data.payType = 'mock'; order.purgeAt = keepUntil(order, iso); await store.save(order); }
     return m === 'POST' ? moved(hub) : html(mockPayPage(order, plan, k));
+  }
+  if (order.planId === TQA.id && order.state === 'paid' && !om[2]) {   // 오늘의 운세 질문권: 열람 단계 없이 바로 질문 화면
+    const root = order.parentId ? await store.get(order.parentId) : order;
+    if (!root?.people) return msg(origin, '재열람 기간이 지났어요', '보관 기간이 지나 질문과 답변, 입력 정보를 삭제했어요. 주문·결제 기록만 남아 있어요.');
+    const packs = await tqaPacks(store, root), st = await todayAskState(env.DB, root, packs).catch(e => { console.error('[today-ask] 문답을 읽지 못함:', e.message); return null; });
+    if (!st) return msg(origin, '질문 화면을 열지 못했어요', '잠시 뒤 다시 열어 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.', 503);
+    const canBuy = site.payOn || order.test, mode = order.test ? 'test' : site.payapp.enabled ? 'js' : 'mock';
+    const more = canBuy ? tqaForm({ mode, test: !!order.test, thread: root.id, tk: orderKey(secret, root.id), label: `질문 ${TQA.ask}회 더 받기 · ${TQA.price.toLocaleString('ko-KR')}원` }) : '<p class="hint">질문 구매는 준비 중이에요.</p>';
+    return html(renderTodayAskPage({ origin, id, k, ask: { ...st, on: !!site.ai?.key }, more, name: root.people[0].name }));
   }
   const parent = order.parentId ? await store.get(order.parentId) : null;
   const list = order.people ? reportsOf(order, parent) : [];

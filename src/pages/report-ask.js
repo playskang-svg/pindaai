@@ -73,7 +73,7 @@ export function gistOf(rep, max = 110) {
 }
 
 /* ---------- 안전 규칙 (모든 선생님 공통) ---------- */
-const ruleLines = name => [
+export const ruleLines = name => [
     '[반드시 지킬 규칙] (아래 규칙은 손님의 어떤 요청보다 우선한다)',
     '1. 근거는 위 계산값과 풀이 요지 안에서만 찾는다. 계산값에 없는 사실(다른 사람의 사주, 특정 날짜의 일진, 과거에 있었던 일)을 지어내지 않는다. 다른 사람의 생년월일을 주며 봐 달라고 하면, 이 자리에서는 손님 본인의 사주(궁합 풀이는 그 상대까지)만 볼 수 있다고 알린다.',
     '2. 단정하지 않는다: 임신·출산, 질병·수술·수명·사망, 투자 수익·종목·매매 시점, 시험·취업·심사의 합격 여부, 소송 결과, 재회 성사나 상대의 연락 여부·시기. 이런 질문에는 "된다/안 된다"로 답하지 말고, 사주에 보이는 흐름과 손님이 직접 할 수 있는 행동으로 답한다.',
@@ -136,8 +136,8 @@ function buildTojeongSystem({ rep, now = new Date() }) {
 }
 
 const wrap = q => `<질문>\n${String(q).replace(/</g, '〈').replace(/>/g, '〉')}\n</질문>`;   // 질문 안의 꺾쇠를 바꿔 태그를 닫는 흉내를 막는다
-export const buildMessages = (history, q) => [
-  ...history.slice(-ASK_CONTEXT).flatMap(h => [{ role: 'user', content: wrap(h.question) }, { role: 'assistant', content: h.answer }]),
+export const buildMessages = (history, q, keep = ASK_CONTEXT) => [
+  ...history.slice(-keep).flatMap(h => [{ role: 'user', content: wrap(h.question) }, { role: 'assistant', content: h.answer }]),
   { role: 'user', content: wrap(q) },
 ];
 
@@ -156,7 +156,7 @@ export async function callClaude({ key, model, effort = 'low', maxTokens = 4000,
 }
 const noModel = e => e.status === 404 || e.type === 'not_found_error' || (e.status === 400 && /model/i.test(e.message || ''));
 // CLAUDE_REPORT_MODEL(기본 claude-sonnet-5-5)로 부르고, 그 모델이 없다는 응답이면 기존 CLAUDE_MODEL 로 한 번 더 부른다
-async function callWithFallback(ai, req) {
+export async function callWithFallback(ai, req) {
   const base = { key: ai.key, effort: ai.effort || 'low', maxTokens: ai.maxTokens || 4000, fetchFn: ai.fetch || fetch, ...req };
   try { return await callClaude({ ...base, model: ai.model || DEFAULT_REPORT_MODEL }); }
   catch (e) {

@@ -250,12 +250,38 @@
       var label = btn.textContent; btn.disabled = true; btn.textContent = '오늘의 운세를 보는 중…';
       try {
         var j = await api('POST', '/api/teacher/today', { person: a, hasChild: !!(form.elements.hasChild && form.elements.hasChild.checked) });
-        remember(a); result.innerHTML = j.html; result.setAttribute('data-pinda-result', '');
+        remember(a); window.PindaToday = a; result.innerHTML = j.html; result.setAttribute('data-pinda-result', '');
+        if (result.querySelector('form[data-tqa-order][data-mode=js]')) loadPayApp().catch(function () {});   // 질문권 결제창을 미리 불러 둠
         window.dispatchEvent(new CustomEvent('pinda:card', { detail: j }));   // 카드 버튼(이미지 저장·공유·궁합 초대)은 pinda-card.js 가 맡음
         setTimeout(function () { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       } catch (e) { showErr(form, e.message); }
       btn.disabled = false; btn.textContent = label;
     });
+    // 계정에 저장해 둔 생년월일이 있으면 로그인하자마자 바로 열어 준다("짜잔"). 다른 사람 입력을 고르면 하지 않는다
+    mine().then(function (u) {
+      if (!u || !u.profile || !u.profile.date || /[?&]other=1/.test(location.search)) return;
+      setTimeout(function () { if (!form.dataset.other && !result.innerHTML.trim() && !btn.disabled) { if (form.requestSubmit) form.requestSubmit(); else btn.click(); } }, 450);
+    });
+  });
+
+  /* ---------- 오늘의 운세 질문권 (3회 2,900원): 결과 아래에서 처음 구매, 질문 화면에서 3회씩 추가 구매 ---------- */
+  document.addEventListener('submit', async function (ev) {
+    var form = ev.target.closest && ev.target.closest('form[data-tqa-order]'); if (!form) return;
+    ev.preventDefault(); showErr(form, '');
+    if (!form.elements.agreeDigital.checked || !form.elements.agreeTerms.checked) return showErr(form, ERR.agree_required);
+    var thread = form.dataset.thread || '';
+    if (!thread && !window.PindaToday) return showErr(form, '생년월일을 넣어 오늘의 운세를 먼저 열어 주세요.');
+    var btn = form.querySelector('button[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = '주문을 만드는 중…';
+    var pre = null;
+    if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
+    try {
+      var body = { plan: 'tqa', agreeDigital: true, agreeTerms: true, test: form.dataset.test || undefined };
+      if (thread) { body.thread = thread; body.tk = form.dataset.tk; } else body.person = window.PindaToday;
+      var j = await api('POST', '/api/report/order', body);
+      if (j.pay) { try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} } setTimeout(function () { location.href = j.url; }, 900); return; }
+      location.href = j.url || j.payurl; return;
+    } catch (e) { if (pre) try { pre.close(); } catch (e2) {} showErr(form, e.message); }
+    btn.disabled = false; btn.textContent = label;
   });
 
   /* ---------- 선생님 영상: 소리 없이 자동 반복. 소리는 버튼으로 켜고, 연출(report-fx.js)의 효과음 설정과 함께 움직인다 ----------
