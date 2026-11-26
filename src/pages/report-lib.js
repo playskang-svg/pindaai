@@ -9,6 +9,7 @@ import { honestChapter } from '../report/honest.js';              // 솔직한 �
 import { buildZiwei } from '../engine/ziwei.js';                   // 명반 12궁(명반 그림용)
 import { characters, stems } from '../ilju/data.js';
 import { cleanBirth } from '../ilju/calc.js';
+import { sameText } from '../safe.js';
 import { TEACHERS, NEW_TEACHERS, PACKAGE, TOJEONG, findTeacher, stemOf, teacherName, planIncludes, needsPartnerProduct, personaVoice } from './teachers.js';
 import { buildTojeongReport, tojeongPreview } from './tojeong-lib.js';   // 토정비결(토정대사)은 사주 엔진이 아니라 괘(src/tojeong)로 만든다
 import BLOCKS from './report-blocks.gen.js';
@@ -419,10 +420,7 @@ export { findTeacher };
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 export const newOrderId = () => 'R' + Array.from(crypto.randomBytes(21), x => ABC[x % ABC.length]).join('');
 export const orderKey = (secret, id) => crypto.createHmac('sha256', String(secret || 'pinda-dev-only')).update('report-order:' + id).digest('base64url').slice(0, 16);
-export function keyOk(secret, id, k) {
-  const good = orderKey(secret, id), got = String(k || '');
-  return got.length === good.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(good));
-}
+export const keyOk = (secret, id, k) => sameText(k, orderKey(secret, id));
 export const ORDER_ID = /^R[A-Za-z0-9]{21}$/;
 
 /* ---------- 저장소 (D1: report_orders, report_cache) ---------- */

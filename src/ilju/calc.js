@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { calculateSajuReading, compareDayPillars } from '../charts.js';
+import { sameText } from '../safe.js';
 import { characters, characterByGanji, findCharacter, STEMS_H, BR_H, STEMS_K, BR_K, ELEMENTS, josa } from './data.js';
 
 const CALENDARS = ['양력', '음력', '음력(윤달)'];
@@ -91,7 +92,7 @@ export function readInvite(secret, token) {
   const m = String(token || '').match(/^([0-9a-z]{2})([fmx])(?:~([A-Za-z0-9_-]{1,60}))?\.([A-Za-z0-9_-]{10})$/);
   if (!m) return null;
   const body = token.slice(0, token.lastIndexOf('.')), good = sig(secret, body);
-  if (m[4].length !== good.length || !crypto.timingSafeEqual(Buffer.from(m[4]), Buffer.from(good))) return null;
+  if (!sameText(m[4], good)) return null;
   const char = characters[parseInt(m[1], 36)];
   if (!char) return null;
   let nick = '';

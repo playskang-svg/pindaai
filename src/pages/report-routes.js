@@ -8,6 +8,7 @@ import { BRAND } from '../brand.js';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { readBirth } from '../ilju/calc.js';
+import { sameText } from '../safe.js';
 import { readFortune } from '../reading.js';
 import { TEACHERS, TODAY, PACKAGE, ADDON, TQA, TOJEONG, findTeacher, teacherName, teacherVideo, needsPartnerProduct, personaId } from './teachers.js';
 import { speak, inReport } from './report-tts.js';   // 풀이 음성 듣기(MonoGPT TTS)
@@ -111,7 +112,10 @@ export async function reportFeedback({ env, f, verify, secret, notify = null }) 
   const other = !!(order.mulNo && mul && String(order.mulNo) !== mul);
   if (state === '1' && (order.state === 'paid' || order.state === 'canceled')) return 'FAIL';   // 이미 끝난 주문에 새 결제요청 → 거절(첫 통보에 SUCCESS 를 못 받으면 페이앱이 결제를 진행하지 않음 = 중복 결제 방지)
   if (order.state === 'paid' && other) {   // 결제된 주문과 다른 결제번호의 통보: 주문 상태는 그대로 둔다
-    if (state === '4') { order.data.extraPaid = [...new Set([...(order.data.extraPaid || []), mul])]; await store.save(order); console.error('[report] 중복 결제 확인 필요:', order.id, mul); }
+    if (state === '4' && !(order.data.extraPaid || []).includes(mul)) {   // 같은 통보가 여러 번 와도 기록·알림은 한 번
+      order.data.extraPaid = [...(order.data.extraPaid || []), mul]; await store.save(order); console.error('[report] 중복 결제 확인 필요:', order.id, mul);
+      if (notify && !order.test) { try { notify('duplicate', order, f); } catch (e) { console.error('[notify]', e?.message); } }   // 운영자가 페이앱에서 환불하도록 알림 메일
+    }
     return 'SUCCESS';
   }
   const was = order.state, wasPartial = !!order.data.partialCancel;   // 알림은 상태가 바뀐 순간에만 한 번(같은 통보가 여러 번 와도 다시 보내지 않는다)
@@ -134,7 +138,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const p = url.pathname, m = req.method;
   if (!/^\/(t|report|tojeong|my|today)(\/|$)/.test(p) && !p.startsWith('/api/report/') && p !== '/api/teacher/today') return null;
   const plans = site.plans;
-  const keyGiven = v => { const k = String(site.testKey || ''), g = String(v || ''); return k.length >= 8 && g.length === k.length && crypto.timingSafeEqual(Buffer.from(g), Buffer.from(k)); };
+  const keyGiven = v => String(site.testKey || '').length >= 8 && sameText(v, site.testKey);
   const testOf = async v => keyGiven(v) || !!(await site.isAdmin());
   const store = env.DB ? reportStore(env.DB) : null;
 

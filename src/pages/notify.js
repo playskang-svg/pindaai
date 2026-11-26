@@ -10,7 +10,8 @@ import { ADDON, SELLERS, PACKAGE, planIncludes, findTeacher, teacherName, shortP
 
 export const PAY_TYPES = { 1: '신용카드', 2: '휴대전화', 4: '대면결제', 6: '계좌이체', 7: '가상계좌', 15: '카카오페이', 16: '네이버페이', 17: '등록결제', 21: '스마일페이', 22: '위챗페이', 23: '애플페이', 24: '내통장결제', 25: '토스페이', 26: '나나결제', test: '테스트', mock: '개발용 가짜 결제' };
 export const payLabel = v => PAY_TYPES[v] || (v ? `기타(${String(v).slice(0, 12)})` : '확인 안 됨');
-const KIND = { paid: ['결제', '결제 완료'], add: ['추가 구매', '추가 구매 결제 완료'], refund: ['환불', '결제 취소(환불)'], partial: ['부분 취소', '부분 취소'] };
+const KIND = { paid: ['결제', '결제 완료'], add: ['추가 구매', '추가 구매 결제 완료'], refund: ['환불', '결제 취소(환불)'], partial: ['부분 취소', '부분 취소'],
+  duplicate: ['중복 결제 확인', '중복 결제 확인 필요: 이미 결제된 주문에 결제가 한 번 더 들어왔어요. 페이앱에서 아래 결제번호를 환불해 주세요'] };
 const kstParts = iso => new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString();
 export const kstStamp = iso => kstParts(iso).slice(0, 16).replace('T', ' ');
 /** 한국 시각 "오늘"의 시작과 끝(UTC ISO) */
@@ -49,6 +50,7 @@ export function notifyContent(info) {
     `상품: ${info.label}`,
     `금액: ${won(info.amount)}${info.kind === 'refund' ? ' (환불)' : info.kind === 'partial' ? ' (부분 취소)' : ''}`,
     `주문번호: ${info.orderId}`,
+    ...(info.mulNo ? [`페이앱 결제번호: ${String(info.mulNo).slice(0, 40)}`] : []),
     `결제수단: ${payLabel(info.payType)}`,
     `손님: ${initialOf(info.name)} (이름 첫 글자만 표시)`,
     t ? `오늘 누적: ${t.n}건 · ${won(t.sum)} (한국 시각 오늘, 결제 완료 기준, 테스트 주문 제외${info.kind === 'refund' ? ', 이 환불 반영 뒤' : ''})` : '오늘 누적: 집계하지 못했어요(관리자 화면에서 확인해 주세요)',
@@ -113,7 +115,7 @@ export async function notifyReportOrder(env, o) {
       try { const r = await env.DB.prepare('SELECT plan_id, data FROM report_orders WHERE id = ?').bind(order.parentId).first(); if (r) parent = { planId: r.plan_id, data: JSON.parse(r.data || '{}') }; } catch {}
     }
     const info = { kind: o.kind, label: productLabel(order, parent), amount: Number(o.amount ?? order.price) || 0, orderId: order.id, payType: o.payType ?? order.data?.payType, name: order.people?.[0]?.name || order.data?.buyerName || '',
-      at: new Date(), totals: await todayTotals(env.DB), origin: o.origin };
+      mulNo: o.mulNo, at: new Date(), totals: await todayTotals(env.DB), origin: o.origin };
     return await sendNotify(env, notifyContent(info), { kind: o.kind, orderId: order.id, mailer: o.mailer });
   } catch (e) { console.error('[notify] 알림을 만들지 못함:', e?.message); return { ok: false, code: 'build_failed', error: String(e?.message || e).slice(0, 200) }; }
 }

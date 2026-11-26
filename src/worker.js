@@ -12,6 +12,7 @@ import { askStore, adminAskTest, DEFAULT_REPORT_MODEL } from './pages/report-ask
 import { feedbackStore, feedbackCsv, FB_REASONS } from './pages/feedback.js';   // 장별 의견 집계(19차): /admin 의 블록 피드백 표
 import { notifyReportOrder, notifyPlainOrder, adminNotifyTest } from './pages/notify.js';   // 결제 알림 메일(운영자에게): 결제 완료·추가 구매·환불
 import { reportFeedback } from './pages/report-routes.js';   // 유료 풀이(AI 사주 선생님) 결제 통보 처리
+import { sameText, signToken, verifyToken, parseCookies, verifyFeedback as verifyPayFeedback } from './safe.js';   // 서명·쿠키·결제 통보 검사 (node 점검: tools/test-pay-guard.mjs)
 import { REPORT_PLANS } from './pages/teachers.js';   // 개편 1차: 새 홈·일주 도감·궁합 초대 (docs/revamp/SITE-NOTES.md)
 
 /* ---------- 설정 (요청마다 env에서 읽음) ---------- */
@@ -195,18 +196,10 @@ async function upsertOAuthUser(store, provider, providerId, { email, name }) {
 
 /* ---------- 서명 / 쿠키 ---------- */
 const b64u = b => Buffer.from(b).toString('base64url');
-const hmac = (c, s) => crypto.createHmac('sha256', c.SECRET).update(s).digest('base64url');
-const sign = (c, obj) => { const p = b64u(JSON.stringify(obj)); return `${p}.${hmac(c, p)}`; };
-function verify(c, token) {
-  if (!token || !token.includes('.')) return null;
-  const [p, s] = token.split('.');
-  const good = hmac(c, p);
-  if (s.length !== good.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(good))) return null;
-  try { const o = JSON.parse(Buffer.from(p, 'base64url')); return o.exp && o.exp < Date.now() ? null : o; } catch { return null; }
-}
-const cookies = req => Object.fromEntries((req.headers.get('cookie') || '').split(';').filter(Boolean).map(x => {
-  const i = x.indexOf('='); return [x.slice(0, i).trim(), decodeURIComponent(x.slice(i + 1).trim())];
-}));
+// 서명 검사·쿠키 읽기는 src/safe.js (깨진 쿠키·바이트 수 다른 서명에도 던지지 않음)
+const sign = (c, obj) => signToken(c.SECRET, obj);
+const verify = (c, token) => verifyToken(c.SECRET, token);
+const cookies = req => parseCookies(req.headers.get('cookie'));
 const cookie = (c, name, val, maxAgeSec) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${c.SECURE ? '; Secure' : ''}`;
 const SESSION_DAYS = 30;
@@ -312,7 +305,6 @@ async function exchange(c, store, provider, code, extra) {
 }
 
 /* ---------- 페이앱 결제 ---------- */
-const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
 const normalizePhone = p => String(p || '').replace(/\D/g, '');
 const NO_PHONE = '01000000000';   // 구매자가 번호를 안 넣었을 때 페이앱에 보내는 대체 번호
 
@@ -337,17 +329,8 @@ async function payappRequest(c, order, user, o = {}) {
   return res;
 }
 
-// feedbackurl 검증: userid, 연동 KEY/VALUE, (결제 KEY가 있으면) hash, 금액
-function verifyFeedback(c, f, order) {
-  const P = c.PAYAPP;
-  if (f.userid !== P.userId) return 'userid';
-  if (f.linkkey !== P.linkKey) return 'linkkey';
-  if (f.linkval !== P.linkVal) return 'linkval';
-  if (P.apiKey && f.hash && f.hash.toLowerCase() !== sha256(f.userid + f.responsedate + P.apiKey)) return 'hash';
-  if (!order) return 'order';
-  if (Number(f.price) !== order.price) return 'price';
-  return null;
-}
+// feedbackurl 검증(userid·연동 KEY/VALUE·hash·금액, 연동 값이 비어 있으면 거절)은 src/safe.js
+const verifyFeedback = (c, f, order) => verifyPayFeedback(c.PAYAPP, f, order);
 
 // 테스트용(페이앱 키 없을 때): 결제창 대신 띄우는 가짜 결제 페이지
 const mockPayPage = o => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>테스트 결제</title>
@@ -512,7 +495,7 @@ async function handleApi(c, store, req, url) {
     if (m === 'POST' && p === '/api/admin/login') {
       if (rateLimited('admin:' + (req.headers.get('cf-connecting-ip') || ''))) return json(429, { error: '시도가 너무 많아요. 10분 뒤 다시 시도해 주세요.' });
       const pw = String((await readBody(req)).password || '');
-      const ok = pw.length === ADMIN.length && crypto.timingSafeEqual(Buffer.from(pw), Buffer.from(ADMIN));
+      const ok = sameText(pw, ADMIN);
       if (!ok) return json(401, { error: '비밀번호가 맞지 않아요.' });
       return json(200, { ok: true }, { 'set-cookie': [cookie(c, 'pj_admin', sign(c, { admin: 1, exp: Date.now() + 12 * 3600e3 }), 12 * 3600),
         cookie(c, 'pj_owner', sign(c, { owner: 1, exp: Date.now() + OWNER_DAYS * 864e5 }), OWNER_DAYS * 86400)] });   // 내 기기 표시: 접속·유입 집계에서 제외
@@ -613,7 +596,8 @@ async function handleApi(c, store, req, url) {
     // 알림 메일은 응답을 보낸 뒤에 따로 돈다(waitUntil). 메일이 실패해도 여기 결제 처리와 페이앱 응답에는 영향이 없다
     const later = p => { try { const q = Promise.resolve(p).catch(e => console.error('[notify]', e?.message)); c.ctx?.waitUntil ? c.ctx.waitUntil(q) : null; } catch {} };
     const rf = await reportFeedback({ env: c.env, f, secret: c.SECRET, verify: (ff, o) => verifyFeedback(c, ff, o),
-      notify: (kind, o, ff) => later(notifyReportOrder(c.env, { kind, order: o, payType: ff.pay_type, amount: kind === 'partial' ? Number(ff.price) || o.price : o.price, origin: c.BASE_URL })) });
+      notify: (kind, o, ff) => later(notifyReportOrder(c.env, { kind, order: o, payType: ff.pay_type, amount: kind === 'partial' || kind === 'duplicate' ? Number(ff.price) || o.price : o.price,
+        mulNo: kind === 'duplicate' ? ff.mul_no : undefined, origin: c.BASE_URL })) });
     if (rf) return text(rf === 'SUCCESS' ? 200 : 400, rf);
     const order = (f.var1 && await store.order(f.var1)) || (f.mul_no && await store.orderByMul(f.mul_no));
     const bad = verifyFeedback(c, f, order);
