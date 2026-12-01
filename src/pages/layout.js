@@ -17,7 +17,7 @@ export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};-
 export const EL_INK = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, ink(v)]));      // 오행 색: 종이 위 작은 글자용
 export const EL_BIG = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, inkBig(v)]));   // 오행 색: 종이 위 큰 글자(한자)용
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 15;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 16;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const OG_HOME_V = 6;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
@@ -140,7 +140,7 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 .mine-ck{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.4}.mine-ck input{width:18px;height:18px;flex:none}
 ${GUARD_CSS}${MENU_CSS}`;
 
-const NAV = [['/t', '사주 선생님'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그'], ['/my', '내 풀이']];
+const NAV = [['/t', '사주 선생님'], ['/today', '오늘의 운세'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그'], ['/my', '내 풀이']];
 // 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
 // 통신판매업 신고번호(BIZ_MAIL_ORDER_NO)는 값이 있을 때만 항목을 표시한다(비어 있으면 라벨도 나오지 않음)
 const SELLER = { name: '애드블스', ceo: '박서희', regNo: '479-93-02093', address: '충청남도 천안시 동남구 청수로 15, 101동 1504호', kakao: 'newtr' };

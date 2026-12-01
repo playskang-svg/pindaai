@@ -67,6 +67,7 @@ assert.ok(H.t.includes('{{dKo}}') && H.t.includes('{{best}}'), '훅 띠 빈칸')
   assert.ok(html.includes(`<p class="mv-q" data-mv-q><span>${q0[0]}</span><span>${q0[1]}</span></p>`), '첫 문구');
   assert.ok(html.includes(`<a class="mv-cta" href="${M.href}">${M.cta}</a>`) && html.includes('/js/hero-mv.js?v=') && html.includes("classList.add('mvx')"));
   assert.ok(!/hero-fx\.js|hero-now|data-nw|AI로 (만든|생성한)/.test(html), '옛 히어로 스크립트나 AI 그림 표기가 남음');
+  assert.ok(html.includes('<a class="mv-day" href="/today?utm_source=site&amp;utm_medium=hero" data-di="45" data-any="띠별 오늘의 운세">오늘은 기유일 · 띠별 오늘의 운세 <b>→</b></a>'), '첫 화면 오늘의 일진·운세 알약');
   const data = JSON.parse(html.match(/<script type="application\/json" data-mv-data>([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(data.cast, M.cast.map(x => ({ id: x.id, lines: x.lines })));
   assert.ok(/class="hookbar"><a href="\/today\?[^"]*" data-di="45" data-any="[^"]+">기유일 오늘, 기운 좋은 띠는 [^<]+ <b>/.test(html), '홈 훅 띠(날짜 자료 포함)'); }

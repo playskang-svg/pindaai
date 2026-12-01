@@ -36,7 +36,7 @@ export function renderHome(opts = {}) {
   const best = H ? (it => { const mx = Math.max(...it.map(x => x.score)), b = it.filter(x => x.score === mx); return b.slice(0, 2).map(x => x.name).join('·') + (b.length > 2 ? ' 등' : ''); })(ddiFortune(now).items) : '';
   const hookText = H ? fillCopy(H.t, { dKo: today.nm, best }) : '';
   const hook = hookText && !opts.staticCopy ? { href: '/today?utm_source=site&amp;utm_medium=hookbar', html: `${esc(hookText)} <b>${esc(H.cta)}</b>`, di: today.di, any: H.any || '' } : null;
-  const hero = M ? `<section class="hero mv" data-mv aria-label="사주핀다 첫 화면">${heroMovie(M)}</section>`
+  const hero = M ? `<section class="hero mv" data-mv aria-label="사주핀다 첫 화면">${heroMovie(M, opts.staticCopy ? null : today)}</section>`
     : `<section class="hero hv hv-home" data-hero style="${ht.vars}">${heroSky(heroVideo())}<p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
 <h1 data-hv-title>${ht.html}</h1>
 ${orbit}

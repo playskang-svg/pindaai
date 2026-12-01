@@ -14,12 +14,13 @@
   W.PindaMv = { version: 1, dayIdx: dayIdx };
 
   function hook() {
-    var a = D.querySelector('.hookbar a[data-di]');
-    if (!a || +a.getAttribute('data-di') === dayIdx(Date.now())) return;
-    var b = a.querySelector('b');
-    a.textContent = (a.getAttribute('data-any') || '') + ' ';
-    if (b) a.appendChild(b);
-    a.removeAttribute('data-di');
+    [].forEach.call(D.querySelectorAll('a[data-di]'), function (a) {   // 훅 띠와 첫 화면 '오늘의 운세' 알약
+      if (+a.getAttribute('data-di') === dayIdx(Date.now())) return;
+      var b = a.querySelector('b');
+      a.textContent = (a.getAttribute('data-any') || '') + ' ';
+      if (b) a.appendChild(b);
+      a.removeAttribute('data-di');
+    });
   }
   hook();
   D.addEventListener('visibilitychange', function () { if (!D.hidden) hook(); });

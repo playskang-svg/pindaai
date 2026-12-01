@@ -48,16 +48,17 @@ export const heroOrbit = items => `<div class="hv-orbit" style="--hv-on:${items.
    파일: /video/hero-<id>.mp4 · 첫 장면 /img/hero-<id>-0.webp · 마지막 클로즈업 /img/hero-<id>-1.webp (원본 assets-src/video/hero/<id>-01-raw.mp4)
    서버 HTML 은 첫 인물의 마지막 클로즈업 그림 + 첫 문구 + 버튼으로 완성된 화면이다(스크립트가 없으면 그대로 보인다).
    ========================================================================== */
-export const MV_V = 1;   // public/js/hero-mv.js 를 고치면 올림
+export const MV_V = 2;   // public/js/hero-mv.js 를 고치면 올림
 // <head>: 화면이 그려지기 전에 html.mvx 를 붙여 영상·글을 숨겨 두고(재생 준비), hero-mv.js 가 4초 안에 안 뜨면 떼어 서버가 그린 화면을 그대로 보인다
 export const HERO_MV_HEAD = `\n<script>(function(d){d.classList.add('mvx');setTimeout(function(){if(!window.PindaMv)d.classList.remove('mvx')},4000)})(document.documentElement)</script>\n<script src="/js/hero-mv.js?v=${MV_V}" defer></script>`;
 
-/** 홈 히어로 안쪽. copy: homeHero.movie { h1, cta, href, cast: [{ id, lines: ['윗줄|아랫줄', …] }] } */
-export function heroMovie(copy) {
+/** 홈 히어로 안쪽. copy: homeHero.movie { h1, cta, href, cast: [{ id, lines: ['윗줄|아랫줄', …] }] }
+    day: 오늘의 일주(dayNow()). 주면 h1 아래에 '오늘 ○○일 · 띠별 오늘의 운세' 알약(날이 바뀐 캐시 화면은 hero-mv.js 가 날짜 없는 글로 바꾼다), 없으면(정적 사본) 날짜 없는 글 */
+export function heroMovie(copy, day = null) {
   const c = copy.cast[0], line = String(c.lines[0] || '').split('|');
   const data = { cast: copy.cast.map(x => ({ id: x.id, lines: x.lines })) };
   return `<video class="mv-v" muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture disableremoteplayback poster="/img/hero-${esc(c.id)}-1.webp"></video>
-<h1 class="mv-h1">${esc(copy.h1)}</h1>
+<div class="mv-top"><h1 class="mv-h1">${esc(copy.h1)}</h1><a class="mv-day" href="/today?utm_source=site&amp;utm_medium=hero"${day ? ` data-di="${day.di}" data-any="띠별 오늘의 운세"` : ''}>${day ? `오늘은 ${esc(day.nm)}일 · 띠별 오늘의 운세` : '띠별 오늘의 운세'} <b>→</b></a></div>
 <div class="mv-t"><p class="mv-q" data-mv-q>${line.map(x => `<span>${esc(x)}</span>`).join('')}</p>
 <a class="mv-cta" href="${esc(copy.href || '/t/lifetime#start')}">${esc(copy.cta)}</a></div>
 <script type="application/json" data-mv-data>${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
