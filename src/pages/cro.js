@@ -129,7 +129,7 @@ export function posterCopy(t, { voice = null, chapters = null, price = t?.price 
 
 /* ---------- 홈·목록: 히어로, 신년 배너, 카테고리 소개 ---------- */
 // 띠 문구의 "선생님 N명"은 지금 실제 인원(유료 인물 + 무료 일광도령)으로 맞춘다
-export const homeHero = () => { const h = C.homeHero || {}; return { ribbon: String(h.ribbon || '').replace(/(AI 사주 선생님) \d+명/, `$1 ${SELLERS.length + (TODAY ? 1 : 0)}명`), title: h.title || '', subtitle: h.subtitle || '', primary: h.cta?.primary || '', secondary: h.cta?.secondary || '', trustLine: h.trustLine || '', aiNote: h.aiNote || '' }; };
+export const homeHero = () => { const h = C.homeHero || {}; return { ribbon: String(h.ribbon || '').replace(/(AI 사주 선생님) \d+명/, `$1 ${SELLERS.length + (TODAY ? 1 : 0)}명`), title: h.title || '', subtitle: h.subtitle || '', primary: h.cta?.primary || '', secondary: h.cta?.secondary || '', trustLine: h.trustLine || '', aiNote: h.aiNote || '', now: h.now || null }; };
 export function categoryIntro(cat) { const v = list(C.categories).find(x => x && x.cat === cat); return v ? { title: v.title || '', desc: v.desc || '' } : { title: '', desc: '' }; }
 const hrefOf = id => { const t = teacherByPersona(id) || findTeacher(id); return t && !t.soon ? (t.id === 'tojeong' ? '/tojeong' : '/t/' + t.id) : ''; };
 /** 신년 배너: 입춘 전(한 해 계획) / 입춘 뒤~4월 말(이번 달 흐름) 두 가지를 같이 내보내고, 보는 날짜에 맞는 것만 보이게 한다. 남은 날수는 실제 날짜 계산 */

@@ -210,9 +210,20 @@
     D.addEventListener('pointerdown', function once() { drop(tap); D.removeEventListener('pointerdown', once); }, { passive: true });
   }
 
+  /* ---------- 홈 배경 영상: 동작 줄이기·데이터 절약이면 받지 않고 첫 장면 그림만, 화면 밖이면 멈춤 ---------- */
+  function bgVideo(hero) {
+    var v = hero.querySelector('.hv-vid');
+    if (!v || calm()) return;
+    try { if ((navigator.connection || {}).saveData) return; } catch (e) {}
+    v.src = v.getAttribute('data-src'); v.muted = true;
+    function go() { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); }
+    v.addEventListener('playing', function () { v.classList.add('on'); });
+    if (IO) new IO(function (es) { if (es[0].isIntersecting) go(); else v.pause(); }).observe(v); else go();
+  }
+
   /* ---------- 시작 ---------- */
   heroes.forEach(function (hero) {
-    splitTitle(hero);
+    splitTitle(hero); bgVideo(hero);
     var dust = particles(hero), plx = parallax(hero, dust);
     reveal(hero.querySelector('.pz-badges')); reveal(hero.querySelector('.pz-lead'));
     if (IO) new IO(function (es) { var on = es[0].isIntersecting; hero.classList.toggle('hv-off', !on); plx.on(on); }, { rootMargin: '80px 0px 80px 0px' }).observe(hero);

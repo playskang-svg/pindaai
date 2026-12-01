@@ -18,7 +18,7 @@ export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};-
 export const EL_INK = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, ink(v)]));      // 오행 색: 종이 위 작은 글자용
 export const EL_BIG = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, inkBig(v)]));   // 오행 색: 종이 위 큰 글자(한자)용
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 12;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const DARK_V = 14;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
 export const OG_HOME_V = 5;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
@@ -154,9 +154,9 @@ export function sellerText({ address = true } = {}) {
   const s = seller();
   return `상호 ${esc(s.name)} · 대표 ${esc(s.ceo)} · 사업자등록번호 ${esc(s.regNo)}${s.mailOrderNo ? ` · 통신판매업 신고번호: ${esc(s.mailOrderNo)}` : ''}<br>${address ? `사업장 주소 ${esc(s.address)} · ` : ''}문의 카카오톡 ${esc(s.kakao)}${s.phone ? ` · 전화 ${esc(s.phone)}` : ''}${s.email ? ` · 이메일 ${esc(s.email)}` : ''}`;
 }
-export function header(active) {
+export function header(active, hook = null) {
   return `<header class="top"><div class="wrap"><a class="logo" href="/" aria-label="${BRAND} 홈"><i></i>${BRAND}</a>
-<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${menuButton()}</div></header>${hookBar()}`;
+<nav aria-label="주요 메뉴">${NAV.map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${menuButton()}</div></header>${hookBar(hook)}`;
 }
 export function footer() {
   return `<footer class="site"><div class="wrap">
@@ -184,7 +184,7 @@ ${nick ? '<label class="f"><span>별명 <small>(선택, 상대에게 보여요 �
 </form><div data-pinda-result aria-live="polite"></div>`;
 }
 
-export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '', htmlClass = 'dk', themeColor = '#0b1530' }) {
+export function page({ title, description, canonical, path, ogImage, ogType = 'website', keywords, robots, palette, active, body, ld = [], scripts = true, ads = false, origin = SITE, inlineHead = '', htmlClass = 'dk', themeColor = '#0b1530', hook = null }) {
   const url = canonical || origin + (path || '/');
   const img = ogImage || `${origin}/og/home.jpg?v=${OG_HOME_V}`;   // 기본 공유 그림 = 홈 카드(tools/make-teacher-og.mjs). 옛 /og.png 는 이름이 바뀌어 쓰지 않는다
   return `<!doctype html>
@@ -220,7 +220,7 @@ ${ld.map(jsonLd).join('\n')}
 ${ads && ADS ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4030620718116834" crossorigin="anonymous"></script>' : ''}
 </head>
 <body${palette ? ` style="${paletteStyle(palette)}"` : ''}>
-${header(active)}
+${header(active, hook)}
 <main><div class="wrap">
 ${body}
 </div></main>

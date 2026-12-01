@@ -162,7 +162,7 @@ if (warn.length) console.log('[ilju] 확인 필요:\n - ' + warn.join('\n - '));
 if (!process.argv.includes('--no-home')) {
   try {
     const { renderHome } = await import(pathToFileURL(path.join(ROOT, 'src', 'pages', 'home.js')).href + '?t=' + Date.now());
-    await fs.writeFile(path.join(ROOT, 'public', 'index.html'), renderHome({ origin: 'https://saju.pinda.kr' }));
+    await fs.writeFile(path.join(ROOT, 'public', 'index.html'), renderHome({ origin: 'https://saju.pinda.kr', staticCopy: true }));
     console.log('[ilju] public/index.html (새 홈 정적 사본) 갱신');
   } catch (e) { console.log('[ilju] public/index.html 은 갱신하지 못함: ' + e.message); }
 }
