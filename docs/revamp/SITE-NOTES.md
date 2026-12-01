@@ -481,7 +481,7 @@ id 규칙: 로더는 `ganji`(甲子)로 일주를 찾으므로 `characters.json`
 - 점검(`seo-text-check.mjs`, 지금은 저장소에 없음): 300~400자(2026-11-23 사용자 지시로 600~900자에서 줄임), 3문단, 페이지끼리 같은 문장 없음, 기존 카피(cro·인물 소개·FAQ 답)와 같은 문장 없음, 글투(연결어미 뒤 쉼표·같은 종결 4연속·"A가 아니라 B" 반복·긴 문장 없음).
 
 ### 공유 그림 (`tools/make-teacher-og.mjs`)
-- `public/og/t/<주소 id>.jpg` 25장(선생님 23명: 유료 21 + 토정대사 + 오늘의 운세, 목록 `index`, 묶음 `allinone`) + `public/og/home.jpg`, 모두 1200×630 JPG(장당 약 80~110KB). 짙은 남색, 왼쪽 주제·큰 제목·이름·사이트 이름, 오른쪽 실사 사진, "사진은 AI로 만든 가상 인물이에요" 표기.
+- `public/og/t/<주소 id>.jpg` 25장(선생님 23명: 유료 21 + 토정대사 + 오늘의 운세, 목록 `index`, 묶음 `allinone`) + `public/og/home.jpg`, 모두 1200×630 JPG(장당 약 80~110KB). 짙은 남색, 왼쪽 주제·큰 제목·이름·사이트 이름, 오른쪽 실사 사진, AI 표기 문구는 2026-12-01에 뺐다(OG_T_V 6).
 - `og:image:width/height`, `twitter:card summary_large_image` 는 `page()` 가 전 페이지에 넣는다. 토정 하위 페이지(연도·띠·괘)는 기존 `/og/tojeong.jpg`.
 
 ### 구조화 데이터 (`seo.js`)

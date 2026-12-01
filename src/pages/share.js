@@ -7,7 +7,7 @@
    · D1: share_cards(카드, 조회 수·CTA 수), share_stats(날짜·종류·경로별 공유 버튼 누름 수). migrations/20261122_share_cards.sql */
 import crypto from 'node:crypto';
 import { BRAND } from '../brand.js';
-import { page, esc, thumbSrc, AI_NOTE, DISCLAIMER, SITE, SHARE_JS } from './layout.js';
+import { page, esc, thumbSrc, DISCLAIMER, SITE, SHARE_JS } from './layout.js';
 import { findCharacter, ELEMENTS, EL_COLOR } from '../ilju/data.js';
 import { chemistry } from '../ilju/calc.js';
 import { findTeacher, teacherName, teacherPhotoS, TODAY, TOJEONG } from './teachers.js';
@@ -43,7 +43,7 @@ export function readShareToken(token) {
   try { const p = JSON.parse(Buffer.from(b, 'base64url').toString('utf8')); return p && p.v === 1 && KINDS[p.k] ? p : null; } catch { return null; }
 }
 /** 같은 요약은 같은 주소(여러 번 눌러도 한 줄만 쌓인다) */
-export const shareId = p => Array.from(crypto.createHash('sha256').update('share-card-id:' + JSON.stringify(p)).digest().subarray(0, 11), x => ABC[x % ABC.length]).join('');
+export const shareId = p => Array.from(crypto.createHash('sha256').update('share-card-id:2:' + JSON.stringify(p)).digest().subarray(0, 11), x => ABC[x % ABC.length]).join('');
 
 /** 요약 → 화면·카드 그림에 쓸 값(이름·사진·글은 저장하지 않고 id 로 다시 찾는다) */
 export function shareView(p) {
@@ -79,7 +79,7 @@ export function renderSharePage({ origin = SITE, id, payload, hasImage = false }
   const title = `${v.head} ${v.title} | ${BRAND}`.replace(/\s+/g, ' '), description = `${v.line ? v.line + ' ' : ''}${v.cta.label.replace(/^(나도|우리 케미도) /, '')}: 생년월일만 넣으면 바로 볼 수 있어요.`.slice(0, 150);
   const body = `<article class="shc" data-share-page>
 <p class="shc-k">${esc(v.brand)} · ${esc(v.kind)}</p>
-${v.teacher ? `<p class="shc-t"><img src="${v.teacher.photo}" alt="${esc(v.teacher.name)} (AI로 만든 이미지)" width="640" height="800" decoding="async"><span><b>${esc(v.teacher.name)}</b>AI 사주 선생님</span></p>` : ''}
+${v.teacher ? `<p class="shc-t"><img src="${v.teacher.photo}" alt="${esc(v.teacher.name)}" width="640" height="800" decoding="async"><span><b>${esc(v.teacher.name)}</b>AI 사주 선생님</span></p>` : ''}
 <h1>${esc(v.head)}</h1>
 ${v.char2 ? `<div class="shc-pair">${face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`)}<i aria-hidden="true">×</i>${face(v.char2, `${v.char2.name} (${v.char2.ko}일주 기질)`)}</div><p class="shc-names">${esc(v.who)} · ${esc(v.char.name)}<br>${esc(v.who2)} · ${esc(v.char2.name)}</p>` : v.char ? face(v.char, `${v.char.name} (${v.char.ko}일주 기질)`) : ''}
 <p class="shc-title">${esc(v.title)}</p>${v.sub ? `<p class="shc-sub">${esc(v.sub)}</p>` : ''}
@@ -87,7 +87,7 @@ ${v.els ? elBars(v.els) : ''}
 ${v.line ? `<blockquote class="shc-q">${esc(v.line)}</blockquote>` : ''}
 <a class="pz-go shc-go" href="/s/${id}/go" rel="nofollow">${esc(v.cta.label)}</a>
 <p class="shc-n">생년월일만 넣으면 로그인 없이 바로 볼 수 있어요. 이 화면에는 공유한 사람의 생년월일과 이름이 담겨 있지 않아요.</p>
-<p class="shc-n">${DISCLAIMER} ${AI_NOTE}</p></article>`;
+<p class="shc-n">${DISCLAIMER}</p></article>`;
   return page({ title, description, path: `/s/${id}`, origin, ogImage: img, robots: 'noindex, follow', active: '', body, scripts: false });
 }
 

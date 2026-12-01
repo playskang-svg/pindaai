@@ -677,76 +677,29 @@ html.fx-calm .hv .hv-o b{animation:hv-label 60s linear infinite paused!important
 @media(prefers-reduced-motion:reduce){.hv-vid{display:none}}
 
 /* ==========================================================================
-   hero now — 홈 첫 화면 "지금 이 순간의 만세력" (2026-12-01)
-   마크업: src/pages/hero.js heroNow() · 동작: public/js/hero-now.js · 설명: docs/revamp/HERO-FX.md 7장
-   · 바탕값이 "다 보이는 최종 모습"이고 keyframes 는 출발점만 적는다 → 스크립트·애니메이션이 없어도 전부 보인다. transform·opacity 만 움직인다
-   · 동작 줄이기·화면 밖 정지는 위 hero v2 의 .hv 규칙(.hv * / .hv-off)을 그대로 탄다. 쉬는 동안 움직이는 것은 시계 글자·시진 막대·'내 일주 ?' 깜빡임뿐
+   hero movie — 홈 첫 화면 '등장 영상' (2026-12-01, '지금 이 순간의 만세력'을 대신함)
+   마크업: src/pages/hero.js heroMovie() · 동작: public/js/hero-mv.js · 설명: docs/revamp/HERO-FX.md 7장
+   · 바탕값이 '다 보이는 최종 모습'(마지막 클로즈업 그림 + 한 줄 + 버튼)이다. 머리 스크립트가 붙이는 html.mvx 동안만 영상·글을 숨기고,
+     hero-mv.js 가 .mv-on(영상 보이기)을 붙인 뒤 클로즈업에서 .mv-end 를 붙이며 html.mvx 를 뗀다(글이 나타남)
    ========================================================================== */
-.hero.hv-home.nw{padding:14px 16px 12px;text-align:center}
-@media(max-width:759px){.hero.hv-home.nw{margin:-18px calc(50% - 50vw) 14px;border-width:0 0 1px;border-radius:0}}
-.nw .hv-sky::after{background:linear-gradient(180deg,rgba(8,16,39,.78),rgba(8,16,39,.5) 30%,rgba(8,16,39,.82) 58%,rgba(11,21,48,.94) 84%,#0b1530)}
-.nw>*{max-width:460px;margin-left:auto;margin-right:auto}
-.nw>.hv-sky{max-width:none}
-.nw a:focus-visible,.nw-in:focus-visible{outline:2px solid #ffd978;outline-offset:2px;border-radius:10px}
-.nw-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hv-home .nw-h1{margin-top:0;margin-bottom:6px;font:700 12.5px/18px var(--sans);letter-spacing:.08em;color:var(--gold);text-shadow:none}
-/* 제목 두 줄: 높이를 잡아 두어 문구가 바뀌어도 아래가 밀리지 않는다. 둘째 줄이 금색 */
-.nw-q{margin-top:0;margin-bottom:12px;min-height:2.68em;font:700 clamp(21px,6.5vw,30px)/1.34 var(--serif);letter-spacing:-.02em;color:#f3ecd9;text-shadow:0 2px 14px rgba(0,0,0,.5);transition:opacity .33s ease,transform .33s ease}
-.nw-q.out{opacity:0;transform:translate3d(0,6px,0)}
-.nw-q span{display:block;white-space:nowrap;transform-origin:0 50%}
-.nw-q span+span{color:#ffd978}
-/* 스크립트가 있으면 이번 방문의 문구로 바꾼 뒤(.nw-ok) 보여 준다. 1.2초 안에 안 오면 서버가 쓴 문구가 그대로 나타난다 */
-html.hvx .nw-q:not(.nw-ok){animation:hv-fade .45s ease 1.2s backwards}
-.nw-q.nw-ok{animation:hv-up .55s cubic-bezier(.2,.7,.2,1) .05s backwards}
-.nw-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:0;margin-bottom:8px;font:600 12.5px/18px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;animation:hv-up .55s ease .14s backwards}
-.nw-cap b{color:#e9eefb;font-weight:700}
-/* 네 기둥: 왼쪽부터 時 日 月 年 (사이트의 사주 표와 같은 순서). 한 기둥 = 천간 칸 + 지지 칸 */
-.nw-ps{list-style:none;margin-top:0;margin-bottom:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;perspective:800px}
-.nw-p{display:block;transform-origin:50% 0;animation:nw-rise .62s cubic-bezier(.2,.8,.2,1) calc(.2s + var(--i)*.13s) backwards}
-@keyframes nw-rise{from{opacity:0;transform:translate3d(0,16px,0) rotateX(-58deg)}}
-.nw-k{display:block;height:18px;font:600 12.5px/14px var(--sans);letter-spacing:.02em;color:var(--muted)}
-.nw-c{position:relative;display:grid;gap:3px;border-radius:16px;overflow:hidden;perspective:500px}
-.nw-g{display:grid;place-items:center;height:clamp(54px,17vw,80px);font:700 clamp(34px,11vw,50px)/1 var(--serif);color:#fffaf0;background:linear-gradient(180deg,var(--e1),var(--e2));box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
-/* 오행 색(목 #3f8f5f 화 #d9512c 토 #b98a3e 금 #7d8aa0 수 #1f5f8f 를 흰 글자 대비 4.5:1 이상이 되게 눌렀다) */
-.nw .e0{--e1:#33805a;--e2:#256645}.nw .e1{--e1:#c9431f;--e2:#a53617}.nw .e2{--e1:#96691f;--e2:#7d5618}.nw .e3{--e1:#66738b;--e2:#4f5a70}.nw .e4{--e1:#2a6aa0;--e2:#1c5380}
-.nw-g.nw-u{color:rgba(246,231,189,.55);background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1.5px rgba(246,231,189,.28)}
-.nw-r{display:block;margin-top:5px;font:600 12.5px/17px var(--sans);color:#dfe8fb}
-.nw-p[data-p=d] .nw-c{outline:1.5px solid rgba(255,217,120,.9);outline-offset:2px}
-.nw-p[data-p=d] .nw-k,.nw-p[data-p=h] .nw-k{color:var(--gold2)}
-.nw-p.fl .nw-g{animation:nw-fl .5s ease}
-@keyframes nw-fl{50%{transform:rotateX(90deg)}}
-.nw-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.3)}
-.nw-prog i{display:block;height:100%;background:#fff3c4;transform-origin:0 50%;transform:scaleX(0);transition:transform 1s linear}
-.nw-mine .nw-prog{display:none}
-/* 입력 칸·안내는 hero-now.js 가 준비를 마친 뒤(.nw-on)에만 보인다: 스크립트가 없거나 늦으면 버튼(링크)만 남는다 */
-/* 내 자리: 기둥과 같은 네 칸. 생일을 넣으면 큰 줄과 자리를 바꿔 이 줄이 "지금 하늘"이 된다 */
-.nw-me{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px;margin-bottom:0;animation:hv-up .55s ease .75s backwards}
-.nw-s{display:grid;align-content:center;justify-items:center;height:50px;border:1px dashed transparent;border-radius:12px;background:rgba(255,255,255,.035);color:rgba(246,231,189,.5)}
-.nw-s b{display:flex;gap:3px;height:26px;align-items:center;font:700 18px/1 var(--serif)}
-.nw-s small{font:600 12px/14px var(--sans);color:#8ea1c6}
-.nw-s.hot{border-color:rgba(255,217,120,.85);background:rgba(255,217,120,.07);color:#ffd978}
-.nw-s.hot small{color:var(--gold2)}
-.nw-s.hot:not(.got) b{animation:nw-pulse 2.4s ease-in-out infinite}
-@keyframes nw-pulse{50%{opacity:.25}}
-.nw-s.got b i{display:grid;place-items:center;width:27px;height:26px;border-radius:7px;font-style:normal;color:#fff;background:var(--e2)}
-.nw-say{visibility:hidden;margin-top:10px;margin-bottom:0;min-height:38px;font:500 13.5px/19px var(--sans);color:#cfd9ee;animation:hv-up .55s ease .85s backwards}
-.nw-on .nw-say{visibility:visible}
-.nw-say b{display:block;color:var(--gold2);font-weight:700}
-.nw-say span{display:block;color:#8ea1c6;font-size:12.5px}
-.nw-say.res span{color:#cfd9ee}
-.nw-say.err b{color:#ffb9a6}
-.nw-field{display:flex;gap:6px;margin-top:10px;margin-bottom:0;padding:5px;border:1px solid rgba(217,182,106,.6);border-radius:18px;background:rgba(11,21,48,.78);animation:hv-up .55s ease .9s backwards}
-.nw-field:focus-within{border-color:#ffd978}
-.nw-in{display:none;flex:1 1 0;min-width:0;height:48px;border:0;border-radius:13px;background:none;color:#fff;font:600 17px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:0 2px 0 12px}
-.nw-on .nw-in{display:block}
-.nw-in::placeholder{color:#8ea1c6;font-size:14.5px;font-weight:500;letter-spacing:0}
-.nw-cta{flex:1 1 auto;display:grid;place-items:center;height:48px;padding:0 10px;border-radius:13px;background:linear-gradient(180deg,#ffe28f,#e0b24c);color:#1b1404!important;font:800 15.5px/1 var(--sans);text-decoration:none;white-space:nowrap}
-.nw-on .nw-cta{flex:0 0 174px}
-.nw-cta:active{transform:translate3d(0,1px,0)}
-.nw-alt{display:flex;justify-content:center;gap:4px 14px;flex-wrap:wrap;margin-top:4px;margin-bottom:0;animation:hv-fade .6s ease 1s backwards}
-.nw-alt a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font:600 13.5px/1 var(--sans);color:var(--gold2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(246,231,189,.4);white-space:nowrap}
-.nw-alt a+a{color:#9db0d3;text-decoration-color:rgba(157,176,211,.4)}
-.nw-trust{margin-top:0;margin-bottom:0;font:500 12px/17px var(--sans);letter-spacing:-.01em;color:#9db0d3;animation:hv-fade .6s ease 1.05s backwards}
-@media(max-width:345px){.nw-say{min-height:57px}.nw-on .nw-cta{flex-basis:148px;font-size:14px;padding:0 6px}.nw-in{font-size:16px;padding-left:8px;letter-spacing:0}}
-@media(min-width:760px){.hero.hv-home.nw{padding:26px 18px 18px}}
-@media print{.nw-me,.nw-field,.nw-alt{display:none!important}}
+.hero.mv{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:min(calc(100svh - 112px),780px);min-height:440px;padding:14px 16px 22px;overflow:hidden;text-align:center;background:#0b1530;border-color:#33477a}
+@media(max-width:759px){.hero.mv{margin:-18px calc(50% - 50vw) 14px;border-width:0 0 1px;border-radius:0}}
+.mv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;background:#0b1530;transition:opacity .45s ease}
+.mv-v::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+/* 글씨가 읽히도록 위아래를 어둡게 */
+.hero.mv::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,16,39,.6),rgba(8,16,39,0) 16%,rgba(8,16,39,0) 50%,rgba(8,16,39,.7) 76%,#0b1530)}
+.hero.mv .mv-h1,.mv-t{position:relative;z-index:1}
+.hero.mv .mv-h1{margin:0;padding:0;font:700 12.5px/18px var(--sans);letter-spacing:.08em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.mv-t{width:100%;max-width:460px;margin:0 auto}
+.mv-q{margin:0 0 16px;font:700 clamp(25px,7.6vw,36px)/1.3 var(--serif);letter-spacing:-.02em;color:#f3ecd9;text-shadow:0 2px 16px rgba(0,0,0,.75);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.mv-q span{display:block}
+.mv-q span+span{color:#ffd978}
+.mv-cta{display:flex;align-items:center;justify-content:center;height:54px;border-radius:16px;background:linear-gradient(180deg,#ffe28f,#e0b24c);color:#1b1404!important;font:800 17px/1 var(--sans);text-decoration:none;box-shadow:0 8px 26px rgba(0,0,0,.35);transition:opacity .6s ease .3s,transform .6s cubic-bezier(.2,.7,.2,1) .3s}
+.mv-cta:active{transform:translate3d(0,1px,0)}
+.mv-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* 재생 준비 중(html.mvx): 서버가 그린 그림은 감추고 남색 바탕만, 글은 클로즈업 때까지 숨김 */
+html.mvx .hero.mv:not(.mv-on) .mv-v{opacity:0}
+html.mvx .hero.mv .mv-q,html.mvx .hero.mv .mv-cta{visibility:hidden;opacity:0;transform:translate3d(0,16px,0)}
+@media(min-width:760px){.hero.mv{height:min(calc(100vh - 150px),720px);padding:22px 24px 26px}.mv-v{object-position:50% 40%}}
+@media(prefers-reduced-motion:reduce){.mv-v,.mv-q,.mv-cta{transition:none}}
+@media print{.mv-v{display:none}.hero.mv{height:auto;min-height:0}}

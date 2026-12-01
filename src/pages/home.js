@@ -1,11 +1,11 @@
 // 홈(/): 첫 화면은 AI 사주 선생님 고르기(연애·재회·궁합·재물·직업·평생·2027·관계·진로), 아래에 무료 내 타고난 기질 카드·일주 도감·궁합 초대
 import { BRAND, BRAND_EN } from '../brand.js';
 import { characters, stems } from '../ilju/data.js';
-import { page, esc, birthForm, SITE, DISCLAIMER, AI_NOTE } from './layout.js';
+import { page, esc, birthForm, SITE, DISCLAIMER } from './layout.js';
 import { charCard } from './ilju.js';
-import { TEACHERS, SELLERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, teacherName, teacherPhotoS, won } from './teachers.js';
-import { HERO_HEAD, HERO_NOW_HEAD, heroSky, heroVideo, heroTitle, heroOrbit, heroNow, skyNow, pillarInfo } from './hero.js';   // 히어로 v2: 진입 연출·선생님 회전목마(docs/revamp/HERO-FX.md)
-import { croOf, seasonBanner, categoryIntro, homeHero, fillCopy, IPCHUN_2027 } from './cro.js';
+import { TEACHERS, TODAY, PACKAGE, TOJEONG, PERSONA_CATS, teacherCard, teacherName, teacherPhotoS, won } from './teachers.js';
+import { HERO_HEAD, HERO_MV_HEAD, heroSky, heroVideo, heroTitle, heroOrbit, heroMovie, dayNow } from './hero.js';   // 히어로 v2: 진입 연출·선생님 회전목마(docs/revamp/HERO-FX.md)
+import { croOf, seasonBanner, categoryIntro, homeHero, fillCopy } from './cro.js';
 import { ddiFortune } from '../ddi.js';
 import { seoTitle, orgLd, ogHome } from './seo.js';   // 검색용 제목·조직 정보(Organization)·공유 그림   // 결제 전환 카피(docs/revamp/CRO.md): 없으면 기존 문구
 
@@ -29,13 +29,14 @@ export function renderHome(opts = {}) {
   // 히어로 v2: 제목은 한 글자씩, 그 아래 선생님 사진 회전목마(주제별 대표 선생님 + 토정대사)
   const ht = heroTitle(hh.title || '어떤 고민으로 오셨나요? 선생님을 골라 보세요');
   const orbit = heroOrbit([...TEACHERS, TOJEONG].map(t => ({ href: t === TOJEONG ? '/tojeong' : '/t/' + t.id, img: teacherPhotoS(t), name: teacherName(t), cat: t.cat })));
-  // 첫 화면 '지금 이 순간의 만세력'(2026-12-01): 요청 시각의 네 기둥과 그날 문구. 카피(homeHero.now)가 없으면 아래 예전 히어로를 그대로 쓴다
-  const N = hh.now && ['pool', 'lead', 'done', 'back', 'say', 'coach', 'err', 'rel', 'cta', 'alt'].every(k => Array.isArray(hh.now[k]) && hh.now[k].length) ? hh.now : null, now = opts.now || new Date(), sky = N ? skyNow(now.getTime()) : null;
+  // 첫 화면 '등장 영상'(2026-12-01): 한복 무녀·도사가 걸어 나와 클로즈업, 그 위에 한 줄과 버튼. 카피(homeHero.movie)가 없으면 아래 예전 히어로를 그대로 쓴다
+  const M = hh.movie && Array.isArray(hh.movie.cast) && hh.movie.cast.length && hh.movie.cast.every(c => /^[a-z0-9-]+$/.test(c.id) && Array.isArray(c.lines) && c.lines.length) ? hh.movie : null;
   // 훅 띠(홈만): 띠별 오늘의 운세에서 점수가 가장 높은 띠. 동점이면 둘까지 적고 '등'을 붙인다. 정적 사본(opts.staticCopy)에는 고정 문구를 둔다
-  const best = N ? (it => { const mx = Math.max(...it.map(x => x.score)), b = it.filter(x => x.score === mx); return b.slice(0, 2).map(x => x.name).join('·') + (b.length > 2 ? ' 등' : ''); })(ddiFortune(now).items) : '';
-  const hookText = N ? fillCopy(N.hook, { dKo: pillarInfo(sky.day).nm, best }) : '';
-  const hook = hookText && !opts.staticCopy ? { href: '/today?utm_source=site&amp;utm_medium=hookbar', html: `${esc(hookText)} <b>${esc(N.hookCta)}</b>` } : null;
-  const hero = N ? `<section class="hero hv hv-home nw" data-hero data-nw aria-label="지금 이 순간의 만세력">${heroSky(heroVideo())}${heroNow({ sky, copy: N, fill: fillCopy, names: characters.map(c => [c.name, c.id]), n: SELLERS.length + (TODAY ? 1 : 0), trust: N.trust || hh.trustLine, ipchun: IPCHUN_2027 })}</section>`
+  const H = hh.hook && hh.hook.t ? hh.hook : null, now = opts.now || new Date(), today = dayNow(now.getTime());
+  const best = H ? (it => { const mx = Math.max(...it.map(x => x.score)), b = it.filter(x => x.score === mx); return b.slice(0, 2).map(x => x.name).join('·') + (b.length > 2 ? ' 등' : ''); })(ddiFortune(now).items) : '';
+  const hookText = H ? fillCopy(H.t, { dKo: today.nm, best }) : '';
+  const hook = hookText && !opts.staticCopy ? { href: '/today?utm_source=site&amp;utm_medium=hookbar', html: `${esc(hookText)} <b>${esc(H.cta)}</b>`, di: today.di, any: H.any || '' } : null;
+  const hero = M ? `<section class="hero mv" data-mv aria-label="사주핀다 첫 화면">${heroMovie(M)}</section>`
     : `<section class="hero hv hv-home" data-hero style="${ht.vars}">${heroSky(heroVideo())}<p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
 <h1 data-hv-title>${ht.html}</h1>
 ${orbit}
@@ -72,13 +73,13 @@ ${birthForm({ auto: true, idp: 'h' })}</section>
 
 <section class="faq"><h2>자주 묻는 질문</h2>
 ${HOME_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>
-<p class="note">${DISCLAIMER} ${AI_NOTE}</p>`;
+<p class="note">${DISCLAIMER}</p>`;
   const ld = [{ '@context': 'https://schema.org', '@graph': [
     orgLd(origin),   // Organization: 이름·주소·로고·인스타그램
     { '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, alternateName: [BRAND, '사주핀다', '핀다AI', '핀다 사주'], url: origin + '/', description: 'AI 사주 선생님과 60갑자 타고난 기질, 만세력 기반 사주·궁합', inLanguage: 'ko-KR', publisher: { '@id': origin + '/#organization' } },
     { '@type': 'WebApplication', name: BRAND + ' 사주팔자·타고난 기질 카드', url: origin + '/', applicationCategory: 'LifestyleApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } },
     { '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] }];
-  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true, inlineHead: N ? HERO_NOW_HEAD : HERO_HEAD, hook, ogImage: ogHome(origin),
+  return page({ title, description, path: '/', origin, active: '/', body, ld, ads: true, inlineHead: M ? HERO_MV_HEAD : HERO_HEAD, hook, ogImage: ogHome(origin),
     keywords: [BRAND, 'AI 사주', '사주 선생님', '연애운', '재회운', '궁합', '재물운', '직업운', '평생 사주', '2027 신년운세', '타고난 기질', '무료 사주팔자'] });
 }

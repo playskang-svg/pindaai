@@ -1,11 +1,12 @@
 /* 토정비결(토정대사) 화면: /tojeong(2027 무료 보기) · /t/tojeong(선생님 페이지) · /tojeong/<년도> · /tojeong/2027/<띠> · /tojeong/gwae/<코드> · 유료 풀이.
    자료와 조립은 tojeong-lib.js, 주문·결제·열람·추가 질문은 풀이 공통 흐름(report-routes.js)을 그대로 쓴다. 설계: docs/revamp/TOJEONG.md */
 import { BRAND } from '../brand.js';
-import { esc, SITE, AI_NOTE } from './layout.js';
+import { esc, SITE } from './layout.js';
 import { TOJEONG as T, teacherImg, teacherThumb, teacherPhoto, teacherPhotoS, won } from './teachers.js';
 import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, askFab, pageOf, paras, testBanner, tVars, otherTeachers, bookPage, bookBar, endSection } from './report-view.js';
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
+import { askQuota } from './report-ask.js';
 import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 
 const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속입니다. 한 해의 운을 미리 읽어 좋은 달은 더 살리고, 조심할 달은 피해 갈 수 있도록 돕습니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.';
@@ -68,7 +69,7 @@ export function renderTojeongReport({ origin = SITE, rep, back = '', test = fals
   const ch = src => rep.chapters.find(c => c.src === src), months = rep.chapters.filter(c => /^tj-m\d+$/.test(c.src)), letter = ch('tj-letter');
   const body = `${CSS}${testBanner(test)}<div class="bk" data-book style="${tVars(T)}"><header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
 <article class="report" data-fx-title="${x.year} 토정비결 완독">
-${bookPage('표지', plain, `<header class="cover"><img src="${teacherPhoto(T)}" alt="토정대사 (AI로 만든 이미지)" width="1024" height="1024">
+${bookPage('표지', plain, `<header class="cover"><img src="${teacherPhoto(T)}" alt="토정대사" width="1024" height="1024">
 <p class="eyebrow">토정대사 · 토정비결 AI 선생님</p><h1>${title}</h1><p class="nick" style="margin:8px 0 0">${x.code}괘 「${esc(x.name)}」<br>${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준 · 작성 ${esc(rep.at.slice(0, 10))}</p></header>
 ${say(rep.voice.open)}
 ${tjBox(x, { who: rep.meta.name ? esc(rep.meta.name) + '님' : '당신', after: x.keywords?.length ? `<p class="note" style="margin:10px 0 0">열쇳말: ${x.keywords.map(esc).join(' · ')}</p>` : '' })}`)}
@@ -77,11 +78,10 @@ ${months.length ? bookPage('월별', '열두 달 풀이', `<section class="chap"
 ${x.good?.length || x.care?.length ? bookPage('정리', '좋은 일과 조심할 일', `<section class="chap" id="c3"><h2><i>정리</i>좋은 일과 조심할 일</h2><div class="sec"><b>좋은 일</b><ul class="tjlist">${x.good.map(li).join('')}</ul><b>조심할 일</b><ul class="tjlist">${x.care.map(li).join('')}</ul></div></section>`) : ''}
 ${bookPage('편지', '토정대사의 편지', `${letter ? `<section class="chap" id="c4"><h2><i>편지</i>토정대사의 편지</h2><div class="tjletter">${paras(letter.sections[0].t)}</div></section>` : ''}${say(rep.voice.close)}
 ${shareBar('tojeong', { name: rep.meta.name, code: x.code, year: x.year })}
-<p class="note">${NOTE} ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
+<p class="note">${NOTE} © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
-${askFab(T, ask)}<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
-<p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요.</p>
+${askFab(T, ask)}<div class="bk-after"><div class="acts noprint">${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/tojeong">토정비결</a>'}</div>
 ${askSection(T, ask)}
 ${end ? endSection(T, end) : `<div class="noprint" style="margin-top:26px">${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}</div>`}</div>`;
   return pageOf({ title: `${title} | ${BRAND}`, description: rep.title, path: '/report', origin, palette: T.self.palette, body, robots: 'noindex, nofollow' });
@@ -109,14 +109,14 @@ ${teacherSay(T, T.line)}
 <section class="panel" id="start"><h2>내 ${TJ_YEAR} 토정비결 보기</h2><p>이름과 생년월일을 넣으면 괘 이름과 한 줄 요약, 총운 앞부분을 보여 드려요. 입력한 생년월일은 결제 전에는 저장하지 않아요.</p>${tjForm({ testKey })}</section>
 <section><h2>무료로 보는 것과 유료로 더 보는 것</h2><ol class="steps"><li><b>무료</b><br><small>내 괘 번호와 이름, 한 줄 요약, 괘의 구성(상괘·중괘·하괘), 총운 앞부분</small></li>
 <li><b>${TJ_YEAR} 토정비결 전체</b><br><small>총운 전체, 음력 열두 달 월별 풀이, 좋은 일과 조심할 일, 토정대사의 편지. 웹에서 다시 보기와 PDF 저장</small></li>
-<li><b>토정대사에게 더 물어보기</b><br><small>구매한 뒤 풀이 화면에서 질문 3개까지. AI가 내 괘 풀이를 바탕으로 답해요.</small></li></ol></section>
+<li><b>토정대사에게 더 물어보기</b><br><small>구매한 뒤 풀이 화면에서 질문 ${askQuota(T.id)}개까지. AI가 내 괘 풀이를 바탕으로 답해요.</small></li></ol></section>
 <section><h2>토정비결 괘는 이렇게 뽑아요</h2><p>토정비결은 음력 생년월일과 보는 해의 간지로 세 숫자를 구해 144괘 가운데 하나를 뽑습니다. ${TJ_YEAR}년은 ${yi.ko}년이라 태세수는 ${yi.taese}입니다.</p>
 <ul class="tjparts"><li><b>상괘 1~8</b>(${TJ_YEAR}년 세는 나이 + 태세수) ÷ 8의 나머지. ${UPPER.map(u => u.name.split('(')[0]).join('·')} 여덟 괘 가운데 하나</li><li><b>중괘 1~6</b>(${TJ_YEAR}년 음력 생월의 날수 29 또는 30 + 그 달의 월건수) ÷ 6의 나머지</li><li><b>하괘 1~3</b>(음력 생일 + ${TJ_YEAR}년 그 날의 일진수) ÷ 3의 나머지</li></ul>
 <p class="note">나머지가 0이면 각각 8, 6, 3으로 봅니다. 윤달 생일은 같은 번호의 평달로 계산합니다.</p></section>
 <section><h2>144괘 찾아보기</h2><p>풀이가 올라온 괘부터 볼 수 있어요. 지금 ${w.size}괘가 준비됐고 나머지는 차례로 채우고 있어요.</p>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>
 ${more()}
 <section><h2>자주 묻는 질문</h2>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-<section class="panel"><h2>결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">${NOTE} ${AI_NOTE}</p></section>
+<section class="panel"><h2>결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">${NOTE}</p></section>
 ${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}`;
   return pageOf({ title, description, path, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined, keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'] });
 }

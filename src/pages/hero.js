@@ -3,7 +3,7 @@
    · 첫 화면 진입 연출(별·구름 걷힘·사진 떠오름·제목 붓글씨)은 CSS 만으로 돈다. 스크립트는 금가루·패럴랙스·목소리 버튼·탭 유도만 얹는다.
    · 스크립트가 없거나 '동작 줄이기' 설정이면 모든 글과 사진이 바로 보인다. */
 import { esc } from './layout.js';
-import { dayPillarIndex, hourPillar, yearMonthPillars } from '../engine/pillars.js';
+import { dayPillarIndex } from '../engine/pillars.js';
 
 export const HERO_V = 5;   // public/js/hero-fx.js 를 고치면 올림
 // <head> 에 넣는다: 화면이 그려지기 전에 html.hvx 를 붙이고(아래쪽 요소의 등장 대기 상태), 스크립트가 4초 안에 안 뜨면 다시 떼어 전부 보이게 한다
@@ -38,53 +38,36 @@ export const heroStage = inner => `<div class="hv-stage"><i class="hv-wh a" aria
 
 /** 홈 회전목마: 선생님 사진이 원형으로 천천히 돈다. items: [{ href, img, name, cat }] */
 export const heroOrbit = items => `<div class="hv-orbit" style="--hv-on:${items.length}"><div class="hv-floor" aria-hidden="true"><i></i></div><div class="hv-ring">${items.map((x, i) =>
-  `<a class="hv-o" href="${esc(x.href)}" style="--k:${i}" aria-label="${esc(x.cat)} · ${esc(x.name)}"><span><img src="${esc(x.img)}" alt="${esc(x.name)} (AI로 만든 이미지)" width="160" height="160" decoding="async"><b>${esc(x.cat)}</b></span></a>`).join('')}</div></div>`;
+  `<a class="hv-o" href="${esc(x.href)}" style="--k:${i}" aria-label="${esc(x.cat)} · ${esc(x.name)}"><span><img src="${esc(x.img)}" alt="${esc(x.name)}" width="160" height="160" decoding="async"><b>${esc(x.cat)}</b></span></a>`).join('')}</div></div>`;
 
 /* ==========================================================================
-   홈 첫 화면 "지금 이 순간의 만세력" (2026-12-01)
-   모양: public/css/dark.css 끝 'hero now' · 동작: public/js/hero-now.js · 문구: content/personas/cro-common.json homeHero.now · 설명: docs/revamp/HERO-FX.md 7장
-   서버 HTML 만으로 완성된 화면이다(요청 시각의 네 기둥·그날 문구·버튼). 스크립트는 시계·기둥 넘김·문구 교체·내 일주 공개를 얹는다.
+   홈 첫 화면 '등장 영상' (2026-12-01, '지금 이 순간의 만세력'을 대신함)
+   한복 무녀·도사가 안개 속에서 걸어 나와 얼굴 클로즈업으로 끝나는 6초 영상(MonoGPT Seedance 2.5, 소리 없음) 위에 h1·한 줄·버튼만 둔다.
+   사용자 지시: "텍스트 누가 봐", 장면(인물 등장·클로즈업)이 주인공. 모양: public/css/dark.css 끝 'hero movie' · 동작: public/js/hero-mv.js
+   문구: cro-common.json homeHero.movie · 설명: docs/revamp/HERO-FX.md 7장
+   파일: /video/hero-<id>.mp4 · 첫 장면 /img/hero-<id>-0.webp · 마지막 클로즈업 /img/hero-<id>-1.webp (원본 assets-src/video/hero/<id>-01-raw.mp4)
+   서버 HTML 은 첫 인물의 마지막 클로즈업 그림 + 첫 문구 + 버튼으로 완성된 화면이다(스크립트가 없으면 그대로 보인다).
    ========================================================================== */
-export const NOW_V = 1;   // public/js/hero-now.js 를 고치면 올림
-export const HERO_NOW_HEAD = `${HERO_HEAD}\n<script src="/js/hero-now.js?v=${NOW_V}" defer></script>`;
+export const MV_V = 1;   // public/js/hero-mv.js 를 고치면 올림
+// <head>: 화면이 그려지기 전에 html.mvx 를 붙여 영상·글을 숨겨 두고(재생 준비), hero-mv.js 가 4초 안에 안 뜨면 떼어 서버가 그린 화면을 그대로 보인다
+export const HERO_MV_HEAD = `\n<script>(function(d){d.classList.add('mvx');setTimeout(function(){if(!window.PindaMv)d.classList.remove('mvx')},4000)})(document.documentElement)</script>\n<script src="/js/hero-mv.js?v=${MV_V}" defer></script>`;
 
-const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥', GAN_KO = '갑을병정무기경신임계', ZHI_KO = '자축인묘진사오미신유술해', WEEK = '일월화수목금토';
-const G_EL = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4], Z_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];   // 오행 번호: 목 화 토 금 수
-const EL_COL = ['푸른', '붉은', '황금', '흰', '검은'], ZHI_ANI = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
-/** 간지 두 글자 → 읽기(ko)·문장 속 이름(nm: 丙申·壬申 은 한글만 쓰면 다른 말로 읽혀 한자를 붙인다)·오행 번호(천간 e, 지지 ze)·색 이름·동물 */
-export const pillarInfo = p => { const g = GAN.indexOf(p[0]), z = ZHI.indexOf(p[1]), ko = GAN_KO[g] + ZHI_KO[z]; return { han: p, ko, nm: p === '丙申' || p === '壬申' ? `${ko}(${p})` : ko, e: G_EL[g], ze: Z_EL[z], col: EL_COL[G_EL[g]], ani: ZHI_ANI[z] }; };
-
-/** 지금 하늘의 네 기둥(한국 시간). 시진 경계는 태어난 시간 표(poster.js SIJIN)와 같은 :30 이고, 일주는 0시에 바뀐다(23:30~ 는 야자시: 시간만 다음 날 일간 기준).
-    jie: 다음 절입 3개 [UTC ms, 절기, 그때부터의 연주, 월주]. 묵은 HTML(5분 캐시·정적 홈 사본)에서도 브라우저가 연주·월주를 넘길 수 있게 함께 내려보낸다 */
-export function skyNow(utcMs = Date.now()) {
-  const k = new Date(utcMs + 9 * 3600e3), y = k.getUTCFullYear(), mo = k.getUTCMonth() + 1, d = k.getUTCDate(), h = k.getUTCHours(), mi = k.getUTCMinutes(), mins = h * 60 + mi;
-  const at = t => { const a = yearMonthPillars(t); return a.nextJie ? a : { ...a, nextJie: yearMonthPillars(t, { forceFallback: true }).nextJie }; };   // 천문연 표가 끝나는 해에는 다음 절입을 계산식으로
-  const di = dayPillarIndex(y, mo, d), hb = Math.floor((mins + 30) / 120) % 12, ym = at(utcMs), jie = [];
-  for (let j = ym.nextJie, n = 0; j && n < 3; n++) { const nx = at(j.utcMs + 60000); jie.push([j.utcMs, j.name, nx.year, nx.month]); j = nx.nextJie; }
-  return { y, mo, d, w: k.getUTCDay(), h, mi, di, hb, year: ym.year, month: ym.month, day: GAN[di % 10] + ZHI[di % 12], hour: hourPillar(hb, di + (mins >= 1410 ? 1 : 0)), jie };
+/** 홈 히어로 안쪽. copy: homeHero.movie { h1, cta, href, cast: [{ id, lines: ['윗줄|아랫줄', …] }] } */
+export function heroMovie(copy) {
+  const c = copy.cast[0], line = String(c.lines[0] || '').split('|');
+  const data = { cast: copy.cast.map(x => ({ id: x.id, lines: x.lines })) };
+  return `<video class="mv-v" muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture disableremoteplayback poster="/img/hero-${esc(c.id)}-1.webp"></video>
+<h1 class="mv-h1">${esc(copy.h1)}</h1>
+<div class="mv-t"><p class="mv-q" data-mv-q>${line.map(x => `<span>${esc(x)}</span>`).join('')}</p>
+<a class="mv-cta" href="${esc(copy.href || '/t/lifetime#start')}">${esc(copy.cta)}</a></div>
+<script type="application/json" data-mv-data>${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
-const NOW_P = [['h', '지금 · 時', '시주', '시', 3], ['d', '오늘 · 日', '일주', '일', 2], ['m', '이달 · 月', '월주', '월', 1], ['y', '올해 · 年', '연주', '년', 0]];   // 사주 표와 같은 순서(시·일·월·연). 마지막 숫자는 등장 순서
-const p2 = n => String(n).padStart(2, '0');
-/** 서버가 첫 화면에 쓰는 문구: lead 목록에서 그날 일진과 시진으로 하나(날·시진마다 달라진다). 돌려주는 값 { id, text } */
-export function leadLine(sky, copy, fill) {
-  const pool = copy.pool || [], lead = (copy.lead || []).map(id => pool.find(x => x.id === id)).filter(Boolean), l = lead[(sky.di + sky.hb) % (lead.length || 1)] || pool[0] || {};
-  const D = pillarInfo(sky.day), Y = pillarInfo(sky.year);
-  return { id: l.id || '', text: fill(l.t, { dKo: D.nm, dCol: D.col, dAni: D.ani, yKo: Y.nm, yCol: Y.col, yAni: Y.ani }) || '지금 태어나면 이 여덟 글자.|나는 어떤 글자를 받았을까요?' };
-}
-/** 홈 히어로 안쪽. sky: skyNow() · copy: homeHero.now · fill: 빈칸 채우기(cro.js fillCopy) · names: 60갑자 순서의 [기질 이름, 도감 id] · n: 선생님 수 · trust: 근거 한 줄 · ipchun: 'YYYY-MM-DD' */
-export function heroNow({ sky, copy, fill, names, n, trust, ipchun }) {
-  const P = { h: sky.hour, d: sky.day, m: sky.month, y: sky.year }, q = leadLine(sky, copy, fill), [iy, im, id] = String(ipchun).split('-').map(Number);
-  const data = { di: sky.di, hookAny: copy.hookAny || '', ym: [sky.year, sky.month], jie: sky.jie, ipchun: Date.UTC(iy, im - 1, id), pool: copy.pool, done: copy.done, back: copy.back, say: copy.say, coach: copy.coach, err: copy.err, mine: copy.mine, same: copy.same, rel: copy.rel, cta: copy.cta, alt: copy.alt.map(x => x.replace('{{n}}', n)), names };
-  const pillar = ([k, label, nm, suf, i]) => { const o = pillarInfo(P[k]); return `<li class="nw-p" data-p="${k}" style="--i:${i}"><span class="nw-k" aria-hidden="true">${label}</span><span class="nw-c" aria-hidden="true"><b class="nw-g e${o.e}">${o.han[0]}</b><b class="nw-g e${o.ze}">${o.han[1]}</b>${k === 'h' ? '<i class="nw-prog"><i></i></i>' : ''}</span><span class="nw-r" aria-hidden="true">${o.ko}${suf}</span><span class="nw-sr">${nm} ${o.ko}(${o.han})</span></li>`; };
-  return `<h1 class="nw-h1">${esc(copy.h1)}</h1>
-<p class="nw-q" data-nw-q="${esc(q.id)}">${q.text.split('|').map(x => `<span>${esc(x)}</span>`).join('')}</p>
-<p class="nw-cap"><b data-nw-date>${sky.mo}월 ${sky.d}일 ${WEEK[sky.w]}요일</b><span data-nw-clock>${p2(sky.h)}:${p2(sky.mi)} 기준 · ${ZHI_KO[sky.hb]}시</span></p>
-<ol class="nw-ps" role="list" aria-label="지금 이 순간의 사주 네 기둥">${NOW_P.map(pillar).join('')}</ol>
-<div class="nw-me" aria-hidden="true">${NOW_P.map(([k, , nm]) => `<span class="nw-s${k === 'd' ? ' hot' : ''}" data-p="${k}"><b>?</b><small>내 ${nm}</small></span>`).join('')}</div>
-<p class="nw-say" data-nw-say><b>${esc(copy.say[0])}</b><span>${esc(copy.say[1])}</span></p>
-<div class="nw-field"><input class="nw-in" data-nw-in type="text" inputmode="numeric" autocomplete="off" maxlength="10" enterkeyhint="go" placeholder="생년월일 8자리" aria-label="생년월일 8자리 (양력, 예: 19940517)"><a class="nw-cta" data-nw-cta href="/t/lifetime#start">${esc(copy.cta[0])}</a></div>
-<p class="nw-alt"><a href="/t" data-nw-alt>${esc(data.alt[0])} →</a><a href="#me" data-nw-re>${esc(copy.alt[1])}</a></p>${trust ? `
-<p class="nw-trust">${esc(trust)}</p>` : ''}
-<script type="application/json" data-nw-data>${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥', GAN_KO = '갑을병정무기경신임계', ZHI_KO = '자축인묘진사오미신유술해';
+/** 한국 시간 오늘의 일주: di(0~59, 甲子=0) · han(간지) · nm(문장 속 이름. 丙申·壬申 은 한글만 쓰면 다른 말로 읽혀 한자를 붙인다).
+    홈 훅 띠 문구가 쓰고, hero-mv.js 의 dayIdx() 가 같은 식으로 '날이 바뀐 캐시 화면'을 알아본다 */
+export function dayNow(utcMs = Date.now()) {
+  const k = new Date(utcMs + 9 * 3600e3), di = dayPillarIndex(k.getUTCFullYear(), k.getUTCMonth() + 1, k.getUTCDate());
+  const han = GAN[di % 10] + ZHI[di % 12], ko = GAN_KO[di % 10] + ZHI_KO[di % 12];
+  return { di, han, nm: han === '丙申' || han === '壬申' ? `${ko}(${han})` : ko };
 }

@@ -11,7 +11,7 @@ import { esc } from './layout.js';
 import { teacherName, teacherByPersona } from './teachers.js';
 
 const DATA = (() => { try { return JSON.parse(GEN.json || '{}'); } catch { return {}; } })(), PAGES = DATA.pages || {};
-export const OG_T_V = 5;   // public/og/t/*.jpg·og/home.jpg 를 다시 만들면 올림(공유 미리보기가 새 그림으로 바뀌게)
+export const OG_T_V = 6;   // public/og/t/*.jpg·og/home.jpg 를 다시 만들면 올림(공유 미리보기가 새 그림으로 바뀌게)
 export const INSTAGRAM = 'https://www.instagram.com/saju.pinda.kr/';
 export const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1';
 

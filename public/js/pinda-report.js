@@ -8,6 +8,8 @@
     invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.', time_required: '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 넣어 주세요.',
     invalid_parent: '원래 주문을 확인할 수 없어요. 주문 화면에서 다시 시도해 주세요.',
     not_on_sale: '결제는 준비 중이에요. 지금은 무료 미리보기까지 볼 수 있어요.',
+    trial_used: '이 풀이는 이미 무료로 보셨어요. 계속 보려면 구매해 주세요.', trial_over: '⏱️ 무료 열람 시간이 끝났어요. 계속 보려면 구매해 주세요.',
+    free_ask_used: '무료 풀이의 AI 질문은 한 분께 1번이에요. 이미 받으셨어요.',
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
     pay_failed: '결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     not_paid: '아직 결제가 확인되지 않았어요.',
@@ -202,7 +204,7 @@
     var pre = null;
     if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
     try {
-      var body = Object.assign({}, payload, { plan: planId, partner: partner, agreeDigital: true, agreeTerms: true });
+      var body = Object.assign({}, payload, { plan: planId, partner: partner, agreeDigital: true, agreeTerms: true, trial: form.dataset.trial ? 1 : undefined });
       var j = await api('POST', '/api/report/order', body);
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
       if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)

@@ -6,20 +6,19 @@ import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사�
 import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
 export { BRAND, BRAND_EN };
 export const DISCLAIMER = '전통 명리학을 바탕으로 한 해석입니다. 운의 흐름을 미리 읽어 좋은 기운은 더 살리고, 나쁜 기운은 피해 갈 수 있도록 돕습니다.';
-export const AI_NOTE = '사주핀다 일주 도감의 그림은 AI로 생성한 이미지입니다.';
 const ADS = true;   // 애드센스 로더(기존 홈·블로그와 같은 것). 도감·홈 같은 색인 대상 페이지에만 넣음
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 export const jsonLd = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
-export const SHARE_V = 3;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
+export const SHARE_V = 4;   // public/js/pinda-share.js(결과 공유 버튼)를 고치면 올림
 export const SHARE_JS = `/js/pinda-share.js?v=${SHARE_V}`;
 // 팔레트 색은 종이 위 글자·흰 글자의 바탕으로 쓰이므로 읽히는 값으로 바꿔 내보낸다(18차 대비 점검). 원래 색은 --c-raw
 export const paletteStyle = p => p ? `--c-main:${ink(p.main)};--c-sub:${p.sub};--c-accent:${ink(p.accent)};--c-raw:${p.main}` : '';
 export const EL_INK = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, ink(v)]));      // 오행 색: 종이 위 작은 글자용
 export const EL_BIG = Object.fromEntries(Object.entries(EL_COLOR).map(([k, v]) => [k, inkBig(v)]));   // 오행 색: 종이 위 큰 글자(한자)용
 // 그림 주소: 실제 webp 가 없으면 Worker 가 팔레트 SVG 를 대신 내보냄. opts.inlineArt 는 로컬 미리보기(파일로 열기)용
-export const DARK_V = 14;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
-export const OG_HOME_V = 5;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
+export const DARK_V = 15;   // public/css/dark.css(다크 테마·포스터형 화면)를 고치면 올림
+export const OG_HOME_V = 6;   // public/og/home.jpg·og/t/*.jpg 를 다시 만들면 올림(seo.js 의 OG_T_V 와 같은 값)
 export const IMG_V = 2;   // 그림 파일을 같은 이름으로 교체하면 올림 (브라우저에 남은 옛 그림·자리표시를 새로 받게)
 export const artSrc = (c, opts) => opts?.inlineArt ? opts.inlineArt(c) : `/img/ilju/${c.id}.webp?v=${IMG_V}`;
 // 기질 큰 그림은 640 파생(public/img/ilju-640, 장당 약 100KB)을 기본으로 쓰고, 넓은 화면에서만 1024 원본(약 400KB)을 받는다.
@@ -160,7 +159,7 @@ export function header(active, hook = null) {
 }
 export function footer() {
   return `<footer class="site"><div class="wrap">
-<p><b>${DISCLAIMER}</b> ${AI_NOTE}</p>
+<p><b>${DISCLAIMER}</b></p>
 <p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="https://taro.pinda.kr/">타로핀다</a></p>
 <p>${sellerText({ address: false })}</p>
 <p>© 2026 ${BRAND}</p></div></footer>`;
@@ -226,7 +225,7 @@ ${body}
 </div></main>
 ${footer()}
 ${menuPanel(active)}
-${scripts === true ? '<script src="/js/pinda-card.js?v=7" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
+${scripts === true ? '<script src="/js/pinda-card.js?v=8" defer></script>' : scripts ? [].concat(scripts).map(s => `<script src="${s}" defer></script>`).join('') : ''}${scripts === false ? '' : `<script src="${SHARE_JS}" defer></script>`}${menuScript()}
 </body></html>`;
 }
 

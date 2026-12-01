@@ -3,7 +3,7 @@
    설계: docs/revamp/VIDEO2-FLOW.md, PERSONAS.md. 모양: public/css/dark.css, 동작: public/js/pinda-poster.js + pinda-report.js
    지키는 것: 가짜 정가·카운트다운 없음(묶음은 단품 합계를 근거로 실제 할인만), 근거 없는 권위 문구 없음, "AI 사주 선생님" 표기. */
 import { BRAND } from '../brand.js';
-import { esc, SITE, AI_NOTE } from './layout.js';
+import { esc, SITE } from './layout.js';
 import { EL_COLOR, ELEMENTS, josa } from '../ilju/data.js';
 import { TOJEONG, teacherName, teacherPhoto, teacherPhotoS, teacherBg, packsOf, needsPartnerProduct, personaVoice, personaId, won } from './teachers.js';
 import { posterCopy, fillName, beforeIpchun, trustBlock, soldLine, payCopy, croOf } from './cro.js';   // 결제 전환 카피·기능(docs/revamp/CRO.md)
@@ -13,6 +13,7 @@ import { pageOf, teacherSay, refundNotice, sellerInfo, pillarsTable, elementBars
 import { KEEP_DAYS, tocTitles, tocInfo, characterOf } from './report-lib.js';
 import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
 import { askQuota } from './report-ask.js';
+import { TRIAL_BTN, TRIAL_MIN } from './free-trial.js';   // ⏱️ 120분 무료 전체 풀이
 import { seoOf, seoSection, teacherLd, ogT } from './seo.js';   // 검색용 제목·설명·본문·구조화 데이터·공유 그림(docs/revamp/SITE-NOTES.md 14차)
 
 // 태어난 시간: 시진으로 고른다. 값은 그 시진 한가운데 시각(엔진에는 HH:MM 으로 넘어감). 밤 11시 30분 이후는 따로 둔다
@@ -62,7 +63,7 @@ ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:
 ${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
 <h1 class="pz-title" data-hv-title>${ht.html}</h1>${cp.subtitle ? `
 <p class="pz-sub">${esc(cp.subtitle)}</p>` : ''}
-${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 이미지)" width="1024" height="1024" fetchpriority="high"></div>`)}
+${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)}" width="1024" height="1024" fetchpriority="high"></div>`)}
 <p class="pz-ai">${esc(name)} · AI 사주 선생님이에요</p>${soldText ? `
 <p class="pz-sold">${esc(soldText)} <small>결제 완료 기준</small></p>` : ''}
 ${p.badges?.length ? `<div class="pz-badges">${p.badges.slice(0, 2).map(b => `<div class="pz-badge"><b>${esc(b.title)}</b><ul>${(b.items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
@@ -78,7 +79,7 @@ ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqSho
 ${seoSection(t)}
 ${extra?.html || ''}
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}
-<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리학을 바탕으로 한 해석입니다. 운의 흐름을 미리 읽어 좋은 기운은 더 살리고, 나쁜 기운은 피해 갈 수 있도록 돕습니다.'} ${esc(name)}의 사진은 AI로 만든 이미지이고 실제 사람이 아닙니다. 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''} ${AI_NOTE}</p></section>
+<p class="note">${tj ? '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속이에요. 토정대사는 토정비결을 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.' : '전통 명리학을 바탕으로 한 해석입니다. 운의 흐름을 미리 읽어 좋은 기운은 더 살리고, 나쁜 기운은 피해 갈 수 있도록 돕습니다.'}${tj ? '' : ' 선생님은 AI 사주 선생님이고 실제 사람이 아닙니다.'} 의료·법률·투자 조언이 아닙니다.${kid ? ' 아이의 건강·성적·진학을 판정하지 않으며 의료·교육 상담이 아닙니다. 아이의 이름과 생년월일은 보호자(법정대리인)가 직접 입력해 주세요.' : ''}</p></section>
 ${t.up?.length ? otherTeachers(t.up, '함께 보면 좋은 선생님') : ''}
 </div>
 <div class="pz-bar noprint" data-pz-bar data-cta-after="${esc(cp.ctaBar && cp.ctaBar.length <= 20 ? cp.ctaBar : '남은 풀이 열기')}"><div><p><b>${esc(name)}</b>${p.career ? `<small>${esc(p.career)}</small>` : ''}</p><button type="button" data-pz-cta${t.soon ? ' disabled' : ''}>${t.soon ? '준비 중이에요' : esc(tj ? '무료로 내 괘 보기' : go)}</button></div></div>`;
@@ -93,29 +94,35 @@ function summaryCard(t, person, pv) {
   const [y, m, d] = String(person.date).split('-'), age = new Date(Date.now() + 9 * 3600e3).getUTCFullYear() - +y, hour = pv.pillars?.hour?.gz?.[1];
   const who = person.name ? `${esc(person.name)}님` : '손님';
   // 결과 맨 위의 사진은 이 상품의 선생님(손님의 타고난 기질 그림은 1장 안의 작은 표시로만 나온다)
-  return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
+  return `<section class="paper pz-sum"><img class="pz-sum-t" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="640" height="800" decoding="async"><span class="pz-sum-n">${esc(teacherName(t))} · AI 사주 선생님</span>${esc(person.calendar)} ${y}년 ${m}월 ${d}일${hour ? ` ${hour}시` : pv.pillars ? ' · 태어난 시간 모름' : ''}<br>${age}세${person.gender ? ' ' + esc(person.gender) : ''}<br><b>${who}의 ${esc(t.product)}</b>${pv.meta?.partner ? `<br>상대 ${esc(pv.meta.partner.name || '')} ${esc(pv.meta.partner.ilju)}일주` : ''}</section>`;
 }
 /** t: 인물, pv: previewOf 결과(사주 상품) 또는 토정 미리보기(pv.html 이 들어 있음), person: 입력한 본인 */
 export function posterPreview({ t, plan, pv, person, canBuy, ready = true, test = false, mode = 'js', askOn = true, logged = true, providers = {}, back = '' }) {
   const name = teacherName(t), who = { char: pv.meta?.ilju ? characterOf(pv.meta.ilju) : null, kid: !!pv.kid, name: person.name, partner: pv.meta?.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null, teacher: t }, say = x => teacherSay(t, x, teacherPhotoS(t)), my = pv.kid ? '아이' : '나';
   // 미리보기 끝 예고(클리프행어): 실제 2장 첫 두 문장만 보여 주고, 그 아래는 글자가 없는 흐린 줄(본문을 내려보내지 않음) + 이어서 보기
   const cp = posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })), price: plan.price }), nm = person.name || '';
+  // ⏱️ 120분 무료 전체 풀이(free-trial.js): 단품 미리보기 끝에서 결제 없이 연다. 로그인 전이면 구매 판(로그인 안내)을 연다
+  const trial = ready && !test && !pv.tojeong && !pv.html;
+  const trialBox = !logged ? `<button type="button" class="pz-go" data-ck-open>${TRIAL_BTN}</button>`
+    : `<form class="birth" data-report-order data-trial="1" novalidate style="display:block;margin:0"><input type="checkbox" name="agreeDigital" checked hidden>
+<label class="chk agree" style="text-align:left"><input type="checkbox" name="agreeTerms"> <span>[필수] <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다.</span></label>
+<button class="pz-go" type="submit">${TRIAL_BTN}</button><p class="err" role="alert" hidden></p></form>`;
   const cliff = pv.peek?.lines?.length && pv.locked?.length ? `<div class="paper cliff"><p class="cl-e">이어서 · ${esc(pv.peek.title)}</p>
 <p class="cl-t">${pv.peek.lines.map(esc).join(' ')}</p>
 <div class="cl-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <p class="cl-h">${esc(fillName(cp.cliff[0] || `${nm ? (pv.kid ? '{{name}}의' : '{{name}}님') + ' 사주로' : '이 사주로'} 엮은 풀이가 이 뒤로 이어져요.`, nm))}</p>${cp.cliff[1] ? `
 <p class="cl-s">${esc(fillName(cp.cliff[1], nm))}</p>` : ''}
-<button type="button" class="pz-go" data-ck-open>${canBuy && ready ? '이어서 보기' : '전체 보기 안내'}</button>
-<p class="cl-n">이어지는 풀이는 결제 후 열람할 수 있어요. 결제해도 열람 전에는 전액 환불돼요.</p></div>` : '';
+${trial ? trialBox : ''}<button type="button" class="pz-go"${trial ? ' style="margin-top:10px;background:none;border:1px solid rgba(217,182,106,.6);color:#f6e7bd;box-shadow:none"' : ''} data-ck-open>${canBuy && ready ? (trial ? '구매하고 계속 보기' : '이어서 보기') : '전체 보기 안내'}</button>
+<p class="cl-n">${trial ? `무료 전체 풀이는 ${TRIAL_MIN}분 동안 열리고 다운로드는 안 돼요. 계속 보려면 구매해 주세요.` : '이어지는 풀이는 결제 후 열람할 수 있어요. 결제해도 열람 전에는 전액 환불돼요.'}</p></div>` : '';
   const main = pv.html ? `${summaryCard(t, person, pv)}<div class="paper pz-page" style="margin-top:14px">${pv.html}</div>` : `${summaryCard(t, person, pv)}
 <h2 class="pz-h">${my}의 사주팔자는?</h2><div class="paper">${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}
 <p class="note" style="margin:8px 0 0">일주 ${esc(pv.meta.ilju)} · ${pv.kid ? '아이' : '내'} 기질 「${esc(pv.meta.character)}」${pv.meta.noHour ? ' · 태어난 시간을 몰라 시주를 빼고 풀이해요' : ''}${pv.meta.noGender && !pv.pillarsB ? ' · 성별을 고르지 않아 대운은 계산하지 않았어요' : ''}</p></div>
 <h2 class="pz-h">${my}의 오행은?</h2><div class="paper">${el5(pv.elements)}${elementBars(pv.elements)}</div>
 <h2 class="pz-h">${esc(name)}의 <b>${esc(t.cat)}</b> 미리보기<small>첫 풀이를 무료로 보여 드려요</small></h2>
 <div class="paper pz-page">${say(pv.open)}<section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${pv.ziwei ? ziweiBoard(pv.ziwei) : ''}${chapterBody({ src: (pv.srcs || [])[0], title: pv.first.title, sections: pv.first.sections }, who)}${missionCard({ title: pv.first.title, sections: pv.first.sections })}
-<p class="lock">✅ 첫 풀이는 여기까지 전체예요. 🔒 이어지는 풀이는 결제 후 열람할 수 있어요.</p></section></div>
+<p class="lock">✅ 첫 풀이는 여기까지 전체예요. ${trial ? `⏱️ 이어지는 풀이는 ${TRIAL_MIN}분 동안 무료로 볼 수 있어요.` : '🔒 이어지는 풀이는 결제 후 열람할 수 있어요.'}</p></section></div>
 ${cliff}
-${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">결제하면 이어서 보는 풀이</h3>
+${pv.locked.length ? `<div class="paper" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:17px">${trial ? '이어서 보는 풀이' : '결제하면 이어서 보는 풀이'}</h3>
 <ol class="toc lock" start="${pv.locked[0]?.no || 2}" style="counter-reset:t ${(pv.locked[0]?.no || 2) - 1}">${pv.locked.map((ch, i) => { const q = cp.teaserOf((pv.srcs || [])[(ch.no || i + 2) - 1], ch.title); return `<li><b>${esc(ch.title)}</b>${q ? `<small>${esc(q)}</small>` : ''}</li>`; }).join('')}</ol></div>` : ''}
 ${who.char ? shareBar('preview', { teacher: t, name: pv.kid ? '' : person.name, ilju: who.char.id, elements: pv.elements }) : ''}`;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄(카피의 tocTeasers)
   return `<div class="pz-res" data-poster-ready data-buy="${canBuy && ready ? 1 : 0}">${main}</div>${checkoutSheet({ t, plan, canBuy, ready, test, mode, askOn, payText: cp.ctaPay, know: cp.curious.slice(0, 3).map(x => x.q), logged, providers, back })}`;

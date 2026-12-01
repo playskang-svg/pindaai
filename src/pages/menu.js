@@ -43,7 +43,7 @@ export const menuPanel = (active = '') => `<div class="smn" id="site-menu" data-
 export const menuScript = () => `<script src="/js/menu.js?v=${MENU_V}" defer></script><script src="/js/hit.js?v=1" defer></script>`;   // hit.js: 유입 집계(src/traffic.js)
 /* 사이트 공통 상단 후킹 띠(2026-11-23 사용자 지시): 헤더 바로 아래, 모든 페이지에 같은 고민 한 줄 → 선생님 고르기 */
 // h: 홈만 그날 일진으로 계산한 한 줄을 넘긴다({ href, html } 둘 다 이미 이스케이프한 값). 그 밖의 페이지는 고정 문구
-export const hookBar = (h = null) => `<p class="hookbar"><a href="${h ? h.href : '/t?utm_source=site&amp;utm_medium=hookbar'}">${h ? h.html : '열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b>'}</a></p>`;
+export const hookBar = (h = null) => `<p class="hookbar"><a href="${h ? h.href : '/t?utm_source=site&amp;utm_medium=hookbar'}"${h && h.any ? ` data-di="${h.di}" data-any="${esc(h.any)}"` : ''}>${h ? h.html : '열심히 사는데, 왜 나만 늘 제자리일까요? <b>내 사주로 이유부터 보기 →</b>'}</a></p>`;
 
 /* 좌우 고정(17차): 모바일에서 화면이 옆으로 밀리지 않게 하는 공통 규칙. 원인 요소는 각자 자기 구역에서 잘라 두고(dark.css 17차 묶음), 이 규칙은 그 위의 안전망이다.
    · overflow-x:clip 은 스크롤 상자를 만들지 않아 상단 고정(sticky)이 그대로 동작한다. clip 을 모르는 옛 브라우저는 body 의 hidden 만 쓴다(html 에도 hidden 을 주면 sticky 가 풀린다)

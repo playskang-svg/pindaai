@@ -16,6 +16,7 @@ import { tojeongPage, tojeongPreviewHtml, tojeongYearHtml, renderTojeongReport, 
 import { TJ_YEAR, TJ_YEARS } from './tojeong-lib.js';
 import { renderPosterPage, posterPreview } from './poster.js';   // 포스터형 인물 상세 + 입력 뒤 결과 + 결제 판
 import { askQuota, askQuotaByPrice } from './report-ask.js';
+import { TRIAL_MIN, TRIAL_ASK, TRIAL_KEEP_DAYS, TRIAL_DONE, trialOver } from './free-trial.js';   // ⏱️ 120분 무료 전체 풀이
 import { upsellFor, upgradeQuote, upgradeOptions, baitBanners, baitHtml, soldCounts } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
 import { reportStore, cleanPerson, cleanParent, reportsOf, planProducts, isKidProduct, isKidPlan, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
 import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage, qaItemHtml, renderMyPage } from './report-view.js';
@@ -78,6 +79,8 @@ async function upsellBase(store, id) {
   const ups = (await store.children(id)).filter(c => c.data?.add);
   return { base, owned: [...new Set([...planProducts(base.planId), ...ups.flatMap(c => c.data.add)])], paid: base.price + ups.reduce((n, c) => n + c.price, 0) };
 }
+// 무료 풀이: 이 사람이 다른 무료 풀이에서 이미 AI 질문을 했는지(답이 왔거나 쓰는 중). 무료 풀이의 질문은 한 사람 1개(free-trial.js)
+const freeAsked = async (d1, uid, except) => !!uid && !!(await d1.prepare("SELECT 1 FROM report_qa q JOIN report_orders o ON o.id = q.order_id WHERE json_extract(o.data, '$.uid') = ? AND json_extract(o.data, '$.payType') = 'free' AND q.state IN ('ok', 'pending') AND q.order_id != ? LIMIT 1").bind(String(uid), String(except)).first());
 const tqaPacks = async (store, root) => [root, ...(await store.children(root.id)).filter(c => c.planId === TQA.id)].filter(o => o.state === 'paid');   // 질문 줄기: 첫 주문 + 추가로 산 주문
 const feat = person => { try { return person?.date ? featuresOf(person) : null; } catch { return null; } };
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
@@ -173,6 +176,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (!text.trim() || text.length > 400) return json(400, { error: 'bad_request' });
       const o = await store.get(b.id);
       if (!o || o.state !== 'paid' || !o.people || !o.openedAt) return json(409, { error: 'not_open' });
+      if (trialOver(o)) return json(403, { error: 'trial_over' });
       const parent = o.parentId ? await store.get(o.parentId) : null, list = reportsOf(o, parent);
       if (!Number.isInteger(no) || !list[no - 1]) return json(409, { error: 'not_open' });
       const rep = await store.cacheGet(o.id, no - 1) || buildReport(list[no - 1], new Date(o.openedAt));
@@ -190,6 +194,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       if (!ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
       const o = await store.get(b.id);
       if (!o || o.state !== 'paid' || !o.people) return json(409, { error: 'not_paid' });
+      if (trialOver(o)) return json(403, { error: 'trial_over' });
       const parent = o.parentId ? await store.get(o.parentId) : null, now = new Date(o.openedAt || Date.now());
       const list = reportsOf(o, parent);
       if (!o.openedAt) {   // 처음 여는 순간 풀이를 만들어 저장해 둔다 (다시 열 때 같은 내용)
@@ -250,6 +255,8 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       let rep = await store.cacheGet(o.id, no - 1);
       if (!rep) rep = buildReport(list[no - 1], new Date(o.openedAt));
       if (!rep || rep.error) return json(409, { error: 'not_open' });
+      if (trialOver(o)) return json(403, { error: 'trial_over' });
+      if (o.data?.payType === 'free' && await freeAsked(env.DB, o.data.uid, o.id)) return json(403, { error: 'free_ask_used', left: 0 });
       let res;
       try { res = await askTeacher({ d1: env.DB, order: o, list, rep, no, question: b.q, ai: site.ai }); }
       catch (e) { console.error('[ask] 처리 실패:', e.message); return json(503, { error: 'ai_off' }); }   // report_qa 표가 아직 없을 때 등
@@ -351,6 +358,19 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (p === '/api/report/preview') {   // 무료 미리보기는 판매 스위치와 관계없이 열려 있음 (결제 칸만 달라짐)
       return json(200, { ok: true, html: previewFragment({ plan, previews: reps.map(previewOf).map(pv => (pv.tojeong ? { ...pv, html: tojeongPreviewHtml(pv) } : pv)), canBuy: canBuy && ready, test, parent: !!who.parent, mode: test ? 'test' : site.payapp.enabled ? 'js' : 'mock', askOn: !!site.ai?.key, logged, providers: site.providers, back }) });
     }
+    if (p === '/api/report/order' && b.trial) {   // ⏱️ 120분 무료 전체 풀이(free-trial.js): 단품만, 로그인한 사람이 상품마다 한 번
+      if (who.parent || plan.id === TOJEONG.id || plan.id === ADDON.id || planProducts(plan.id).length !== 1) return json(400, { error: 'unknown_plan' });
+      if (!ready) return json(409, { error: 'not_ready' });
+      if (!b.agreeTerms) return json(400, { error: 'agree_required' });
+      if (!buyer) return json(401, { error: 'login_required' });
+      if ((await store.byUser(buyer.id)).some(o => o.planId === plan.id && o.data?.payType === 'free')) return json(409, { error: 'trial_used' });
+      if (limited('trial:' + (req.headers.get('cf-connecting-ip') || ''), 30)) return json(429, { error: 'too_many' });
+      Object.assign(order, { state: 'paid', paidAt: iso, price: 0, test: false, purgeAt: new Date(now.getTime() + TRIAL_KEEP_DAYS * 864e5).toISOString() });
+      Object.assign(order.data, { payType: 'free', listPrice: plan.price, ask: TRIAL_ASK, freeUntil: new Date(now.getTime() + TRIAL_MIN * 60e3).toISOString(), agreedAt: iso, uid: buyer.id });
+      await store.save(order);
+      const key = orderKey(secret, order.id);
+      return json(200, { ok: true, trial: true, id: order.id, k: key, url: `/report/${order.id}?k=${key}` });
+    }
     if (p === '/api/report/order') {
       if (!canBuy) return json(403, { error: 'not_on_sale' });
       if (!ready) return json(409, { error: 'not_ready' });
@@ -416,6 +436,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
   const order = keyOk(secret, id, k) && store ? await store.get(id) : null;
   if (!order) return msg(origin, '주문을 찾을 수 없어요', '링크가 잘렸거나 잘못 복사됐을 수 있어요. 구매할 때 받은 재열람 링크를 다시 확인해 주세요.', 404);
   const plan = plans.find(x => x.id === order.planId), hub = `/report/${id}?k=${k}`;
+  if (trialOver(order)) return msg(origin, '⏱️ 무료 열람 시간이 끝났어요', `${TRIAL_MIN}분 무료 전체 풀이가 끝났어요. 계속 보려면 선생님 페이지에서 구매해 주세요.`);
 
   if (om[2] === 'mockpay') {   // 개발용 테스트 결제창 (결제가 켜져 있고 페이앱 키가 없을 때만)
     if (!order.data.mock || !site.payOn || site.payapp.enabled) return msg(origin, '페이지를 찾을 수 없어요', '주소를 다시 확인해 주세요.', 404);
@@ -450,8 +471,9 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       addon: baseOrder && (site.payOn || order.test) ? `/report/add?parent=${baseOrder.id}&pk=${orderKey(secret, baseOrder.id)}${order.test && site.testKey ? '&test=' + encodeURIComponent(String(site.testKey)) : ''}` : '', kid: !!rep.kid,
       name: list[n - 1].a?.name || '', kind: rep.kid ? 'child' : rep.product === TOJEONG.id ? 'tojeong' : needsPartnerProduct(rep.product) ? 'gunghap' : /신년/.test(tRep?.cat || '') || rep.product === 'y2027' ? 'y2027' : '' };
     const fbv = rep.product === TOJEONG.id ? null : await feedbackStore(env.DB).mine(fbHash(secret, id), rep.product).catch(() => null);   // 표가 없으면 null → 의견 버튼을 숨김
-    const ask = await askState(env.DB, order, n - 1);   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
-    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, tts: site.tts?.key ? { id, k, no: n } : null, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
+    const ask = await askState(env.DB, order, n - 1);
+    if (ask && order.data?.payType === 'free' && ask.left > 0 && await freeAsked(env.DB, order.data.uid, order.id).catch(() => false)) Object.assign(ask, { left: 0, done: TRIAL_DONE });   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, trialUntil: order.data?.payType === 'free' ? order.data.freeUntil : '', end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, tts: site.tts?.key ? { id, k, no: n } : null, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 사주 풀이 목록·재열람 링크)

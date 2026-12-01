@@ -1,6 +1,6 @@
 // AI 사주 선생님 화면: /t(목록), /t/<id>(상세·무료 미리보기·결제), /t/today(일광도령 무료), /report/<주문>(결제 확인·열람·재열람), 웹 풀이(그래프·대운·달력·인쇄용 CSS)
 import { BRAND } from '../brand.js';
-import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, AI_NOTE, SITE, artImg, EL_INK, EL_BIG } from './layout.js';
+import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, SITE, artImg, EL_INK, EL_BIG } from './layout.js';
 import { ink } from './contrast.js';   // 글자 대비(18차)
 import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
 import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
@@ -12,7 +12,7 @@ import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from '
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
 import { TODAY_CSS } from './today-css.js';
-const SCRIPT = '/js/pinda-report.js?v=12', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=13', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -172,7 +172,7 @@ const paras = t => String(t || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace
    "당신 안의 ○○이 하는 말" 인용 상자에도 같은 작은 그림과 라벨을 붙인다. who: { char, name, kid, partner: { char, name } } */
 export const charLabel = (who, partner = false) => (partner ? `${who?.partner?.name ? esc(who.partner.name) + '님' : '상대'}의 타고난 기질` : who?.kid ? '아이의 타고난 기질' : `${who?.name ? esc(who.name) + '님' : '나'}의 타고난 기질`);
 const chipImg = c => `<img class="mc-i" src="${thumbSrc(c)}" alt="" width="96" height="96" loading="lazy" decoding="async">`;
-export const charChip = (c, label) => (!c ? '' : `<div class="mychar">${chipImg(c)}<span><b>${label} · 「${esc(c.name)}」</b><small>${esc(c.ko)}일주 · 사주의 일주를 기질로 그린 그림(AI 생성)이에요. 선생님 사진과 다른 그림입니다.</small></span></div>`);
+export const charChip = (c, label) => (!c ? '' : `<div class="mychar">${chipImg(c)}<span><b>${label} · 「${esc(c.name)}」</b><small>${esc(c.ko)}일주 · 사주의 일주를 기질로 그린 그림이에요. 선생님 사진과 다른 그림입니다.</small></span></div>`);
 /** 1장 맨 위에 붙이는 타고난 기질 표시(궁합은 두 사람) */
 export const charChips = who => charChip(who?.char, charLabel(who)) + (who?.partner?.char ? charChip(who.partner.char, charLabel(who, true)) : '');
 /* ---------- 읽기 좋게 그리기 (19차) ----------
@@ -359,12 +359,13 @@ export const otherTeachers = (ids, title) => `<section><h2>${esc(title)}</h2><di
 const pageOf = ({ inlineHeadExtra = '', ...o }) => page({ inlineHead: head + inlineHeadExtra, scripts: [SCRIPT, POSTER_JS, GLOSS_JS, READ_JS, TTS_JS, FX], active: '/t', ...o });
 
 /* ---------- /t : 선생님 목록 ---------- */
+import { TRIAL_MIN, kstClock } from './free-trial.js';   // ⏱️ 120분 무료 전체 풀이
 import { croOf, categoryIntro, soldLine, seasonBanner, endCopy, recCard, quoteLabel, trustBlock } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
 import { NEW_TEACHERS as NEW_T, needsPartnerProduct as needsB, ADDON as ADD_ON, freeTag } from './teachers.js';
 export function renderTeacherList({ origin = SITE, test, sold = null } = {}) {
   const cats = byCategory(), n = cats.reduce((k, [, l]) => k + l.length, 0);
   const title = seoTitle('list', { n }) || 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | ' + BRAND, description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 첫 풀이를 무료로 미리 볼 수 있어요.';
-  const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(String(croOf(t).hero?.title || t.persona?.title || t.line || t.topic).replace(/\s*\n\s*/g, ' '))}</small>${soldLine(t, sold) ? `<u>${esc(soldLine(t, sold))}</u>` : ''}<i>${freeTag(t)}</i></span></a>`;
+  const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(String(croOf(t).hero?.title || t.persona?.title || t.line || t.topic).replace(/\s*\n\s*/g, ' '))}</small>${soldLine(t, sold) ? `<u>${esc(soldLine(t, sold))}</u>` : ''}<i>${freeTag(t)}</i></span></a>`;
   const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
 <section class="hero"><p class="eyebrow">AI 사주 선생님 ${n}명</p><h1>어떤 고민으로 오셨나요?</h1>
 <p class="lead">주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 이름과 생년월일을 넣으면 사주팔자와 오행, 첫 풀이를 무료로 볼 수 있어요.</p>
@@ -373,7 +374,7 @@ ${seasonBanner()}
 ${cats.map(([c, list], i) => `<section id="c${i + 1}"><h2>${esc(c)}</h2>${categoryIntro(c).desc ? `<p class="cat-intro">${categoryIntro(c).title ? `<b>${esc(categoryIntro(c).title)}</b> ` : ''}${esc(categoryIntro(c).desc)}</p>` : ''}<div class="pgrid">${list.map(card).join('')}</div></section>`).join('')}
 <section class="panel"><h2>${esc(PACKAGE.name)}</h2><p>백운도인의 평생 사주, 청파도사의 2027 신년, 은월보살의 궁합 풀이를 한 번에 받는 묶음이에요. 세 풀이의 첫 풀이를 무료로 먼저 볼 수 있어요.</p>
 <a class="btn ghost" href="/t/${PACKAGE.id}">올인원 패키지 보기</a></section>
-<section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">선생님들은 모두 AI 사주 선생님이고 사진도 AI로 만든 이미지예요. 실제 사람이 아닙니다. ${DISCLAIMER}</p></section>`;
+<section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">선생님들은 모두 AI 사주 선생님이에요. 실제 사람이 아닙니다. ${DISCLAIMER}</p></section>`;
   return pageOf({ title, description, path: '/t', origin, body, ads: false, robots: test ? 'noindex, nofollow' : undefined, ogImage: ogT(origin, 'index'),
     ld: listLd({ origin, title, description, image: ogT(origin, 'index'), items: cats.flatMap(([, list]) => list).map(t => ({ name: `${teacherName(t)} · ${t.product}`, path: t === TOJEONG ? '/tojeong' : `/t/${t.id}` })) }) });
 }
@@ -383,7 +384,7 @@ export function renderTeacherPage({ origin = SITE, t, test, testKey = '', video 
   const st = stemOf(t), name = teacherName(t), sm = sampleOf(t.id), sc = sm?.chapter, who = sm && { char: characterOf(sm.meta.ilju) };
   const title = `${name}의 ${t.product}: ${t.topic} | ${BRAND}`, description = `${t.line} AI 사주 선생님 ${name}. 이름과 생년월일을 넣으면 사주팔자와 오행을 무료로 미리 볼 수 있어요.`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>${testBanner(test)}
-<section class="hero thero">${teacherMedia(t, { video, alt: `${name} (AI로 만든 이미지)`, hi: true })}
+<section class="hero thero">${teacherMedia(t, { video, alt: `${name}`, hi: true })}
 <p class="eyebrow">${esc(t.cat)} · AI 사주 선생님</p><h1>${esc(name)}의 ${esc(t.product)}</h1><p class="lead">${esc(t.line)}</p>
 <p style="margin:14px 0 0"><a class="btn" href="#start">무료로 사주팔자·오행 미리보기</a></p></section>
 <section><h2>이런 분께 권해요</h2><ul class="list good">${t.forWhom.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${t.caution ? `<p class="note" style="margin-top:10px">※ ${esc(t.caution)}</p>` : ''}</section>
@@ -434,7 +435,7 @@ ${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo
 <label class="chk" style="margin:4px 0 10px"><input type="checkbox" name="hasChild"> <span>자녀가 있어요 <small>(선택 · 아이 풀이 안내를 함께 보여 드려요)</small></span></label>
 <button class="btn" type="submit">오늘의 운세 보기</button><p class="err" role="alert" hidden></p></form><div data-report-result aria-live="polite"></div>`;
   const body = `<p class="crumb"><a href="/">홈</a> › <a href="/t">사주 선생님</a> › ${esc(name)}</p>
-<section class="hero thero">${teacherMedia(t, { video, alt: `${name} (AI로 만든 이미지)`, hi: true })}
+<section class="hero thero">${teacherMedia(t, { video, alt: `${name}`, hi: true })}
 <p class="eyebrow">${esc(croOf(t).hero?.ribbon || '무료 · AI 사주 선생님')}</p><h1>${croOf(t).hero?.title ? esc(croOf(t).hero.title).replace(/\n/g, '<br>') : `${esc(name)}의 오늘의 운세`}</h1><p class="lead">${esc(croOf(t).hero?.subtitle || t.line)}</p></section>
 <section class="panel" id="start"><h2>${user ? '오늘의 운세 보기' : '로그인하고 무료로 보기'}</h2>${user ? form : login}</section>
 <section class="panel"><p>${esc(josa(name, '은', '는'))} ${AI_TEACHER.replace('선생님은 ', '')}</p><p>${DISCLAIMER}</p></section>
@@ -442,7 +443,7 @@ ${seoSection(t)}
 ${otherTeachers(t.up, '더 깊이 보고 싶다면')}`;
   const seo = seoOf(t), title = seo?.title || `${name}의 오늘의 운세·내 타고난 기질 (무료) | ${BRAND}`, description = seo?.desc || `${t.line} 로그인하면 무료로 볼 수 있어요.`, og = ogT(origin, t.id);
   return pageOf({ title, description, path: '/t/today', origin, palette: st.palette, body, inlineHeadExtra: TODAY_CSS,
-    scripts: ['/js/pinda-card.js?v=7', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
+    scripts: ['/js/pinda-card.js?v=8', SCRIPT, POSTER_JS, FX], ogImage: og, ld: teacherLd({ origin, t, path: '/t/today', title, description, image: og }) });
 }
 // banners: 그 사람 계산값이 조건에 맞는 유료 풀이 배너(cro.js baitBanners). 결과 사이사이에 하나씩 넣는다
 const baitWrap = (b, head) => (b ? `<div class="bait-w"><p class="bait-h">${head}</p>${b}</div>` : '');
@@ -499,7 +500,7 @@ export function previewFragment({ plan, previews, canBuy, test, parent, mode = t
     const c = characterOf(pv.meta.ilju), t = findTeacher(pv.product), who = { char: c, name: pv.meta.name, kid: !!pv.kid, partner: pv.meta.partner ? { char: characterOf(pv.meta.partner.ilju), name: pv.meta.partner.name } : null, teacher: t };
     const cp = t ? posterCopy(t, { chapters: (pv.srcs || []).map(src => ({ src })) }) : null;   // 글자 수 대신 그 풀이가 답하는 내용 한 줄
     return `<section style="${c ? paletteStyle(c.palette) : ''}">${teacherSay(t, pv.open)}
-<div class="cover mini"><img class="tph" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="384" height="384"><div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
+<div class="cover mini"><img class="tph" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="384" height="384"><div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
 <h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '당신'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
 ${pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)')}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}${elementBars(pv.elements)}
 <section class="chap"><h2><i>1장</i>${esc(pv.first.title)} <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small></h2>${charChips(who)}${chapterBody({ src: (pv.srcs || [])[0], title: pv.first.title, sections: pv.first.sections }, who)}
@@ -541,13 +542,13 @@ ${pay ? `<button class="btn" type="button" data-pay-open data-pay="${esc(JSON.st
   else if (!order.openedAt) main = `<section class="panel"><h2>사주 풀이 열람하기</h2>
 <p>아래 버튼을 누르면 풀이가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.</p>
 <button class="btn" type="button" data-report-open data-id="${order.id}" data-k="${key}">사주 풀이 열람하기</button><p class="err" role="alert" hidden></p></section>`;
-  else main = `<section><h2>내 풀이</h2><div class="rlist">${list.map((r, i) => { const t = findTeacher(r.product); return `<a href="/report/${order.id}/${i + 1}${q}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="192" height="192"><div><b>${esc(teacherName(t))}의 ${esc(t.product)}</b><small>${esc(r.label)}</small></div><span>보기 →</span></a>`; }).join('')}</div></section>
+  else main = `<section><h2>내 풀이</h2><div class="rlist">${list.map((r, i) => { const t = findTeacher(r.product); return `<a href="/report/${order.id}/${i + 1}${q}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192"><div><b>${esc(teacherName(t))}의 ${esc(t.product)}</b><small>${esc(r.label)}</small></div><span>보기 →</span></a>`; }).join('')}</div></section>
 ${children.length ? `<section><h2>추가로 구매한 것</h2><div class="rlist">${children.map(ch => `<a href="/report/${ch.id}?k=${ch.k}"><span></span><div><b>${esc(ch.add || ch.name || '추가한 사람')}</b><small>${ch.add ? '추가 구매한 풀이' : '가족·연인 추가'}</small></div><span>보기 →</span></a>`).join('')}</div></section>` : ''}
 ${ups ? upsellSection({ order, key, ups, logged: !!viewer || !!order.test, providers }) : ''}
 ${addon ? `<section class="panel"><h2>가족·연인 한 사람 추가</h2><p>이 주문에 한 사람을 추가하면, 구매한 풀이를 그 사람 기준으로 한 번 더 만들어 드려요(궁합 풀이는 나와 그 사람).</p>
 <a class="btn ghost" href="/report/add?parent=${order.id}&pk=${key}${testKey ? '&test=' + encodeURIComponent(testKey) : ''}">한 사람 추가 미리보기</a></section>` : ''}`;
   const body = `${testBanner(order.test)}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 풀이')}</h1>
-<p class="lead">${who?.name ? esc(who.name) + '님, ' : ''}${order.state === 'paid' ? '구매해 주셔서 고맙습니다.' : '주문을 확인하고 있어요.'}${order.paidAt ? ` 결제 ${esc(order.paidAt.slice(0, 10))} · ${won(order.price)}` : ''}</p></section>
+<p class="lead">${who?.name ? esc(who.name) + '님, ' : ''}${order.data?.payType === 'free' ? `⏱️ ${TRIAL_MIN}분 무료 전체 풀이예요. ${esc(kstClock(order.data.freeUntil))}까지 볼 수 있어요.` : order.state === 'paid' ? '구매해 주셔서 고맙습니다.' : '주문을 확인하고 있어요.'}${order.paidAt && order.data?.payType !== 'free' ? ` 결제 ${esc(order.paidAt.slice(0, 10))} · ${won(order.price)}` : ''}</p></section>
 ${main}${parentLink ? `<p><a href="${esc(parentLink)}">← 원래 주문으로 돌아가기</a></p>` : ''}
 ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는</h2>${order.data?.uid ? `<p><a class="btn ghost" href="/my">내 풀이에서 보기</a></p><p style="margin-top:10px">로그인하면 <b>내 풀이</b>에 이 주문이 보여요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : viewer ? `<p><button class="btn ghost" type="button" data-report-claim data-id="${order.id}" data-k="${key}">내 풀이에 담기</button></p><p class="err" role="alert" hidden></p><p style="margin-top:10px">담아 두면 로그인만으로 <b>내 풀이</b>에서 다시 볼 수 있어요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : `<p>아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. <a href="/my">로그인</a>한 뒤 이 화면에서 '내 풀이에 담기'를 누르면 링크 없이도 볼 수 있어요.`} 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>
 <div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
@@ -556,13 +557,13 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
     scripts: pay ? [PAYAPP_JS, SCRIPT, POSTER_JS, FX] : [SCRIPT, POSTER_JS, FX] });   // 결제 대기 화면에서는 페이앱 결제창 스크립트를 미리 불러 버튼을 누르면 바로 열리게 함
 }
 
-/** 웹 풀이 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 인쇄하면 PDF 로 저장 */
-export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null, fb = null, tts = null }) {   // fb: { votes: { 장 번호: { v, reasons } } } 가 오면 장 끝에 의견 버튼. tts: { id, k, no } 가 오면 선생님 목소리(서버)로 읽는다
+/** 웹 풀이 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 다운로드(PDF 저장) 버튼은 없앴다(2026-12-01) */
+export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null, fb = null, tts = null, trialUntil = '' }) {   // fb: { votes: { 장 번호: { v, reasons } } } 가 오면 장 끝에 의견 버튼. tts: { id, k, no } 가 오면 선생님 목소리(서버)로 읽는다
   const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c, kid: !!rep.kid, name: rep.meta.name, partner: cb ? { char: cb, name: rep.meta.partner?.name } : null, teacher: t, viz: v }, name = teacherName(t);
   const plain = `${rep.meta.name ? rep.meta.name + (rep.kid ? '의 ' : '님의 ') : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
   // 표지의 큰 사진은 늘 이 풀이의 선생님이다(손님의 타고난 기질 그림을 크게 쓰면 다른 인물이 나온 것처럼 보인다). 타고난 기질은 1장 맨 위의 작은 표시로만
-  const cover = `<img class="tph" src="${teacherPhoto(t)}" alt="${esc(name)} (AI로 만든 이미지)" width="1024" height="1024">`;
-  const body = `${testBanner(test)}${tts ? `<i hidden data-tts-srv data-id="${esc(tts.id)}" data-k="${esc(tts.k)}" data-no="${esc(tts.no)}"></i>` : ''}<div class="bk" data-book style="${tVars(t)}">
+  const cover = `<img class="tph" src="${teacherPhoto(t)}" alt="${esc(name)}" width="1024" height="1024">`;
+  const body = `${testBanner(test)}${trialUntil ? `<p class="note noprint" style="text-align:center;font-weight:700">⏱️ 무료 전체 풀이 · ${esc(kstClock(trialUntil))}까지 볼 수 있어요</p>` : ''}${tts ? `<i hidden data-tts-srv data-id="${esc(tts.id)}" data-k="${esc(tts.k)}" data-no="${esc(tts.no)}"></i>` : ''}<div class="bk" data-book style="${tVars(t)}">
 <header class="bk-head noprint"><p data-bk-no>표지</p><h2 data-bk-title>${title}</h2></header>
 ${rvSeg}
 <article class="report">
@@ -578,11 +579,10 @@ ${rep.ziwei && !rep.chapters.some(ch => ch.src === 'zw.1' || ch.src === 'zw.x') 
 ${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
 ${tipsDeck(rep.chapters)}
 ${c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements }) : ''}
-<p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(name, '은', '는'))} AI 사주 선생님이고, 이 풀이는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. ${AI_NOTE} © ${BRAND} saju.pinda.kr</p>`)}
+<p class="note">${DISCLAIMER} 의료·법률·투자 조언이 아니며, 생활 리듬에 관한 내용은 일반적인 생활 습관 안내입니다. ${esc(josa(name, '은', '는'))} AI 사주 선생님이고, 이 풀이는 미리 써 둔 글을 사주 계산 결과에 맞춰 엮은 것입니다. © ${BRAND} saju.pinda.kr</p>`)}
 </article>
 ${bookBar()}</div>
-${askFab(t, ask)}<div class="bk-after"><div class="acts noprint"><button class="btn" type="button" data-print>🖨 PDF로 저장 · 인쇄</button>${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
-<p class="hint noprint" style="margin-top:8px">PDF로 저장: 버튼을 누른 뒤 인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 고르세요. 휴대폰은 인쇄 미리보기에서 공유 → 파일에 저장.</p>
+${askFab(t, ask)}<div class="bk-after"><div class="acts noprint">${back ? `<a class="btn ghost" href="${esc(back)}">주문 화면으로</a>` : '<a class="btn ghost" href="/t">선생님 목록</a>'}</div>
 ${askSection(t, ask)}
 ${endSection(t, end)}</div>`;
   return pageOf({ title: `${title} | ${BRAND}`, description: rep.title, path: '/report', origin, palette: c?.palette, body, robots: 'noindex, nofollow' });
@@ -597,7 +597,7 @@ ${providers.kakao ? `<a class="btn kakao" href="/api/auth/kakao/start?returnTo=$
 <p class="hint" style="margin-top:10px">카카오 로그인에는 닉네임만 써요. 휴대폰 번호는 받지 않아요.</p></section>`;
   const row = it => { const t = findTeacher(it.products?.[0]) || null, date = String(it.paidAt || '').slice(0, 10);
     return it.gone ? `<div class="my-row gone"><span></span><div><b>${esc(it.name)}</b><small>구매 ${esc(date)} · 재열람 기간(${KEEP_DAYS}일)이 지나 풀이를 삭제했어요</small></div><span></span></div>`
-      : `<a class="my-row" href="/report/${it.id}?k=${it.k}">${t ? `<img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))} (AI로 만든 이미지)" width="192" height="192" loading="lazy">` : '<span></span>'}<div><b>${esc(it.name)}</b><small>${it.who ? esc(it.who) + '님 · ' : ''}구매 ${esc(date)}${it.opened ? '' : ' · 아직 열람 전'}${it.test ? ' · 테스트 주문' : ''}</small></div><span>${it.opened ? '다시 보기 →' : '열람하기 →'}</span></a>`; };
+      : `<a class="my-row" href="/report/${it.id}?k=${it.k}">${t ? `<img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy">` : '<span></span>'}<div><b>${esc(it.name)}</b><small>${it.who ? esc(it.who) + '님 · ' : ''}구매 ${esc(date)}${it.opened ? '' : ' · 아직 열람 전'}${it.test ? ' · 테스트 주문' : ''}</small></div><span>${it.opened ? '다시 보기 →' : '열람하기 →'}</span></a>`; };
   const list = !user ? login : `<section><h2>구매한 풀이 ${items.length}건</h2>${items.length ? `<div class="rlist my-list">${items.map(row).join('')}</div>`
     : '<div class="panel"><p>이 계정으로 구매한 풀이가 아직 없어요.</p><p style="margin-top:10px"><a class="btn" href="/t">사주 선생님 보러 가기</a></p></div>'}</section>
 <section class="panel"><h2>목록에 없는 풀이가 있나요?</h2><p>로그인 없이 구매했던 풀이는 구매할 때 받은 재열람 링크로 열 수 있어요. 그 주문 화면에서 <b>내 풀이에 담기</b>를 누르면 이 목록에 모여요.</p>

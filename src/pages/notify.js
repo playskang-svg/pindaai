@@ -35,7 +35,7 @@ export function productLabel(order, parent = null) {
 export async function todayTotals(d1, now = new Date()) {
   const { from, to } = kstDay(now);
   try {
-    const r = await d1.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(price), 0) AS sum FROM report_orders WHERE state = 'paid' AND test = 0 AND paid_at >= ? AND paid_at < ?").bind(from, to).first();
+    const r = await d1.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(price), 0) AS sum FROM report_orders WHERE state = 'paid' AND test = 0 AND COALESCE(json_extract(data, '$.payType'), '') != 'free' AND paid_at >= ? AND paid_at < ?").bind(from, to).first();
     return { n: Number(r?.n || 0), sum: Number(r?.sum || 0) };
   } catch { return null; }
 }

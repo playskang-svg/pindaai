@@ -25,7 +25,7 @@ const render = async p => { const req = new Request(origin + p, { headers: { 'cf
 const dec = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const pick = (h, re) => dec((h.match(re) || [])[1] || '');
 // 본문 지문: <main> 의 글자만. 날마다 달라질 수 있는 것(분량 어림값)은 뺀다
-const fingerprint = h => { const m = (h.match(/<main\b[\s\S]*?<\/main>/) || [h])[0].replace(/<section[^>]*\bdata-nw\b[\s\S]*?<\/section>/, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/약 [\d,]+자/g, '').replace(/\s+/g, ' ').trim(); return crypto.createHash('sha1').update(m).digest('hex').slice(0, 12); };
+const fingerprint = h => { const m = (h.match(/<main\b[\s\S]*?<\/main>/) || [h])[0].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/약 [\d,]+자/g, '').replace(/\s+/g, ' ').trim(); return crypto.createHash('sha1').update(m).digest('hex').slice(0, 12); };
 
 /* ----- 처음 보는 페이지의 시작 날짜: 그 글 파일의 마지막 커밋 날짜(아직 커밋 안 한 글이면 오늘) ----- */
 const gitDates = (() => { const m = new Map(); try { const r = spawnSync('git', ['-c', 'core.quotepath=off', 'log', '--format=@%cs', '--name-only'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }); let d = ''; for (const line of String(r.stdout || '').split('\n')) { if (line.startsWith('@')) d = line.slice(1).trim(); else if (line.trim() && !m.has(line.trim())) m.set(line.trim(), d); } } catch {} return m; })();

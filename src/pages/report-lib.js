@@ -438,7 +438,7 @@ export const reportStore = d1 => ({
     .bind(o.id, o.planId, o.state, o.price, o.mulNo || null, o.parentId || null, o.test ? 1 : 0, o.createdAt, o.paidAt || null, o.openedAt || null, o.purgeAt || null,
       o.people ? JSON.stringify(o.people) : null, JSON.stringify(o.data || {})).run(),
   // 결제 완료(테스트 제외) 건수: 상품·추가 구매 구성별. "사주 풀이를 본 분 N명" 표시에 쓴다(cro.js, 30건 이상일 때만)
-  paidCounts: async () => (await d1.prepare("SELECT plan_id, json_extract(data, '$.add') AS added, COUNT(*) AS n FROM report_orders WHERE state = 'paid' AND test = 0 AND plan_id != 'addon' GROUP BY plan_id, added").all()).results,
+  paidCounts: async () => (await d1.prepare("SELECT plan_id, json_extract(data, '$.add') AS added, COUNT(*) AS n FROM report_orders WHERE state = 'paid' AND test = 0 AND plan_id != 'addon' AND COALESCE(json_extract(data, '$.payType'), '') != 'free' GROUP BY plan_id, added").all()).results,
   cacheGet: async (id, idx) => parse((await d1.prepare('SELECT body FROM report_cache WHERE order_id = ? AND idx = ?').bind(id, idx).first())?.body, null),
   cachePut: (id, idx, rep) => d1.prepare('INSERT OR REPLACE INTO report_cache (order_id, idx, product, lib, created_at, body) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(id, idx, rep.product, rep.lib, rep.at, JSON.stringify(rep)).run(),

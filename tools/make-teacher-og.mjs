@@ -48,8 +48,7 @@ const textSvg = ({ eyebrow, title, name, sub }) => {
 ${lines.map((l, i) => `<text x="62" y="${top + size * 0.82 + i * lh}" ${FONT} font-size="${size}" font-weight="700" fill="${l.gold ? '#ffd978' : '#ffffff'}">${esc(l.text)}</text>`).join('\n')}
 ${name ? `<text x="64" y="${after + 44}" ${FONT} font-size="33" font-weight="700" fill="#f6e7bd">${esc(name)}</text>` : ''}
 ${sub ? `<text x="64" y="${after + (name ? 88 : 44)}" ${FONT} font-size="24" fill="#b9c7e4">${esc(sub)}</text>` : ''}
-<text x="64" y="${H - 66}" ${FONT} font-size="26" font-weight="700" fill="#c9d5ee">${esc(BRAND)} · saju.pinda.kr</text>
-<text x="64" y="${H - 36}" ${FONT} font-size="19" fill="#7f93bd">사진은 AI로 만든 이미지예요</text></svg>`);
+<text x="64" y="${H - 66}" ${FONT} font-size="26" font-weight="700" fill="#c9d5ee">${esc(BRAND)} · saju.pinda.kr</text></svg>`);
 };
 // 둥근 모서리 사진 조각
 const tile = async (file, w, h, r = 24) => sharp(file).resize(w, h, { fit: 'cover', position: 'top' })
