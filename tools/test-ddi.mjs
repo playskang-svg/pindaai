@@ -1,6 +1,12 @@
 // src/ddi.js 띠별 운세 점검:  node tools/test-ddi.mjs
 import assert from 'node:assert';
 import { branchRelations, elementRelation, ddiFortune, ddiOfYear, yearsOf, DDI } from '../src/ddi.js';
+import { renderDdiPage } from '../src/pages/today.js';
+// /today 12띠 이미지 칸: 그림에 쓸 자료(12띠·날짜·파일 이름)가 들어 있다
+{ const h = renderDdiPage({ origin: 'https://saju.pinda.kr', now: new Date('2026-12-01T03:00:00Z') }), m = h.match(/data-ddi="([^"]+)"/);
+  assert.ok(m && h.includes('data-ddi-act="share"') && h.includes('data-ddi-act="save"') && h.includes('pinda-share.js'), '12띠 이미지 칸');
+  const c = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+  assert.equal(c.items.length, 12); assert.equal(c.day, '기유일(己酉)'); assert.equal(c.file, 'saju-pinda-ddi-20261201.png'); assert.ok(c.items.every(x => x.e && x.n && x.s >= 1 && x.s <= 5 && x.l && x.h)); }
 const rel = (a, b) => branchRelations('子丑寅卯辰巳午未申酉戌亥'.indexOf(a), '子丑寅卯辰巳午未申酉戌亥'.indexOf(b));
 assert.deepEqual(rel('子', '午'), ['충']);
 assert.deepEqual(rel('子', '丑'), ['육합']);

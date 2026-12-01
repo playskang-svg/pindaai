@@ -20,6 +20,11 @@ const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const AREAS = [['💰 돈', 'money'], ['💞 사람', 'love'], ['💼 일', 'work']];
 const ctaLinks = () => `<div class="ddi-cta"><a class="btn" href="/t/today">내 사주로 오늘의 운세 보기 (무료)</a><a class="btn ghost" href="/t">사주 풀이 보러 가기</a></div>`;
 const yearsText = d => d.years.slice(-6).map(y => String(y).slice(2)).join(' · ');   // 띠 카드에는 최근 여섯 해만(전체는 상세 화면)
+// 12띠 전체 이미지(public/js/pinda-share.js 가 canvas 로 그린다): 공유하기(이미지 파일, 안 되면 링크) · 이미지 저장
+const ddiImg = (day, items, md, best, origin) => `<section class="panel ddi-img" data-ddi-img data-ddi="${esc(JSON.stringify({ title: `${md} ${day.week}요일`, day: `${day.ko}일(${day.pillar})`, best: best.map(x => x.name),
+  items: items.map(x => ({ e: x.emoji, n: x.name, s: x.score, l: x.label, h: x.head })), url: `${origin || 'https://saju.pinda.kr'}/today`, file: `saju-pinda-ddi-${day.y}${String(day.m).padStart(2, '0')}${String(day.d).padStart(2, '0')}.png` }))}"><h2>12띠 운세를 한 장으로</h2>
+<p>오늘의 12띠 운세를 이미지 한 장으로 만들어요. 가족 단톡방이나 스토리에 올려 보세요.</p>
+<div class="ddi-cta"><button class="btn" type="button" data-ddi-act="share">📤 이미지로 공유하기</button><button class="btn ghost" type="button" data-ddi-act="save">📥 이미지 저장</button></div><p class="shr-s" role="status" aria-live="polite"></p></section>`;
 const rank = (items, hi) => [...items].sort((a, b) => (hi ? b.score - a.score : a.score - b.score) || a.i - b.i);
 
 /* ---------- /today : 12띠 한눈에 ---------- */
@@ -33,6 +38,7 @@ export function renderDdiPage({ origin, now = new Date() }) {
 <p class="lead">오늘 일진은 <b>${esc(day.ko)}일(${esc(day.pillar)})</b>이에요. 오늘의 일진과 내 띠가 어떻게 만나는지(합·충 등)로 돈, 사람, 일의 흐름을 읽었어요.</p></section>
 <section class="panel ddi-top"><p>오늘 기운이 가장 좋은 띠는 ${names(best)}.</p><p>${care.length ? `조심할 띠는 ${names(care)}. 서두르지 말고 한 번 더 확인하세요.` : '오늘은 크게 조심할 띠가 없어요. 대신 모든 띠가 평소 리듬을 지키는 쪽이 좋아요.'}</p></section>
 <div class="ddi-g">${items.map(x => `<a class="ddi-c" href="/today/${x.id}"><span class="em" aria-hidden="true">${x.emoji}</span><b>${esc(x.name)}</b><span class="st" aria-label="${x.score}점">${star(x.score)} <span class="lb">${x.label}</span></span><p>${esc(x.head)}</p><small>${yearsText(x)}년생</small></a>`).join('')}</div>
+${ddiImg(day, items, md, best, origin)}
 <section class="panel"><h2>내 사주로 오늘의 운세를 보고 싶다면</h2><p>띠는 태어난 해만 보지만, 사주는 태어난 해·달·날·시를 모두 봐요. 같은 띠여도 오늘의 운세는 사람마다 달라요. 로그인하고 생년월일을 넣으면 내 사주에 맞춘 오늘의 운세를 무료로 열어 드려요.</p>${ctaLinks()}</section>
 <section class="panel"><h2>띠별 운세, 이렇게 읽었어요</h2><p>오늘의 일진(일간·일지)을 만세력으로 계산하고, 일지가 12띠의 지지와 합·충·형·해·파 중 무엇으로 만나는지, 오늘의 오행이 띠의 오행과 생극 관계인지를 봤어요. 각 풀이 아래에 그 근거를 적어 두었어요. 띠는 입춘(2월 4일 무렵)을 기준으로 바뀌어서, 1월~2월 초에 태어났다면 앞선 해의 띠일 수 있어요.</p><p class="hint" style="margin-top:8px">${DISCLAIMER}</p></section>`;
   return pageOf({ origin, path: '/today', active: '/today', inlineHeadExtra: TODAY_CSS,

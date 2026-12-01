@@ -88,7 +88,47 @@
     g.fillStyle = SUB; g.font = '500 ' + (story ? 26 : 22) + 'px ' + FONT; g.fillText('전통 명리학 바탕의 운세 풀이', cx, H - (story ? 80 : 48));
     return cv;
   }
-  W.PindaShare = { draw: draw };
+  /* ---------- 12띠 오늘의 운세 한 장(/today, 1080×1920) ---------- */
+  function drawDdi(c) {
+    var Wd = 1080, H = 1920, cv = D.createElement('canvas'); cv.width = Wd; cv.height = H; var g = cv.getContext('2d'), cx = Wd / 2;
+    bg(g, Wd, H); g.strokeStyle = 'rgba(217,182,106,.55)'; g.lineWidth = 3; rr(g, 28, 28, Wd - 56, H - 56, 34); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = GOLD; g.font = '700 34px ' + FONT; g.fillText('사주핀다AI · 띠별 오늘의 운세', cx, 118);
+    g.fillStyle = INK; fit(g, c.title, '700', SERIF, 76, Wd - 160, 48); g.fillText(c.title, cx, 212);
+    g.fillStyle = GOLD2; g.font = '600 36px ' + FONT; g.fillText('오늘 일진 ' + c.day + (c.best && c.best.length ? ' · 기운 좋은 띠 ' + c.best.slice(0, 2).join('·') : ''), cx, 276);
+    var top = 318, rh = 118, x0 = 76, w = Wd - 152, hi = Math.max.apply(null, c.items.map(function (x) { return x.s; }));
+    c.items.forEach(function (x, i) {
+      var y = top + i * rh;
+      g.fillStyle = x.s === hi ? 'rgba(255,217,120,.13)' : 'rgba(255,255,255,.045)'; rr(g, x0, y, w, rh - 12, 22); g.fill();
+      if (x.s === hi) { g.strokeStyle = 'rgba(255,217,120,.7)'; g.lineWidth = 2; rr(g, x0, y, w, rh - 12, 22); g.stroke(); }
+      g.textAlign = 'left'; g.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",' + FONT; g.fillStyle = '#fff'; g.fillText(x.e, x0 + 22, y + 72);
+      g.fillStyle = INK; g.font = '700 40px ' + FONT; g.fillText(x.n, x0 + 104, y + 50);
+      g.fillStyle = GOLD; g.font = '400 34px ' + FONT; g.fillText('★★★★★'.slice(0, x.s) + '☆☆☆☆☆'.slice(0, 5 - x.s), x0 + 290, y + 50);
+      g.fillStyle = x.s >= 4 ? '#ffd978' : x.s <= 2 ? '#ffb9a6' : SUB; g.font = '700 30px ' + FONT; g.textAlign = 'right'; g.fillText(x.l, x0 + w - 26, y + 50);
+      g.textAlign = 'left'; g.fillStyle = SUB; fit(g, x.h, '500', FONT, 30, w - 130, 22); g.fillText(x.h, x0 + 104, y + 92);
+    });
+    g.textAlign = 'center'; g.fillStyle = GOLD; g.font = '700 38px ' + FONT; g.fillText('내 띠 자세히 · ' + String(c.url || '').replace(/^https?:\/\//, ''), cx, H - 112);
+    g.fillStyle = SUB; g.font = '500 26px ' + FONT; g.fillText('매일 0시에 바뀌어요 · 전통 명리학 바탕의 운세 풀이', cx, H - 66);
+    return cv;
+  }
+  D.addEventListener('click', async function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-ddi-act]') : null; if (!btn) return;
+    var box = btn.closest('[data-ddi-img]'); if (!box || btn.disabled) return;
+    var c; try { c = JSON.parse(box.getAttribute('data-ddi')); } catch (e) { return; }
+    btn.disabled = true; say(box, '이미지를 만들고 있어요…');
+    try {
+      if (D.fonts && D.fonts.ready) await D.fonts.ready;
+      var cv = drawDdi(c);
+      if (btn.getAttribute('data-ddi-act') === 'share') {
+        var blob = await toBlob(cv), file = W.File ? new File([blob], c.file, { type: 'image/png' }) : null, text = c.title + ' 띠별 오늘의 운세 ' + c.url;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: c.title + ' 띠별 오늘의 운세', text: text }); say(box, ''); } catch (e) { if (!e || e.name !== 'AbortError') throw e; say(box, ''); } }
+        else if (navigator.share) { try { await navigator.share({ title: c.title + ' 띠별 오늘의 운세', text: text, url: c.url }); say(box, ''); } catch (e) { if (!e || e.name !== 'AbortError') throw e; say(box, ''); } }
+        else { await save(cv, c.file); say(box, '이 기기는 이미지 공유를 못 해서 저장했어요. 저장한 이미지를 올려 주세요.'); toast('이미지를 저장했어요'); }
+      } else { await save(cv, c.file); say(box, '이미지를 저장했어요.'); toast('이미지를 저장했어요'); }
+    } catch (e) { say(box, '이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+    btn.disabled = false;
+  });
+  W.PindaShare = { draw: draw, drawDdi: drawDdi };
   function toBlob(cv, type, q) { return new Promise(function (res) { cv.toBlob(res, type || 'image/png', q); }); }
   async function save(cv, name) { var blob = await toBlob(cv), url = URL.createObjectURL(blob), a = D.createElement('a'); a.href = url; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); }
 
