@@ -47,18 +47,20 @@ export const EL_MODEL = 'eleven_multilingual_v2', EL_BASE = 'https://monogpt.kr/
 export const elVoice = id => EL_V[EL[id] || 'hessi'];
 export const ttsVoice = id => {
   const [voice, who] = VOICE[id] || ['marin', 'a warm, calm Korean woman in her 30s'];
-  return { voice, instructions: `Voice: ${who}. Speak natural, fluent standard Korean like a native speaker, reading a personal fortune letter to one listener. ` +
+  return { voice, instructions: `Voice: ${who}. Speak natural, fluent standard Korean like a native speaker, giving a saju reading face to face to one client, talking naturally.` +
     'Unhurried pace, short natural pauses at commas and sentence ends, soft endings on -요/-지요/-니다. Warm and sincere, not theatrical, no foreign accent.' };
 };
 
 // 요청 글이 이 주문의 풀이 글인지: 한글·영문·숫자만 남겨(한자·기호·공백 제거) 풀이 안에 그대로 있는지 본다
 // 낭독 글은 괄호 안을 빼고 보내므로(pinda-tts.js PAREN) 풀이 쪽도 같은 괄호를 빼고 견준다
 const PAREN = /\([^()]*\)|（[^（）]*）|\[[^\[\]]*\]|［[^［］]*］|【[^【】]*】|〔[^〔〕]*〕/g;
-const norm = s => String(s || '').replace(/&[a-z#0-9]+;/gi, '').replace(PAREN, '').replace(/[^가-힣a-zA-Z0-9]/g, '');
+const norm = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, '').replace(PAREN, '').replace(/[^가-힣a-zA-Z0-9]/g, '');
 const ADDED = /^\s*(?:\d+장\.\s*|오늘 해볼 것\.\s*)/;   // pinda-tts.js 가 앞에 붙이는 말
+// 풀이 안의 글(문자열)만 하나씩 모은다. JSON 통째로 괄호를 빼면 배열의 [ ] 까지 지워져 본문이 사라진다(2026-12-02 장 제목만 읽힌 원인)
+const strings = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') for (const x of Object.values(v)) strings(x, out); return out; };
 export const inReport = (rep, text) => {
   const n = norm(String(text).replace(ADDED, ''));
-  return n.length > 0 && norm(JSON.stringify(rep)).includes(n);
+  return n.length > 0 && strings(rep).map(norm).join('|').includes(n);
 };
 
 // 낭독 mp3. 같은 목소리·같은 글은 Cloudflare 캐시에서 다시 쓴다(다시 듣기·다른 사람의 같은 문장)
