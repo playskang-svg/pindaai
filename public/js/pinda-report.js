@@ -8,7 +8,7 @@
     invalid_partner_birth: '상대(부모)의 생년월일을 다시 확인해 주세요.', name_required: '아이 이름을 입력해 주세요.', time_required: '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 넣어 주세요.',
     invalid_parent: '원래 주문을 확인할 수 없어요. 주문 화면에서 다시 시도해 주세요.',
     not_on_sale: '결제는 준비 중이에요. 지금은 무료 미리보기까지 볼 수 있어요.',
-    trial_used: '이 풀이는 이미 무료로 보셨어요. 계속 보려면 구매해 주세요.', trial_over: '⏱️ 무료 열람 시간이 끝났어요. 계속 보려면 구매해 주세요.',
+    trial_used: '무료 전체 풀이는 한 분께 한 번이에요. 이미 보셨어요. 계속 보려면 구매해 주세요.', trial_over: '⏱️ 무료 열람 시간이 끝났어요. 계속 보려면 구매해 주세요.',
     free_ask_used: '무료 풀이의 AI 질문은 한 분께 1번이에요. 이미 받으셨어요.',
     agree_required: '필수 항목 두 가지에 모두 동의해 주세요.',
     pay_failed: '결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.',
@@ -96,7 +96,7 @@
     var a = ev.target.closest && ev.target.closest('a[data-login]'); if (!a) return;
     ev.preventDefault();
     var sel = document.querySelector('form[data-report-order] input[name=plan]:checked, form[data-upsell-order] input[name=plan]:checked');
-    sset(RESUME, { path: HERE, payload: payload, plan: sel ? sel.value : '', at: Date.now() });
+    sset(RESUME, { path: HERE, payload: payload, plan: sel ? sel.value : '', view: a.closest('[data-login-gate="view"]') ? 1 : 0, at: Date.now() });
     location.href = '/api/auth/' + a.dataset.login + '/start?returnTo=' + encodeURIComponent(HERE);
   });
   function fillPerson(form, px, p) {
@@ -184,7 +184,7 @@
     });
     if (back) {   // 적어 둔 입력으로 미리보기를 다시 만들고(pinda-poster.js 가 구매 화면을 연다) 적어 둔 것은 지운다
       fillPerson(form, 'a_', back.payload.person); if (hasB) fillPerson(form, 'b_', back.payload.partner);
-      window.PindaResume = { plan: back.plan || '' }; sset(RESUME, null); resume = null;
+      window.PindaResume = back.view ? null : { plan: back.plan || '' }; sset(RESUME, null); resume = null;   // 미리보기 로그인이었으면 구매 판은 열지 않는다
       setTimeout(function () { if (form.requestSubmit) form.requestSubmit(); else btn.click(); }, 350);
     }
   });

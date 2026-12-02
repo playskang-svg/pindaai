@@ -12,7 +12,7 @@ import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from '
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
 import { TODAY_CSS } from './today-css.js';
-const SCRIPT = '/js/pinda-report.js?v=13', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=15', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -28,12 +28,13 @@ export const PAY_NOTE = '결제는 페이앱(PayApp) 결제창에서 진행돼�
 /** 동의 문구의 수집 항목(휴대폰 번호는 받지 않는다, 19차) */
 export const AGREE_ITEMS = `(항목: 이름, 생년월일·태어난 시간, 성별, 로그인 계정의 식별값·닉네임 / 목적: 사주 풀이 제공과 내 풀이 다시 보기, 결제 확인·환불 처리 / 보관: 사주 풀이 재열람 기간 ${KEEP_DAYS}일, 결제 기록은 법령에 따라 5년)`;
 /** 구매 전 로그인 안내(19차). 금액은 넣지 않는다. 버튼은 화면 스크립트(pinda-report.js)가 지금 입력·선택을 기억해 두고 로그인으로 보낸다. back: 로그인 뒤 돌아올 주소 */
-export const loginGate = ({ providers = {}, back = '/t', title = '' } = {}) => { const r = encodeURIComponent(back || '/t');
-  return `<div class="lg" data-login-gate>${title ? `<p class="lg-p">${esc(title)}</p>` : ''}<p class="lg-t">구매는 로그인한 뒤에 할 수 있어요</p>
-<ul class="lg-l"><li>구매한 풀이는 <b>내 풀이</b>에서 언제든 다시 볼 수 있어요</li><li>휴대폰 번호를 입력하지 않아요</li><li>입력한 사주 정보와 고른 상품은 그대로 이어져요</li></ul>
+// kind 'view': 로그인 전 미리보기 자리(2026-12-01 사용자 지시 '로그인 안하면 아무것도 못 보는거야'). 로그인하고 돌아오면 미리보기만 다시 만든다(구매 판은 열지 않음)
+export const loginGate = ({ providers = {}, back = '/t', title = '', kind = 'buy' } = {}) => { const r = encodeURIComponent(back || '/t'), view = kind === 'view';
+  return `<div class="lg" data-login-gate="${view ? 'view' : 'buy'}">${title ? `<p class="lg-p">${esc(title)}</p>` : ''}<p class="lg-t">${view ? '로그인하면 바로 무료로 볼 수 있어요' : '구매는 로그인한 뒤에 할 수 있어요'}</p>
+<ul class="lg-l">${view ? `<li>내 사주팔자·오행과 첫 풀이를 무료로 봐요</li><li>처음 한 번은 전체 풀이도 <b>⏱️ ${TRIAL_MIN}분 무료</b>예요</li>` : '<li>구매한 풀이는 <b>내 풀이</b>에서 언제든 다시 볼 수 있어요</li>'}<li>휴대폰 번호를 입력하지 않아요</li><li>입력한 사주 정보${view ? '는' : '와 고른 상품은'} 그대로 이어져요</li></ul>
 ${providers.kakao ? `<a class="btn kakao" data-login="kakao" href="/api/auth/kakao/start?returnTo=${r}">카카오로 계속하기</a>` : ''}${providers.google ? `
 <a class="btn ghost" data-login="google" href="/api/auth/google/start?returnTo=${r}">구글로 계속하기</a>` : ''}${!providers.kakao && !providers.google ? '<p class="hint">지금은 로그인을 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.</p>' : ''}
-<p class="hint">로그인하면 이 화면으로 돌아와 구매 화면이 열려요. 카카오 로그인에는 닉네임만 써요.</p></div>`; };
+<p class="hint">로그인하면 이 화면으로 돌아와 ${view ? '미리보기가' : '구매 화면이'} 열려요. 카카오 로그인에는 닉네임만 써요.</p></div>`; };
 
 export const REPORT_CSS = `
 .thero{text-align:center;padding:18px 16px 22px}.thero img{width:min(100%,360px);aspect-ratio:1/1;object-fit:cover;border-radius:18px;margin:0 auto 14px;border:1px solid var(--line)}.thero .lead{margin-top:8px}
@@ -83,7 +84,7 @@ html.bk-on.ask-open:not(.bk-all):not(.bk-last) .bk-after{display:block}html.ask-
 html:not(.rv-sum) .pg[data-v="sum"],html.rv-sum .pg[data-v="full"]{display:none!important}
 .sm-head h2{margin:0 0 6px;font:700 21px var(--serif);color:#2b2420}.sm-head p{margin:0 0 14px;font-size:15px;line-height:1.7;color:#4a3f36}.sm-list{display:grid;gap:10px}
 .sm-card{display:flex;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1px solid #e9dcc0}.sm-card>div{min-width:0}.sm-card small{display:block;font-size:12px;font-weight:700;color:#8a7a66}.sm-card b{display:block;font:700 16.5px/1.4 var(--serif);color:#2b2420}
-.sm-q{margin:4px 0 0;font-size:14.5px;line-height:1.6;color:#4a3f36;word-break:keep-all}.sm-do{margin:7px 0 0;padding:6px 10px;border-radius:10px;background:#fff7df;font-size:13.5px;line-height:1.55;color:#5a4710}.sm-do i{font-style:normal;margin-right:4px}.sm-card a{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c-main)}
+.sm-p{margin:6px 0 0;font-size:14px;line-height:1.65;color:#3b322b;word-break:keep-all}.nx-hook{margin:18px 0 0;padding:14px 16px;border:1.5px dashed var(--c-main);border-radius:14px;background:#fffaf0}.nx-hook b{display:block;font:700 15.5px var(--serif);color:var(--c-main)}.nx-hook p{margin:6px 0 8px;font-size:14.5px;line-height:1.55;color:#4a3f36}.nx-hook a{font-weight:700;color:var(--c-main)}.nx-hook .nx-peek{margin:-2px 0 10px;font:italic 500 15px/1.6 var(--serif);color:#6b5a48}.sm-q{margin:4px 0 0;font-size:14.5px;line-height:1.6;color:#4a3f36;word-break:keep-all}.sm-do{margin:7px 0 0;padding:6px 10px;border-radius:10px;background:#fff7df;font-size:13.5px;line-height:1.55;color:#5a4710}.sm-do i{font-style:normal;margin-right:4px}.sm-card a{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c-main)}
 .sm-ic,.ch-art span,.stk{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:linear-gradient(160deg,#fff6dc,#ffe2a0);border:1px solid #ecd49a}.sm-ic{width:48px;height:48px;font-size:26px}.ch-art{display:flex;align-items:center;gap:12px;margin:0 0 14px}.ch-art:before,.ch-art:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#dcc994)}.ch-art:after{transform:scaleX(-1)}.ch-art span{width:54px;height:54px;font-size:30px}.stk{float:left;width:40px;height:40px;font-size:22px;margin:2px 10px 4px 0}.sx-read:after{content:"";display:block;clear:both}
 .tts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:#f6efdd;border:1px solid #eadfc4;font-size:13px;color:#4a3f36}.tts[hidden]{display:none}.tts label{display:flex;align-items:center;gap:6px}.tts button{height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--c-main);color:#fff;font:700 14px var(--sans);cursor:pointer}.tts.on button{background:#8a3b2e}.tts select{height:34px;border:1px solid #d9c9a3;border-radius:8px;background:#fff;color:#2b2420;font:600 13px var(--sans)}.tts-now{background:rgba(244,213,138,.5);border-radius:6px;box-shadow:0 0 0 4px rgba(244,213,138,.5)}
 .ask-bd,.ask-x{display:none}html.ask-open .ask-fab{display:none}@media print{.pg[data-v="sum"]{display:none!important}html.rv-sum .pg[data-v="full"]{display:block!important}}html.ask-open .ask-bd{display:block;position:fixed;inset:0;z-index:59;border:0;background:rgba(0,0,0,.55)}
@@ -124,7 +125,7 @@ const reportForm = ({ plan, partner, parent, testKey, cta = '무료로 사주팔
 ${personFields('a_', me)}
 ${partner ? `<hr style="border:0;border-top:1px dashed var(--line);margin:6px 0">${personFields('b_', '상대 정보', '궁합 풀이에 쓰입니다. 상대의 태어난 시간을 몰라도 됩니다.')}` : ''}
 <button class="btn" type="submit">${esc(cta)}</button><p class="err" role="alert" hidden></p>
-<p class="hint">미리보기는 로그인 없이 무료 · 입력한 정보는 결제 전에는 저장하지 않아요</p></form><div data-report-result aria-live="polite"></div>`;
+<p class="hint">미리보기는 로그인하면 무료 · 입력한 정보는 결제 전에는 저장하지 않아요</p></form><div data-report-result aria-live="polite"></div>`;
 
 /* ---------- 그래프 ---------- */
 const elOfStem = h => ELEMENTS[STEMS_H.indexOf(h) >> 1], BR_ELI = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4], elOfBranch = h => ELEMENTS[BR_ELI[BR_H.indexOf(h)]];
@@ -311,11 +312,26 @@ function missionText(ch) {
   for (const s of ch.sections || []) { const r = roleOf(s); if (!r) continue; const a = sentsOf(r[3]).find(x => ACTION.test(x) && [...x].length <= 70); if (a) return a; }
   return '';
 }
-/** 요약 쪽: 장마다 그림·한 줄 요지·해 볼 것 하나. '자세히 보기'는 그 장으로 가서 자세히보기로 바뀐다(pinda-poster.js) */
+/** 요약 분량: 장 본문의 약 30%. 문단마다 첫 문장부터 고르게 골라 원래 순서대로 잇는다(핵심이 빠지지 않게) */
+function digest(ch, ratio = 0.3, skip = '') {   // skip: 위에 크게 보인 한 줄(같은 문장을 두 번 쓰지 않는다)
+  const paras = (ch.sections || []).filter(s => !s.q && s.t).flatMap(s => String(s.t).replace(/\*\*/g, '').split(/\n{2,}/)).map(p => sentsOf(p)).filter(a => a.length);
+  const goal = paras.reduce((n, a) => n + a.join(' ').length, 0) * ratio, pick = paras.map(() => 0);
+  let got = 0;
+  for (let r = 0; got < goal; r++) { let any = false; paras.forEach((a, i) => { if (got >= goal || r >= a.length) return; pick[i] = r + 1; got += a[r].length; any = true; }); if (!any) break; }
+  return paras.map((a, i) => a.slice(0, pick[i]).filter(x => x !== skip).join(' ')).filter(Boolean);
+}
+/** 요약 쪽: 장마다 그림·본문의 약 30% 요약·해 볼 것 하나. '자세히 보기'는 그 장으로 가서 자세히보기로 바뀐다(pinda-poster.js) */
 function summaryPage(rep, name) {
   const cards = rep.chapters.map(ch => { const q = /편지/.test(ch.title || '') ? firstSent(ch) : keyQuote(ch) || firstSent(ch), a = missionText(ch);
-    return `<article class="sm-card"><span class="sm-ic" aria-hidden="true">${topicIcon(ch)}</span><div><small>${ch.no}장</small><b>${esc(ch.title)}</b>${q ? `<p class="sm-q">${esc(clip(q))}</p>` : ''}${a ? `<p class="sm-do"><i aria-hidden="true">🎯</i>${esc(a)}</p>` : ''}<a href="#c${ch.no}">자세히 보기 →</a></div></article>`; }).join('');
-  return bookPage('요약', '한눈에 보는 요약', `<header class="sm-head"><h2>한눈에 보는 요약</h2><p>${esc(name)}이(가) 장마다 핵심만 골랐어요. 궁금한 장은 '자세히 보기'로 이어서 읽어 보세요.</p></header><div class="sm-list">${cards}</div><button class="btn noprint" type="button" data-rv="full" style="margin-top:14px">자세히보기로 처음부터 읽기</button>`, 'sum');
+    return `<article class="sm-card"><span class="sm-ic" aria-hidden="true">${topicIcon(ch)}</span><div><small>${ch.no}장</small><b>${esc(ch.title)}</b>${q ? `<p class="sm-q">${esc(clip(q))}</p>` : ''}${digest(ch, 0.3, q).map(p => `<p class="sm-p">${esc(p)}</p>`).join('')}${a ? `<p class="sm-do"><i aria-hidden="true">🎯</i>${esc(a)}</p>` : ''}<a href="#c${ch.no}">자세히 보기 →</a></div></article>`; }).join('');
+  return bookPage('요약', '한눈에 보는 요약', `<header class="sm-head"><h2>한눈에 보는 요약</h2><p>${esc(name)}이(가) 장마다 핵심을 추렸어요(전체의 약 30%). 궁금한 장은 '자세히 보기'로 이어서 읽어 보세요.</p></header><div class="sm-list">${cards}</div><button class="btn noprint" type="button" data-rv="full" style="margin-top:14px">자세히보기로 처음부터 읽기</button>`, 'sum');
+}
+/** 3장부터 장 끝마다 다음 장 예고: 그 장이 답하는 물음(카피 tocTeasers) 또는 첫 문장 앞부분. 계속 읽고 싶게(2026-12-01 사용자 지시) */
+function nextHook(rep, ch, cp) {
+  const i = rep.chapters.indexOf(ch), nx = rep.chapters[i + 1];
+  if (ch.no < 3 || !nx) return '';
+  const q = cp && cp.teaserOf(nx.src, nx.title), peek = /편지/.test(nx.title || '') ? '' : clip(firstSent(nx), 44);   // 다음 장이 답하는 것 + 첫 문장 앞부분(말줄임)으로 궁금하게
+  return `<aside class="nx-hook noprint"><b>👀 다음 장 · ${esc(nx.title)}</b>${q ? `<p>${esc(q)}</p>` : ''}${peek ? `<p class="nx-peek">“${esc(peek)}”</p>` : ''}<a href="#c${nx.no}">이어서 보기 →</a></aside>`;
 }
 /** 장마다 붙는 '이 장 듣기' 막대. 음성을 못 쓰는 브라우저에서는 pinda-tts.js 가 열지 않아 숨은 채로 있다 */
 const TTS_BAR = `<div class="tts noprint" data-tts hidden><button type="button" data-tts-play aria-pressed="false">🔊 이 장 듣기</button><label>속도 <select data-tts-rate aria-label="읽는 속도">${[0.8, 1, 1.25, 1.5, 1.75, 2].map(x => `<option value="${x}">${x}배</option>`).join('')}</select></label><label><input type="checkbox" data-tts-next> 이어서 듣기</label></div>`;
@@ -364,7 +380,7 @@ import { croOf, categoryIntro, soldLine, seasonBanner, endCopy, recCard, quoteLa
 import { NEW_TEACHERS as NEW_T, needsPartnerProduct as needsB, ADDON as ADD_ON, freeTag } from './teachers.js';
 export function renderTeacherList({ origin = SITE, test, sold = null } = {}) {
   const cats = byCategory(), n = cats.reduce((k, [, l]) => k + l.length, 0);
-  const title = seoTitle('list', { n }) || 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | ' + BRAND, description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인 없이 사주팔자와 오행, 첫 풀이를 무료로 미리 볼 수 있어요.';
+  const title = seoTitle('list', { n }) || 'AI 사주 선생님 ' + n + '명: 연애·궁합·재회·재물·직업·평생·2027·토정비결 | ' + BRAND, description = '고민에 맞는 AI 사주 선생님을 골라 보세요. 연애, 궁합, 재회, 재물, 직업, 평생 사주, 2027 신년운세, 토정비결. 로그인하면 사주팔자와 오행, 첫 풀이를 무료로 미리 볼 수 있어요.';
   const card = t => `<a class="pc" href="/t/${t.id}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="512" height="640" loading="lazy" decoding="async"><span><em>${esc(t.product)}</em><b>${esc(teacherName(t))}</b><small>${esc(String(croOf(t).hero?.title || t.persona?.title || t.line || t.topic).replace(/\s*\n\s*/g, ' '))}</small>${soldLine(t, sold) ? `<u>${esc(soldLine(t, sold))}</u>` : ''}<i>${freeTag(t)}</i></span></a>`;
   const body = `<p class="crumb"><a href="/">홈</a> › 사주 선생님</p>${testBanner(test)}
 <section class="hero"><p class="eyebrow">AI 사주 선생님 ${n}명</p><h1>어떤 고민으로 오셨나요?</h1>
@@ -540,7 +556,7 @@ ${pay ? `<button class="btn" type="button" data-pay-open data-pay="${esc(JSON.st
   : order.data?.payurl ? `<a class="btn" href="${esc(order.data.payurl)}">결제창 다시 열기</a>` : ''}<p class="hint" style="margin-top:10px">결제했는데 화면이 바뀌지 않으면 잠시 뒤 새로고침해 주세요.</p></section>`;
   else if (!order.people) main = `<section class="panel"><h2>재열람 기간이 지났어요</h2><p>재열람 기간(${KEEP_DAYS}일)이 지나 풀이와 입력 정보를 삭제했습니다. 주문·결제 기록만 남아 있어요.</p></section>`;
   else if (!order.openedAt) main = `<section class="panel"><h2>사주 풀이 열람하기</h2>
-<p>아래 버튼을 누르면 풀이가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.</p>
+<p>${order.data?.payType === 'free' ? `아래 버튼을 누르면 전체 풀이가 열려요. ⏱️ ${esc(kstClock(order.data.freeUntil))}까지 무료로 볼 수 있어요.` : '아래 버튼을 누르면 풀이가 열립니다. <b>열람을 시작한 뒤에는 청약철회(환불)가 제한</b>되고, 열기 전에는 전액 환불받을 수 있어요.'}</p>
 <button class="btn" type="button" data-report-open data-id="${order.id}" data-k="${key}">사주 풀이 열람하기</button><p class="err" role="alert" hidden></p></section>`;
   else main = `<section><h2>내 풀이</h2><div class="rlist">${list.map((r, i) => { const t = findTeacher(r.product); return `<a href="/report/${order.id}/${i + 1}${q}"><img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192"><div><b>${esc(teacherName(t))}의 ${esc(t.product)}</b><small>${esc(r.label)}</small></div><span>보기 →</span></a>`; }).join('')}</div></section>
 ${children.length ? `<section><h2>추가로 구매한 것</h2><div class="rlist">${children.map(ch => `<a href="/report/${ch.id}?k=${ch.k}"><span></span><div><b>${esc(ch.add || ch.name || '추가한 사람')}</b><small>${ch.add ? '추가 구매한 풀이' : '가족·연인 추가'}</small></div><span>보기 →</span></a>`).join('')}</div></section>` : ''}
@@ -550,7 +566,7 @@ ${addon ? `<section class="panel"><h2>가족·연인 한 사람 추가</h2><p>�
   const body = `${testBanner(order.test)}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 풀이')}</h1>
 <p class="lead">${who?.name ? esc(who.name) + '님, ' : ''}${order.data?.payType === 'free' ? `⏱️ ${TRIAL_MIN}분 무료 전체 풀이예요. ${esc(kstClock(order.data.freeUntil))}까지 볼 수 있어요.` : order.state === 'paid' ? '구매해 주셔서 고맙습니다.' : '주문을 확인하고 있어요.'}${order.paidAt && order.data?.payType !== 'free' ? ` 결제 ${esc(order.paidAt.slice(0, 10))} · ${won(order.price)}` : ''}</p></section>
 ${main}${parentLink ? `<p><a href="${esc(parentLink)}">← 원래 주문으로 돌아가기</a></p>` : ''}
-${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는</h2>${order.data?.uid ? `<p><a class="btn ghost" href="/my">내 풀이에서 보기</a></p><p style="margin-top:10px">로그인하면 <b>내 풀이</b>에 이 주문이 보여요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : viewer ? `<p><button class="btn ghost" type="button" data-report-claim data-id="${order.id}" data-k="${key}">내 풀이에 담기</button></p><p class="err" role="alert" hidden></p><p style="margin-top:10px">담아 두면 로그인만으로 <b>내 풀이</b>에서 다시 볼 수 있어요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : `<p>아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. <a href="/my">로그인</a>한 뒤 이 화면에서 '내 풀이에 담기'를 누르면 링크 없이도 볼 수 있어요.`} 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>
+${order.data?.payType === 'free' ? `<section class="panel"><h2>⏱️ 무료 열람 시간</h2><p>${esc(kstClock(order.data.freeUntil))}까지 볼 수 있어요. 그 뒤에는 닫히고, 계속 보려면 구매해 주세요. 무료 전체 풀이는 한 분께 한 번이에요.</p></section>` : order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는</h2>${order.data?.uid ? `<p><a class="btn ghost" href="/my">내 풀이에서 보기</a></p><p style="margin-top:10px">로그인하면 <b>내 풀이</b>에 이 주문이 보여요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : viewer ? `<p><button class="btn ghost" type="button" data-report-claim data-id="${order.id}" data-k="${key}">내 풀이에 담기</button></p><p class="err" role="alert" hidden></p><p style="margin-top:10px">담아 두면 로그인만으로 <b>내 풀이</b>에서 다시 볼 수 있어요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : `<p>아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. <a href="/my">로그인</a>한 뒤 이 화면에서 '내 풀이에 담기'를 누르면 링크 없이도 볼 수 있어요.`} 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>
 <div class="linkbox"><input readonly value="${esc(link)}" aria-label="재열람 링크" onfocus="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}" style="width:auto">복사</button></div></section>` : ''}
 <section class="panel">${refundNotice()}${sellerInfo()}</section>`;
   return pageOf({ title: `${plan?.name || '사주 풀이'} 주문 | ${BRAND}`, description: '주문하신 사주 풀이를 확인하는 화면입니다.', path: '/report', origin, body, robots: 'noindex, nofollow',
@@ -560,6 +576,7 @@ ${order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 �
 /** 웹 풀이 한 편: 선생님 여는 말 → 사주팔자·오행 → 장(장 사이 선생님 한마디) → 닫는 말 → 다른 선생님 2명. 다운로드(PDF 저장) 버튼은 없앴다(2026-12-01) */
 export function renderReport({ origin = SITE, rep, back = '', test = false, ask = null, end = null, fb = null, tts = null, trialUntil = '' }) {   // fb: { votes: { 장 번호: { v, reasons } } } 가 오면 장 끝에 의견 버튼. tts: { id, k, no } 가 오면 선생님 목소리(서버)로 읽는다
   const t = findTeacher(rep.product), c = characterOf(rep.meta.ilju), cb = rep.meta.partner ? characterOf(rep.meta.partner.ilju) : null, v = rep.viz, who = { char: c, kid: !!rep.kid, name: rep.meta.name, partner: cb ? { char: cb, name: rep.meta.partner?.name } : null, teacher: t, viz: v }, name = teacherName(t);
+  const cp = t ? posterCopy(t, { chapters: rep.chapters.map(ch => ({ src: ch.src })) }) : null;   // 다음 장 예고 문구(nextHook)
   const plain = `${rep.meta.name ? rep.meta.name + (rep.kid ? '의 ' : '님의 ') : ''}${rep.title}`, title = esc(plain), say = x => teacherSay(t, x, teacherPhotoS(t));
   // 표지의 큰 사진은 늘 이 풀이의 선생님이다(손님의 타고난 기질 그림을 크게 쓰면 다른 인물이 나온 것처럼 보인다). 타고난 기질은 1장 맨 위의 작은 표시로만
   const cover = `<img class="tph" src="${teacherPhoto(t)}" alt="${esc(name)}" width="1024" height="1024">`;
@@ -574,7 +591,7 @@ ${say(rep.voice.open)}
 <nav class="tabs noprint" aria-label="목차">${rep.chapters.map(ch => `<a href="#c${ch.no}">${ch.no}장</a>`).join('')}</nav>
 ${pillarsTable(v.pillars, rep.vizB ? `${rep.meta.name ? esc(rep.meta.name) + '님' : '나'}의 사주팔자` : '사주팔자 (사주 원국)')}${rep.vizB ? pillarsTable(rep.vizB.pillars, `${rep.meta.partner?.name ? esc(rep.meta.partner.name) + '님' : '상대'}의 사주팔자`) : ''}${elementBars(v.elements)}`)}
 ${summaryPage(rep, name)}
-${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), askNudge(name, ask, ch) + (fb ? fbBar(ch.no, fb.votes?.[ch.no]) : '') +(c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements, chapter: `제${ch.no}장 ${ch.title}` }) : '')), 'full')).join('\n')}
+${rep.chapters.map(ch => bookPage(`제 ${ch.no}장`, ch.title, (rep.voice.between[ch.no] ? say(rep.voice.between[ch.no]) : '') + chapterHtml(ch, who, (ch.no === 1 ? charChips(who) : '') + (VIZ_AT[ch.src] ? VIZ_AT[ch.src](v, rep) : ''), askNudge(name, ask, ch) + nextHook(rep, ch, cp) + (fb ? fbBar(ch.no, fb.votes?.[ch.no]) : '') +(c ? shareBar('report', { teacher: t, name: rep.kid ? '' : rep.meta.name, ilju: c.id, elements: v.elements, chapter: `제${ch.no}장 ${ch.title}` }) : '')), 'full')).join('\n')}
 ${rep.ziwei && !rep.chapters.some(ch => ch.src === 'zw.1' || ch.src === 'zw.x') ? bookPage('자미두수', '열두 궁 명반', ziweiBoard({ owner: rep.meta.name ? rep.meta.name + (rep.kid ? '' : '님') : '', ...rep.ziwei }), 'full') : ''}
 ${bookPage('맺음', `${name}의 마지막 말`, `${say(rep.voice.close)}
 ${tipsDeck(rep.chapters)}
@@ -596,8 +613,9 @@ export function renderMyPage({ origin = SITE, user = null, providers = {}, items
 ${providers.kakao ? `<a class="btn kakao" href="/api/auth/kakao/start?returnTo=${back}">카카오로 로그인</a>` : ''}${providers.google ? `<a class="btn ghost" href="/api/auth/google/start?returnTo=${back}">구글로 로그인</a>` : ''}${!providers.kakao && !providers.google ? '<p class="hint">지금은 로그인을 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.</p>' : ''}</div>
 <p class="hint" style="margin-top:10px">카카오 로그인에는 닉네임만 써요. 휴대폰 번호는 받지 않아요.</p></section>`;
   const row = it => { const t = findTeacher(it.products?.[0]) || null, date = String(it.paidAt || '').slice(0, 10);
+    if (it.over) return `<a class="my-row" href="/t/${t ? t.id : ''}#start">${t ? `<img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy">` : '<span></span>'}<div><b>${esc(it.name)}</b><small>⏱️ 무료 열람이 끝났어요 · 구매하면 다시 볼 수 있어요</small></div><span>구매하기 →</span></a>`;
     return it.gone ? `<div class="my-row gone"><span></span><div><b>${esc(it.name)}</b><small>구매 ${esc(date)} · 재열람 기간(${KEEP_DAYS}일)이 지나 풀이를 삭제했어요</small></div><span></span></div>`
-      : `<a class="my-row" href="/report/${it.id}?k=${it.k}">${t ? `<img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy">` : '<span></span>'}<div><b>${esc(it.name)}</b><small>${it.who ? esc(it.who) + '님 · ' : ''}구매 ${esc(date)}${it.opened ? '' : ' · 아직 열람 전'}${it.test ? ' · 테스트 주문' : ''}</small></div><span>${it.opened ? '다시 보기 →' : '열람하기 →'}</span></a>`; };
+      : `<a class="my-row" href="/report/${it.id}?k=${it.k}">${t ? `<img src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="192" height="192" loading="lazy">` : '<span></span>'}<div><b>${esc(it.name)}</b><small>${it.who ? esc(it.who) + '님 · ' : ''}${it.free ? (it.over ? '⏱️ 무료 열람이 끝났어요 · 구매하면 다시 볼 수 있어요' : `⏱️ 무료 전체 풀이 · ${esc(kstClock(it.until))}까지`) : `구매 ${esc(date)}`}${it.opened || it.over ? '' : ' · 아직 열람 전'}${it.test ? ' · 테스트 주문' : ''}</small></div><span>${it.over ? '구매하기 →' : it.opened ? '다시 보기 →' : '열람하기 →'}</span></a>`; };
   const list = !user ? login : `<section><h2>구매한 풀이 ${items.length}건</h2>${items.length ? `<div class="rlist my-list">${items.map(row).join('')}</div>`
     : '<div class="panel"><p>이 계정으로 구매한 풀이가 아직 없어요.</p><p style="margin-top:10px"><a class="btn" href="/t">사주 선생님 보러 가기</a></p></div>'}</section>
 <section class="panel"><h2>목록에 없는 풀이가 있나요?</h2><p>로그인 없이 구매했던 풀이는 구매할 때 받은 재열람 링크로 열 수 있어요. 그 주문 화면에서 <b>내 풀이에 담기</b>를 누르면 이 목록에 모여요.</p>
@@ -608,9 +626,9 @@ ${list}`;
   return pageOf({ title: `내 풀이 | ${BRAND}`, description: '구매한 사주 풀이를 다시 보는 화면입니다.', path: '/my', origin, active: '/my', body, robots: 'noindex, nofollow' });
 }
 
-export function renderReportMessage({ origin = SITE, title, text }) {
+export function renderReportMessage({ origin = SITE, title, text, cta = null }) {   // cta: { href, label } 를 주면 첫 버튼이 그것
   const body = `<section class="hero"><p class="eyebrow">사주 풀이</p><h1>${esc(title)}</h1><p class="lead">${esc(text)}</p>
-<p style="margin-top:14px"><a class="btn" href="/t">사주 선생님 보러 가기</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">홈으로</a></p></section>`;
+<p style="margin-top:14px"><a class="btn" href="${esc(cta?.href || '/t')}">${esc(cta?.label || '사주 선생님 보러 가기')}</a></p><p style="margin-top:8px"><a class="btn ghost" href="/">홈으로</a></p></section>`;
   return page({ title: `${title} | ${BRAND}`, description: text, path: '/report', origin, active: '/t', body, robots: 'noindex, nofollow' });
 }
 export const mockPayPage = (order, plan, key) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>테스트 결제</title>

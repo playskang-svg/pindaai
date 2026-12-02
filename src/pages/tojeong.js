@@ -98,8 +98,8 @@ const FAQ = [
 export function renderTojeongLanding({ origin = SITE, test = false, testKey = '', teacher = false, video = false }) {
   const yi = yearInfo(TJ_YEAR), w = W(), path = teacher ? '/t/tojeong' : '/tojeong';
   const title = teacher ? `토정대사: ${TJ_YEAR} 토정비결 AI 선생님 | ${BRAND}` : `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | ${BRAND}`;
-  const description = teacher ? `토정비결 전담 AI 선생님 토정대사가 ${TJ_YEAR}년 ${yi.ko}년의 괘를 뽑아 총운과 열두 달을 풀어 드려요. 괘 이름과 총운 앞부분은 로그인 없이 무료입니다.`
-    : `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인 없이 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`;
+  const description = teacher ? `토정비결 전담 AI 선생님 토정대사가 ${TJ_YEAR}년 ${yi.ko}년의 괘를 뽑아 총운과 열두 달을 풀어 드려요. 괘 이름과 총운 앞부분은 로그인하면 무료입니다.`
+    : `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인하면 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`;
   const body = `${CSS}<p class="crumb"><a href="/">홈</a> › ${teacher ? '<a href="/t">사주 선생님</a> › 토정대사' : '토정비결'}</p>${testBanner(test)}
 <section class="hero tjhero" style="${tVars(T)}"><div><p class="eyebrow">${teacher ? '토정비결 AI 선생님' : `${TJ_YEAR}년 ${yi.ko}년(${yi.ganzhi}年) ${yi.tti.ko}띠 해`}</p>
 <h1>${teacher ? `토정대사 · ${TJ_YEAR} 토정비결` : `${TJ_YEAR} 토정비결 무료 보기`}</h1>
@@ -125,7 +125,7 @@ ${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}`;
 export function tojeongPosterExtra() {
   const yi = yearInfo(TJ_YEAR), w = W();
   return { title: `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | ${BRAND}`,
-    description: `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인 없이 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`,
+    description: `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인하면 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`,
     keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'],
     html: `${CSS}<div class="pz-links"><section><h2>144괘 찾아보기</h2>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>${more()}</div>` };
 }

@@ -31,6 +31,8 @@ const ZW_VARS = new Set('mainStar borrowStar sahwaStar gung daehanAge'.split(' '
 // 자미두수 블록 가운데 한 풀이에 하나만 나오는 묶음(별·궁·오행국 중 하나를 고르는 자리). 사주 쪽 SPEC 의 '같은 패턴'과 같은 뜻으로 본다. 함께 나올 수 있는 zw.sahwa.* 는 넣지 않는다
 const zwFamily = k => (String(k).match(/^zw\.(?:char|ming\.with|ming|guk|shin|gung\.[^.]+|daehan|y27\.ming|letter)(?=\.)/) || [''])[0];
 const CLS_RANGE = { main: [500, 900], month: [350, 600], sub: [250, 450], quip: [60, 140] };
+// 6장 연애와 배우자는 테스터 피드백('연인 부분이 얕다', 2026-12-01)으로 두 배쯤 깊게 써서 따로 잡는다
+const RANGE_OF = key => (/^ch6./.test(key) ? { main: [900, 1300], sub: [450, 700] } : {});
 
 /* ---------- 무작위 입력(시드 고정) ---------- */
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -104,7 +106,8 @@ for (const key of lib.keys()) {
   for (const m of b.text.matchAll(/\{\{\s*([A-Za-z0-9_]+)/g)) if (!ALLOWED_VARS.has(m[1]) && !(key.startsWith('zw.') && ZW_VARS.has(m[1]))) lint.badVars.push(`${key}: {{${m[1]}}}`);
   const cls = clsOf.get(key), len = b.text.replace(/\n/g, '').length;
   if (cls === 'main' && (!b.parts || b.parts.length !== 4)) lint.badParts.push(key);
-  if (CLS_RANGE[cls] && (len < CLS_RANGE[cls][0] || len > CLS_RANGE[cls][1])) lint.badLen.push(`${key}: ${len}자 (${cls} ${CLS_RANGE[cls].join('~')})`);
+  const rg = RANGE_OF(key)[cls] || CLS_RANGE[cls];
+  if (rg && (len < rg[0] || len > rg[1])) lint.badLen.push(`${key}: ${len}자 (${cls} ${rg.join('~')})`);
   if (required.has(key) && '갑을병정무기경신임계'.includes(b.voice)) {
     if (b.voice !== '병' && /!/.test(b.text)) lint.voice.push(`${key}: 느낌표(일광도령만 씀)`);
     for (const par of b.text.split(/\n{2,}/)) {

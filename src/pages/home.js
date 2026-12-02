@@ -11,7 +11,7 @@ import { seoTitle, orgLd, ogHome } from './seo.js';   // 검색용 제목·조�
 
 export const HOME_FAQ = [
   ['AI 사주 선생님은 누구인가요?', '주제마다 다른 AI 선생님이에요. 실제 인물이 아니고 상담 경력이나 이력도 없습니다. 사주 풀이는 만세력으로 계산한 내 사주에 맞춰 미리 써 둔 글을 엮어 만들고, 장마다 어떤 글자와 점수를 근거로 풀이했는지 함께 보여 드려요.'],
-  ['무료로 어디까지 볼 수 있나요?', '선생님 페이지에서 이름과 생년월일을 넣으면 로그인 없이 내 사주팔자와 오행, 첫 풀이 전체, 나머지 풀이의 제목을 볼 수 있어요. 내 타고난 기질 카드와 일주 도감도 무료이고, 일광도령의 오늘의 운세는 로그인하면 무료예요.'],
+  ['무료로 어디까지 볼 수 있나요?', '선생님 페이지에서 이름과 생년월일을 넣으면 로그인한 뒤 내 사주팔자와 오행, 첫 풀이 전체를 무료로 볼 수 있어요. 처음 한 번은 전체 풀이도 120분 동안 무료예요. 내 타고난 기질 카드와 일주 도감도 무료이고, 일광도령의 오늘의 운세는 로그인하면 무료예요.'],
   ['태어난 시간을 몰라도 볼 수 있나요?', '네. 시간을 모르면 시주를 빼고 연·월·일 세 기둥으로 풀이해요. 타고난 기질은 태어난 날짜로 정해집니다. 다만 밤 11시 이후에 태어났다면 보는 방법에 따라 일주가 달라질 수 있어요.'],
   ['입력한 생년월일은 저장되나요?', '무료 미리보기와 기질 카드는 계산에만 쓰고 서버에 저장하지 않아요. 편의를 위해 이 브라우저에만 기억해 두며 언제든 지울 수 있어요. 사주 풀이를 구매하면 다시 볼 수 있도록 재열람 기간 동안만 보관합니다.'],
   ['궁합 초대는 어떻게 하나요?', '내 타고난 기질 카드에서 "궁합 초대" 버튼을 누르면 초대 링크가 만들어져요. 링크를 받은 사람이 생년월일을 넣으면 두 기질의 케미 카드를 함께 볼 수 있어요. 초대 링크에는 내 일주와 별명만 담기고 생년월일은 담기지 않아요.'],
@@ -40,7 +40,7 @@ export function renderHome(opts = {}) {
     : `<section class="hero hv hv-home" data-hero style="${ht.vars}">${heroSky(heroVideo())}<p class="eyebrow">${esc(hh.ribbon || 'AI 사주 선생님')}</p>
 <h1 data-hv-title>${ht.html}</h1>
 ${orbit}
-<p class="lead">${esc(hh.subtitle || '주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인 없이 무료예요.')}</p>${hh.primary ? `
+<p class="lead">${esc(hh.subtitle || '주제마다 다른 AI 사주 선생님이 내 사주를 근거와 함께 풀어 드려요. 사주팔자와 오행 미리보기는 로그인하면 무료예요.')}</p>${hh.primary ? `
 <p class="hero-cta"><a class="btn" href="/t/lifetime#start">${esc(hh.primary)}</a>${hh.secondary ? `<a class="btn ghost" href="/t">${esc(hh.secondary)}</a>` : ''}</p>` : ''}${hh.trustLine ? `
 <p class="hero-trust">${esc(hh.trustLine)}</p>` : ''}
 <div class="cats">${[...TEACHERS, TOJEONG].map(t => `<a href="${t === TOJEONG ? '/tojeong' : '/t/' + t.id}">${esc(t.cat)}</a>`).join('')}</div></section>`;

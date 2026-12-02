@@ -45,23 +45,20 @@ const A = await trial('love');
   assert.ok(Math.abs(Date.parse(o.data.freeUntil) - T0 - TRIAL_MIN * 60e3) < 5000, '120분 뒤 닫힘');
   assert.ok(Math.abs(Date.parse(o.purge_at) - T0 - 7 * 864e5) < 5000, '보관 7일'); }
 assert.equal((await trial('love')).j.error, 'trial_used', '같은 상품은 한 번');
-assert.equal((await trial('money')).status, 200, '다른 상품은 따로 한 번');
+assert.equal((await trial('money')).j.error, 'trial_used', '다른 상품도 한 사람 한 번');
 assert.equal((await trial('allinone', { partner: { name: '김영희', date: '1992-05-01', calendar: '양력', time: '', gender: '여성' } })).status, 400, '묶음은 무료 풀이 없음');
 assert.equal((await trial('tojeong')).status, 400, '토정비결은 무료 풀이 없음');
 assert.equal((await call('/api/report/order', { plan: 'career', person, trial: 1 })).j.error, 'agree_required');
 { me = null; assert.equal((await trial('career')).status, 401); me = { id: 'u1', name: '홍길동' }; }
 // 판매 스위치와 관계없이 연다(결제가 아니다)
-assert.equal((await trial('career', {}), await call('/api/report/order', { plan: 'study', person, agreeTerms: true, trial: 1 }, site({ payOn: false }))).status, 200);
+{ me = { id: 'u9', name: '박' }; assert.equal((await call('/api/report/order', { plan: 'study', person, agreeTerms: true, trial: 1 }, site({ payOn: false }))).status, 200, '판매 스위치와 관계없이'); me = { id: 'u1', name: '홍길동' }; }
 
 /* 2) 열람·질문: 시간 안에는 열리고, AI 질문은 한 사람 1개 */
 { const o1 = await call('/api/report/open', { id: A.j.id, k: A.j.k }); assert.equal(o1.status, 200, JSON.stringify(o1.j));
   const page = await call(`/report/${A.j.id}/1?k=${A.j.k}`, null, site(), 'GET');
   assert.equal(page.status, 200); assert.ok(page.text.includes('⏱️ 무료 전체 풀이 · ' + kstClock(order(A.j.id).data.freeUntil) + '까지'), '풀이 화면에 닫히는 시각'); assert.ok(!page.text.includes('PDF로 저장'), 'PDF 저장 버튼 없음');
   const hub = await call(`/report/${A.j.id}?k=${A.j.k}`, null, site(), 'GET'); assert.ok(hub.text.includes(`⏱️ ${TRIAL_MIN}분 무료 전체 풀이예요`));
-  const B = (await trial('reunion')).j; await call('/api/report/open', { id: B.id, k: B.k });
-  sql.prepare("INSERT INTO report_qa (order_id, n, idx, state, question, answer, created_at) VALUES (?, 1, 0, 'ok', '질문', '답', ?)").run(A.j.id, new Date(T0).toISOString());
-  const r = await call('/api/report/ask', { id: B.id, k: B.k, no: 1, q: '올해 이직해도 될까요?' });
-  assert.equal(r.status, 403); assert.equal(r.j.error, 'free_ask_used', '다른 무료 풀이에서 이미 물었으면 막는다');
+  assert.equal((await trial('reunion')).j.error, 'trial_used', '한 사람 한 번');
   me = { id: 'u2', name: '김철수' }; const C = (await trial('reunion')).j; me = { id: 'u1', name: '홍길동' };
   await call('/api/report/open', { id: C.id, k: C.k });
   assert.notEqual((await call('/api/report/ask', { id: C.id, k: C.k, no: 1, q: '올해 이직해도 될까요?' })).j.error, 'free_ask_used', '다른 사람은 막히지 않는다'); }
@@ -83,6 +80,6 @@ at(T0);
 { const { j } = await call('/api/report/preview', { plan: 'love', person, poster: 1 });
   assert.ok(j.html.includes('data-trial="1"') && j.html.includes(TRIAL_BTN) && j.html.includes('구매하고 계속 보기'));
   me = null; const g = (await call('/api/report/preview', { plan: 'love', person, poster: 1 })).j.html; me = { id: 'u1', name: '홍길동' };
-  assert.ok(g.includes(`data-ck-open>${TRIAL_BTN}</button>`) && !g.includes('data-trial="1"')); }
+  assert.ok(g.includes('data-login-gate="view"') && g.includes('로그인하면 바로 무료로 볼 수 있어요') && !g.includes('data-poster-ready') && !g.includes('class="pz-page"') && !g.includes('data-trial'), '로그인 전에는 미리보기 대신 로그인 안내만'); }
 Date.now = realNow;
-console.log(`[free-trial] 통과: 무료 풀이(0원·${TRIAL_MIN}분·질문 1개·보관 7일·상품마다 한 번·단품만), 시간 뒤 닫힘, 질문 한 사람 1개, 일반 결제 그대로, 미리보기 버튼·PDF 버튼 없음`);
+console.log(`[free-trial] 통과: 무료 풀이(0원·${TRIAL_MIN}분·질문 1개·보관 7일·한 사람 한 번·단품만), 시간 뒤 닫힘, 질문 한 사람 1개, 일반 결제 그대로, 미리보기 버튼·PDF 버튼 없음`);
