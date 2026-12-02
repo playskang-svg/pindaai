@@ -12,7 +12,7 @@ import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from '
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
 import { TODAY_CSS } from './today-css.js';
-const SCRIPT = '/js/pinda-report.js?v=15', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=2';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=15', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=4';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';

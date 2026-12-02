@@ -1,4 +1,5 @@
-// 풀이 음성 듣기(서버 낭독): MonoGPT MonoRouter의 OpenAI 호환 TTS(gpt-4o-mini-tts)로 읽는다.
+// 풀이 음성 듣기(서버 낭독). 2026-12-02부터 MonoRouter ElevenLabs(eleven_multilingual_v2, 한국어 원어민 목소리)를 먼저 쓴다(사용자 "음성의 질":
+// gpt-4o-mini-tts는 한국어에 외국인 억양이 남음). ElevenLabs 키(MONOROUTER_EL_KEY)가 없거나 실패하면 gpt-4o-mini-tts.
 // 선생님마다 인사 목소리(ElevenLabs, docs/revamp/VOICES.md)와 성별·나이·말투가 가장 가까운 목소리와 말투 지시를 고른다.
 // 같은 목소리 그대로는 아니다(ElevenLabs 목소리는 MonoGPT에 없음). 키: MONOROUTER_KEY secret. 없으면 브라우저 음성으로 읽는다.
 import crypto from 'node:crypto';
@@ -34,6 +35,16 @@ const VOICE = {
   onsaemi: ['sage', 'a calm Korean woman in her 40s, accepting and soothing'],
   jami: ['ash', 'a steady and conversational Korean man in his 40s'],
 };
+// ElevenLabs 한국어 목소리(MonoRouter 계정 /voices 목록에 있는 것만 쓸 수 있음, 2026-12-02 확인). 백검도사(Minho)·한양 서생(Leo)은 인사 목소리와 같다
+const EL_V = { hessi: 'fO7cRyAPqxprQ3ZaVbnt', rumi: 'sf8Bpb1IU97NI9BHSMRf', chungman: '8MwPLtBplylvbrksiBOC', minzy: 'QaVYJESdOtUP82UYCoA1', leejin: 'F9mMsBUFaCLedtYXXjLD',
+  sola: 'KlstlYt9VVf3zgie2Oht', ruach: 'hWXqitL3DEOLD49pgNWR', eunha: 'cBOtnpVZNlQ5VJygXGB8', anna: 'uyVNoMrnUku1dZyVEXwD',
+  seojin: 'BaW4Cx7nYOh1XNVQBrK2', choigold: 'ZNSVYmudV9pOqphY0x8C', yohan: '4JJwo477JUAx3HV0T7n7', minho: 'U1cJYS4EdbaHmfR7YzHd', harry: 'pb3lVZVjdFWbkhPKlelB',
+  hyunbin: 's07IwTCOrCDCaETjUVjx', bin: 'jB1Cifc2UQbq1gR3wnb0', teddy: 'RU7aSi6lT4uQBXMLgDxK', leo: 'zBfkllpYmUyxwRyQt8Zw' };
+const EL = { eul: 'hessi', dongbaek: 'rumi', gye: 'chungman', sin: 'minzy', wolha: 'leejin', jeong: 'sola', gi: 'ruach', eunha: 'eunha', dodam: 'anna', onsaemi: 'chungman',
+  donghaeng: 'seojin', yeonwol: 'choigold', geumban: 'yohan', gyeong: 'minho', gap: 'harry', cheongun: 'hyunbin', mu: 'bin', byeong: 'teddy', im: 'minho',
+  seolmaji: 'choigold', yangji: 'harry', tojeong: 'bin', hanyang: 'leo', haesol: 'seojin', jami: 'hyunbin' };
+export const EL_MODEL = 'eleven_multilingual_v2', EL_BASE = 'https://monogpt.kr/api/monorouter/elevenlabs/v1';
+export const elVoice = id => EL_V[EL[id] || 'hessi'];
 export const ttsVoice = id => {
   const [voice, who] = VOICE[id] || ['marin', 'a warm, calm Korean woman in her 30s'];
   return { voice, instructions: `Voice: ${who}. Speak natural, fluent standard Korean like a native speaker, reading a personal fortune letter to one listener. ` +
@@ -41,7 +52,9 @@ export const ttsVoice = id => {
 };
 
 // 요청 글이 이 주문의 풀이 글인지: 한글·영문·숫자만 남겨(한자·기호·공백 제거) 풀이 안에 그대로 있는지 본다
-const norm = s => String(s || '').replace(/&[a-z#0-9]+;/gi, '').replace(/[^가-힣a-zA-Z0-9]/g, '');
+// 낭독 글은 괄호 안을 빼고 보내므로(pinda-tts.js PAREN) 풀이 쪽도 같은 괄호를 빼고 견준다
+const PAREN = /\([^()]*\)|（[^（）]*）|\[[^\[\]]*\]|［[^［］]*］|【[^【】]*】|〔[^〔〕]*〕/g;
+const norm = s => String(s || '').replace(/&[a-z#0-9]+;/gi, '').replace(PAREN, '').replace(/[^가-힣a-zA-Z0-9]/g, '');
 const ADDED = /^\s*(?:\d+장\.\s*|오늘 해볼 것\.\s*)/;   // pinda-tts.js 가 앞에 붙이는 말
 export const inReport = (rep, text) => {
   const n = norm(String(text).replace(ADDED, ''));
@@ -49,14 +62,23 @@ export const inReport = (rep, text) => {
 };
 
 // 낭독 mp3. 같은 목소리·같은 글은 Cloudflare 캐시에서 다시 쓴다(다시 듣기·다른 사람의 같은 문장)
-export async function speak({ key, base = TTS_BASE, teacherId, text, ctx }) {
-  const { voice, instructions } = ttsVoice(teacherId), input = String(text).trim();
-  const id = crypto.createHash('sha256').update([TTS_MODEL, voice, instructions, input].join('\n')).digest('hex');
-  const ck = new Request(`https://saju.pinda.kr/__tts/${id}.mp3`), cache = globalThis.caches?.default;
-  const hit = cache && await cache.match(ck).catch(() => null); if (hit) return hit;
-  const r = await fetch(`${base}/audio/speech`, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: TTS_MODEL, voice, input, instructions, response_format: 'mp3' }) });
-  if (!r.ok || !/^audio\//.test(r.headers.get('content-type') || '')) { console.error('[tts] 실패', r.status, (await r.text().catch(() => '')).slice(0, 200)); return null; }
+export async function speak({ key, base = TTS_BASE, el = '', teacherId, text, ctx }) {
+  const input = String(text).trim(), cache = globalThis.caches?.default, tries = [];   // [캐시 이름표, 요청] 순서대로: ElevenLabs → gpt-4o-mini-tts
+  if (el) { const v = elVoice(teacherId); tries.push([['el', EL_MODEL, v, input], () => fetch(`${EL_BASE}/text-to-speech/${v}?output_format=mp3_44100_64`, { method: 'POST',
+    headers: { 'xi-api-key': el, 'content-type': 'application/json', accept: 'audio/mpeg' },
+    body: JSON.stringify({ text: input, model_id: EL_MODEL, language_code: 'ko', voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: 0.95 } }) })]); }
+  if (key) { const { voice, instructions } = ttsVoice(teacherId); tries.push([[TTS_MODEL, voice, instructions, input], () => fetch(`${base}/audio/speech`, { method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: TTS_MODEL, voice, input, instructions, response_format: 'mp3' }) })]); }
+  let r = null, ck = null;
+  for (const [tag, go] of tries) {
+    ck = new Request(`https://saju.pinda.kr/__tts/${crypto.createHash('sha256').update(tag.join('\n')).digest('hex')}.mp3`);
+    const hit = cache && await cache.match(ck).catch(() => null); if (hit) return hit;
+    r = await go().catch(e => (console.error('[tts]', tag[0], e.message), null));
+    if (r?.ok && /^audio\//.test(r.headers.get('content-type') || '')) break;
+    if (r) console.error('[tts] 실패', tag[0], r.status, (await r.text().catch(() => '')).slice(0, 200));
+    r = null;
+  }
+  if (!r) return null;
   const res = new Response(await r.arrayBuffer(), { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=86400' } });
   if (cache) { const put = cache.put(ck, new Response(res.clone().body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=2592000' } })).catch(() => {}); ctx?.waitUntil ? ctx.waitUntil(put) : await put; }
   return res;

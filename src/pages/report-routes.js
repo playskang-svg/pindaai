@@ -169,7 +169,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       return o ? json(200, { state: o.state, opened: !!o.openedAt }) : json(404, { error: 'not_found' });
     }
     if (m === 'POST' && p === '/api/report/tts') {   // 풀이 음성 듣기: 결제하고 열람한 주문의 풀이 글만, 그 선생님 목소리로(문단마다 요청이 많아 한도를 따로 둔다)
-      if (!site.tts?.key) return json(503, { error: 'tts_off' });
+      if (!site.tts?.key && !site.tts?.el) return json(503, { error: 'tts_off' });
       if (limited('tts:' + (req.headers.get('cf-connecting-ip') || ''), 600)) return json(429, { error: 'too_many' });
       const b = await body(req), no = Number(b?.no) || 1, text = String(b?.t || '');
       if (!b || !ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
@@ -182,7 +182,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
       const rep = await store.cacheGet(o.id, no - 1) || buildReport(list[no - 1], new Date(o.openedAt));
       if (!rep || rep.error) return json(409, { error: 'not_open' });
       if (!inReport(rep, text)) return json(403, { error: 'not_in_report' });
-      const t = findTeacher(rep.product), res = await speak({ key: site.tts.key, base: site.tts.base, teacherId: t ? personaId(t) : '', text, ctx }).catch(e => (console.error('[tts]', e.message), null));
+      const t = findTeacher(rep.product), res = await speak({ key: site.tts.key, base: site.tts.base, el: site.tts.el, teacherId: t ? personaId(t) : '', text, ctx }).catch(e => (console.error('[tts]', e.message), null));
       return res || json(502, { error: 'tts_failed' });
     }
     if (m !== 'POST') return json(404, { error: 'not_found' });
@@ -474,7 +474,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const fbv = rep.product === TOJEONG.id ? null : await feedbackStore(env.DB).mine(fbHash(secret, id), rep.product).catch(() => null);   // 표가 없으면 null → 의견 버튼을 숨김
     const ask = await askState(env.DB, order, n - 1);
     if (ask && order.data?.payType === 'free' && ask.left > 0 && await freeAsked(env.DB, order.data.uid, order.id).catch(() => false)) Object.assign(ask, { left: 0, done: TRIAL_DONE });   // 선생님께 더 물어보기: 지금까지의 문답과 남은 횟수 (표가 없으면 null → 칸을 숨김)
-    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, trialUntil: order.data?.payType === 'free' ? order.data.freeUntil : '', end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, tts: site.tts?.key ? { id, k, no: n } : null, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
+    return html((rep.product === TOJEONG.id ? renderTojeongReport : renderReport)({ origin, rep, back: hub, test: order.test, trialUntil: order.data?.payType === 'free' ? order.data.freeUntil : '', end, ask: ask && { ...ask, id, k, no: n, on: !!site.ai?.key }, tts: site.tts?.key || site.tts?.el ? { id, k, no: n } : null, fb: fbv && { votes: fbv }, video: await hasVideo(env, url, findTeacher(rep.product)) }));
   }
 
   // 주문 화면(결제 확인 → 열람하기 → 사주 풀이 목록·재열람 링크)

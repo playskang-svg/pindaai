@@ -802,7 +802,7 @@ export default {
     // 개편 1차 라우트(새 홈·일주 도감·궁합 초대·사이트맵·블로그 내부 링크). 해당 없으면 null → 아래 기존 처리. 오류가 나도 기존 기능은 그대로 동작
     try {
       const site = { payOn: c.PAY_ON, payapp: c.PAYAPP, biz: c.BIZ, providers: c.PROVIDERS, plans: PLANS.filter(x => x.kind === 'report'), testKey: env.REPORT_TEST_KEY,
-        tts: { key: (env.MONOROUTER_KEY || '').trim(), base: env.MONOROUTER_BASE || undefined },   // 풀이 음성 듣기(MonoGPT TTS). 키가 없으면 브라우저 음성
+        tts: { key: (env.MONOROUTER_KEY || '').trim(), base: env.MONOROUTER_BASE || undefined, el: (env.MONOROUTER_EL_KEY || '').trim() },   // 풀이 음성 듣기(MonoGPT TTS). 키가 없으면 브라우저 음성
         // 관리자 쿠키 또는 개발자 계정(DEV_USER_IDS)이면 테스트 모드: 결제 없이 모든 풀이를 연다
         isAdmin: async () => { try { if (verify(c, cookies(req).pj_admin)?.admin) return true;
           const dev = String(env.DEV_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
