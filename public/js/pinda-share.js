@@ -115,20 +115,46 @@
     var btn = ev.target.closest ? ev.target.closest('[data-ddi-act]') : null; if (!btn) return;
     var box = btn.closest('[data-ddi-img]'); if (!box || btn.disabled) return;
     var c; try { c = JSON.parse(box.getAttribute('data-ddi')); } catch (e) { return; }
-    btn.disabled = true; say(box, '이미지를 만들고 있어요…');
+    var act = btn.getAttribute('data-ddi-act');
+    btn.disabled = true; say(box, act === 'link' ? '' : '이미지를 만들고 있어요…');
     try {
-      if (D.fonts && D.fonts.ready) await D.fonts.ready;
-      var cv = drawDdi(c);
-      if (btn.getAttribute('data-ddi-act') === 'share') {
-        var blob = await toBlob(cv), file = W.File ? new File([blob], c.file, { type: 'image/png' }) : null, text = c.title + ' 띠별 오늘의 운세 ' + c.url;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: c.title + ' 띠별 오늘의 운세', text: text }); say(box, ''); } catch (e) { if (!e || e.name !== 'AbortError') throw e; say(box, ''); } }
-        else if (navigator.share) { try { await navigator.share({ title: c.title + ' 띠별 오늘의 운세', text: text, url: c.url }); say(box, ''); } catch (e) { if (!e || e.name !== 'AbortError') throw e; say(box, ''); } }
-        else { await save(cv, c.file); say(box, '이 기기는 이미지 공유를 못 해서 저장했어요. 저장한 이미지를 올려 주세요.'); toast('이미지를 저장했어요'); }
-      } else { await save(cv, c.file); say(box, '이미지를 저장했어요.'); toast('이미지를 저장했어요'); }
-    } catch (e) { say(box, '이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+      if (act === 'link') {   // 링크 공유: 휴대폰 공유창(카카오톡 등), 없으면 링크 복사. 미리보기 그림은 그날 날짜·제목 카드(/og/today/…)
+        var title = c.share || '띠별 오늘의 운세';
+        if (navigator.share) { try { await navigator.share({ title: title, text: title, url: c.url }); } catch (e) { if (!e || e.name !== 'AbortError') throw e; } }
+        else if (await copy(c.url)) { say(box, '링크를 복사했어요. 카카오톡에 붙여넣어 보내세요.'); toast('링크를 복사했어요'); }
+        else showLink(box, c.url);
+      } else {
+        if (D.fonts && D.fonts.ready) await D.fonts.ready;
+        if (act === 'split') {   // 두 띠씩 6장(1080×1350). 여러 파일을 받을 때 브라우저가 한 번 허용을 물을 수 있다
+          for (var k = 0; k < 6; k++) { await save(drawDdiPart(c, k), c.file.replace(/\.png$/, '-' + (k + 1) + 'of6.png')); await new Promise(function (r) { setTimeout(r, 450); }); }
+          say(box, '6장을 저장했어요. 여러 파일 받기를 물으면 허용해 주세요.'); toast('6장을 저장했어요');
+        } else { await save(drawDdi(c), c.file); say(box, '이미지를 저장했어요.'); toast('이미지를 저장했어요'); }
+      }
+    } catch (e) { say(box, act === 'link' ? '공유하지 못했어요. 잠시 뒤 다시 시도해 주세요.' : '이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
     btn.disabled = false;
   });
-  W.PindaShare = { draw: draw, drawDdi: drawDdi };
+  /* 12띠를 두 띠씩 나눈 k번째 장(0~5), 1080×1350 */
+  function drawDdiPart(c, k) {
+    var Wd = 1080, H = 1350, cv = D.createElement('canvas'); cv.width = Wd; cv.height = H; var g = cv.getContext('2d'), cx = Wd / 2;
+    bg(g, Wd, H); g.strokeStyle = 'rgba(217,182,106,.55)'; g.lineWidth = 3; rr(g, 28, 28, Wd - 56, H - 56, 34); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = GOLD; g.font = '700 32px ' + FONT; g.fillText('사주핀다AI · 띠별 오늘의 운세 ' + (k + 1) + '/6', cx, 104);
+    g.fillStyle = INK; fit(g, c.title, '700', SERIF, 64, Wd - 160, 44); g.fillText(c.title, cx, 186);
+    g.fillStyle = GOLD2; g.font = '600 32px ' + FONT; g.fillText('오늘 일진 ' + c.day, cx, 238);
+    c.items.slice(k * 2, k * 2 + 2).forEach(function (x, j) {
+      var y = 290 + j * 470, x0 = 76, w = Wd - 152;
+      g.fillStyle = 'rgba(255,255,255,.05)'; rr(g, x0, y, w, 440, 28); g.fill();
+      g.textAlign = 'left'; g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",' + FONT; g.fillStyle = '#fff'; g.fillText(x.e, x0 + 36, y + 120);
+      g.fillStyle = INK; g.font = '700 64px ' + FONT; g.fillText(x.n, x0 + 170, y + 92);
+      g.fillStyle = GOLD; g.font = '400 44px ' + FONT; g.fillText('★★★★★'.slice(0, x.s) + '☆☆☆☆☆'.slice(0, 5 - x.s), x0 + 170, y + 150);
+      g.fillStyle = x.s >= 4 ? '#ffd978' : x.s <= 2 ? '#ffb9a6' : SUB; g.font = '700 40px ' + FONT; g.textAlign = 'right'; g.fillText(x.l, x0 + w - 36, y + 92);
+      g.textAlign = 'left'; g.fillStyle = INK; g.font = '600 38px ' + FONT;
+      wrap(g, x.h, w - 80, 2).forEach(function (l, i) { g.fillText(l, x0 + 40, y + 240 + i * 52); });
+      if (x.t) { g.fillStyle = SUB; g.font = '500 32px ' + FONT; wrap(g, '✨ ' + x.t, w - 80, 2).forEach(function (l, i) { g.fillText(l, x0 + 40, y + 360 + i * 44); }); }
+    });
+    g.textAlign = 'center'; g.fillStyle = GOLD; g.font = '700 34px ' + FONT; g.fillText('내 띠 자세히 · ' + String(c.url || '').replace(/^https?:\/\//, ''), cx, H - 84);
+    return cv;
+  }
+  W.PindaShare = { draw: draw, drawDdi: drawDdi, drawDdiPart: drawDdiPart };
   function toBlob(cv, type, q) { return new Promise(function (res) { cv.toBlob(res, type || 'image/png', q); }); }
   async function save(cv, name) { var blob = await toBlob(cv), url = URL.createObjectURL(blob), a = D.createElement('a'); a.href = url; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); }
 

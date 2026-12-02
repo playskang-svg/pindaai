@@ -219,8 +219,8 @@ function quip(c, f, ch) {
   return c.section({ key: `quip.ch${ch}.${f.keys.dayStem}.${n}`, fb: `fbquip.${f.keys.dayStem}`, once: true, basis: '{{charName}}의 한마디' });
 }
 function monthSection(c, f, m) {
-  const lucky = m.luckyDays.length ? `${m.label} 사이에 힘이 실리는 날은 ${m.luckyDays.map(d => `${md(d.date)}(${d.ko})`).join(', ')}입니다.` : `${m.label} 사이에는 따로 꼽을 날이 뚜렷하지 않아, 평소 리듬을 지키는 쪽을 권합니다.`;
-  const rest = m.restDays.length ? ` 일지와 부딪히는 ${m.restDays.map(d => `${md(d.date)}(${d.ko})`).join(', ')}에는 큰 약속을 겹치지 않는 편이 낫습니다.` : '';
+  const lucky = m.luckyDays.length ? `${m.label} 사이에 힘이 실리는 날은 ${m.luckyDays.map(d => `${md(d.date)}(${d.ko})`).join(', ')}이에요.` : `${m.label} 사이에는 따로 꼽을 날이 뚜렷하지 않아, 평소 리듬을 지키는 쪽이 좋아요.`;
+  const rest = m.restDays.length ? ` 일지와 부딪히는 ${m.restDays.map(d => `${md(d.date)}(${d.ko})`).join(', ')}에는 큰 약속을 겹치지 않는 편이 나아요.` : '';
   return c.section({
     key: `ch13.month.${f.keys.dayStem}.${m.branchKo}`, fb: 'fb.ch13.month',
     basis: `${m.ko}(${m.ganzhi})월 · ${m.term} ${m.label} · 천간 ${m.stemSipsin}(${FITWORD[m.fitLevel]}) · 지지 ${m.branchSipsin} · 일지와 ${m.dayRel === 'chung' ? '충' : m.dayRel === 'hap' ? '합' : m.dayRel === 'hyeong' ? '형' : '무난'}`,
@@ -444,8 +444,8 @@ export function assembleDeep(f, lib, partner = null) {
           const good = idx.filter(i => (d.pair ? score(i) >= cut : f.months[i].tone === 'good')).map(i => mname(f.months[i]));
           const care = idx.filter(i => (d.pair ? score(i) <= -cut : f.months[i].tone === 'care')).map(i => mname(f.months[i]));
           const days = d.pair ? [] : idx.flatMap(i => f.months[i].luckyDays).slice(0, 2);
-          const tail = `${q.name}(${q.br}) 가운데 ${good.length ? `흐름이 편한 달은 ${good.join(', ')}` : '유독 흐름이 앞서는 달은 따로 없고'}${care.length ? `, 속도를 늦추는 편이 나은 달은 ${care.join(', ')}` : ''}입니다.`
-            + (days.length ? ` 참고로 ${QUARTER_TAIL[topic]}은 ${days.map(x => `${md(x.date)}(${x.ko})`).join(', ')}입니다. 일진으로 계산한 날짜이며 꼭 그날이어야 한다는 뜻은 아닙니다.` : '');
+          const tail = `${q.name}(${q.br}) 가운데 ${good.length ? `흐름이 편한 달은 ${good.join(', ')}${care.length ? '이고' : '이에요'}` : `유독 흐름이 앞서는 달은 따로 없${care.length ? '고' : '어요'}`}${care.length ? `, 속도를 늦추는 편이 나은 달은 ${care.join(', ')}이에요` : ''}.`
+            + (days.length ? ` 참고로 ${QUARTER_TAIL[topic]}은 ${days.map(x => `${md(x.date)}(${x.ko})`).join(', ')}이에요. 일진으로 계산한 날짜이고, 꼭 그날이어야 한다는 뜻은 아니에요.` : '');
           const lbl = idx.map(i => f.months[i].tone).join('·');
           return c.section({ key: `dp.${topic}.q${q.no}.${tone}`, fb: 'fb.generic', tail, basis: `${q.name}(${q.br}) 월운 점수 합 → ${{ good: '힘이 실리는 흐름', even: '평탄한 흐름', care: '속도를 조절할 흐름' }[tone]}${d.pair ? ' (두 사람 점수 합)' : ''} · 달별 ${lbl}` });
         });

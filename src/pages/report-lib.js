@@ -164,7 +164,7 @@ function ziweiParts(person, now) {
   const HUA = ['록', '권', '과', '기'], mine = HUA.filter(k => (z.keys.mingHua || []).includes(`zw.hua.ming.${k}`));
   const where = HUA.filter(k => nat[k]).map(k => `화${k}${zwBat('화' + k) ? '은' : '는'} ${zwGung(nat[k].palace)}의 ${nat[k].star}에`).join(', ');
   S[9] = mine.length ? mine.map(k => blk(`zw.sahwa.ming.${k}`, z.basis.mingHua, { sahwaStar: nat[k]?.star || '' }))
-    : [own('zw.hua.ming.none', z.basis.mingHua, `{{name}}님의 명궁에는 태어난 해의 사화(四化)가 들지 않았습니다. 사화는 별의 기운이 화록·화권·화과·화기 네 가지 모양으로 바뀐 것이고, 명궁에 없다고 해서 모자란 것은 아닙니다.${where ? `\n\n네 사화는 다른 궁에 놓여 있습니다. ${where} 있습니다. 화록과 화권이 놓인 궁은 힘이 실리는 주제로, 화기가 놓인 궁은 공들여 살필 주제로 읽습니다.` : ''}`)];
+    : [own('zw.hua.ming.none', z.basis.mingHua, `{{name}}님의 명궁에는 태어난 해의 사화(四化)가 들지 않았어요. 사화는 별의 기운이 화록·화권·화과·화기 네 가지 모양으로 바뀐 것이고, 명궁에 없다고 해서 모자란 것은 아니에요.${where ? `\n\n네 사화는 다른 궁에 놓여 있어요. ${where} 있어요. 화록과 화권이 놓인 궁은 힘이 실리는 주제로, 화기가 놓인 궁은 공들여 살필 주제로 읽어요.` : ''}`)];
   const dk = z.keys.daehan || '';
   S[10] = [dk === 'zw.daehan.nogender' ? own(dk, z.basis.daehan, '성별을 넣지 않으셔서 지금 10년(대한)은 계산하지 않았습니다. 대한은 성별에 따라 흐르는 방향이 정해집니다. 성별을 넣고 다시 보시면 지금 10년이 어느 궁에 머무는지 함께 풀어 드립니다.')
     : dk === 'zw.daehan.before' ? own(dk, z.basis.daehan, '아직 첫 대한이 시작되기 전입니다. 첫 대한이 시작되면 그 10년이 머무는 궁의 주제가 삶의 무대가 됩니다.')

@@ -16,6 +16,7 @@ import { page, esc, setSite } from './layout.js';
 import { handleReport } from './report-routes.js';
 import { tojeongPaths } from './tojeong.js';   // 토정비결 주소(사이트맵용)
 import { DDI } from '../ddi.js';
+import { todayOgTree } from './today.js';
 import { TEACHERS, NEW_TEACHERS, TODAY, PACKAGE, REPORT_PLANS, teacherLinks, teacherByPersona, teacherName, personaId } from './teachers.js';
 import { lastmodOf, lastmodMap, feedItems } from './seo.js';   // 실제 변경일·RSS 목록(tools/build-seo.mjs 가 만든다)
 import { handleShare, setShareEnv } from './share.js';   // 결과 공유(18차): /s/<11자>, /api/share/card, /api/share/hit, /og/s/<11자>.jpg
@@ -226,6 +227,19 @@ export async function handleRevamp({ req, env, ctx, url, origin, secret, renderP
     if (real) return cachedImage(real);
     const c = th[1] === 'ilju' && findCharacter(th[2]);
     return c ? placeholder(c) : new Response('Not found', { status: 404 });
+  }
+  // 오늘의 운세 공유 썸네일: 날짜·제목(today.js todayOgTree). 못 그리면 기본 홈 카드로
+  const ogd = p.match(/^\/og\/today\/(\d{4})(\d{2})(\d{2})(?:-([a-z]{2,8}))?\.png$/);
+  if (ogd) {
+    const t = Date.UTC(+ogd[1], +ogd[2] - 1, +ogd[3], 3), tree = Math.abs(t - Date.now()) < 400 * 864e5 ? todayOgTree(new Date(t), ogd[4] || '') : null;
+    if (!tree) return new Response('Not found', { status: 404 });
+    try {
+      const cache = globalThis.caches?.default, hit = cache && await cache.match(req);
+      if (hit) return hit;
+      const res = new Response(await renderPng(tree, ctx), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=2592000' } });
+      if (cache && ctx) ctx.waitUntil(cache.put(req, res.clone()));
+      return res;
+    } catch (e) { console.error('[og today]', e); return moved(`${url.origin}/og/home.jpg`, 302); }
   }
   // 기질별 OG 카드: 그림을 합성해 미리 만들어 둔 파일(public/og/ilju/<id>.jpg)이 있으면 그것을, 없으면 글자 카드를 즉석에서 그림
   // (Worker 의 그림 엔진은 webp 를 그리지 못해 즉석 합성은 하지 않음 — docs/revamp/SITE-NOTES.md 5절)

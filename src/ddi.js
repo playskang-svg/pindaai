@@ -64,6 +64,31 @@ const TEXT = {
 const LABEL = ['', '주의', '조심', '무난', '좋음', '최고'];
 const ADJ = { 충: -2, 육합: 2, 삼합: 1, 형: -1, 해: -1, 파: -1, 본일: 0, 생: 1, 극: -1, 비: 0, 설: 0, 재: 1 };
 
+// 년생별(2026-12-02 사용자 지시 "용띠면 년생별로도 내용을 확인할 수 있게"): 같은 띠라도 태어난 해의 천간 오행이 달라서,
+// 오늘 일간 오행이 그해 천간과 맺는 관계(생·극·재·설·비)와 나이대로 한 줄씩 다르게 읽는다
+const YEAR_REL = {
+  생: '오늘 기운이 나를 도와요. 미뤄 둔 부탁이나 상담을 꺼내기 좋아요.',
+  극: '오늘 기운이 나를 눌러요. 일정을 한두 개 줄이고 무리하지 마세요.',
+  재: '내가 오늘을 이끄는 결이에요. 돈과 일의 결과를 챙기기 좋아요.',
+  설: '내 기운이 밖으로 나가요. 베풀되 쓰는 한도를 먼저 정하세요.',
+  비: '나와 같은 기운이 들어와요. 친구·동료와 힘을 모으면 좋아요.',
+};
+const STAGE = [   // [나이 상한, 기운이 좋을 때, 조심할 때]
+  [19, '공부한 만큼 결과가 보이는 날이에요.', '약속을 늘리기보다 할 일부터 끝내세요.'],
+  [29, '새로운 사람과 기회에 먼저 손을 내밀어 보세요.', '감정이 앞서면 답장을 한 번 미뤄 보세요.'],
+  [39, '일에서 한 걸음 앞서 나가기 좋아요.', '일을 혼자 떠안지 말고 나눠 보세요.'],
+  [49, '미뤄 둔 집안일과 살림 정리를 하기 좋아요.', '가족에게 하는 말이 날카로워지지 않게 쉬어 가세요.'],
+  [59, '오래 연락 못 한 사람에게 안부를 전해 보세요.', '피로가 쌓이기 쉬우니 일찍 쉬세요.'],
+  [200, '가족과 함께하는 시간이 기운을 채워 줘요.', '서두르지 말고 일정과 걸음을 천천히 하세요.'],
+];
+/** 띠(item)의 년생별 한 줄: 만 나이 10~89세만. [{ y, ganji, ko, age, rel, text }] */
+export function yearLines(item, day) {
+  return item.years.map(y => {
+    const age = day.y - y; if (age < 10 || age > 89) return null;
+    const gi = mod(y - 4, 10), rel = elementRelation(day.stemEl, G_EL[gi]), st = STAGE.find(s => age <= s[0]), good = ['생', '재', '비'].includes(rel);
+    return { y, ganji: GAN[gi] + item.zhi, ko: GAN_KO[gi] + item.zhiKo, age, rel, text: YEAR_REL[rel] + ' ' + (good ? st[1] : st[2]) };
+  }).filter(Boolean);
+}
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 /** 한국 시간의 오늘 { y, m, d, week } */
 export function kstDate(now = new Date()) { const k = new Date(now.getTime() + 9 * 3600e3); return { y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate(), week: WEEK[k.getUTCDay()] }; }

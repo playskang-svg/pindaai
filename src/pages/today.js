@@ -5,7 +5,7 @@
 import { BRAND } from '../brand.js';
 import { esc, DISCLAIMER } from './layout.js';
 import { pageOf, askSection, qaItemHtml, sellerInfo, PAY_NOTE, AGREE_ITEMS } from './report-view.js';
-import { ddiFortune, DDI, kstDate } from '../ddi.js';
+import { ddiFortune, DDI, kstDate, yearLines } from '../ddi.js';
 import { TODAY, TQA, stemOf, teacherName, won } from './teachers.js';
 import { TODAY_CSS } from './today-css.js';
 import { featuresOf } from '../report/index.js';
@@ -22,9 +22,24 @@ const ctaLinks = () => `<div class="ddi-cta"><a class="btn" href="/t/today">내 
 const yearsText = d => d.years.slice(-6).map(y => String(y).slice(2)).join(' · ');   // 띠 카드에는 최근 여섯 해만(전체는 상세 화면)
 // 12띠 전체 이미지(public/js/pinda-share.js 가 canvas 로 그린다): 공유하기(이미지 파일, 안 되면 링크) · 이미지 저장
 const ddiImg = (day, items, md, best, origin) => `<section class="panel ddi-img" data-ddi-img data-ddi="${esc(JSON.stringify({ title: `${md} ${day.week}요일`, day: `${day.ko}일(${day.pillar})`, best: best.map(x => x.name),
-  items: items.map(x => ({ e: x.emoji, n: x.name, s: x.score, l: x.label, h: x.head })), url: `${origin || 'https://saju.pinda.kr'}/today`, file: `saju-pinda-ddi-${day.y}${String(day.m).padStart(2, '0')}${String(day.d).padStart(2, '0')}.png` }))}"><h2>12띠 운세를 한 장으로</h2>
-<p>오늘의 12띠 운세를 이미지 한 장으로 만들어요. 가족 단톡방이나 스토리에 올려 보세요.</p>
-<div class="ddi-cta"><button class="btn" type="button" data-ddi-act="share">📤 이미지로 공유하기</button><button class="btn ghost" type="button" data-ddi-act="save">📥 이미지 저장</button></div><p class="shr-s" role="status" aria-live="polite"></p></section>`;
+  items: items.map(x => ({ e: x.emoji, n: x.name, s: x.score, l: x.label, h: x.head, t: x.tip })), share: `${md} ${day.week}요일 띠별 오늘의 운세`, url: `${origin || 'https://saju.pinda.kr'}/today`, file: `saju-pinda-ddi-${day.y}${String(day.m).padStart(2, '0')}${String(day.d).padStart(2, '0')}.png` }))}"><h2>12띠 운세를 한 장으로</h2>
+<p>링크로 보내면 받는 사람이 오늘 날짜의 운세를 바로 열어요. 이미지는 한 장(12띠) 또는 두 띠씩 6장으로 받을 수 있어요.</p>
+<div class="ddi-cta"><button class="btn" type="button" data-ddi-act="link">🔗 링크로 공유하기</button><button class="btn ghost" type="button" data-ddi-act="save">📥 이미지 저장(한 장)</button><button class="btn ghost" type="button" data-ddi-act="split">🗂 6장으로 나눠 받기</button></div><p class="shr-s" role="status" aria-live="polite"></p></section>`;
+const ymd = day => `${day.y}${String(day.m).padStart(2, '0')}${String(day.d).padStart(2, '0')}`;
+/** 오늘의 운세 공유 썸네일(1200×630) 노드 트리: 날짜와 제목. id 가 있으면 그 띠(별점·한 줄), 없으면 12띠 전체(기운 좋은 띠). 렌더는 routes.js(renderPng) */
+export function todayOgTree(now, id = '') {
+  const { day, items } = ddiFortune(now), x = id ? items.find(d => d.id === id) : null;
+  if (id && !x) return null;
+  const h = (style, ...c) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: c.flat().filter(v => v !== null && v !== undefined && v !== false) } });
+  const max = Math.max(...items.map(d => d.score)), best = items.filter(d => d.score === max).slice(0, 3).map(d => d.name).join('·');
+  return h({ width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 72px', fontFamily: 'Noto Sans KR', color: '#eef3ff', backgroundImage: 'linear-gradient(160deg, #1b2d63 0%, #0e1a40 60%, #0a132e 100%)' },
+    h({ alignItems: 'center', fontSize: 32, fontWeight: 700, color: '#e3c57c' }, h({ width: 26, height: 26, borderRadius: 13, background: '#b8402d', marginRight: 12 }), '사주핀다AI · 띠별 오늘의 운세'),
+    h({ flexDirection: 'column' },
+      h({ fontSize: 50, fontWeight: 700, color: '#f6e7bd' }, `${day.m}월 ${day.d}일 ${day.week}요일`),
+      h({ fontSize: x ? 96 : 104, fontWeight: 700, letterSpacing: -3, marginTop: 6 }, x ? `${x.name} 오늘의 운세` : '12띠 오늘의 운세'),
+      h({ fontSize: 36, color: '#b9c7e4', marginTop: 14 }, x ? `${'★'.repeat(x.score)}${'☆'.repeat(5 - x.score)} ${x.label} · ${x.head}` : `오늘 일진 ${day.ko}일(${day.pillar}) · 기운 좋은 띠 ${best}`)),
+    h({ fontSize: 30, fontWeight: 700, color: '#e3c57c' }, x ? `saju.pinda.kr/today/${x.id}` : 'saju.pinda.kr/today'));
+}
 const rank = (items, hi) => [...items].sort((a, b) => (hi ? b.score - a.score : a.score - b.score) || a.i - b.i);
 
 /* ---------- /today : 12띠 한눈에 ---------- */
@@ -41,7 +56,7 @@ export function renderDdiPage({ origin, now = new Date() }) {
 ${ddiImg(day, items, md, best, origin)}
 <section class="panel"><h2>내 사주로 오늘의 운세를 보고 싶다면</h2><p>띠는 태어난 해만 보지만, 사주는 태어난 해·달·날·시를 모두 봐요. 같은 띠여도 오늘의 운세는 사람마다 달라요. 로그인하고 생년월일을 넣으면 내 사주에 맞춘 오늘의 운세를 무료로 열어 드려요.</p>${ctaLinks()}</section>
 <section class="panel"><h2>띠별 운세, 이렇게 읽었어요</h2><p>오늘의 일진(일간·일지)을 만세력으로 계산하고, 일지가 12띠의 지지와 합·충·형·해·파 중 무엇으로 만나는지, 오늘의 오행이 띠의 오행과 생극 관계인지를 봤어요. 각 풀이 아래에 그 근거를 적어 두었어요. 띠는 입춘(2월 4일 무렵)을 기준으로 바뀌어서, 1월~2월 초에 태어났다면 앞선 해의 띠일 수 있어요.</p><p class="hint" style="margin-top:8px">${DISCLAIMER}</p></section>`;
-  return pageOf({ origin, path: '/today', active: '/today', inlineHeadExtra: TODAY_CSS,
+  return pageOf({ origin, path: '/today', active: '/today', inlineHeadExtra: TODAY_CSS, ogImage: `${origin || 'https://saju.pinda.kr'}/og/today/${ymd(day)}.png`,
     title: `${md} 띠별 오늘의 운세 (${day.week}요일) | ${BRAND}`,
     description: `${md} 쥐띠부터 돼지띠까지 12띠 오늘의 운세. 오늘 일진 ${day.ko}일과 내 띠가 만나는 합·충으로 돈·사람·일의 흐름을 무료로 확인하세요.`,
     keywords: ['오늘의 운세', '띠별 운세', '오늘의 띠별 운세', `${md} 운세`, ...DDI.map(d => `${d.name} 오늘의 운세`)], body });
@@ -57,11 +72,12 @@ export function renderDdiDetail({ origin, id, now = new Date() }) {
 <p class="st" aria-label="${x.score}점">${star(x.score)} <span class="lb">${x.label}</span></p><p class="lead">${esc(x.head)}</p></section>
 <div class="ddi-area">${AREAS.map(([t, k]) => `<div><b>${t}</b><p>${esc(x[k])}</p></div>`).join('')}<div><b>✨ 오늘의 한마디</b><p>${esc(x.tip)}</p></div></div>
 <p class="basis"><b>근거</b> ${esc(x.evidence)}</p>
-<section class="panel"><h2>${esc(x.name)}는 몇 년생?</h2><ul class="ddi-years">${x.years.map(y => `<li>${y}년생</li>`).join('')}</ul><p class="hint" style="margin-top:8px">입춘(2월 4일 무렵) 전에 태어났다면 앞선 해의 띠로 봐요.</p></section>
+<section class="panel"><h2>${esc(x.name)} 년생별 오늘의 운세</h2><ul class="ddi-yl">${yearLines(x, day).map(r => `<li><b>${r.y}년생</b> <small>${esc(r.ko)}(${r.ganji}) · 만 ${r.age}세</small><p>${esc(r.text)}</p></li>`).join('')}</ul><p class="hint" style="margin-top:8px">같은 띠여도 태어난 해의 천간이 달라 오늘 일진과 만나는 결이 달라요. 입춘(2월 4일 무렵) 전에 태어났다면 앞선 해의 띠로 봐요.</p></section>
+<section class="panel ddi-img" data-ddi-img data-ddi="${esc(JSON.stringify({ share: `${md} ${x.name} 오늘의 운세`, url: `${origin || 'https://saju.pinda.kr'}/today/${x.id}` }))}"><h2>${esc(x.name)} 운세 공유하기</h2><div class="ddi-cta"><button class="btn" type="button" data-ddi-act="link">🔗 링크로 공유하기</button></div><p class="shr-s" role="status" aria-live="polite"></p></section>
 <section class="panel"><h2>내 사주로 보면 어떨까요?</h2><p>같은 ${esc(x.name)}여도 태어난 달·날·시에 따라 오늘의 운세는 달라져요. 생년월일을 넣으면 내 사주에 맞춘 오늘의 운세를 무료로 보여 드려요.</p>${ctaLinks()}</section>
 <nav class="ddi-nav" aria-label="다른 띠"><a href="/today/${prev.id}">← ${esc(prev.name)}</a><a href="/today">12띠 전체</a><a href="/today/${next.id}">${esc(next.name)} →</a></nav>
 <p class="hint">${DISCLAIMER}</p>`;
-  return pageOf({ origin, path: `/today/${x.id}`, active: '/today', inlineHeadExtra: TODAY_CSS,
+  return pageOf({ origin, path: `/today/${x.id}`, active: '/today', inlineHeadExtra: TODAY_CSS, ogImage: `${origin || 'https://saju.pinda.kr'}/og/today/${ymd(day)}-${x.id}.png`,
     title: `${x.name} 오늘의 운세 ${md} (${day.week}요일) | ${BRAND}`,
     description: `${md} ${x.name} 오늘의 운세 ${x.label}. ${x.head} 돈·사람·일 흐름과 근거를 무료로 확인하세요.`,
     keywords: [`${x.name} 오늘의 운세`, `${x.name} 운세`, `${md} ${x.name} 운세`, '띠별 오늘의 운세'], body });

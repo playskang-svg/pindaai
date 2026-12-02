@@ -1,4 +1,5 @@
 // 띠별 오늘의 운세(/today)·내 오늘의 운세 "짜잔" 연출·질문권 화면의 모양. today.js 와 report-view.js(renderTodayPage)가 같이 쓴다.
+// 년생별 목록(.ddi-yl)
 export const TODAY_CSS = `<style>
 .ddi-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}@media(min-width:640px){.ddi-g{grid-template-columns:repeat(3,1fr)}}@media(min-width:960px){.ddi-g{grid-template-columns:repeat(4,1fr)}}
 .ddi-c{display:flex;flex-direction:column;gap:5px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink)}
