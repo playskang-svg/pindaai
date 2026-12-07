@@ -7,7 +7,9 @@ import { teacherSay, teacherMedia, refundNotice, sellerInfo, askSection, askFab,
 import { TJ_YEAR, TJ_YEARS, CODES, isCode, UPPER, TTI, yearsOfTti, yearInfo, upperOf, codesOfUpper, gwaeOf, headOf, writtenCodes, ttiMd, castTojeong } from './tojeong-lib.js';
 import { renderMd } from './md.js';
 import { askQuota } from './report-ask.js';
-import { shareBar } from './share.js';   // 결과 공유 버튼(18차)
+import { shareBar } from './share.js';
+import { famLink } from '../family.js';   // 핀다 운세 패밀리 연결(2026-12-07)
+const tjFamily = () => `<p class="xlink">📅 토정비결로 한 해 큰 흐름을 봤다면, 달마다 어떻게 움직일지도 궁금하지요. ${famLink('palja', 'https://palja.pinda.kr/2027/', '팔자핀다 2027 신년운세에서 월별 흐름 보기 →', 'tojeong')}<br>📜 내 사주 여덟 글자와 대운표가 궁금하면 ${famLink('insang', 'https://insang.pinda.kr/', '인생핀다 무료 만세력 열기 →', 'tojeong')}</p>`;   // 결과 공유 버튼(18차)
 
 const NOTE = '토정비결은 태어난 해·달·날로 괘를 뽑아 한 해의 흐름을 살피는 전통 세시 풍속입니다. 한 해의 운을 미리 읽어 좋은 달은 더 살리고, 조심할 달은 피해 갈 수 있도록 돕습니다. 의료·법률·투자 조언이 아닙니다. 토정대사는 토정비결의 지혜를 풀어 주는 AI 선생님이고 실존 인물 토정 이지함 본인이 아닙니다.';
 const OG = origin => `${origin}/og/tojeong.jpg`;
@@ -114,7 +116,7 @@ ${teacherSay(T, T.line)}
 <ul class="tjparts"><li><b>상괘 1~8</b>(${TJ_YEAR}년 세는 나이 + 태세수) ÷ 8의 나머지. ${UPPER.map(u => u.name.split('(')[0]).join('·')} 여덟 괘 가운데 하나</li><li><b>중괘 1~6</b>(${TJ_YEAR}년 음력 생월의 날수 29 또는 30 + 그 달의 월건수) ÷ 6의 나머지</li><li><b>하괘 1~3</b>(음력 생일 + ${TJ_YEAR}년 그 날의 일진수) ÷ 3의 나머지</li></ul>
 <p class="note">나머지가 0이면 각각 8, 6, 3으로 봅니다. 윤달 생일은 같은 번호의 평달로 계산합니다.</p></section>
 <section><h2>144괘 찾아보기</h2><p>풀이가 올라온 괘부터 볼 수 있어요. 지금 ${w.size}괘가 준비됐고 나머지는 차례로 채우고 있어요.</p>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>
-${more()}
+${more()}${tjFamily()}
 <section><h2>자주 묻는 질문</h2>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
 <section class="panel"><h2>결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}<p class="note">${NOTE}</p></section>
 ${otherTeachers(T.up, '사주로 더 깊이 보고 싶다면')}`;
@@ -127,7 +129,7 @@ export function tojeongPosterExtra() {
   return { title: `${TJ_YEAR} 토정비결 무료 보기: ${yi.ko}년 내 괘와 총운 | ${BRAND}`,
     description: `생년월일만 넣으면 ${TJ_YEAR}년 ${yi.ko}년 토정비결 괘와 총운 앞부분을 로그인하면 무료로 볼 수 있어요. 음력 기준으로 144괘 가운데 내 괘를 뽑아 드립니다.`,
     keywords: [`${TJ_YEAR} 토정비결`, '토정비결 무료', `${yi.ko}년 토정비결`, '토정비결 보는 법', '144괘'],
-    html: `${CSS}<div class="pz-links"><section><h2>144괘 찾아보기</h2>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>${more()}</div>` };
+    html: `${CSS}<div class="pz-links"><section><h2>144괘 찾아보기</h2>${gwaeGrid(CODES.filter(c => w.has(c)), w)}</section>${more()}${tjFamily()}</div>` };
 }
 
 /* ---------- /tojeong/<년도> ---------- */
@@ -143,7 +145,7 @@ export function renderTojeongYear({ origin = SITE, year, test = false, testKey =
 <section><h2>태어난 해로 보는 ${year}년 상괘</h2><p>상괘는 음력으로 태어난 해와 보는 해만으로 정해집니다. 중괘와 하괘는 생월과 생일에 따라 갈려요. 음력 설 전에 태어났다면 앞의 해로 봅니다.</p>
 <div class="tjwrap" style="max-height:420px"><table class="tjt"><tr><th>태어난 해(음력)</th><th>띠</th><th>${year}년 세는 나이</th><th>상괘</th></tr>${rows.join('')}</table></div></section>
 <section><h2>년도별 토정비결</h2>${yearNav(year)}</section><section><h2>${TJ_YEAR}년 띠별 토정비결</h2>${ttiNav()}</section>
-<p class="note">${NOTE}</p>`;
+${tjFamily()}<p class="note">${NOTE}</p>`;
   return pageOf({ title: `${year}년 토정비결: ${yi.ko}년 내 괘 무료로 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 토정비결을 무료로 보세요. 생년월일을 넣으면 내 괘 이름과 총운 앞부분을 바로 볼 수 있고, 태어난 해별 상괘 표와 ${year}년 월건표, 띠별 토정비결도 함께 확인할 수 있어요.`, path: `/tojeong/${year}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
 }
 
@@ -160,7 +162,7 @@ ${md ? `<section class="md">${renderMd(md)}</section>` : ''}
 <div class="tjwrap"><table class="tjt"><tr><th>태어난 해(음력)</th><th>${year}년 세는 나이</th><th>상괘</th><th>상괘의 기운</th></tr>${list.map(r => { const up = UPPER[r.upper - 1]; return `<tr><td>${r.b}년 (${yearInfo(r.b).ko}년)</td><td>${r.age}세</td><td>${r.upper} · ${esc(up.name)} ${esc(up.image)}</td><td>${esc(up.memo.split('. ').slice(1).join('. '))}</td></tr>`; }).join('')}</table></div></section>
 ${list.slice(0, 6).map(r => `<section><h2>${r.b}년생 ${tti.ko}띠가 받을 수 있는 괘 (상괘 ${r.upper})</h2>${gwaeGrid(codesOfUpper(r.upper), w)}</section>`).join('')}
 <section><h2>다른 띠 보기</h2>${ttiNav(tti.slug)}</section><section><h2>년도별 토정비결</h2>${yearNav()}</section>
-<p class="note">${NOTE}</p>`;
+${tjFamily()}<p class="note">${NOTE}</p>`;
   return pageOf({ title: `${year}년 ${tti.ko}띠 토정비결: 태어난 해별 괘 무료 보기 | ${BRAND}`, description: `${year}년 ${yi.ko}년 ${tti.ko}띠 토정비결. ${list.slice(0, 5).map(r => r.b).join('·')}년생 ${tti.ko}띠의 상괘와 받을 수 있는 괘를 확인하고, 생년월일로 내 괘를 무료로 뽑아 보세요.`, path: `/tojeong/${year}/${tti.slug}`, origin, palette: T.self.palette, body, ogImage: OG(origin), robots: test ? 'noindex, nofollow' : undefined });
 }
 
@@ -177,7 +179,7 @@ ${g.fallback ? '' : '<p class="lock">총운의 나머지와 열두 달 풀이는
 <section><h2>${year}년에 ${code}괘가 나올 수 있는 사람</h2><p>상괘가 ${d.upper.n}(${esc(d.upper.name)})인 사람, 곧 음력으로 ${ages.join('·')}년에 태어난 사람 가운데 생월과 생일이 맞으면 ${year}년에 이 괘를 받습니다. 내 괘가 무엇인지는 생년월일을 넣으면 바로 알 수 있어요.</p></section>
 <section class="panel" id="start"><h2>내 ${year}년 괘 확인하기</h2>${tjForm({ testKey })}</section>
 <section><h2>같은 상괘(${d.upper.n} · ${esc(d.upper.name)})의 괘</h2>${gwaeGrid(codesOfUpper(d.upper.n), w)}${near.length ? `<p class="note">이웃한 괘: ${near.map(c => (w.has(c) ? `<a href="/tojeong/gwae/${c}">${c}괘</a>` : `${c}괘`)).join(' · ')}</p>` : ''}</section>
-${more()}<p class="note">${NOTE}</p>`;
+${more()}${tjFamily()}<p class="note">${NOTE}</p>`;
   return pageOf({ title: `토정비결 ${code}괘 ${g.name}: 풀이와 뜻 | ${BRAND}`, description: `토정비결 ${code}괘 「${g.name}」. ${g.summary} 상괘 ${d.upper.name}, 중괘 ${d.middle.name}, 하괘 ${d.lower.name}의 구성과 총운 앞부분을 볼 수 있어요.`.slice(0, 160), path: `/tojeong/gwae/${code}`, origin, palette: T.self.palette, body, ogImage: OG(origin),
     robots: test || g.fallback ? 'noindex, follow' : undefined });
 }

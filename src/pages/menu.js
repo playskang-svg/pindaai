@@ -25,7 +25,9 @@ export const MENU = [
   { href: '/blog/', label: '블로그' },
   { href: '/ask', label: '사주 질문하기' },
   { href: '/guide', label: '이용안내' },
-  { href: 'https://taro.pinda.kr/', label: '타로핀다', tag: '오픈 예정', note: '장르별 AI 타로 선생님' },
+  { href: 'https://taro.pinda.kr/', label: '타로핀다', tag: '무료', note: '고민을 떠올리며 고르는 타로' },
+  { href: 'https://palja.pinda.kr/', label: '팔자핀다', note: '사주×MBTI 무료 풀이·2027 신년운세' },
+  { href: 'https://fortune.pinda.kr/', label: '핀다 운세 모음', note: '인생핀다 만세력까지 한눈에' },
 ];
 const cur = (href, active) => (href === active ? ' aria-current="page"' : '');
 

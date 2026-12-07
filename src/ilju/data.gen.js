@@ -1,6 +1,6 @@
 // 자동 생성 파일입니다. 직접 고치지 말고 content/ilju/*.json 을 고친 뒤 `node src/ilju/sync-data.mjs` 를 실행하세요.
 export default {
- "generatedAt": "2026-12-02T11:17:49.549Z",
+ "generatedAt": "2026-12-07T02:43:59.888Z",
  "source": {
   "stems": "stems.json(10)",
   "characters": "characters.json(60)",

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuList, menuScript } from '../src/pages/menu.js';
+import { familyBlock, familyScript, FAMILY_CSS } from '../src/family.js';   // 핀다 운세 패밀리 꼬리말(2026-12-07)
 
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const mark = (name, body) => `<!--smn:${name}-->${body}<!--/smn:${name}-->`;
@@ -75,11 +76,15 @@ const jobs = [
     const active = file === 'guide.html' ? '/guide' : '';
     if (!/\.smn-panel\{/.test(html.replace(reOf('css'), ''))) html = put(html, 'css', style(`${GUARD_CSS}${MENU_CSS}${MENU_CSS_BLOG}`), before('</head>'));
     html = put(html, 'btn', menuButton(), (h, b) => h.replace(/(<header class="site">[\s\S]*?<\/nav>)/, (m, a) => a + b));
+    html = put(html, 'famcss', style(FAMILY_CSS), before('</head>'));
+    html = put(html, 'fam', familyBlock('footer') + familyScript(), (h, b) => h.replace('<footer class="site"><div class="wrap">', m => m + b));
     return put(html, 'panel', menuPanel(active) + menuScript(), before('</body>'));
   }]),
   ['privacy.html', html => {
     html = put(html, 'css', style(CSS_PLAIN), before('</head>'));
     html = put(html, 'btn', menuButton(), (h, b) => h.replace(/<a class="back" href="\/">([^<]*)<\/a>/, (m, t) => `<div class="smn-row"><a class="back" href="/">${t}</a>${b}</div>`));
+    html = put(html, 'famcss', style(FAMILY_CSS + '.fam{max-width:760px;margin:24px auto;padding:0 16px}'), before('</head>'));
+    html = put(html, 'fam', familyBlock('footer') + familyScript(), before('</body>'));
     return put(html, 'panel', menuPanel('') + menuScript(), before('</body>'));
   }],
   ['ask.html', html => {

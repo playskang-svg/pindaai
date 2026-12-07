@@ -4,6 +4,7 @@ import { characters, stems, chemistryOf, siblings, neighbors, meta, STEMS_H, BR_
 import { page, esc, birthForm, breadcrumbLd, paletteStyle, artSrc, thumbSrc, stemSrc, SITE, DISCLAIMER, artImg, artSet, art640, ART_SIZES } from './layout.js';
 import { renderMd, splitPage } from './md.js';
 import { teacherLinks } from './teachers.js';
+import { famLink } from '../family.js';   // 팔자핀다 같은 일주 페이지로 잇기(2026-12-07)
 
 const PUBLISHED = '2026-11-19';
 const modified = () => (meta.generatedAt || PUBLISHED).slice(0, 10);
@@ -112,7 +113,8 @@ ${c.props?.length ? `<ul class="chips" aria-label="소품">${c.props.map(x => `<
 <div><h3 style="margin-bottom:8px">강점</h3><ul class="list good">${c.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
 <div><h3 style="margin-bottom:8px">살필 점</h3><ul class="list care">${c.cautions.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div></section>
 
-<section><h2>왜 이런 기질인가요: 명리 근거</h2><p class="basis">${esc(c.basis)}</p></section>
+<section><h2>왜 이런 기질인가요: 명리 근거</h2><p class="basis">${esc(c.basis)}</p>
+<p class="xlink">🧠 같은 ${c.ko}일주라도 MBTI에 따라 느낌이 꽤 달라요. ${famLink('palja', `https://palja.pinda.kr/ilju/${c.id}/`, `팔자핀다에서 ${c.ko}일주를 MBTI로 다시 읽기 →`, 'ilju')}</p></section>
 
 <section><h2>${c.ko}일주와 케미가 좋은 기질</h2>
 ${chem.best.length ? `<h3 style="margin-bottom:8px">호흡이 잘 맞는 기질</h3><div class="grid">${chem.best.map(x => charCard(x, '찰떡', opts)).join('')}</div>` : ''}

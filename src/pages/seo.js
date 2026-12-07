@@ -6,6 +6,7 @@
 import GEN from './seo.gen.js';
 import FEED from './seo-feed.gen.js';
 import { BRAND, BRAND_EN } from '../brand.js';
+import { FAMILY, SELF } from '../family.js';
 import { josa } from '../ilju/data.js';
 import { esc } from './layout.js';
 import { teacherName, teacherByPersona } from './teachers.js';
@@ -51,7 +52,7 @@ export const feedItems = () => FEED.feed || [];
 
 /* ---------- 구조화 데이터 ---------- */
 export const orgLd = origin => ({ '@type': 'Organization', '@id': origin + '/#organization', name: BRAND, alternateName: BRAND_EN, url: origin + '/',
-  logo: { '@type': 'ImageObject', url: origin + '/icons/icon-512.png', width: 512, height: 512 }, sameAs: [INSTAGRAM] });
+  logo: { '@type': 'ImageObject', url: origin + '/icons/icon-512.png', width: 512, height: 512 }, sameAs: [INSTAGRAM, ...FAMILY.filter(f => f.id !== SELF).map(f => f.url)] });
 const siteRef = origin => ({ '@type': 'WebSite', '@id': origin + '/#website', name: BRAND_EN, url: origin + '/' });
 const crumbLd = (origin, url, items) => ({ '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + p })) });
 const pageLd = ({ origin, url, path, title, description, image, about }) => { const mod = lastmodOf(path); return { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: 'ko-KR', isPartOf: siteRef(origin),

@@ -13,7 +13,8 @@ const SITE = 'https://saju.pinda.kr';
 import { BRAND } from '../src/brand.js';
 import { findTeacher, teacherName } from '../src/pages/teachers.js';   // 글 상단 유입 배너가 연결할 선생님(이름은 인물 자료에서)
 import { josa } from '../src/ilju/data.js';   // 사이트 이름은 src/brand.js 한 곳에서 정한다
-import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from '../src/pages/menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
+import { MENU_CSS, MENU_CSS_BLOG, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from '../src/pages/menu.js';
+import { famLink, familyBlock, familyScript, FAMILY_CSS } from '../src/family.js';   // 핀다 운세 패밀리(2026-12-07)   // 모바일 햄버거 메뉴·좌우 고정(17차)
 const ADSENSE = process.env.ADSENSE_CLIENT || 'ca-pub-4030620718116834';   // 애드센스 게시자 ID (psaksg 계정)
 
 /* ---------- 읽기 ---------- */
@@ -302,7 +303,7 @@ footer.site a{color:var(--muted);margin:0 7px}
   background:linear-gradient(100deg,#8b4fa5,#c4387f);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 24px #d03d8c59}
 .fab:hover{text-decoration:none;transform:translateY(-2px)}
 @media (max-width:420px){.fab{right:12px;bottom:12px;height:46px;padding:0 17px;font-size:14px}}
-${GUARD_CSS}${MENU_CSS}${MENU_CSS_BLOG}`;
+${GUARD_CSS}${MENU_CSS}${MENU_CSS_BLOG}${FAMILY_CSS}`;
 
 function layout({ title, desc, url, body, jsonld = [], image, keywords = [] }) {
   // 따로 지정한 썸네일이 없으면 페이지 제목·설명으로 카드형 썸네일을 만듦
@@ -349,10 +350,11 @@ ${ads}
 </div></header>${hookBar()}
 <main><div class="wrap">${body}</div></main>
 <footer class="site"><div class="wrap">
+  ${familyBlock('blog-footer')}
   <p style="margin-bottom:8px">${BRAND} · 사주 · 타로 · 점성술 · 자미두수 · 궁합을 한 곳에서</p>
-  <p style="margin:0"><a href="/">운세 보기</a>·<a href="/blog/">블로그</a>·<a href="/guide">이용안내</a>·<a href="/about">소개</a>·<a href="/terms">이용약관</a>·<a href="/privacy">개인정보처리방침</a><a href="https://taro.pinda.kr/">타로핀다</a></p>
+  <p style="margin:0"><a href="/">운세 보기</a>·<a href="/blog/">블로그</a>·<a href="/guide">이용안내</a>·<a href="/about">소개</a>·<a href="/terms">이용약관</a>·<a href="/privacy">개인정보처리방침</a></p>
   <p style="margin:10px 0 0;font-size:12.5px">애드블스 · 문의 kakaoID newtr · © 2026 ${BRAND}</p>
-</div></footer>
+</div></footer>${familyScript()}
 <a class="fab" href="/">🔮 무료로 운세 보기</a>
 <!--smn:panel-->${menuPanel(/\/blog(\/|$)/.test(url) ? '/blog/' : /\/guide$/.test(url) ? '/guide' : '')}${menuScript()}<!--/smn:panel-->
 </body></html>`;
@@ -400,6 +402,15 @@ const teacherFor = (p) => {
 };
 const topCta = (p) => { const x = teacherFor(p); return `<aside class="topcta"><div><b>내 사주로 직접 물어보면 어떤 답이 나올까요?</b><p>${esc(x.sub)}</p></div><a href="${esc(x.href + '&utm_medium=top')}">무료로 내 사주 보기</a></aside>`; };
 const bottomLink = (p) => { const x = teacherFor(p); return `<p class="botlink">이 글의 주제를 내 사주로 보고 싶다면 <a href="${esc(x.href + '&utm_medium=bottom')}">${esc(x.name)}에게 무료로 물어보기 →</a></p>`; };
+/* 핀다 운세 패밀리 연결(2026-12-07): 글 주제에 맞는 다른 사이트 하나. 연애·속마음·타로 → 타로핀다, 신년·개운 → 팔자핀다 2027, 사주 입문·만세력 → 인생핀다 */
+const famBlog = (p) => {
+  const t = p.title + ' ' + p.category;
+  if (p.category === '타로' || /연애|재회|짝사랑|썸|속마음|이별|헤어/.test(t)) return `<p class="xlink">🃏 지금 그 사람 생각이 계속 난다면, 그 마음을 떠올리며 카드 한 장을 골라 보세요. ${famLink('taro', 'https://taro.pinda.kr/', '타로핀다에서 무료로 카드 뽑기 →', 'blog')}</p>`;
+  if (/신년|새해|2027|개운/.test(t)) return `<p class="xlink">📅 내 사주로 보는 2027년 월별 흐름은 ${famLink('palja', 'https://palja.pinda.kr/2027/', '팔자핀다 2027 신년운세에서 무료로 볼 수 있어요 →', 'blog')}</p>`;
+  if (p.category === '사주 입문' || /만세력|대운|여덟 글자|팔자/.test(t)) return `<p class="xlink">📜 내 사주 여덟 글자와 대운표를 직접 보고 싶다면 ${famLink('insang', 'https://insang.pinda.kr/', '인생핀다 무료 만세력 열기 →', 'blog')}</p>`;
+  if (p.category === '궁합') return `<p class="xlink">💑 MBTI까지 함께 보는 궁합 점수가 궁금하면 ${famLink('palja', 'https://palja.pinda.kr/gunghap/', '팔자핀다 무료 궁합 보기 →', 'blog')}</p>`;
+  return '';
+};
 // 글에 ask가 있으면 앱으로 그 질문을 들고 감 (/?ask=...&rel=...). 결과는 대화 공유 링크로 상대에게 보낼 수 있음
 const postCta = (p) => p.ask
   ? ctaBlock(p.rel ? '우리 둘, 실제로는 어떤 사이일까요?' : '내 사주로 직접 확인해 보세요',
@@ -456,6 +467,7 @@ async function build() {
   <div class="adslot"></div>
   ${html}
   ${bottomLink(p)}
+  ${famBlog(p)}
   <div class="disc">이 글은 전통 이론과 일반적인 해석을 정리한 참고 자료입니다. 중요한 결정은 여러 정보를 함께 고려해 내리시기 바랍니다.</div>
   ${shareBlock(url, p.title, p.sns)}
 </article>

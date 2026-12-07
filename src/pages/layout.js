@@ -1,6 +1,7 @@
 // 서버 렌더 페이지 공통 틀: 밝은 한지·민화 톤, 모바일 우선. 기질 팔레트는 CSS 변수(--c-main/sub/accent)로 페이지마다 바뀜.
 export const SITE = 'https://saju.pinda.kr';
 import { BRAND, BRAND_EN } from '../brand.js';
+import { familyBlock, familyScript, FAMILY_CSS } from '../family.js';   // 핀다 운세 패밀리 꼬리말(2026-12-07)
 import { EL_COLOR } from '../ilju/data.js';
 import { ink, inkBig } from './contrast.js';   // 글자 대비(18차)   // 사이트 이름은 src/brand.js 한 곳에서 정한다
 import { MENU_CSS, GUARD_CSS, menuButton, menuPanel, menuScript, hookBar } from './menu.js';   // 모바일 햄버거 메뉴·좌우 고정(17차)
@@ -138,7 +139,7 @@ footer.site a{color:var(--muted);margin-right:10px;white-space:nowrap}footer.sit
 .mine div{display:flex;flex-wrap:wrap;gap:8px}.mine button{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(217,182,106,.65);background:transparent;color:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
 .mine .mine-go{background:#d9b66a;border-color:#d9b66a;color:#1b1608}
 .mine-ck{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.4}.mine-ck input{width:18px;height:18px;flex:none}
-${GUARD_CSS}${MENU_CSS}`;
+${GUARD_CSS}${MENU_CSS}${FAMILY_CSS}`;
 
 const NAV = [['/t', '사주 선생님'], ['/today', '오늘의 운세'], ['/ilju', '일주 도감'], ['/gunghap', '궁합 초대'], ['/blog/', '블로그'], ['/my', '내 풀이']];
 // 판매자 정보: wrangler.toml [vars] 의 BIZ_* 가 기준(요청마다 setSite 로 들어옴). 값이 비어 있으면 아래 기본값을 써서 표시가 빠지지 않게 한다
@@ -159,10 +160,11 @@ export function header(active, hook = null) {
 }
 export function footer() {
   return `<footer class="site"><div class="wrap">
+${familyBlock('footer')}
 <p><b>${DISCLAIMER}</b></p>
-<p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="https://taro.pinda.kr/">타로핀다</a></p>
+<p><a href="/t">사주 선생님</a><a href="/#me">내 타고난 기질 카드</a><a href="/ilju">일주 도감</a><a href="/gunghap">궁합 초대</a><a href="/ask">사주 질문하기</a><a href="/blog/">블로그</a><a href="/guide">이용안내</a><a href="/about">소개</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></p>
 <p>${sellerText({ address: false })}</p>
-<p>© 2026 ${BRAND}</p></div></footer>`;
+<p>© 2026 ${BRAND}</p></div></footer>${familyScript()}`;
 }
 
 // 생년월일 입력창 (홈·도감 상단·궁합 공통). 실제 동작은 /js/pinda-card.js
