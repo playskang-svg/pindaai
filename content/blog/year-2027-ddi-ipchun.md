@@ -34,3 +34,4 @@ sns: 1월이나 2월 초에 태어났다면 띠를 한 번 더 확인해 보세�
 <p><strong>Q. 입춘 시각을 몰라도 날짜만 보면 되나요?</strong><br>A. 입춘 당일이 아니라면 날짜만으로 구분됩니다. 입춘 당일 출생일 때만 시각까지 비교하면 됩니다.</p>
 <p><strong>Q. 띠가 바뀌면 운세도 달라지나요?</strong><br>A. 사주는 연·월·일·시 네 기둥을 함께 읽기 때문에 띠 하나로 운 전체가 바뀌지는 않습니다. 연주가 달라지면 풀이의 한 부분이 달라지는 정도로 이해하시면 됩니다.</p>
 <p>사주핀다AI에 생년월일을 넣으면 입춘 기준으로 계산한 내 네 기둥을 바로 볼 수 있어요. 올해 띠가 헷갈리는 분은 한 번 확인해 보세요. <a href="https://saju.pinda.kr/?utm_source=blog&utm_medium=post&utm_campaign=ddi_ipchun">내 사주표 확인하기</a></p>
+<p class="botlink">2027년 양띠의 흐름은 <a href="/blog/2027-yangtti-fortune">2027 양띠 운세</a>에, 열두 띠 전체의 관계는 <a href="/blog/2027-ddi-fortune">2027 띠별 운세</a>에 정리해 두었습니다.</p>
