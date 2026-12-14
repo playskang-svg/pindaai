@@ -81,6 +81,7 @@ ctalinklabel: 2027 토정비결에 담긴 것 보기 →
 <p class="botlink">2027년 열두 띠 전체의 관계는 <a href="/blog/2027-ddi-fortune">2027 띠별 운세</a>에, 달마다 할 일은 <a href="/blog/2027-monthly-calendar">2027년 월별 운세</a>에 정리해 두었습니다.</p>
 <p class="botlink">같은 해라도 결이 다른 띠: <a href="/blog/2027-daktti-fortune">닭띠</a> · <a href="/blog/2027-yongtti-fortune">용띠</a> · <a href="/blog/2027-jwitti-fortune">쥐띠</a> · <a href="/blog/2027-horangitti-fortune">호랑이띠</a> · <a href="/blog/2027-baemtti-fortune">뱀띠</a></p>
 <p class="botlink">정미년 전체 전망은 <a href="/blog/year-2027">2027년 정미년 전망</a>에, 입춘 기준으로 띠를 확인하는 방법은 <a href="/blog/year-2027-ddi-ipchun">입춘 시각으로 띠 확인하는 법</a>에 있습니다.</p>
+<p class="botlink">이전에 정리한 네 띠: <a href="/blog/2027-maltti-fortune">말띠</a> · <a href="/blog/2027-yangtti-fortune">양띠</a> · <a href="/blog/2027-sotti-fortune">소띠</a> · <a href="/blog/2027-jwitti-fortune">쥐띠</a></p>
 <div class="cta">
   <b>내 띠의 2027년은 어떤 괘일까요?</b>
   <p>토정대사가 음력 생년월일로 144괘 중 내 괘를 뽑아 열두 달 흐름까지 풀어 드립니다. 괘 이름과 총운 앞부분은 무료예요.</p>
