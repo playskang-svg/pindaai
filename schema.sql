@@ -214,3 +214,9 @@ CREATE TABLE IF NOT EXISTS traffic_daily (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, src, medium, page)
 );
+-- 비로그인 무료 미리보기 남용 방지(2026-12-14): IP를 일방향 해시로 10분 창에서 센다. 원문 IP는 저장하지 않는다
+CREATE TABLE IF NOT EXISTS preview_hits (
+  h TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS preview_hits_lookup ON preview_hits (h, at);

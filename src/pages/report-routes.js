@@ -42,6 +42,18 @@ function limited(ip, max = 60) {
   if (hits.size > 5000) hits.clear();
   return a.length > max;
 }
+/** 비로그인 미리보기 남용 방지(2026-12-14): 같은 IP의 일방향 해시를 D1에 세어 10분에 max번 넘으면 막는다. D1을 못 쓰면 메모리 제한으로 넘긴다 */
+async function anonPreviewLimited(env, secret, ip, max = 12) {
+  const fallback = () => limited('anon-preview:' + ip, max);
+  try {
+    if (!env || !env.DB) return fallback();
+    const h = fbHash(secret, 'preview:' + (ip || 'unknown')), now = Date.now(), since = now - 600e3;
+    await env.DB.prepare('INSERT INTO preview_hits (h, at) VALUES (?, ?)').bind(h, now).run();
+    const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM preview_hits WHERE h = ? AND at > ?').bind(h, since).first();
+    if (Math.random() < 0.05) env.DB.prepare('DELETE FROM preview_hits WHERE at < ?').bind(now - 36e5).run().catch(() => {});   // 가끔 오래된 기록 정리
+    return Number(row?.n || 0) > max;
+  } catch (e) { return fallback(); }
+}
 async function body(req) {
   const raw = await req.text();
   if (raw.length > 4000) return null;
@@ -352,7 +364,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const ready = !reps.some(r => r.tj?.fallback);   // 토정비결: 괘 글이 아직 없는 괘는 무료 보기만 되고 판매하지 않는다
 
     if (p === '/api/report/preview' && !logged) {   // 비로그인 부분 미리보기(2026-12-14 대표님 결정): 사주팔자·오행·첫 문단 한 줄만, 자세한 풀이와 결제는 로그인
-      if (limited('anon-preview:' + (req.headers.get('cf-connecting-ip') || ''), 12)) return json(429, { error: 'too_many' });   // 같은 IP 10분에 12번까지(정상 사용자는 걸리지 않음)
+      if (await anonPreviewLimited(env, secret, req.headers.get('cf-connecting-ip') || '', 12)) return json(429, { error: 'too_many' });   // 같은 IP 10분에 12번까지(정상 사용자는 걸리지 않음)
       const pvs = reps.map(previewOf).map(pv => pv.tojeong
         ? { ...pv, html: tojeongPreviewHtml({ ...pv, tojeong: { ...pv.tojeong, head: Array.isArray(pv.tojeong.head) ? pv.tojeong.head.slice(0, 1) : pv.tojeong.head } }, { free: true }) }
         : pv);
