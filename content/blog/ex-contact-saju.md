@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 연락할까 말까 고민될 때, 사주는 내 마음보다 '창구가 열렸는지'를 먼저 봅니다.
 ctatitle: 먼저 연락해도 될까요?
 ctatext: 생년월일을 넣으면 재회·연락 흐름 풀이의 첫 장과 월별 분위기가 무료로 열려요.
-ctalabel: 내 연락 흐름 무료로 보기
+ctalabel: 내 궁합 무료로 보기
 ctalink: /t/yeonwol?utm_source=blog&utm_campaign=ex-contact-saju&utm_medium=top
 ctalinklabel: 재회·연락 흐름 풀이 구성 보기 →
 ---

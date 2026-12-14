@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 2027년 인연은 '좋은 해'가 아니라 '내게 배우자성이 들어오는 달'에서 갈립니다.
 ctatitle: 2027년 내 연애 자리는 언제 열릴까요?
 ctatext: 생년월일을 넣으면 2027 신년 풀이의 세운·월운 첫 장이 무료로 열려요.
-ctalabel: 내 2027년 무료로 보기
+ctalabel: 내 궁합 무료로 보기
 ctalink: /t/y2027?utm_source=blog&utm_campaign=2027-love-luck&utm_medium=top
 ctalinklabel: 2027 신년 풀이 구성 보기 →
 ---

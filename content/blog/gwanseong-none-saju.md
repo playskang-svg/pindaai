@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 관성이 없다고 조직에 못 맞는 게 아닙니다. 평가받는 방식이 다른 것뿐입니다.
 ctatitle: 내 자리는 조직 안일까요, 밖일까요?
 ctatext: 생년월일을 넣으면 직업·이직 풀이의 첫 장과 대운 흐름이 무료로 열려요.
-ctalabel: 내 직업운 무료로 보기
+ctalabel: 내 평생 사주 무료로 보기
 ctalink: /t/career?utm_source=blog&utm_campaign=gwanseong-none-saju&utm_medium=top
 ctalinklabel: 직업·이직 풀이 구성 보기 →
 ---

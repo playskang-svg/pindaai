@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 2027년 달력은 1월이 아니라 입춘에서 시작합니다. 열두 달에 큰일을 나눠 배치해 보세요.
 ctatitle: 2027년, 어느 달에 큰일을 잡을까요?
 ctatext: 생년월일을 넣으면 2027 월별 행동 달력의 첫 장이 무료로 열려요.
-ctalabel: 내 2027 달력 무료로 보기
+ctalabel: 내 2027년 무료로 보기
 ctalink: /t/seolmaji?utm_source=blog&utm_campaign=2027-monthly-calendar&utm_medium=top
 ctalinklabel: 2027 월별 행동 달력 구성 보기 →
 ---

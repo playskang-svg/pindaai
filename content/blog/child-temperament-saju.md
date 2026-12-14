@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 아이에게 통하는 말은 따로 있습니다. 기질을 알면 잔소리가 줄어듭니다.
 ctatitle: 우리 아이는 어떤 언어로 말할까요?
 ctatext: 생년월일을 넣으면 아이 기질·대화법 풀이의 첫 장이 무료로 열려요.
-ctalabel: 아이 기질 풀이 무료로 보기
+ctalabel: 가족·마음 풀이 무료로 보기
 ctalink: /t/dodam?utm_source=blog&utm_campaign=child-temperament-saju&utm_medium=top
 ctalinklabel: 아이 기질·대화법 풀이 구성 보기 →
 ---

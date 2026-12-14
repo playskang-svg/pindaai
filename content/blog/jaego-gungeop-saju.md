@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 돈이 쌓이는 사주와 새는 사주는 버는 금액이 아니라 창고와 사람 수에서 갈립니다.
 ctatitle: 내 돈은 어디에 쌓이고 어디서 새나요?
 ctatext: 생년월일을 넣으면 저축·가계 리듬 풀이의 첫 장이 무료로 열려요.
-ctalabel: 내 가계 리듬 무료로 보기
+ctalabel: 내 재물운 무료로 보기
 ctalink: /t/geumban?utm_source=blog&utm_campaign=jaego-gungeop-saju&utm_medium=top
 ctalinklabel: 저축·가계 리듬 풀이 구성 보기 →
 ---
