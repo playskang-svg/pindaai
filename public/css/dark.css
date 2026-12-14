@@ -708,3 +708,11 @@ html.mvx .hero.mv .mv-q,html.mvx .hero.mv .mv-cta{visibility:hidden;opacity:0;tr
 @media(min-width:760px){.hero.mv{height:min(calc(100vh - 150px),720px);padding:22px 24px 26px}.mv-v{object-position:50% 40%}}
 @media(prefers-reduced-motion:reduce){.mv-v,.mv-q,.mv-cta{transition:none}}
 @media print{.mv-v{display:none}.hero.mv{height:auto;min-height:0}}
+
+/* 2026-12-14 /t/reunion 첫 화면 무료 CTA + 2027 토정비결 보조 링크 (다른 화면 영향 없음) */
+.pz-cta-top a.pz-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.pz-cta-top a.pz-go:hover{opacity:.94;text-decoration:none}
+.pz-cta-top{margin:16px 0 0}
+.pz-cta-top .hint{margin:8px 0 0;text-align:center;font-size:13.5px;color:#c9d5ee}
+.pz-next{margin:14px 0;font-size:14.5px;line-height:1.65;color:#cfd9ee}
+.pz-next a{color:#f0d79b;text-decoration:underline}

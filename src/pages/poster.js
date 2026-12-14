@@ -38,6 +38,7 @@ const seasonStrip = (t, cp) => {
 };
 export function renderPosterPage({ origin = SITE, t, test = false, testKey = '', path = `/t/${t.id}`, extra = null, sold = null }) {
   const p = t.persona || {}, name = teacherName(t), tj = t === TOJEONG, kid = t.base === 'child', pair = needsPartnerProduct(t.id), quota = askQuota(t.id);
+  const reu = t.id === 'reunion';   // 2026-12-14: /t/reunion 첫 화면은 무료 결과 CTA 하나 + 2027 토정비결 보조 링크 (docs/20일-500만원-실행 첨부 02)
   const info = t.soon ? null : tocInfo(t.id), real = !!info;   // 목차는 실제로 만들어지는 풀이 기준(만들 수 없는 상품만 카피·인물 자료의 목차). 글자 수·장 수는 화면에 내보내지 않는다(15차)
   const cp = posterCopy(t, { voice: personaVoice(t.id), chapters: info });
   const big = cp.title || p.title || t.product, ribbon = cp.ribbon || p.ribbon || `${name}${josa(name, '이', '가').slice(name.length)} 풀어 주는`;
@@ -58,24 +59,33 @@ ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:
   const soldText = soldLine(t, sold);
   // 히어로 v2: 제목은 한 글자씩(강조 구절은 카피의 hero.em, 없으면 물음표 줄), 무료 칩은 실제로 결제 없이 보여 주는 것만(준비 중 상품은 빼 둔다)
   const ht = heroTitle(big, croOf(t).hero?.em || ''), free = t.soon ? '' : heroFree(tj ? ['내 괘 이름', '한 줄 요약', '총운 앞부분'] : [kid ? '아이 사주팔자' : '사주팔자', '오행 분포', '첫 풀이']);   // 분량(1장 전체) 대신 무엇을 보는지로 적는다
-  const body = `${testBanner(test)}<div class="pz" style="${tVars(t)}">${seasonStrip(t, cp)}
+  // /t/reunion 전용: 첫 화면 주 버튼(실제 <a href>, 같은 화면의 무료 입력 폼으로) · 2027 보조 링크 · 글 끝 CTA. 다른 선생님 화면은 그대로 둔다
+  const tojLink = '<a href="/tojeong/2027">2027년 내 흐름이 궁금하면: 토정비결 무료로 보기 →</a>';
+  const heroCta = `<div class="pz-cta-top"><a class="pz-go" href="#start">내 사주로 재회운 무료로 보기</a><p class="hint">생년월일만 넣으면 바로 나와요. 결제 없이 무료예요.</p></div>`;
+  const reuNext = `<p class="pz-next">${tojLink}</p>`;
+  const reuEnd = `<p class="pz-next">${tojLink}</p><div class="pz-cta-top"><a class="pz-go" href="#start">내 사주로 재회운 무료로 보기</a><p class="hint">생년월일만 넣으면 바로 나와요. 결제 없이 무료예요.</p></div>`;
+  const body = `${testBanner(test)}<div class="pz" style="${tVars(t)}">${reu ? '' : seasonStrip(t, cp)}
 <section class="pz-hero hv" data-hero="${esc(personaId(t))}" data-hero-name="${esc(name)}" style="--pz-bg:url('${teacherBg(t)}');${ht.vars}">
 ${heroSky()}<p class="pz-ribbon">${esc(ribbon)}</p>
 <h1 class="pz-title" data-hv-title>${ht.html}</h1>${cp.subtitle ? `
 <p class="pz-sub">${esc(cp.subtitle)}</p>` : ''}
+${reu ? heroCta : ''}
 ${free}${heroStage(`<div class="pz-portrait"><img src="${teacherPhoto(t)}" alt="${esc(name)}" width="1024" height="1024" fetchpriority="high"></div>`)}
 <p class="pz-ai">${esc(name)} · AI 사주 선생님이에요</p>${soldText ? `
 <p class="pz-sold">${esc(soldText)} <small>결제 완료 기준</small></p>` : ''}
 ${p.badges?.length ? `<div class="pz-badges">${p.badges.slice(0, 2).map(b => `<div class="pz-badge"><b>${esc(b.title)}</b><ul>${(b.items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
 <p class="pz-lead">${tj ? '내 생일에 담긴 2027년의 괘를 열어 보세요' : kid ? `${esc(name)}에게 아이 사주를 맡겨 보세요` : `${esc(name)}에게 내 사주를 맡겨 보세요`}</p>
 </section>
+${reu ? reuNext : ''}
 ${story}
+${reu ? '<p class="pz-next">여기까지는 일반적인 이야기예요. 내 사주로 보면 재회운과 2027년 흐름이 같이 나와요. <a href="#start">내 사주로 재회운 무료로 보기</a> · <a href="/tojeong/2027">2027년 내 흐름: 토정비결 무료로 보기 →</a></p>' : ''}
 <section class="pz-form" id="start"><h2>${tj ? '내 생일 입력하기' : kid ? '아이 사주정보 입력하기' : '내 사주정보 입력하기'}</h2>${form}</section>
 <div data-report-result hidden></div>
 ${cp.curious.length ? `<section><h2 class="pz-h">이런 게 궁금하지 않으세요?</h2><ul class="pz-q">${cp.curious.map(q => { const at = real && q.ch ? toc[q.ch - 1]?.title : ''; return `<li>${esc(q.q)}${at ? `<small>'${esc(at)}'에서 풀어 드려요</small>` : ''}</li>`; }).join('')}</ul></section>` : ''}
 ${toc.length ? `<section><h2 class="pz-h">${esc(name)}의 ${esc(t.product)} 목차<small>${tj ? '괘 이름과 총운 앞부분은' : '첫 풀이는'} 무료로 볼 수 있어요</small></h2><ol class="pz-toc">${toc.map((c, i) => `<li><span>${esc(c.title)}${c.teaser ? `<em>${esc(c.teaser)}</em>` : ''}</span><small>${i === 0 ? '무료' : '🔒'}</small></li>`).join('')}</ol>${cp.seasonal && beforeIpchun() ? `<p class="pz-season">🗓 ${esc(cp.seasonal)}</p>` : ''}</section>` : ''}
 <section><h2 class="pz-h">결제하면 받는 것</h2><ul class="pz-get"><li><b>전체 풀이</b>책장을 넘기듯 이어서 읽어요</li><li><b>다시 보기 ${KEEP_DAYS}일</b>내 풀이에서 언제든 · PDF 저장</li><li><b>자유 질문 ${quota}회</b>${esc(name)}(AI)에게 더 물어보기</li><li><b>${tj ? '열두 달 풀이' : kid ? '부모님용 풀이' : '사주표와 그래프'}</b>${tj ? '음력 달마다 한 장면씩' : kid ? '아이를 이름으로 부르며 풀어요' : '오행·십신·대운을 그림으로'}</li></ul></section>
 ${faqShown.length ? `<section><h2 class="pz-h">자주 묻는 질문</h2>${faqShown.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
+${reu ? reuEnd : ''}
 ${seoSection(t)}
 ${extra?.html || ''}
 <section class="paper"><h2 style="margin:0 0 8px;font-size:18px">결제 전에 확인해 주세요</h2>${refundNotice()}${sellerInfo()}

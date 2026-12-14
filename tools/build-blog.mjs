@@ -39,6 +39,8 @@ async function readPosts() {
       keywords: (fm.keywords || '').split(',').map((s) => s.trim()).filter(Boolean),
       date: fm.date || '2026-01-01', sns: fm.sns || '', body: m[2].trim(),
       ask: fm.ask || '', rel: fm.rel || '', cta: fm.cta || '',
+      // 2026-12-14: 글별 상단 CTA 상자를 직접 지정(없으면 기존 자동 CTA). 지정한 글만 바뀐다
+      ctatitle: fm.ctatitle || '', ctatext: fm.ctatext || '', ctalabel: fm.ctalabel || '', ctalink: fm.ctalink || '', ctalinklabel: fm.ctalinklabel || '',
     });
   }
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
@@ -400,7 +402,12 @@ const teacherFor = (p) => {
     : josa(name, '이', '가') + ' ' + josa(T_TOPIC[t.id] || t.cat, '을', '를') + ' 내 사주로 풀어 드려요. 사주팔자와 첫 풀이는 무료예요.';
   return { t, name, href, sub };
 };
-const topCta = (p) => { const x = teacherFor(p); return `<aside class="topcta"><div><b>내 사주로 직접 물어보면 어떤 답이 나올까요?</b><p>${esc(x.sub)}</p></div><a href="${esc(x.href + '&utm_medium=top')}">무료로 내 사주 보기</a></aside>`; };
+const topCta = (p) => {
+  const x = teacherFor(p);
+  // ctAtitle 을 직접 적은 글은 그 문구로 상단 상자를 그린다(나머지 글은 그대로 자동 문구)
+  if (p.ctatitle) return `<aside class="topcta"><div><b>${esc(p.ctatitle)}</b><p>${esc(p.ctatext)}</p></div><a href="${esc(x.href + '&utm_medium=top')}">${esc(p.ctalabel || '무료로 내 사주 보기')}</a></aside>${p.ctalink ? `\n  <p class="botlink"><a href="${esc(p.ctalink)}">${esc(p.ctalinklabel || '무료로 보기 →')}</a></p>` : ''}`;
+  return `<aside class="topcta"><div><b>내 사주로 직접 물어보면 어떤 답이 나올까요?</b><p>${esc(x.sub)}</p></div><a href="${esc(x.href + '&utm_medium=top')}">무료로 내 사주 보기</a></aside>`;
+};
 const bottomLink = (p) => { const x = teacherFor(p); return `<p class="botlink">이 글의 주제를 내 사주로 보고 싶다면 <a href="${esc(x.href + '&utm_medium=bottom')}">${esc(x.name)}에게 무료로 물어보기 →</a></p>`; };
 /* 핀다 운세 패밀리 연결(2026-12-07): 글 주제에 맞는 다른 사이트 하나. 연애·속마음·타로 → 타로핀다, 신년·개운 → 팔자핀다 2027, 사주 입문·만세력 → 인생핀다 */
 const famBlog = (p) => {
