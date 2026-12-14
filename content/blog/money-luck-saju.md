@@ -60,6 +60,7 @@ ctalinklabel: 재물운 풀이에 담긴 것 보기 →
 <p>여기까지 확인하면 "내 재물운이 좋다/나쁘다"가 아니라 "내 재물은 어느 통로로 들어오고 어디서 새는지"가 문장으로 잡힙니다. 그 문장이 돈 관리 습관을 바꾸는 데 실제로 쓸모가 있습니다.</p>
 <p class="botlink">사주 구조를 더 깊이 보려면 <a href="/blog/saju-sipsin-guide">십신 읽는 법</a>과 <a href="/blog/saju-daeun-reading">대운 읽는 법</a>을 함께 보세요.</p>
 <p class="botlink">재성이 많은데 내 힘이 버거운 구조는 <a href="/blog/jaeda-sinyak-money">재다신약의 구조</a>에서, 내 사주가 강한지 약한지부터 재는 법은 <a href="/blog/saju-singang-weak">신강·신약 판별법</a>에서 이어서 볼 수 있습니다.</p>
+<p class="botlink">돈이 쌓이는 자리와 새는 구조는 <a href="/blog/jaego-gungeop-saju">재고와 군겁쟁재</a>에서 이어서 볼 수 있습니다.</p>
 <div class="cta">
   <b>내 사주는 어느 단계에서 막혀 있을까요?</b>
   <p>금곡보살이 재물 그릇과 버는 방식, 지키는 방식을 내 사주로 차분히 풀어 드립니다. 첫 장은 무료로 열려요.</p>

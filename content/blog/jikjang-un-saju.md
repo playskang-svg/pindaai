@@ -50,6 +50,7 @@ ctalinklabel: 직업·이직 풀이 구성 보기 →
 </ol>
 <p class="botlink">십신의 기본은 <a href="/blog/saju-sipsin-guide">십신 제대로 읽기</a>에서, 이직 판단은 <a href="/blog/2027-ijik-un">2027년 이직운</a>에서 이어서 볼 수 있습니다.</p>
 <p class="botlink">회사 밖 선택을 함께 재는 글은 <a href="/blog/saeop-un-saju">사업운 사주</a>입니다.</p>
+<p class="botlink">관성이 없는 사주의 회사 생활은 <a href="/blog/gwanseong-none-saju">관성 없는 사주</a>에, 그만둘 때와 버틸 때의 조건은 <a href="/blog/toesa-un-saju">퇴사운 사주</a>에 정리해 두었습니다.</p>
 <div class="cta">
   <b>내 자리는 어디에 있어야 편할까요?</b>
   <p>백검도사가 일하는 방식과 지금 대운의 흐름을 내 사주로 정리해 드립니다. 옮길지 버틸지 판단의 근거로요. 첫 풀이는 무료예요.</p>
