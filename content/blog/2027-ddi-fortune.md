@@ -53,6 +53,7 @@ ctalinklabel: 2027 토정비결에 담긴 것 보기 →
 <p class="botlink">2027년 한 해 전체 흐름은 <a href="/blog/2027-money-luck">2027년 재물운</a>에서, 괘를 직접 뽑는 방법은 <a href="/blog/tojeong-2027-calc">2027 토정비결 보는 법</a>에서 확인할 수 있습니다.</p>
 <p class="botlink">1월·2월생처럼 띠가 헷갈리는 경우는 <a href="/blog/year-2027-ddi-ipchun">입춘 시각으로 띠 확인하는 법</a>을 먼저 보세요.</p>
 <p class="botlink">띠별로 더 깊이 보기: <a href="/blog/2027-maltti-fortune">2027 말띠 운세</a> · <a href="/blog/2027-yangtti-fortune">2027 양띠 운세</a> · <a href="/blog/2027-sotti-fortune">2027 소띠 운세</a> · <a href="/blog/2027-jwitti-fortune">2027 쥐띠 운세</a></p>
+<p class="botlink">나머지 여덟 띠도 한 편씩 정리했습니다: <a href="/blog/2027-gaetti-fortune">개띠</a> · <a href="/blog/2027-dwaejitti-fortune">돼지띠</a> · <a href="/blog/2027-baemtti-fortune">뱀띠</a> · <a href="/blog/2027-horangitti-fortune">호랑이띠</a> · <a href="/blog/2027-tokkitti-fortune">토끼띠</a> · <a href="/blog/2027-yongtti-fortune">용띠</a> · <a href="/blog/2027-daktti-fortune">닭띠</a> · <a href="/blog/2027-wonsungitti-fortune">원숭이띠</a></p>
 <p class="botlink">2027년에 이사나 혼인신고 날짜를 잡는다면 <a href="/blog/2027-isa-taekil">2027 이사·계약 좋은 날</a>과 <a href="/blog/2027-honinsingo-taekil">2027 혼인신고 좋은 날</a>에서 후보를 좁히는 순서를 먼저 보세요.</p>
 <div class="cta">
   <b>내 띠의 2027년은 어떤 괘일까요?</b>

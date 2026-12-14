@@ -78,6 +78,7 @@ ctalinklabel: 2027 월별 행동 달력 구성 보기 →
 <p>이 글은 명리학의 월건 이론을 2027년에 적용해 소개하는 참고용 콘텐츠입니다. 일정과 계약의 결정은 현실 조건을 우선해 내리시기 바랍니다.</p>
 <p class="botlink">2027년 돈의 흐름은 <a href="/blog/2027-money-luck">2027년 재물운</a>에, 음력 생일로 괘를 뽑는 방법은 <a href="/blog/tojeong-2027-calc">2027 토정비결 보는 법</a>에 정리해 두었습니다.</p>
 <p class="botlink">이사·계약 날짜를 정하려면 <a href="/blog/2027-isa-taekil">2027 이사·계약 좋은 날</a>에서 손 없는 날과 12건제로 후보를 좁히는 순서를, 혼인신고 날짜는 <a href="/blog/2027-honinsingo-taekil">2027 혼인신고 좋은 날</a>에서 관공서 일정과 함께 볼 수 있습니다.</p>
+<p class="botlink">같은 달이라도 내 띠에 따라 결이 다릅니다. 띠별 열두 달 표는 <a href="/blog/2027-gaetti-fortune">개띠</a> · <a href="/blog/2027-dwaejitti-fortune">돼지띠</a> · <a href="/blog/2027-baemtti-fortune">뱀띠</a> · <a href="/blog/2027-horangitti-fortune">호랑이띠</a> · <a href="/blog/2027-tokkitti-fortune">토끼띠</a> · <a href="/blog/2027-yongtti-fortune">용띠</a> · <a href="/blog/2027-daktti-fortune">닭띠</a> · <a href="/blog/2027-wonsungitti-fortune">원숭이띠</a>에서 이어 볼 수 있습니다.</p>
 <div class="cta">
   <b>2027년, 어느 달에 무엇을 할까요?</b>
   <p>설봉도인이 좋은 날 후보로 짠 12개월 행동 달력을 내 사주로 만들어 드립니다. 첫 장은 무료예요.</p>

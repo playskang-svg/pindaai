@@ -66,6 +66,7 @@ ctalinklabel: 2027 토정비결에 담긴 것 보기 →
 <p>이 글은 명리학의 지지 관계를 2027년에 적용해 소개하는 참고용 콘텐츠이며, 한 해의 결과를 확정하지 않습니다.</p>
 <p class="botlink">2027년 열두 띠 전체의 관계는 <a href="/blog/2027-ddi-fortune">2027 띠별 운세</a>에, 달마다 할 일은 <a href="/blog/2027-monthly-calendar">2027년 월별 운세</a>에 정리해 두었습니다.</p>
 <p class="botlink">같은 해라도 결이 다른 띠: <a href="/blog/2027-maltti-fortune">말띠</a> · <a href="/blog/2027-yangtti-fortune">양띠</a> · <a href="/blog/2027-sotti-fortune">소띠</a> · <a href="/blog/year-2027">정미년 전체 전망</a></p>
+<p class="botlink">2027년 나머지 띠: <a href="/blog/2027-gaetti-fortune">개띠</a> · <a href="/blog/2027-dwaejitti-fortune">돼지띠</a> · <a href="/blog/2027-baemtti-fortune">뱀띠</a> · <a href="/blog/2027-horangitti-fortune">호랑이띠</a> · <a href="/blog/2027-tokkitti-fortune">토끼띠</a> · <a href="/blog/2027-yongtti-fortune">용띠</a> · <a href="/blog/2027-daktti-fortune">닭띠</a> · <a href="/blog/2027-wonsungitti-fortune">원숭이띠</a></p>
 <div class="cta">
   <b>내 띠의 2027년은 어떤 괘일까요?</b>
   <p>토정대사가 음력 생년월일로 144괘 중 내 괘를 뽑아 열두 달 흐름까지 풀어 드립니다. 괘 이름과 총운 앞부분은 무료예요.</p>

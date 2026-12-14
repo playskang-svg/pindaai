@@ -88,6 +88,7 @@ ctalinklabel: 2027 토정비결 풀이 구성 보기 →
 <p class="botlink">괘를 뽑기 전에 그해의 큰 흐름을 먼저 보려면 <a href="/blog/year-2027">2027년 정미년 전망</a>이 도움이 됩니다.</p>
 <p class="botlink">괘를 뽑은 뒤 열두 달 배치는 <a href="/blog/2027-monthly-calendar">2027년 월별 운세</a>에서 확인할 수 있습니다.</p>
 <p class="botlink">같은 괘라도 띠에 따라 달리 읽히는 법: <a href="/blog/2027-maltti-fortune">말띠</a> · <a href="/blog/2027-yangtti-fortune">양띠</a> · <a href="/blog/2027-sotti-fortune">소띠</a> · <a href="/blog/2027-jwitti-fortune">쥐띠</a></p>
+<p class="botlink">괘와 함께 띠로 보기: <a href="/blog/2027-gaetti-fortune">개띠</a> · <a href="/blog/2027-dwaejitti-fortune">돼지띠</a> · <a href="/blog/2027-baemtti-fortune">뱀띠</a> · <a href="/blog/2027-horangitti-fortune">호랑이띠</a> · <a href="/blog/2027-tokkitti-fortune">토끼띠</a> · <a href="/blog/2027-yongtti-fortune">용띠</a> · <a href="/blog/2027-daktti-fortune">닭띠</a> · <a href="/blog/2027-wonsungitti-fortune">원숭이띠</a></p>
 <div class="cta">
   <b>계산은 여기까지, 괘는 도구로 확인하세요</b>
   <p>토정대사가 내 괘와 열두 달, 좋은 일과 조심할 일을 새 문장으로 풀어 드립니다. 괘 이름과 총운 앞부분은 무료예요.</p>
