@@ -49,11 +49,11 @@ export function renderPosterPage({ origin = SITE, t, test = false, testKey = '',
   const go = tj ? '내 2027 괘 뽑아 보기' : kid ? '무료로 아이 사주 보기' : '무료로 내 사주 보기';   // 첫 행동은 늘 무료 보기
   const lab = (x, top = false) => `<p class="pz-lab" style="color:var(--gold2);margin:${top ? '6px 0 0;padding-top:12px;border-top:1px dashed #33477a' : '0'}">${x}</p>`;
   const form = t.soon ? `<p class="hint" style="font-size:15px;color:#c9d5ee">이 풀이는 지금 글을 쓰고 있어요. 준비되면 이 자리에서 바로 볼 수 있어요.</p>`
-    : `<form class="birth" data-report-form data-poster="1" data-plan="${esc(t.id)}"${tj ? ' data-year="2027"' : ''}${kid ? ' data-kid="1" data-b-optional="1"' : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate style="display:grid;gap:14px;margin:0">
+    : `<form class="birth" data-report-form data-poster="1" data-plan="${esc(t.id)}" data-plan-name="${esc(t.product)}" data-plan-price="${Number(t.price) || 0}"${tj ? ' data-year="2027"' : ''}${kid ? ' data-kid="1" data-b-optional="1"' : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate style="display:grid;gap:14px;margin:0">
 ${kid ? lab('아이 정보') : pair ? lab('내 정보') : ''}${personBlock('a_', { gender: !tj, time: !tj, ...(kid ? { nameLabel: '아이 이름', nameReq: true } : {}) })}
 ${kid ? `${lab('부모님 정보 (선택)', true)}<p class="hint" style="margin:-8px 0 0">부모 생년월일을 넣으면 '부모와 아이의 결 맞추기' 풀이가 함께 들어가요.</p>${personBlock('b_', { gender: false, time: false, nameLabel: '부모 이름', optional: true })}` : pair ? `${lab('상대 정보', true)}${personBlock('b_')}` : ''}
 <button class="pz-go" type="submit">${esc(go)}</button><p class="err" role="alert" hidden></p>
-<p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : (t.base === 'ziwei' ? '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 꼭 넣어 주세요. ' : '') + '입력한 정보는 결제 전에는 저장하지 않아요(로그인한 뒤 \'내 계정에 저장\'을 고른 경우만 계정에 저장). 무료 풀이는 로그인하면 볼 수 있어요.'}</p></form>`;
+<p class="hint">${tj ? '토정비결은 음력 생일로 봅니다. 양력으로 넣으면 음력으로 바꿔 계산해요.' : (t.base === 'ziwei' ? '자미두수는 태어난 시간이 있어야 명반을 그릴 수 있어요. 태어난 시간을 꼭 넣어 주세요. ' : '') + '입력한 정보는 결제 전에는 저장하지 않아요(로그인한 뒤 \'내 계정에 저장\'을 고른 경우만 계정에 저장). 사주팔자·오행·첫 문단까지는 로그인 없이 무료, 이어지는 자세한 해석은 로그인하면 볼 수 있어요.'}</p></form>`;
   const story = cp.story.length ? `<section class="pz-story"><p class="pz-story-e">${esc(name)}의 이야기</p>${cp.story.map(x => `<p>${esc(x)}</p>`).join('')}<small>${esc(cp.storyCaption || `이야기 속 장면은 AI 선생님 ${name}의 연출이에요.`)}</small></section>`
     : cp.storyFallback ? `<section class="pz-story plain"><p class="pz-story-e">${esc(name)}의 이야기</p><p>${esc(fixJosa(cp.storyFallback))}</p></section>` : '';
   const soldText = soldLine(t, sold);

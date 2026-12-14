@@ -36,7 +36,7 @@ const gwaeGrid = (codes, w = W()) => `<div class="tjgrid">${codes.map(c => (w.ha
 const yearNav = cur => `<div class="cats">${TJ_YEARS.map(y => `<a href="/tojeong/${y}"${y === cur ? ' aria-current="page"' : ''}>${y}년 토정비결</a>`).join('')}</div>`;
 const ttiNav = cur => `<div class="cats">${TTI.map(t => `<a href="/tojeong/${TJ_YEAR}/${t.slug}"${t.slug === cur ? ' aria-current="page"' : ''}>${t.ko}띠</a>`).join('')}</div>`;
 const more = () => `<section><h2>년도별 토정비결</h2>${yearNav()}</section><section><h2>${TJ_YEAR}년 띠별 토정비결</h2>${ttiNav()}</section>`;
-const tjForm = ({ year = TJ_YEAR, testKey = '', cta = `${year} 토정비결 무료로 보기` } = {}) => `<form class="birth" data-report-form data-plan="${T.id}" data-year="${year}"${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate>
+const tjForm = ({ year = TJ_YEAR, testKey = '', cta = `${year} 토정비결 무료로 보기` } = {}) => `<form class="birth" data-report-form data-plan="${T.id}" data-plan-name="${year} 토정비결" data-plan-price="${Number(year) === TJ_YEAR ? Number(T.price) || 0 : 0}" data-year="${year}"${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate>
 <label class="f"><span>이름 <small>(선택 · 풀이에서 불러 드려요)</small></span><input name="a_name" maxlength="20" autocomplete="off" placeholder="예: 민지"></label>
 <label class="f"><span>생년월일 <small>(8자리 숫자)</small></span><input name="a_date" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="예: 19900215" required></label>
 <fieldset class="seg"><legend>달력</legend><div>${[['양력', '양력', 1], ['음력', '음력'], ['음력(윤달)', '음력 윤달']].map(([v, t, on]) => `<label><input type="radio" name="a_calendar" value="${v}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
