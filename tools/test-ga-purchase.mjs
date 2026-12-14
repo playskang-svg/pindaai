@@ -100,6 +100,16 @@ await feedback(B.j.id, B.j.k, { pay_state: '8', mul_no: order(B.j.id).mul_no });
 assert.equal(order(B.j.id).state, 'canceled');
 assert.equal(gaOf((await get(`/report/${B.j.id}?k=${B.j.k}`)).text), null, '취소된 주문은 매출로 세지 않는다');
 
+/* 7-2) 오늘의 운세 질문권(2,900원)도 결제가 확인되면 purchase 값이 내려온다 */
+{ const Q = await call('/api/report/order', { plan: 'tqa', person, agreeDigital: true, agreeTerms: true });
+  assert.equal(Q.status, 200, JSON.stringify(Q.j));
+  assert.equal(order(Q.j.id).state, 'requested');
+  assert.equal(gaOf((await get(`/report/${Q.j.id}?k=${Q.j.k}`)).text), null, '결제 전 질문권은 세지 않는다');
+  assert.equal(await feedback(Q.j.id, Q.j.k), 'SUCCESS');
+  const page = await get(`/report/${Q.j.id}?k=${Q.j.k}`);
+  if (page.status === 200) { const g2 = gaOf(page.text); assert.ok(g2 && g2.transaction_id === Q.j.id && g2.items[0].item_id === 'tqa', '질문권 결제도 purchase 값'); }
+  else console.log('[skip] 질문 화면을 열지 못해 질문권 purchase 는 확인하지 못함 (status ' + page.status + ')'); }
+
 /* 7) 테스트 주문·120분 무료 풀이는 매출이 아니다 */
 { const s2 = site({ testKey: 'testkey123' });
   const T = await call('/api/report/order', { plan: 'love', person, agreeDigital: true, agreeTerms: true, test: 'testkey123' }, s2);

@@ -107,9 +107,11 @@ export function tqaCta({ canBuy, askOn, mode, test, testKey }) {
 }
 
 /* ---------- 질문 화면 (/report/<질문권 주문>) ---------- */
-export function renderTodayAskPage({ origin, id, k, ask, more, name = '' }) {
+export function renderTodayAskPage({ origin, id, k, ask, more, name = '', purchase = null }) {
   const tn = teacherName(TODAY);
-  const body = `<p class="crumb"><a href="/">홈</a> › <a href="/today">오늘의 운세</a> › 질문</p>
+  // 오늘의 운세 질문권도 실제 결제 상품이다: 서버가 결제를 확인한 주문이면 GA4 purchase 값을 함께 내려보낸다(화면 스크립트가 한 번만 보낸다)
+  const ga = purchase ? `<i hidden data-ga-purchase="${esc(JSON.stringify(purchase))}" data-id="${id}" data-k="${esc(k)}"></i>` : '';
+  const body = `${ga}<p class="crumb"><a href="/">홈</a> › <a href="/today">오늘의 운세</a> › 질문</p>
 <section class="hero"><p class="eyebrow">내 사주 질문</p><h1>${esc(tn)}에게 더 물어보기</h1>
 <p class="lead">${name ? esc(name) + '님의 ' : ''}사주 계산값과 오늘의 운세, 앞서 나눈 대화를 바탕으로 답해요. 돈·사람·일·시기, 무엇이든 구체적으로 물어보세요.</p></section>
 ${askSection(TODAY, { ...ask, id, k, no: 1, unit: '이 질문권으로', chips: ['오늘 중요한 약속이 있는데 괜찮을까요?', '이번 달 돈 흐름은 어떤가요?', '요즘 사람 관계가 힘든데 이유가 뭘까요?', '지금 일을 계속해도 될까요?'], lead: `궁금한 점을 물어보세요. ${tn}(AI)의 답은 내 사주 계산값과 지금까지의 대화를 바탕으로 해요.`, done: `질문 ${ask.quota}개를 모두 사용했어요. 위 문답은 그대로 다시 볼 수 있고, 아래에서 ${TQA.ask}회를 더 받을 수 있어요.` })}

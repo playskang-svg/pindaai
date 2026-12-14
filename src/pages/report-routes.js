@@ -481,7 +481,9 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (!st) return msg(origin, '질문 화면을 열지 못했어요', '잠시 뒤 다시 열어 주세요. 계속 안 되면 화면 아래 판매자 정보의 연락처로 알려 주세요.', 503);
     const canBuy = site.payOn || order.test, mode = order.test ? 'test' : site.payapp.enabled ? 'js' : 'mock';
     const more = canBuy ? tqaForm({ mode, test: !!order.test, thread: root.id, tk: orderKey(secret, root.id), label: `질문 ${TQA.ask}회 더 받기 · ${TQA.price.toLocaleString('ko-KR')}원` }) : '<p class="hint">질문 구매는 준비 중이에요.</p>';
-    return html(renderTodayAskPage({ origin, id, k, ask: { ...st, on: !!site.ai?.key }, more, name: root.people[0].name }));
+    const purchase = realPaid(order) && !order.data?.gaBuyAck ? { transaction_id: order.id, value: order.price, currency: 'KRW',
+      items: [{ item_id: order.planId, item_name: String(order.data?.planName || plan?.name || '사주 풀이'), price: order.price, quantity: 1 }] } : null;   // 질문권도 실제 결제 상품이다
+    return html(renderTodayAskPage({ origin, id, k, ask: { ...st, on: !!site.ai?.key }, more, name: root.people[0].name, purchase }));
   }
   const parent = order.parentId ? await store.get(order.parentId) : null;
   const list = order.people ? reportsOf(order, parent) : [];
