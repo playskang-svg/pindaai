@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 같은 시간을 앉아 있어도, 어떤 아이는 외우며 자라고 어떤 아이는 설명하며 자랍니다.
 ctatitle: 우리 아이는 어떤 방식으로 공부할 때 편할까요?
 ctatext: 아이 생년월일만 넣으면 기질과 학습 리듬의 첫 풀이가 무료로 나와요.
-ctalabel: 우리 아이 리듬 무료로 보기
+ctalabel: 공부·진로 리듬 무료로 보기
 ctalink: /t/haesol?utm_source=blog&utm_campaign=child-study-rhythm&utm_medium=top
 ctalinklabel: 아이 공부 리듬 풀이 구성 보기 →
 ---

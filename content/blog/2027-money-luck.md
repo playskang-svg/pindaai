@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 2027년 재물은 '얼마 들어오나'보다 '어느 통로로 들어오나'가 갈리는 해입니다.
 ctatitle: 2027년 내 돈은 어느 통로로 들어올까요?
 ctatext: 생년월일만 넣으면 정미년 세운과 월별 흐름의 첫 풀이가 무료로 열려요.
-ctalabel: 내 2027 운세 무료로 보기
+ctalabel: 내 재물운 무료로 보기
 ctalink: /t/y2027?utm_source=blog&utm_campaign=2027-money-luck&utm_medium=top
 ctalinklabel: 2027 신년 풀이 구성 보기 →
 ---

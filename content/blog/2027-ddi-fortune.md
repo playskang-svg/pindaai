@@ -7,7 +7,7 @@ date: 2026-12-14
 sns: 같은 2027년이라도 미토와 육합인 띠와 충인 띠는 전혀 다르게 흘러갑니다.
 ctatitle: 내 띠의 2027년 괘는 무엇일까요?
 ctatext: 음력 생년월일만 넣으면 2027 토정비결의 내 괘와 총운이 무료로 나와요.
-ctalabel: 내 2027 괘 무료로 보기
+ctalabel: 내 2027 신년운세 무료로 보기
 ctalink: /tojeong/2027?utm_source=blog&utm_campaign=2027-ddi-fortune&utm_medium=top
 ctalinklabel: 2027 토정비결에 담긴 것 보기 →
 ---
