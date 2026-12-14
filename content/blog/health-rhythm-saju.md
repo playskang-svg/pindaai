@@ -6,7 +6,7 @@ keywords: 건강운 사주, 조후, 몸이 약한 부위, 2027 건강운, 사주
 date: 2026-12-14
 sns: 건강운은 병명을 맞히는 것이 아니라, 내 몸이 편한 온도와 습도를 찾는 일에 가깝습니다.
 ctatitle: 내 몸은 어떤 리듬일까요?
-ctatext: 생년월일을 넣으면 평생 사주의 첫 장과 오행 분포가 무료로 열려요.
+ctatext: 생년월일만 넣으면 오늘의 운세가 무료로 열려요.
 ctalabel: 오늘의 운세 무료로 보기
 ctalink: /t/lifetime?utm_source=blog&utm_campaign=health-rhythm-saju&utm_medium=top
 ctalinklabel: 평생 사주 풀이 구성 보기 →
