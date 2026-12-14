@@ -30,6 +30,21 @@
   };
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
 
+  /* ---------- GA4 측정 (2026-12-14) ----------
+     화면에서 실제로 일어난 단계만 보낸다. 로그인 벽·오류 화면은 세지 않는다.
+       view_item      : 상품 페이지를 열었을 때(폼에 실린 상품 정보)
+       report_preview : 무료 미리보기가 실제로 나왔을 때(부분/전체)
+       begin_checkout : 주문이 실제로 만들어져 결제창을 열 때
+       select_item    : 추가 구매에서 상품을 고를 때
+     purchase 는 결제 확인 전에는 절대 보내지 않는다(확인은 서버·페이앱 몫). */
+  function track(name, params) { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {} }
+  function planItems(el, fallbackId) {
+    var d = (el && el.dataset) || {}, id = d.planId || d.plan || fallbackId || '';
+    if (!id) return null;
+    var price = Number(d.planPrice || 0), it = { item_id: String(id), item_name: String(d.planName || id), price: price };
+    return { items: [it], value: price, currency: 'KRW' };
+  }
+
   /* ---------- 페이앱 결제창 (JS 방식) ----------
      결제창에 넘기는 값(상품명·금액·주문번호·서명 등)은 전부 서버가 내려준 것을 그대로 쓴다. 휴대폰 번호는 우리 화면에서 받지 않는다(recvphone 은 빈 값, 필요하면 구매자가 페이앱 결제창에서 넣는다). */
   var PAYAPP_SRC = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js', PAY_WIN = 'PayAppWindow', payLoading = null;
@@ -175,6 +190,7 @@
         var j = await api('POST', '/api/report/preview', payload);
         if (!isAddon && !isKid) { remember(a); saveMine(form, a); }
         result.innerHTML = j.html; result.hidden = false;
+        if (!j.login) { var pvIt = planItems(form); if (pvIt) { pvIt.preview_scope = j.partial ? 'partial' : 'full'; track('report_preview', pvIt); } }   // 실제로 미리보기가 나온 때만
         document.dispatchEvent(new CustomEvent('pinda:preview', { detail: { poster: !!j.poster } }));   // 포스터 화면(pinda-poster.js)이 하단 바·결제 판을 준비한다
         if (window.PindaResume && !j.poster) { window.PindaResume = null; var bb = openBuyBox(result.querySelector('[data-buy-open]')); if (bb) { setTimeout(function () { bb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); btn.disabled = false; btn.textContent = label; return; } }   // 묶음·추가 화면: 구매 칸을 바로 연다
         if (result.querySelector('form[data-report-order][data-mode=js]')) loadPayApp().catch(function () {});   // 결제 버튼을 누르기 전에 미리 불러 둠
@@ -188,6 +204,8 @@
       setTimeout(function () { if (form.requestSubmit) form.requestSubmit(); else btn.click(); }, 350);
     }
   });
+
+  (function () { var f = document.querySelector('form[data-report-form]'), it = f && planItems(f); if (it) track('view_item', it); })();   // 상품 페이지 진입 1회
 
   /* ---------- 결제 (미리보기 아래에 생기는 칸) ---------- */
   document.addEventListener('submit', async function (ev) {
@@ -206,6 +224,7 @@
     try {
       var body = Object.assign({}, payload, { plan: planId, partner: partner, agreeDigital: true, agreeTerms: true, trial: form.dataset.trial ? 1 : undefined });
       var j = await api('POST', '/api/report/order', body);
+      { var coIt = planItems(form, planId); if (coIt) track('begin_checkout', coIt); }   // 주문이 실제로 만들어진 때만
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
       if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)
         try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} }
@@ -221,7 +240,7 @@
     var pbox = form.querySelector('[data-ck-partner]');
     if (form.elements['b_date']) wirePerson(form, 'b_', null);
     var sync = function () { var r = form.querySelector('input[name=plan]:checked'); if (!r) return; if (pbox) pbox.hidden = r.dataset.partner !== '1'; };
-    form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') sync(); }); sync();
+    form.addEventListener('change', function (ev) { if (ev.target.name === 'plan') { var r0 = form.querySelector('input[name=plan]:checked'); if (r0) { var lb = r0.closest('label'), nm = lb && lb.querySelector('.t') ? lb.querySelector('.t').textContent : r0.value; track('select_item', { items: [{ item_id: r0.value, item_name: String(nm).replace(/^BEST\s*/, '').trim(), price: Number(r0.dataset.price || 0) }], value: Number(r0.dataset.price || 0), currency: 'KRW' }); } sync(); } }); sync();
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault(); showErr(form, '');
       var r = form.querySelector('input[name=plan]:checked'); if (!r) return;
@@ -233,6 +252,7 @@
       if (form.dataset.mode === 'js') { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); if (pre && pre.document) pre.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch (e) {} }
       try {
         var j = await api('POST', '/api/report/order', { plan: r.value, from: form.dataset.from, fk: form.dataset.fk, partner: partner, agreeDigital: true, agreeTerms: true });
+        track('begin_checkout', { items: [{ item_id: r.value, item_name: r.value, price: Number(r.dataset.price || 0) }], value: Number(r.dataset.price || 0), currency: 'KRW' });   // 추가 주문이 실제로 만들어진 때만
         if (j.pay) { try { await loadPayApp(); openPay(j.pay); } catch (e) { if (pre) try { pre.close(); } catch (e2) {} } setTimeout(function () { location.href = j.url; }, 900); return; }
         location.href = j.url || j.payurl; return;
       } catch (e) { if (pre) try { pre.close(); } catch (e2) {} showErr(form, e.message); }

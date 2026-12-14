@@ -19,7 +19,7 @@ import { askQuota, askQuotaByPrice } from './report-ask.js';
 import { TRIAL_MIN, TRIAL_ASK, TRIAL_KEEP_DAYS, TRIAL_DONE, trialOver } from './free-trial.js';   // ⏱️ 120분 무료 전체 풀이
 import { upsellFor, upgradeQuote, upgradeOptions, baitBanners, baitHtml, soldCounts } from './cro.js';   // 결제 전환 기능(docs/revamp/CRO.md)
 import { reportStore, cleanPerson, cleanParent, reportsOf, planProducts, isKidProduct, isKidPlan, buildReport, previewOf, newOrderId, orderKey, keyOk, ORDER_ID, needsPartner, keepUntil, teacherLines } from './report-lib.js';
-import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, renderHub, renderReport, renderReportMessage, mockPayPage, qaItemHtml, renderMyPage, loginGate } from './report-view.js';
+import { renderTeacherList, renderTeacherPage, renderPackagePage, renderAddonPage, renderTodayPage, todayFragment, previewFragment, anonPreviewFragment, renderHub, renderReport, renderReportMessage, mockPayPage, qaItemHtml, renderMyPage, loginGate } from './report-view.js';
 import { myCardHtml, cardData } from './card.js';
 import { esc } from './layout.js';
 import { fill, featuresOf } from '../report/index.js';
@@ -337,7 +337,6 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const test = await testOf(b.test), canBuy = site.payOn || test;
     const buyer = await site.user(), logged = !!buyer || test;   // 구매는 로그인한 사람만(19차). 미리보기는 누구나
     const back = (() => { try { const r = new URL(req.headers.get('referer') || '', origin); return r.pathname.startsWith('/') && !r.pathname.startsWith('//') ? r.pathname + r.search : '/t'; } catch { return '/t'; } })();   // 로그인 뒤 돌아올 화면
-    if (p === '/api/report/preview' && !logged) return json(200, { ok: true, login: true, html: `<div class="paper" style="margin-top:14px">${loginGate({ providers: site.providers, back, kind: 'view' })}</div>` });   // 로그인해야 미리보기도 볼 수 있다(2026-12-01 사용자 지시)
     if (plan.id === TOJEONG.id && p === '/api/report/preview' && b.year && +b.year !== TJ_YEAR) {   // 년도별 토정비결(2026·2028)은 무료 보기만 (유료 상품은 2027년)
       const a = cleanPerson(b.person), h = a && TJ_YEARS.includes(+b.year) ? tojeongYearHtml(a, +b.year) : null;
       return h ? json(200, { ok: true, html: h }) : json(422, { error: 'invalid_birth' });
@@ -351,6 +350,14 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     const failed = reps.find(r => r.error);
     if (failed) return json(422, { error: failed.error });
     const ready = !reps.some(r => r.tj?.fallback);   // 토정비결: 괘 글이 아직 없는 괘는 무료 보기만 되고 판매하지 않는다
+
+    if (p === '/api/report/preview' && !logged) {   // 비로그인 부분 미리보기(2026-12-14 대표님 결정): 사주팔자·오행·첫 문단 한 줄만, 자세한 풀이와 결제는 로그인
+      if (limited('anon-preview:' + (req.headers.get('cf-connecting-ip') || ''), 12)) return json(429, { error: 'too_many' });   // 같은 IP 10분에 12번까지(정상 사용자는 걸리지 않음)
+      const pvs = reps.map(previewOf).map(pv => pv.tojeong
+        ? { ...pv, html: tojeongPreviewHtml({ ...pv, tojeong: { ...pv.tojeong, head: Array.isArray(pv.tojeong.head) ? pv.tojeong.head.slice(0, 1) : pv.tojeong.head } }, { free: true }) }
+        : pv);
+      return json(200, { ok: true, partial: 1, html: anonPreviewFragment({ plan, previews: pvs, providers: site.providers, back }) });
+    }
 
     if (p === '/api/report/preview' && b.poster && reps.length === 1 && !who.parent) {   // 포스터형 상세: 요약 → 사주표 → 오행 → 1장 미리보기 + 결제 판
       const pv0 = previewOf(reps[0]), pv = pv0.tojeong ? { ...pv0, html: tojeongPreviewHtml(pv0) } : pv0;

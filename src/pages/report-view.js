@@ -3,7 +3,7 @@ import { BRAND } from '../brand.js';
 import { page, esc, paletteStyle, artSrc, thumbSrc, stemSrc, sellerText, seller, breadcrumbLd, DISCLAIMER, SITE, artImg, EL_INK, EL_BIG } from './layout.js';
 import { ink } from './contrast.js';   // 글자 대비(18차)
 import { EL_COLOR, STEMS_H, BR_H, stems, ELEMENTS, josa } from '../ilju/data.js';
-import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
+import { TEACHERS, TODAY, PACKAGE, ADDON, TOJEONG, REPORT_PLANS, findTeacher, stemOf, teacherName, teacherImg, teacherThumb, teacherVideo, teacherPhoto, teacherPhotoS, teacherCard, byCategory, won } from './teachers.js';
 import { characterOf, sampleOf, needsPartner, KEEP_DAYS } from './report-lib.js';
 import { ASK_MAX, askQuota } from './report-ask.js';
 import { posterCopy } from './cro.js';
@@ -12,13 +12,15 @@ import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from '
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
 import { TODAY_CSS } from './today-css.js';
-const SCRIPT = '/js/pinda-report.js?v=15', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=4';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=16', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=4';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
 const FX_ASSETS = 'badge-frame,card-back,card-frame,card-frame-legend,dialog-frame,gate-left,gate-right,gold-corner,hanji-bg,hwaseonji-bg,ink-wash,lantern-off,lantern-on,map-scroll,pae-1,pae-2,pae-3,santong,seal-broken,seal-stamp,seal-talisman';
 const AI_TEACHER = '선생님은 AI 사주 선생님입니다. 실제 인물이 아니며 상담 경력이나 이력은 없습니다. 사주 풀이는 만세력 계산 결과에 맞춰 미리 써 둔 글을 엮어 만듭니다.';
 export const sellerInfo = () => `<div class="seller"><b>판매자 정보</b><br>${sellerText()}</div>`;
+/** 측정용 상품 정보(2026-12-14): 폼에 상품 이름·값을 실어 보내 화면 스크립트가 GA4 이벤트에 그대로 쓴다. 가격표는 teachers.js REPORT_PLANS 하나만 본다 */
+const planMeta = id => REPORT_PLANS.find(p => p.id === id) || {};
 export const refundNotice = () => `<div class="refund"><b>환불 안내 (결제 전에 꼭 확인해 주세요)</b><ul>
 <li>사주 풀이는 결제 후 바로 볼 수 있는 디지털 콘텐츠입니다. 결제 전에 내 사주팔자와 오행, 첫 번째 풀이 전체, 나머지 풀이의 제목을 무료로 보여 드립니다.</li>
 <li><b>'사주 풀이 열람하기'를 눌러 내용을 열기 전에는 전액 환불</b>됩니다.</li>
@@ -121,11 +123,11 @@ ${seg('양력 / 음력', 'calendar', [['양력', '양력', 1], ['음력', '음�
 <label class="chk" style="height:50px"><input type="checkbox" name="${px}notime" checked> 시간 모름</label></div>
 ${seg('성별 <small>(대운 계산에 필요)</small>', 'gender', [['여성', '여성'], ['남성', '남성'], ['', '선택 안 함', 1]])}</fieldset>`;
 }
-const reportForm = ({ plan, partner, parent, testKey, cta = '무료로 사주팔자·오행 미리보기', me = '내 정보' }) => `<form class="birth" data-report-form data-plan="${esc(plan)}"${parent ? ` data-parent="${esc(parent.id)}" data-pk="${esc(parent.k)}"` : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate>
+const reportForm = ({ plan, partner, parent, testKey, cta = '무료로 사주팔자·오행 미리보기', me = '내 정보' }) => `<form class="birth" data-report-form data-plan="${esc(plan)}" data-plan-name="${esc(planMeta(plan).name || plan)}" data-plan-price="${Number(planMeta(plan).price) || 0}"${parent ? ` data-parent="${esc(parent.id)}" data-pk="${esc(parent.k)}"` : ''}${testKey ? ` data-test="${esc(testKey)}"` : ''} novalidate>
 ${personFields('a_', me)}
 ${partner ? `<hr style="border:0;border-top:1px dashed var(--line);margin:6px 0">${personFields('b_', '상대 정보', '궁합 풀이에 쓰입니다. 상대의 태어난 시간을 몰라도 됩니다.')}` : ''}
 <button class="btn" type="submit">${esc(cta)}</button><p class="err" role="alert" hidden></p>
-<p class="hint">미리보기는 로그인하면 무료 · 입력한 정보는 결제 전에는 저장하지 않아요</p></form><div data-report-result aria-live="polite"></div>`;
+<p class="hint">사주팔자·오행·첫 문단까지는 로그인 없이 무료 · 이어지는 자세한 해석은 로그인하면 볼 수 있어요 · 입력한 정보는 결제 전에는 저장하지 않아요</p></form><div data-report-result aria-live="polite"></div>`;
 
 /* ---------- 그래프 ---------- */
 const elOfStem = h => ELEMENTS[STEMS_H.indexOf(h) >> 1], BR_ELI = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4], elOfBranch = h => ELEMENTS[BR_ELI[BR_H.indexOf(h)]];
@@ -530,7 +532,7 @@ ${t && c ? shareBar('preview', { teacher: t, name: pv.kid ? '' : pv.meta.name, i
   const buyLabel = `${plan.name} 구매하기`;
   const payForm = !canBuy ? '<p class="basis">결제는 준비 중이에요. 열리면 이 자리에서 바로 결제하고 전체 풀이를 볼 수 있어요. 지금은 무료 미리보기까지 볼 수 있습니다.</p>'
     : !logged ? loginGate({ providers, back })
-    : `<form class="birth" data-report-order data-mode="${esc(mode)}" novalidate>
+    : `<form class="birth" data-report-order data-mode="${esc(mode)}" data-plan-id="${esc(plan.id)}" data-plan-name="${esc(plan.name)}" data-plan-price="${Number(plan.price) || 0}" novalidate>
 <div class="sum"><b>${esc(plan.name)}</b><span>${previews.map(p => esc(p.title)).join(' + ')}</span><strong>${won(plan.price)}</strong></div>
 ${plan.listSum ? `<p class="note">세 가지를 따로 구매하면 합계 ${won(plan.listSum)}입니다.</p>` : ''}
 ${askOn ? `<p class="note">사주 풀이를 읽은 뒤 풀이 화면에서 선생님(AI)에게 질문 ${askQuota(plan.id)}개를 더 물어볼 수 있어요.</p>` : ''}
@@ -542,6 +544,28 @@ ${askOn ? `<p class="note">사주 풀이를 읽은 뒤 풀이 화면에서 선�
 <section class="panel" id="pay"><h2>${parent ? '한 사람 추가하고 풀이 받기' : '이어지는 풀이까지 전체 풀이 받기'}</h2>
 ${canBuy ? `<p>${previews.map(p => esc(p.title)).join(' + ')}</p><button class="btn" type="button" data-buy-open aria-expanded="false" aria-controls="pay-box">구매하기</button><div id="pay-box" data-buy-box hidden style="margin-top:14px">${payForm}</div>` : payForm}
 ${refundNotice()}${sellerInfo()}</section>`;
+}
+
+/* ---------- 비로그인 부분 미리보기 (2026-12-14 대표님 결정) ----------
+   로그인하지 않은 사람에게도 사주팔자(8자)·오행 분포·첫 문단 한 줄은 보여 주고, 이어지는 풀이와 결제는 로그인으로 잠근다.
+   로그인한 사람은 지금처럼 previewFragment 전체 미리보기 + 120분 무료 체험을 그대로 쓴다. */
+export function anonPreviewFragment({ plan, previews, providers = {}, back = '/t' }) {
+  const one = pv => {
+    if (pv.html) return pv.html;   // 토정비결: 앞부분 한 문단만 담아 온 조각을 그대로 쓴다
+    const t = findTeacher(pv.product), c = pv.meta && characterOf(pv.meta.ilju), sec = (pv.first?.sections || []).find(s => !s.q && s.t);
+    const raw = String(sec?.t || '').replace(/\s+/g, ' ').trim(), cut = raw.slice(0, 220), at = cut.lastIndexOf('다.');
+    const line = raw ? (at > 60 ? cut.slice(0, at + 2) : raw.slice(0, 120) + '…') : '';
+    return `<section style="${c ? paletteStyle(c.palette) : ''}">
+<div class="cover mini">${t ? `<img class="tph" src="${teacherPhotoS(t)}" alt="${esc(teacherName(t))}" width="384" height="384">` : ''}<div><p class="eyebrow" style="margin:0">${esc(pv.title)} · 무료 미리보기</p>
+<h3 style="font-size:19px">${pv.meta.name ? esc(pv.meta.name) + '님' : '당신'}의 일주는 ${esc(pv.meta.ilju)}, 「${esc(pv.meta.character)}」</h3>${pv.meta.partner ? `<p class="nick" style="margin:2px 0 0">상대 ${esc(pv.meta.partner.ilju)}일주 「${esc(pv.meta.partner.character)}」</p>` : ''}</div></div>
+${pv.pillars ? pillarsTable(pv.pillars, pv.pillarsB ? '내 사주팔자' : '사주팔자 (사주 원국)') : ''}${pv.pillarsB ? pillarsTable(pv.pillarsB, '상대 사주팔자') : ''}${pv.elements ? elementBars(pv.elements) : ''}
+${line ? `<p class="basis" style="margin-top:10px"><b>${esc(pv.first.title)}</b> · ${esc(line)}</p>` : ''}
+<p class="lock">✅ 여기까지는 누구나 무료로 볼 수 있어요. 🔒 이어지는 풀이 ${(pv.locked || []).length}장은 로그인하면 이어서 볼 수 있어요.</p></section>`;
+  };
+  return `${previews.map(one).join('<hr style="border:0;border-top:2px dashed var(--line);margin:26px 0">')}
+<section class="panel" id="pay"><h2>자세한 풀이는 로그인하면 이어서 볼 수 있어요</h2>
+<p>${esc(plan.name)}의 전체 풀이와 첫 장 이후 해석은 로그인한 뒤 무료로 미리 볼 수 있어요. 로그인해도 입력한 생년월일은 결제 전까지 저장하지 않아요.</p>
+${loginGate({ providers, back, kind: 'view' })}${sellerInfo()}</section>`;
 }
 
 /* ---------- /report/<주문> ---------- */
