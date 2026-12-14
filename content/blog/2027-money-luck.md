@@ -67,6 +67,7 @@ ctalinklabel: 2027 신년 풀이 구성 보기 →
 <li>7월 정미월에 몰릴 일(계약·이사·큰 지출)을 미리 달력에 표시해 둡니다.</li>
 </ol>
 <p class="botlink">2027년 한 해 전체 흐름은 <a href="/tojeong/2027">2027 토정비결</a>에서 무료로 볼 수 있고, 재물 구조 자체는 <a href="/blog/money-luck-saju">재물운 사주 보는 법</a>에서 더 자세히 다뤘습니다.</p>
+<p class="botlink">세운을 대운 위에 얹어 읽는 방법은 <a href="/blog/saju-daeun-reading">대운 읽는 법</a>에 있습니다.</p>
 <div class="cta">
   <b>2027년 내 월별 흐름이 궁금하다면</b>
   <p>청파도사가 정미년 세운과 월운, 합충, 대운까지 내 사주로 풀어 드립니다. 첫 풀이는 무료예요.</p>

@@ -53,6 +53,7 @@ ctalinklabel: 재물운 풀이 구성 보기 →
 <li>지금 대운과 2027년 세운이 재성·식상 중 어느 쪽에 힘을 주는지 확인합니다.</li>
 </ol>
 <p class="botlink">재물 구조의 기본은 <a href="/blog/money-luck-saju">재물운 사주 보는 법</a>에서, 동업 상대와의 관계는 <a href="/blog/gunghap-inner">궁합의 구조</a>에서 더 볼 수 있습니다.</p>
+<p class="botlink">자영업의 매출이 움직이는 달은 <a href="/blog/2027-money-luck">2027년 재물운</a>에서 달 단위로 확인할 수 있습니다.</p>
 <div class="cta">
   <b>내 사업 체질은 어느 쪽일까요?</b>
   <p>금곡보살이 버는 방식과 지키는 방식, 동업의 결까지 내 사주로 풀어 드립니다. 첫 장은 무료예요.</p>

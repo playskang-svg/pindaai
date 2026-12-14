@@ -62,6 +62,7 @@ ctalinklabel: 아이 공부 리듬 풀이 구성 보기 →
 <li>위 표에서 학습 결을 하나 고르고, 이번 달에 바꿀 것 한 가지만 정합니다.</li>
 </ol>
 <p class="botlink">부모와 아이의 관계는 <a href="/blog/family-parent-child">부모·자녀 궁합</a>에서, 아이 기질과 대화법은 <a href="/t/dodam">아이 기질 풀이</a>에서 더 볼 수 있습니다.</p>
+<p class="botlink">인성·식상이 무엇인지부터 궁금하다면 <a href="/blog/saju-sipsin-guide">십신 읽는 법</a>을 함께 보세요.</p>
 <div class="cta">
   <b>우리 아이에게 맞는 공부 리듬을 찾고 싶다면</b>
   <p>해솔선생이 아이 사주로 학습 리듬과 부모의 대화법을 풀어 드립니다. 첫 장은 무료예요.</p>
