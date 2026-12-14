@@ -112,6 +112,9 @@ async function hasVideo(env, url, t) {
   videoSeen.set(path, { ok, at: now });
   return ok;
 }
+/* GA4 purchase 를 셀 수 있는 주문인가(2026-12-14): 페이앱 통보를 서버가 검증(reportFeedback: userid·연동 KEY/VALUE·hash·금액·서명)해 state='paid' 가 된 주문만.
+   테스트 주문·120분 무료 풀이(0원)·개발용 가짜 결제는 매출이 아니므로 세지 않는다. */
+export const realPaid = o => !!o && o.state === 'paid' && !o.test && !['test', 'mock', 'free'].includes(String(o.data?.payType || ''));
 export const payParams = (site, origin, order, key) => ({
   userid: site.payapp.userId, shopname: BRAND, goodname: `${BRAND} ${order.data.planName}`, price: String(order.price), recvphone: '',   // 휴대폰 번호는 우리 화면에서 받지 않는다(19차). 필요하면 구매자가 페이앱 결제창에서 직접 넣는다
   feedbackurl: `${origin}/api/pay/feedback`, returnurl: `${origin}/report/${order.id}?k=${key}`, var1: order.id, var2: key,
@@ -201,6 +204,14 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (limited(req.headers.get('cf-connecting-ip') || '')) return json(429, { error: 'too_many' });
     const b = await body(req);
     if (!b) return json(400, { error: 'bad_request' });
+
+    if (p === '/api/report/purchased') {   // GA4 purchase 를 화면이 실제로 보낸 뒤 남기는 확인(같은 주문이 두 번 세어지지 않게). 결제를 서버가 확인한 주문만
+      if (!ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
+      const o = await store.get(b.id);
+      if (!o || !realPaid(o)) return json(409, { error: 'not_paid' });
+      if (!o.data.gaBuyAck) { o.data.gaBuyAck = new Date().toISOString(); await store.save(o); }
+      return json(200, { ok: true });
+    }
 
     if (p === '/api/report/open') {
       if (!ORDER_ID.test(String(b.id || '')) || !keyOk(secret, b.id, b.k)) return json(404, { error: 'not_found' });
@@ -366,7 +377,7 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (p === '/api/report/preview' && !logged) {   // 비로그인 부분 미리보기(2026-12-14 대표님 결정): 사주팔자·오행·첫 문단 한 줄만, 자세한 풀이와 결제는 로그인
       if (await anonPreviewLimited(env, secret, req.headers.get('cf-connecting-ip') || '', 12)) return json(429, { error: 'too_many' });   // 같은 IP 10분에 12번까지(정상 사용자는 걸리지 않음)
       const pvs = reps.map(previewOf).map(pv => pv.tojeong
-        ? { ...pv, html: tojeongPreviewHtml({ ...pv, tojeong: { ...pv.tojeong, head: Array.isArray(pv.tojeong.head) ? pv.tojeong.head.slice(0, 1) : pv.tojeong.head } }, { free: true }) }
+        ? { ...pv, html: tojeongPreviewHtml({ ...pv, tojeong: { ...pv.tojeong, head: Array.isArray(pv.tojeong.head) ? pv.tojeong.head.slice(0, 1) : pv.tojeong.head } }, { free: true, login: true }) }
         : pv);
       return json(200, { ok: true, partial: 1, html: anonPreviewFragment({ plan, previews: pvs, providers: site.providers, back }) });
     }
@@ -510,8 +521,11 @@ export async function handleReport({ req, env, ctx, url, origin, secret, site })
     if (picks.length && options.length) ups = { picks, options, paid, hasPartner: planProducts(order.planId).some(needsPartnerProduct) && !!order.people[1]?.date, mode: order.test ? 'test' : site.payapp.enabled ? 'js' : 'mock' };
   }
   const pay = ['requested', 'pending'].includes(order.state) && order.data.js && site.payOn && site.payapp.enabled ? payParams(site, origin, order, k) : null;   // 결제창을 (다시) 열 때 쓸 값
+  // 결제 완료 화면에서만 purchase 값(transaction_id·value·currency·items)을 화면에 넘긴다. 화면은 이 값을 한 번만 보내고 /api/report/purchased 로 확인을 남긴다
+  const purchase = realPaid(order) && !order.data?.gaBuyAck ? { transaction_id: order.id, value: order.price, currency: 'KRW',
+    items: [{ item_id: order.planId, item_name: String(order.data?.planName || plan?.name || '사주 풀이'), price: order.price, quantity: 1 }] } : null;
   const viewer = await site.user();   // 로그인한 사람: 추가 구매를 바로 할 수 있고, 계정에 이어지지 않은 주문은 '내 풀이에 담기'를 보여 준다
-  return html(renderHub({ origin, viewer: viewer ? { name: viewer.name || '', mine: order.data?.uid === viewer.id } : null, providers: site.providers, order, plan: order.data?.add ? { ...plan, name: order.data.planName } : plan, key: k, list: items, children: kids, addon, pay, ups, testKey: order.test ? String(site.testKey || '') : '',
+  return html(renderHub({ origin, viewer: viewer ? { name: viewer.name || '', mine: order.data?.uid === viewer.id } : null, providers: site.providers, order, plan: order.data?.add ? { ...plan, name: order.data.planName } : plan, key: k, list: items, children: kids, addon, pay, ups, purchase, testKey: order.test ? String(site.testKey || '') : '',
     parentLink: parent ? `/report/${parent.id}?k=${orderKey(secret, parent.id)}` : '' }));
 }
 export { TEACHERS };

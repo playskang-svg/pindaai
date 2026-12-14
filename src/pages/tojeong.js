@@ -47,13 +47,13 @@ const tjForm = ({ year = TJ_YEAR, testKey = '', cta = `${year} 토정비결 무�
 // 잠긴 내용 옆에는 글자 수 대신 거기서 무엇을 알 수 있는지 한 줄을 적는다(15차). [제목 앞머리, 한 줄]
 // 근거: 괘 글 144편 모두 총운 뒷부분에 '처방'이 있고, 좋은 일·조심할 일은 두 가지씩이다
 const TJ_LOCK = [['총운 나머지', '한 해의 흐름과 토정대사가 일러 주는 올해의 처방'], ['열두 달', '음력 달마다 그 달의 분위기와 챙길 일, 조심할 일'], ['좋은 일과 조심할 일', '올해 기대해도 좋은 일 두 가지와 살펴 갈 일 두 가지'], ['토정대사의 편지', '한 해를 건너는 마음가짐을 담은 편지']];
-export function tojeongPreviewHtml(pv, { free = false } = {}) {
+export function tojeongPreviewHtml(pv, { free = false, login = false } = {}) {   // login: 로그인 전 부분 미리보기(자세한 풀이는 로그인, 전체 열람은 결제)
   const x = pv.tojeong, d = gwaeOf(x.code).parts, who = pv.meta?.name ? `${esc(pv.meta.name)}님` : '당신', notes = (x.notes || []).filter(n => !/^양력/.test(n));
   return `${CSS}<section style="${tVars(T)}">${teacherSay(T, pv.open)}
 ${tjBox(x, { who, label: '무료 보기', after: `<p class="note" style="margin:10px 0 0">${x.year}년 세는 나이 ${x.age}세 · 음력 생일 ${x.lunar.y}년 ${x.lunar.leap ? '윤' : ''}${x.lunar.m}월 ${x.lunar.d}일 기준${notes.length ? ' · ' + notes.map(esc).join(' · ') : ''}</p>` })}
 <section class="chap"><h2><i>총운</i>${x.fallback ? '괘의 구성' : '앞부분 <small style="font-size:12px;color:var(--muted);font-weight:400">무료 공개</small>'}</h2><div class="sec">${paras(x.head)}</div>
-<p class="lock">${x.fallback ? '이 괘의 자세한 풀이는 준비 중이에요. 준비되면 이 자리에서 바로 볼 수 있어요.' : free ? `${x.year}년 풀이는 여기까지 무료로 보여 드려요.` : '🔒 총운의 나머지와 열두 달 풀이는 결제 후 열람할 수 있어요.'}</p></section>
-${x.locked?.length ? `<h3 style="margin:0 0 6px">결제하면 이어서 보는 풀이</h3><ul class="tjlock">${x.locked.map(l => { const q = TJ_LOCK.find(([k]) => l.title.startsWith(k))?.[1]; return `<li><b>${esc(l.title)}</b>${q ? `<small>${q}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
+<p class="lock">${x.fallback ? '이 괘의 자세한 풀이는 준비 중이에요. 준비되면 이 자리에서 바로 볼 수 있어요.' : login ? `${x.year}년 풀이는 여기까지 무료로 보여 드려요. 🔒 이어지는 풀이는 로그인하면 미리 볼 수 있고, 전체 열람은 결제 후예요.` : free ? `${x.year}년 풀이는 여기까지 무료로 보여 드려요.` : '🔒 총운의 나머지와 열두 달 풀이는 결제 후 열람할 수 있어요.'}</p></section>
+${x.locked?.length ? `<h3 style="margin:0 0 6px">${login ? '로그인하면 이어서 보는 풀이' : '결제하면 이어서 보는 풀이'}</h3><ul class="tjlock">${x.locked.map(l => { const q = TJ_LOCK.find(([k]) => l.title.startsWith(k))?.[1]; return `<li><b>${esc(l.title)}</b>${q ? `<small>${q}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
 ${shareBar('tojeong', { name: pv.meta?.name, code: x.code, year: x.year })}</section>`;
 }
 /** 2027년이 아닌 해(년도별 페이지)의 무료 보기. 유료 상품은 2027년만 있어 결제 칸 대신 안내를 붙인다 */

@@ -25,12 +25,17 @@
   var bar = $('[data-pz-bar]');
   if (bar) {
     R.classList.add('has-bar');
-    var cta = $('[data-pz-cta]', bar), ck = null;
+    var cta = $('[data-pz-cta]', bar), ck = null, gate = null;   // gate: 결과가 떴는데 로그인 전이면 하단 버튼이 가는 곳(다음 행동)
     var openCk = function () { if (!ck) return; ck.hidden = false; R.style.overflow = 'hidden'; ck.scrollTop = 0; try { history.pushState({ ck: 1 }, ''); } catch (e) {} };
     var closeCk = function () { if (!ck || ck.hidden) return; ck.hidden = true; R.style.overflow = ''; };
     window.addEventListener('popstate', closeCk);
     cta.addEventListener('click', function () {
       if (ck) return openCk();
+      if (gate) {   // 로그인 없이 부분 미리보기를 본 상태: 무료 폼을 다시 부르지 않고 '이어서 보기'로 데려간다
+        gate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var lg = $('[data-login]', gate); if (lg) setTimeout(function () { try { lg.focus({ preventScroll: true }); } catch (e) {} }, 450);
+        return;
+      }
       var st = $('#start'); if (!st) return;
       st.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var first = $('input[name=a_name]', st); if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 450);
@@ -39,7 +44,13 @@
       if (ev.target.closest('[data-ck-close]')) { closeCk(); try { if (history.state && history.state.ck) history.back(); } catch (e) {} } });
     D.addEventListener('pinda:preview', function () {   // 입력 뒤 결과가 붙었다 → 바의 버튼은 결제 판을 연다
       var res = $('[data-poster-ready]'); ck = $('#checkout');
-      if (!res || !ck) { ck = null; return; }
+      if (!res || !ck) {   // 로그인 전 부분 미리보기: 결제 판이 없으니 다음 행동(자세한 풀이 로그인)으로 바꾼다
+        ck = null; gate = $('[data-login-gate="view"]') || $('[data-login-gate]') || $('#pay');
+        if (gate) cta.textContent = '로그인하고 이어서 보기';
+        else if (!res) { cta.textContent = '전체 보기 안내'; gate = $('#pay'); }
+        return;
+      }
+      gate = null;
       cta.textContent = res.dataset.buy === '1' ? (bar.dataset.ctaAfter || '남은 풀이 열기') : '전체 보기 안내';
       var rs = window.PindaResume; window.PindaResume = null;   // 로그인하고 돌아온 경우: 구매 화면을 바로 연다(pinda-report.js 가 미리보기를 다시 만들었다)
       $$('select[data-sijin]', ck).forEach(function (sel) { sel.selectedIndex = 0; });

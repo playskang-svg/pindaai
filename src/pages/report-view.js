@@ -12,7 +12,7 @@ import { seoOf, seoSection, seoTitle, teacherLd, packageLd, listLd, ogT } from '
 
 import { miniStats, fbBar, ziweiBoard } from './fun.js';   // 읽는 재미 요소(19차): 장별 스탯·장 끝 의견·명반 틀
 import { TODAY_CSS } from './today-css.js';
-const SCRIPT = '/js/pinda-report.js?v=16', POSTER_JS = '/js/pinda-poster.js?v=5', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=4';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
+const SCRIPT = '/js/pinda-report.js?v=17', POSTER_JS = '/js/pinda-poster.js?v=6', GLOSS_JS = '/js/glossary.gen.js?v=1', READ_JS = '/js/pinda-read.js?v=2', TTS_JS = '/js/pinda-tts.js?v=4';   // pinda-read.js: 쉬운 말 풀이·장 끝 의견·오늘 해볼 것   // pinda-poster.js: 하단 고정 바·결제 판·분석 중·책장 넘김
 // 프리미엄 연출(docs/revamp/PREMIUM-FX.md): 모양은 report-premium.css, 동작·소리는 report-fx.js. 그림 소재는 public/img/fx 에 있는 이름만 찾게 한다(없는 파일 요청 0건).
 // 소재를 더하거나 바꾸면 FX_ASSETS 목록과 FX_ASSETS_V 를 고친다.
 const FX = '/js/report-fx.js?v=3', FX_CSS = '/css/report-premium.css?v=1', FX_ASSETS_V = '1';
@@ -570,7 +570,7 @@ ${loginGate({ providers, back, kind: 'view' })}${sellerInfo()}</section>`;
 
 /* ---------- /report/<주문> ---------- */
 const STATE_TEXT = { requested: '결제 확인 중', pending: '입금 대기 중', paid: '결제 완료', canceled: '취소·환불된 주문' };
-export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, pay = null, testKey = '', ups = null, viewer = null, providers = {} }) {
+export function renderHub({ origin = SITE, order, plan, key, list, children = [], parentLink = '', addon, pay = null, testKey = '', ups = null, viewer = null, providers = {}, purchase = null }) {
   const link = `${origin}/report/${order.id}?k=${key}`, q = `?k=${key}`, who = order.people?.[0];
   let main;
   if (order.state === 'canceled') main = `<section class="panel"><h2>취소·환불된 주문입니다</h2><p>이 주문은 취소되어 풀이를 볼 수 없어요. 문의는 화면 아래 판매자 정보의 연락처로 부탁드립니다.</p><a class="btn ghost" href="/t">선생님 다시 보러 가기</a></section>`;
@@ -587,7 +587,9 @@ ${children.length ? `<section><h2>추가로 구매한 것</h2><div class="rlist"
 ${ups ? upsellSection({ order, key, ups, logged: !!viewer || !!order.test, providers }) : ''}
 ${addon ? `<section class="panel"><h2>가족·연인 한 사람 추가</h2><p>이 주문에 한 사람을 추가하면, 구매한 풀이를 그 사람 기준으로 한 번 더 만들어 드려요(궁합 풀이는 나와 그 사람).</p>
 <a class="btn ghost" href="/report/add?parent=${order.id}&pk=${key}${testKey ? '&test=' + encodeURIComponent(testKey) : ''}">한 사람 추가 미리보기</a></section>` : ''}`;
-  const body = `${testBanner(order.test)}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 풀이')}</h1>
+  // GA4 purchase 값(서버가 결제를 확인한 주문에만 내려온다). 화면 스크립트가 한 번만 보내고 서버에 확인을 남긴다
+  const ga = purchase ? `<i hidden data-ga-purchase="${esc(JSON.stringify(purchase))}" data-id="${order.id}" data-k="${esc(key)}"></i>` : '';
+  const body = `${testBanner(order.test)}${ga}<section class="hero"><p class="eyebrow">주문 ${esc(order.id.slice(0, 8))} · ${STATE_TEXT[order.state] || ''}</p><h1>${esc(plan?.name || '사주 풀이')}</h1>
 <p class="lead">${who?.name ? esc(who.name) + '님, ' : ''}${order.data?.payType === 'free' ? `⏱️ ${TRIAL_MIN}분 무료 전체 풀이예요. ${esc(kstClock(order.data.freeUntil))}까지 볼 수 있어요.` : order.state === 'paid' ? '구매해 주셔서 고맙습니다.' : '주문을 확인하고 있어요.'}${order.paidAt && order.data?.payType !== 'free' ? ` 결제 ${esc(order.paidAt.slice(0, 10))} · ${won(order.price)}` : ''}</p></section>
 ${main}${parentLink ? `<p><a href="${esc(parentLink)}">← 원래 주문으로 돌아가기</a></p>` : ''}
 ${order.data?.payType === 'free' ? `<section class="panel"><h2>⏱️ 무료 열람 시간</h2><p>${esc(kstClock(order.data.freeUntil))}까지 볼 수 있어요. 그 뒤에는 닫히고, 계속 보려면 구매해 주세요. 무료 전체 풀이는 한 분께 한 번이에요.</p></section>` : order.state === 'paid' && order.people ? `<section class="panel"><h2>다시 볼 때는</h2>${order.data?.uid ? `<p><a class="btn ghost" href="/my">내 풀이에서 보기</a></p><p style="margin-top:10px">로그인하면 <b>내 풀이</b>에 이 주문이 보여요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : viewer ? `<p><button class="btn ghost" type="button" data-report-claim data-id="${order.id}" data-k="${key}">내 풀이에 담기</button></p><p class="err" role="alert" hidden></p><p style="margin-top:10px">담아 두면 로그인만으로 <b>내 풀이</b>에서 다시 볼 수 있어요. 아래 링크로도 ${KEEP_DAYS}일 동안 다시 볼 수 있어요.` : `<p>아래 링크로 ${KEEP_DAYS}일 동안 다시 볼 수 있어요. <a href="/my">로그인</a>한 뒤 이 화면에서 '내 풀이에 담기'를 누르면 링크 없이도 볼 수 있어요.`} 링크를 아는 사람은 누구나 볼 수 있으니 본인만 보관해 주세요.</p>

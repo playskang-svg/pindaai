@@ -29,6 +29,7 @@
     ai_refused: '이 질문에는 답하기 어려워요. 다른 질문을 보내 주세요. 질문 횟수는 줄지 않았어요.'
   };
   var payload = null;   // 마지막 미리보기에 쓴 입력(결제할 때 그대로 보냄)
+  var lastPreview = '';   // 같은 입력으로 이미 미리보기를 만들었는지(같은 폼을 또 누를 때 서버 계산·IP 한도를 다시 쓰지 않는다)
 
   /* ---------- GA4 측정 (2026-12-14) ----------
      화면에서 실제로 일어난 단계만 보낸다. 로그인 벽·오류 화면은 세지 않는다.
@@ -187,7 +188,12 @@
       var label = btn.textContent; btn.disabled = true; btn.textContent = '만세력 계산 중…';
       try {
         payload = { plan: form.dataset.plan, person: a, partner: b, parent: form.dataset.parent || undefined, pk: form.dataset.pk || undefined, test: form.dataset.test || undefined, year: form.dataset.year || undefined, poster: form.dataset.poster || undefined };
+        var sig = JSON.stringify(payload);
+        if (sig === lastPreview && String(result.innerHTML || '').trim()) {   // 같은 입력으로 이미 결과가 떠 있다 → 서버를 다시 부르지 않고 결과로 이동
+          result.scrollIntoView({ behavior: 'smooth', block: 'start' }); btn.disabled = false; btn.textContent = label; return;
+        }
         var j = await api('POST', '/api/report/preview', payload);
+        lastPreview = sig;
         if (!isAddon && !isKid) { remember(a); saveMine(form, a); }
         result.innerHTML = j.html; result.hidden = false;
         if (!j.login) { var pvIt = planItems(form); if (pvIt) { pvIt.preview_scope = j.partial ? 'partial' : 'full'; track('report_preview', pvIt); } }   // 실제로 미리보기가 나온 때만
@@ -224,6 +230,7 @@
     try {
       var body = Object.assign({}, payload, { plan: planId, partner: partner, agreeDigital: true, agreeTerms: true, trial: form.dataset.trial ? 1 : undefined });
       var j = await api('POST', '/api/report/order', body);
+      lastPreview = '';   // 주문을 만들었으니 같은 입력이라도 다시 눌렀을 때는 서버가 새 주문을 받게 둔다
       { var coIt = planItems(form, planId); if (coIt) track('begin_checkout', coIt); }   // 주문이 실제로 만들어진 때만
       var list = store(ORDERS) || []; list.unshift({ id: j.id, k: j.k, plan: payload.plan, at: Date.now() }); store(ORDERS, list.slice(0, 10));
       if (j.pay) {   // 페이앱 결제창 → 이 창은 주문 화면으로 (결제 확인을 기다리고, 창이 안 떴으면 거기서 다시 열 수 있음)
@@ -400,6 +407,27 @@
     if (ubox) { var rr = resume.plan && ubox.querySelector('input[name=plan][value="' + resume.plan + '"]'); if (rr) { rr.checked = true; rr.dispatchEvent(new Event('change', { bubbles: true })); } setTimeout(function () { ubox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
     sset(RESUME, null); resume = null;
   }
+  /* ---------- GA4 purchase (2026-12-14) ----------
+     결제 완료는 페이앱 통보를 서버가 검증해 state='paid' 로 바꾼 주문에서만, 서버가 이 화면에 값(transaction_id·value·currency·items)을 내려온다.
+     테스트 주문·무료 풀이(0원)·가짜 결제는 서버가 값을 내려보내지 않는다. 화면은 이 표시가 있을 때만 한 번 보내고, 보낸 뒤 /api/report/purchased 로 확인을 남긴다. */
+  var gp = document.querySelector('[data-ga-purchase]');
+  if (gp) {
+    var GA_KEY = 'pinda_buy:' + gp.dataset.id;
+    var ackBuy = function () { if (gp.dataset.ack === '1') return; gp.dataset.ack = '1'; api('POST', '/api/report/purchased', { id: gp.dataset.id, k: gp.dataset.k }).catch(function () {}); };
+    var sent = null; try { sent = localStorage.getItem(GA_KEY); } catch (e) {}
+    var gd = null; try { gd = JSON.parse(gp.dataset.gaPurchase); } catch (e) {}
+    if (sent) ackBuy();   // 이 브라우저에서는 이미 보냈다: 다시 세지 않고 서버에만 확인을 남긴다
+    else if (gd && gd.transaction_id) {
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'purchase', { transaction_id: gd.transaction_id, value: gd.value, currency: gd.currency || 'KRW', items: gd.items || [] });
+          try { localStorage.setItem(GA_KEY, '1'); } catch (e) {}
+          ackBuy();
+        }
+      } catch (e) {}
+    }
+  }
+
   var wait = document.querySelector('[data-report-wait]');
   if (wait) {
     var tries = 0, timer = setInterval(async function () {
